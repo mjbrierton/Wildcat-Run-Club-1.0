@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "target": "club",
     "public": ".",
     "ignore": [
       "firebase.json",

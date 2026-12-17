@@ -1,14 +1,5 @@
 {
   "projects": {
-    "default": "wildcat-run-club-2"
-  },
-  "targets": {
-    "wildcat-run-club-2": {
-      "hosting": {
-        "club": [
-          "wildcat-run-club"
-        ]
-      }
-    }
+    "default": "wildcat-run-club"
   }
 }
