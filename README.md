@@ -810,7 +810,7 @@
           </button>
         </div>
         <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
-          Coach sign in
+          Coach Mode
         </button>
         <button type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
           <span>☰</span>
@@ -3251,7 +3251,7 @@
       button.disabled = firebaseAuthCheckPending;
       button.textContent = firebaseAuthCheckPending
         ? 'Checking access…'
-        : isFirebaseSignedIn() ? 'Coach sign out' : 'Coach sign in';
+        : isFirebaseSignedIn() ? 'Sign Out' : 'Coach Mode';
       button.title = firebaseAuthCheckPending
         ? 'Checking this Google account against the Firebase coach allowlist'
         : isFirebaseSignedIn()
