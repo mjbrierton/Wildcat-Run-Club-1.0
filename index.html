@@ -1427,14 +1427,14 @@
     const STORAGE_KEY = 'wildcat_run_club_state_v2';
     const GURNEE_TIMEZONE = 'America/Chicago';
     const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyBTutVCx0b2a_ppaxB3ozy9zwiQzs8EcOA',
-      authDomain: 'wildcat-run-club-2.firebaseapp.com',
-      databaseURL: 'https://wildcat-run-club-2-default-rtdb.firebaseio.com/',
-      projectId: 'wildcat-run-club-2',
-      storageBucket: 'wildcat-run-club-2.firebasestorage.app',
-      messagingSenderId: '762755100940',
-      appId: '1:762755100940:web:1565723b38e0c9a19c5929',
-      measurementId: 'G-RH2C1YKDBN'
+      apiKey: 'AIzaSyCAMgG769oKPzZAg_ZeatQ0FXzyqEp1H24',
+      authDomain: 'wildcat-run-club.firebaseapp.com',
+      databaseURL: 'https://wildcat-run-club-default-rtdb.firebaseio.com/',
+      projectId: 'wildcat-run-club',
+      storageBucket: 'wildcat-run-club.firebasestorage.app',
+      messagingSenderId: '547385733388',
+      appId: '1:547385733388:web:51be2f39b005673ff71929',
+      measurementId: 'G-DCG8EG7L7G'
     };
 
     const ALL_CLASSES = [
