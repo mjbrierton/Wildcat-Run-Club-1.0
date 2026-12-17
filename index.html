@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,6 +102,9 @@
     body.projector-mode .coach-only,
     body.projector-mode #toggle-timer-btn,
     body.projector-mode #timer-card-section {
+      display: none !important;
+    }
+    body.firebase-viewer #header-btn-teacher {
       display: none !important;
     }
     body.projector-mode .status-btn {
@@ -805,6 +809,9 @@
             </svg>
           </button>
         </div>
+        <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
+          Coach sign in
+        </button>
         <button type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
           <span>☰</span>
           <span>Menu</span>
@@ -1419,6 +1426,16 @@
     // =========================================================================
     const STORAGE_KEY = 'wildcat_run_club_state_v2';
     const GURNEE_TIMEZONE = 'America/Chicago';
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBTutVCx0b2a_ppaxB3ozy9zwiQzs8EcOA',
+      authDomain: 'wildcat-run-club-2.firebaseapp.com',
+      databaseURL: 'https://wildcat-run-club-2-default-rtdb.firebaseio.com/',
+      projectId: 'wildcat-run-club-2',
+      storageBucket: 'wildcat-run-club-2.firebasestorage.app',
+      messagingSenderId: '762755100940',
+      appId: '1:762755100940:web:1565723b38e0c9a19c5929',
+      measurementId: 'G-RH2C1YKDBN'
+    };
 
     const ALL_CLASSES = [
       { id: 'staats-dombele',   name: 'Staats & Dombele',   grade: '4th' },
@@ -2267,21 +2284,22 @@
       };
     }
 
+    function normalizeStateData(parsed) {
+      if (!parsed || !Array.isArray(parsed.rounds) || parsed.rounds.length === 0) return null;
+      if (!parsed.classBadges) parsed.classBadges = {};
+      if (!parsed.activeRoundId) parsed.activeRoundId = parsed.rounds[parsed.rounds.length - 1].id;
+      if (!parsed.activeTab) parsed.activeTab = parsed.activeRoundId;
+      if (typeof parsed.boardCompact !== 'boolean') parsed.boardCompact = true;
+      if (typeof parsed.showTimer !== 'boolean') parsed.showTimer = true;
+      if (parsed.trendsScope !== 'current' && parsed.trendsScope !== 'total') parsed.trendsScope = 'total';
+      return parsed;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.rounds) || parsed.rounds.length === 0) {
-          return createDefaultState();
-        }
-        if (!parsed.classBadges) parsed.classBadges = {};
-        if (!parsed.activeRoundId) parsed.activeRoundId = parsed.rounds[parsed.rounds.length - 1].id;
-        if (!parsed.activeTab) parsed.activeTab = parsed.activeRoundId;
-        if (typeof parsed.boardCompact !== 'boolean') parsed.boardCompact = true;
-        if (typeof parsed.showTimer !== 'boolean') parsed.showTimer = true;
-        if (parsed.trendsScope !== 'current' && parsed.trendsScope !== 'total') parsed.trendsScope = 'total';
-        return parsed;
+        return normalizeStateData(JSON.parse(raw)) || createDefaultState();
       } catch (e) {
         return createDefaultState();
       }
@@ -2294,6 +2312,15 @@
     let selectedBadgesClassId = '';
     let openLeaderboardEditKey = '';
     let selectedGradeRoundBar = { '4th': '', '5th': '' };
+    let firebaseAuth = null;
+    let firebaseGoogleProvider = null;
+    let firebaseStateRef = null;
+    let firebaseCurrentUser = null;
+    let firebaseSnapshotReceived = false;
+    let firebaseCloudHasData = false;
+    let firebaseApplyingRemote = false;
+    let firebaseSeedStarted = false;
+    let firebaseWriteTimer = null;
 
     function ensureClassBadgeStore(classId) {
       if (!state.classBadges || typeof state.classBadges !== 'object') {
@@ -3190,10 +3217,135 @@
     // STORAGE, ROUND HELPERS & BADGE EVALUATION
     // =========================================================================
     function saveState() {
+      saveStateLocally();
+      if (!firebaseAuth || !firebaseStateRef || !firebaseCurrentUser || firebaseApplyingRemote || !firebaseSnapshotReceived) return;
+      if (firebaseWriteTimer) clearTimeout(firebaseWriteTimer);
+      firebaseWriteTimer = setTimeout(() => {
+        firebaseWriteTimer = null;
+        if (!firebaseCurrentUser) return;
+        const stateToSave = JSON.parse(JSON.stringify(state));
+        firebaseStateRef.set(stateToSave).catch(error => {
+          console.error('Unable to save state to Firebase:', error);
+          showToast('Firebase denied the save. Check coach access and database rules.', 'amber');
+        });
+      }, 350);
+    }
+
+    function saveStateLocally() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.warn('Unable to save state:', e);
+      }
+    }
+
+    function isFirebaseSignedIn() {
+      return Boolean(firebaseCurrentUser);
+    }
+
+    function updateFirebaseAuthButton() {
+      const button = document.getElementById('firebase-auth-button');
+      if (!button) return;
+      button.textContent = isFirebaseSignedIn() ? 'Coach sign out' : 'Coach sign in';
+      button.title = isFirebaseSignedIn()
+        ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}; click to sign out`
+        : 'Sign in with an authorized coach Google account';
+    }
+
+    async function toggleFirebaseAuth() {
+      if (!firebaseAuth || !firebaseGoogleProvider) {
+        showToast('Firebase Authentication is not ready. Check the Firebase configuration.', 'amber');
+        return;
+      }
+      try {
+        if (isFirebaseSignedIn()) {
+          await firebaseAuth.signOut();
+        } else {
+          await firebaseAuth.signInWithPopup(firebaseGoogleProvider);
+        }
+      } catch (error) {
+        console.error('Firebase sign-in failed:', error);
+        showToast('Google sign-in failed. Check Firebase Authentication settings and authorized domains.', 'amber');
+      }
+    }
+
+    function maybeSeedFirebaseState() {
+      if (!firebaseStateRef || !firebaseSnapshotReceived || firebaseCloudHasData || !firebaseCurrentUser || firebaseSeedStarted) return;
+      firebaseSeedStarted = true;
+      const initialState = JSON.parse(JSON.stringify(state));
+      firebaseStateRef.transaction(
+        current => current === null ? initialState : undefined,
+        (error, committed, snapshot) => {
+          if (error) {
+            firebaseSeedStarted = false;
+            console.error('Unable to initialize Firebase state:', error);
+            showToast('Could not initialize Firebase. Check coach access and database rules.', 'amber');
+            return;
+          }
+          firebaseCloudHasData = Boolean(snapshot && snapshot.exists());
+          if (!committed && firebaseCloudHasData) {
+            const remoteState = normalizeStateData(snapshot.val());
+            if (remoteState) {
+              firebaseApplyingRemote = true;
+              state = remoteState;
+              state.projectorMode = !isFirebaseSignedIn();
+              saveStateLocally();
+              renderAll();
+              firebaseApplyingRemote = false;
+            }
+          }
+        },
+        false
+      );
+    }
+
+    function initializeFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined') {
+          throw new Error('Firebase SDK did not load.');
+        }
+        firebase.initializeApp(FIREBASE_CONFIG);
+        firebaseAuth = firebase.auth();
+        firebaseStateRef = firebase.database().ref('clubState');
+        firebaseGoogleProvider = new firebase.auth.GoogleAuthProvider();
+
+        firebaseStateRef.on('value', snapshot => {
+          firebaseSnapshotReceived = true;
+          firebaseCloudHasData = snapshot.exists();
+          if (!firebaseCloudHasData) {
+            maybeSeedFirebaseState();
+            return;
+          }
+          const remoteState = normalizeStateData(snapshot.val());
+          if (!remoteState) {
+            showToast('Firebase contains invalid club data; local data was kept.', 'amber');
+            return;
+          }
+          firebaseApplyingRemote = true;
+          const currentDisplayMode = Boolean(state.projectorMode);
+          state = remoteState;
+          state.projectorMode = !isFirebaseSignedIn() || currentDisplayMode;
+          saveStateLocally();
+          renderAll();
+          firebaseApplyingRemote = false;
+        }, error => {
+          console.error('Unable to read state from Firebase:', error);
+          showToast('Could not read Firebase data. Check Realtime Database rules.', 'amber');
+        });
+
+        firebaseAuth.onAuthStateChanged(user => {
+          firebaseCurrentUser = user;
+          document.body.classList.toggle('firebase-viewer', !user);
+          updateFirebaseAuthButton();
+          if (!user) state.projectorMode = true;
+          else state.projectorMode = false;
+          renderAll();
+          maybeSeedFirebaseState();
+        });
+
+      } catch (error) {
+        console.error('Unable to initialize Firebase:', error);
+        showToast('Firebase could not start. Check the Firebase configuration and SDK connection.', 'amber');
       }
     }
 
@@ -3721,6 +3873,7 @@
     }
 
     function setDisplayMode(isStudentMode) {
+      if (!isFirebaseSignedIn() && !isStudentMode) return;
       state.projectorMode = Boolean(isStudentMode);
       saveState();
       renderAll();
@@ -4768,9 +4921,12 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       checkMidnightRollover();
+      document.body.classList.add('firebase-viewer');
+      state.projectorMode = true;
       renderAll();
       updateTimerDisplayUI();
       startMobileOpeningScreen();
+      initializeFirebaseSync();
       setInterval(() => {
         if (checkMidnightRollover()) {
           renderAll();

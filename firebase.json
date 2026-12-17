@@ -1,0 +1,14 @@
+{
+  "hosting": {
+    "target": "club",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "README.md",
+      "FIREBASE_SETUP.md",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
