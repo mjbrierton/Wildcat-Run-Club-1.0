@@ -855,6 +855,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white border border-emerald-400/45 text-xs font-extrabold uppercase tracking-wide items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+          <span aria-hidden="true">⏱</span>
+          <span id="header-live-round-label">Live Round</span>
+        </button>
         <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-emerald-500/35" role="group" aria-label="Display Mode Toggle">
           <button id="header-btn-teacher" type="button" onclick="setDisplayMode(false)" title="Coach View" aria-label="Coach View" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -958,6 +962,9 @@
       <section class="glass-card rounded-2xl p-5 sm:p-7 border border-emerald-400/35 relative overflow-hidden space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div class="space-y-2 max-w-3xl">
+            <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+              ← Quick Look
+            </button>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
               <svg viewBox="0 0 100 100" class="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
                 <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
@@ -1297,7 +1304,7 @@
     <div id="view-classprofile" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button id="profile-back-btn" type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+          <button id="profile-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
             ← Quick Look
           </button>
           <div class="min-w-0">
@@ -1318,10 +1325,15 @@
     </div>
     <!-- [/LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
     <div id="view-formats" class="hidden space-y-5">
-      <div>
-        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
-        <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 18 lively PE round formats and get the Wildcats moving!</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
+          <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 18 lively PE round formats and get the Wildcats moving!</p>
+        </div>
+        <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+          ← Quick Look
+        </button>
       </div>
       <div id="formats-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
@@ -3565,9 +3577,13 @@
       return (state.rounds || []).find(r => r.id === roundId) || null;
     }
 
+    function getUnfinishedRound() {
+      return (state.rounds || []).find(round => !round.completed) || null;
+    }
+
     function getCurrentLiveRound() {
       return (
-        (state.rounds || []).find(r => !r.completed) ||
+        getUnfinishedRound() ||
         getRoundById(state.activeRoundId) ||
         (state.rounds || [])[state.rounds.length - 1] ||
         (state.rounds || [])[0] ||
@@ -3825,12 +3841,12 @@
       return { tab: 'quicklook', label: '← Quick Look' };
     }
 
-    function updateProfileBackButton() {
-      const backBtn = document.getElementById('profile-back-btn');
-      if (!backBtn) return;
+    function updateBackButtons() {
       const target = getBackTargetInfo();
-      backBtn.textContent = target.label;
-      backBtn.setAttribute('onclick', `switchTab('${target.tab}')`);
+      document.querySelectorAll('[data-back-button]').forEach((backBtn) => {
+        backBtn.textContent = target.label;
+        backBtn.onclick = () => switchTab(target.tab);
+      });
     }
 
     function renderNavigation() {
@@ -3902,6 +3918,7 @@
         formats: 'view-formats'
       };
       const activeViewId = viewMap[state.activeTab] || 'view-round';
+      updateHeaderLiveRoundShortcut();
 
       ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats'].forEach(vid => {
         const el = document.getElementById(vid);
@@ -3929,7 +3946,20 @@
         livePawBtn.classList.toggle('paw-lit-active', isLiveRound);
       }
 
-      updateProfileBackButton();
+      updateBackButtons();
+    }
+
+    function updateHeaderLiveRoundShortcut() {
+      const shortcut = document.getElementById('header-live-round-btn');
+      const label = document.getElementById('header-live-round-label');
+      if (!shortcut || !label) return;
+      const unfinishedRound = getUnfinishedRound();
+      const shortcutTargetTab = unfinishedRound ? unfinishedRound.id : 'quicklook';
+      const shortcutLabel = unfinishedRound ? 'Live Round' : 'Quick Look';
+      shortcut.classList.toggle('hidden', state.activeTab === shortcutTargetTab);
+      shortcut.setAttribute('aria-label', `Open ${shortcutLabel}`);
+      shortcut.title = `Go to ${shortcutLabel}`;
+      label.textContent = shortcutLabel;
     }
 
     function switchTab(tabName) {
@@ -3950,14 +3980,16 @@
     }
 
     function openCurrentRoundWithTimer() {
-      const targetRound = getRoundById(state.activeRoundId) || state.rounds[state.rounds.length - 1] || state.rounds[0];
-      if (targetRound) {
-        if (state.activeTab !== targetRound.id) {
-          state.previousTab = state.activeTab;
-        }
-        state.activeRoundId = targetRound.id;
-        state.activeTab = targetRound.id;
+      const targetRound = getUnfinishedRound();
+      if (!targetRound) {
+        switchTab('quicklook');
+        return;
       }
+      if (state.activeTab !== targetRound.id) {
+        state.previousTab = state.activeTab;
+      }
+      state.activeRoundId = targetRound.id;
+      state.activeTab = targetRound.id;
       state.showTimer = true;
       toggleSidebar(false);
       saveState();
