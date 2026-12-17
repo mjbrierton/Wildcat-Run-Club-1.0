@@ -1427,7 +1427,7 @@
     const STORAGE_KEY = 'wildcat_run_club_state_v2';
     const GURNEE_TIMEZONE = 'America/Chicago';
     const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyCAMgG769oKPzZAg_ZeatQ0FXzyqEp1H24',
+      apiKey: 'AIzaSyCAMgG769oKPzZAg_ZeatQOFXzyqEp1H24',
       authDomain: 'wildcat-run-club.firebaseapp.com',
       databaseURL: 'https://wildcat-run-club-default-rtdb.firebaseio.com/',
       projectId: 'wildcat-run-club',
