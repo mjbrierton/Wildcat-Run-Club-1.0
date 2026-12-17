@@ -12,13 +12,32 @@ The Firebase project is configured in `.firebaserc`, and the project already has
 
 ## Deploy from GitHub Actions
 
-After the `Deploy Firebase Hosting` workflow is merged to `main` and its repository secret is configured, deploy without the Firebase CLI:
+After the `Deploy Firebase Hosting` workflow is merged to `main` and the one-time setup below is complete, deploy without the Firebase CLI:
 
 1. Open the repository's **Actions** tab and select **Deploy Firebase Hosting**.
 2. Select **Run workflow**, choose `main`, check **Confirm deployment to the live Firebase site**, and start the workflow.
 3. Wait for the run to finish, then visit `https://wildcat-run-club.web.app`.
 
-The workflow only deploys from `main`. It requires a repository Actions secret named `FIREBASE_SERVICE_ACCOUNT` containing a JSON key for a Google Cloud service account granted the **Firebase Hosting Admin** role on the `wildcat-run-club` project. Create the key in Google Cloud Console under **IAM & Admin → Service Accounts**, then add its JSON contents under GitHub **Settings → Secrets and variables → Actions → New repository secret**. Never commit or share the key. If the key is exposed, revoke it in Google Cloud Console.
+The workflow only deploys from `main` and uses **Workload Identity Federation**: GitHub gets short-lived Google Cloud credentials, so no downloadable service-account key or GitHub secret is needed.
+
+### One-time keyless authentication setup
+
+Use the Google Cloud project `wildcat-run-club`. The service account created for deployment must have the **Firebase Hosting Admin** role on that project, and the **IAM Service Account Credentials API** must be enabled.
+
+1. In Google Cloud Console, open **IAM & Admin → Workload Identity Federation** and create a pool named `github-deploy-pool`.
+2. In that pool, add an **OpenID Connect (OIDC)** provider named `github`. Use issuer `https://token.actions.githubusercontent.com` and the default audience. Add these attribute mappings:
+   - `google.subject` → `assertion.sub`
+   - `attribute.repository` → `assertion.repository`
+3. Set the provider's attribute condition to:
+   `assertion.repository == 'mjbrierton/Wildcat-Run-Club-1.0' && assertion.ref == 'refs/heads/main'`
+   This limits the identity to this repository's `main` branch.
+4. On the deployment service account, grant **Workload Identity User** to this principal set, replacing `PROJECT_NUMBER` with the numeric project number and keeping the repository name exactly as shown:
+   `principalSet://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-deploy-pool/attribute.repository/mjbrierton/Wildcat-Run-Club-1.0`
+5. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add two repository variables:
+   - `GCP_WORKLOAD_IDENTITY_PROVIDER`: `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-deploy-pool/providers/github`
+   - `FIREBASE_SERVICE_ACCOUNT_EMAIL`: the deployment service account's email address
+
+No private key is created or copied. Keep the provider condition restricted to the repository and `main` branch.
 
 In Firebase Console, confirm that the Hosting domain appears under **Authentication → Settings → Authorized domains**. Add `wildcat-run-club.web.app` if it is missing. Google sign-in also requires the Google provider to be enabled. Realtime Database access is controlled by its Rules tab; keep the coach email allowlist there rather than in this public repository.
 
