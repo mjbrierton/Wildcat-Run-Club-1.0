@@ -962,6 +962,9 @@
       <section class="glass-card rounded-2xl p-5 sm:p-7 border border-emerald-400/35 relative overflow-hidden space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div class="space-y-2 max-w-3xl">
+            <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+              ← Quick Look
+            </button>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
               <svg viewBox="0 0 100 100" class="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
                 <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
@@ -1301,7 +1304,7 @@
     <div id="view-classprofile" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button id="profile-back-btn" type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+          <button id="profile-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
             ← Quick Look
           </button>
           <div class="min-w-0">
@@ -1322,10 +1325,15 @@
     </div>
     <!-- [/LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
     <div id="view-formats" class="hidden space-y-5">
-      <div>
-        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
-        <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 18 lively PE round formats and get the Wildcats moving!</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
+          <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 18 lively PE round formats and get the Wildcats moving!</p>
+        </div>
+        <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+          ← Quick Look
+        </button>
       </div>
       <div id="formats-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
@@ -3833,12 +3841,12 @@
       return { tab: 'quicklook', label: '← Quick Look' };
     }
 
-    function updateProfileBackButton() {
-      const backBtn = document.getElementById('profile-back-btn');
-      if (!backBtn) return;
+    function updateBackButtons() {
       const target = getBackTargetInfo();
-      backBtn.textContent = target.label;
-      backBtn.setAttribute('onclick', `switchTab('${target.tab}')`);
+      document.querySelectorAll('[data-back-button]').forEach((backBtn) => {
+        backBtn.textContent = target.label;
+        backBtn.onclick = () => switchTab(target.tab);
+      });
     }
 
     function renderNavigation() {
@@ -3938,7 +3946,7 @@
         livePawBtn.classList.toggle('paw-lit-active', isLiveRound);
       }
 
-      updateProfileBackButton();
+      updateBackButtons();
     }
 
     function updateHeaderLiveRoundShortcut() {
