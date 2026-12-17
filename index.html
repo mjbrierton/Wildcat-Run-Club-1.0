@@ -1032,6 +1032,9 @@
         </div>
 
         <div class="coach-only flex flex-wrap items-center gap-1.5 pt-1">
+          <button id="show-timer-btn" type="button" onclick="toggleTimerPanel()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 transition cursor-pointer">
+            ⏱️ Show Timer
+          </button>
           <button id="toggle-complete-round-btn" type="button" onclick="toggleRoundCompleted()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition cursor-pointer">
             🏁 Complete Round
           </button>
@@ -4435,6 +4438,10 @@
       const timerSection = document.getElementById('timer-card-section');
       if (timerSection) {
         timerSection.classList.toggle('hidden', !state.showTimer || Boolean(state.projectorMode) || Boolean(round.completed));
+      }
+      const showTimerButton = document.getElementById('show-timer-btn');
+      if (showTimerButton) {
+        showTimerButton.classList.toggle('hidden', state.showTimer || Boolean(round.completed));
       }
 
       if (!Array.isArray(round.entries) || round.entries.length === 0) {
