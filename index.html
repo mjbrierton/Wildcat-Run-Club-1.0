@@ -855,6 +855,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white border border-emerald-400/45 text-xs font-extrabold uppercase tracking-wide items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+          <span aria-hidden="true">⏱</span>
+          <span id="header-live-round-label">Live Round</span>
+        </button>
         <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-emerald-500/35" role="group" aria-label="Display Mode Toggle">
           <button id="header-btn-teacher" type="button" onclick="setDisplayMode(false)" title="Coach View" aria-label="Coach View" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3565,9 +3569,13 @@
       return (state.rounds || []).find(r => r.id === roundId) || null;
     }
 
+    function getUnfinishedRound() {
+      return (state.rounds || []).find(round => !round.completed) || null;
+    }
+
     function getCurrentLiveRound() {
       return (
-        (state.rounds || []).find(r => !r.completed) ||
+        getUnfinishedRound() ||
         getRoundById(state.activeRoundId) ||
         (state.rounds || [])[state.rounds.length - 1] ||
         (state.rounds || [])[0] ||
@@ -3902,6 +3910,7 @@
         formats: 'view-formats'
       };
       const activeViewId = viewMap[state.activeTab] || 'view-round';
+      updateHeaderLiveRoundShortcut();
 
       ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats'].forEach(vid => {
         const el = document.getElementById(vid);
@@ -3932,6 +3941,19 @@
       updateProfileBackButton();
     }
 
+    function updateHeaderLiveRoundShortcut() {
+      const shortcut = document.getElementById('header-live-round-btn');
+      const label = document.getElementById('header-live-round-label');
+      if (!shortcut || !label) return;
+      const unfinishedRound = getUnfinishedRound();
+      const shortcutTargetTab = unfinishedRound ? unfinishedRound.id : 'quicklook';
+      const shortcutLabel = unfinishedRound ? 'Live Round' : 'Quick Look';
+      shortcut.classList.toggle('hidden', state.activeTab === shortcutTargetTab);
+      shortcut.setAttribute('aria-label', `Open ${shortcutLabel}`);
+      shortcut.title = `Go to ${shortcutLabel}`;
+      label.textContent = shortcutLabel;
+    }
+
     function switchTab(tabName) {
       if (!tabName) return;
       if (state.activeTab !== tabName) {
@@ -3950,14 +3972,16 @@
     }
 
     function openCurrentRoundWithTimer() {
-      const targetRound = getRoundById(state.activeRoundId) || state.rounds[state.rounds.length - 1] || state.rounds[0];
-      if (targetRound) {
-        if (state.activeTab !== targetRound.id) {
-          state.previousTab = state.activeTab;
-        }
-        state.activeRoundId = targetRound.id;
-        state.activeTab = targetRound.id;
+      const targetRound = getUnfinishedRound();
+      if (!targetRound) {
+        switchTab('quicklook');
+        return;
       }
+      if (state.activeTab !== targetRound.id) {
+        state.previousTab = state.activeTab;
+      }
+      state.activeRoundId = targetRound.id;
+      state.activeTab = targetRound.id;
       state.showTimer = true;
       toggleSidebar(false);
       saveState();
