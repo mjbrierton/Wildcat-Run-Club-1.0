@@ -114,6 +114,9 @@
     body.timer-fullscreen-mode {
       overflow: hidden;
     }
+    body.mobile-timer-dialog-open {
+      overflow: hidden;
+    }
     body.timer-fullscreen-mode > header,
     body.timer-fullscreen-mode > main > :not(#view-round) {
       display: none !important;
@@ -238,6 +241,48 @@
     }
     .feedback-toast-enter {
       animation: feedbackPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #mobile-timer-dialog {
+      border: 0;
+      padding: 0.5rem;
+      width: min(96vw, 42rem);
+      height: min(94dvh, 58rem);
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
+      color: inherit;
+      background: transparent;
+    }
+    #mobile-timer-dialog[open] {
+      display: flex;
+    }
+    #mobile-timer-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(5px);
+    }
+    #mobile-timer-dialog #timer-card-section {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+    #mobile-timer-dialog #timer-ring-box {
+      width: min(72vw, 31dvh, 18rem);
+      height: min(72vw, 31dvh, 18rem);
+      flex: 0 0 auto;
+      margin: 0;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen {
+      width: 100vw;
+      height: 100dvh;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      border-radius: 0;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section {
+      border-radius: 0;
     }
     @keyframes celebrationCardIn {
       0% { opacity: 0; transform: translateY(-20px) scale(0.92); }
@@ -683,6 +728,26 @@
     </div>
   </nav>
 
+  <button
+    id="mobile-floating-timer-btn"
+    type="button"
+    onclick="openMobileTimerPopup()"
+    aria-label="Open PE Run Timer"
+    aria-haspopup="dialog"
+    aria-controls="mobile-timer-dialog"
+    aria-expanded="false"
+    class="coach-only md:hidden fixed right-4 z-[45] inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.8)] border-2 border-amber-200 cursor-pointer active:scale-95 transition"
+    style="bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));"
+  >
+    <span aria-hidden="true">⏱</span>
+    <span>Timer</span>
+  </button>
+  <dialog id="mobile-timer-dialog" aria-labelledby="mobile-timer-dialog-title">
+    <div id="mobile-timer-dialog-content" class="w-full h-full">
+      <h2 id="mobile-timer-dialog-title" class="sr-only">PE Run Timer</h2>
+    </div>
+  </dialog>
+
   <!-- PROJECTOR-READY POINT CELEBRATION OVERLAY -->
   <div id="point-celebration-overlay" onclick="closePointCelebration()" class="hidden fixed inset-0 z-[65] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
     <div id="point-celebration-card" onclick="event.stopPropagation()" class="point-celebration-card relative w-full max-w-2xl rounded-3xl bg-gradient-to-br from-[#0c2d1d] via-[#081d14] to-[#05100b] border-2 border-amber-400/75 shadow-[0_0_60px_-8px_rgba(16,185,129,0.55)] overflow-hidden">
@@ -1073,10 +1138,10 @@
               <span>PE Run Timer</span>
             </span>
             <div class="flex items-center gap-3">
-              <button type="button" id="timer-fullscreen-btn" onclick="toggleTimerFullscreen()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-950 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 hover:text-white transition cursor-pointer">
+              <button type="button" id="timer-fullscreen-btn" aria-pressed="false" onclick="toggleTimerFullscreen()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-950 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 hover:text-white transition cursor-pointer">
                 ⛶ Fullscreen
               </button>
-              <button type="button" onclick="toggleTimerPanel()" class="text-xs sm:text-sm font-extrabold text-slate-400 hover:text-white cursor-pointer">Hide</button>
+              <button type="button" id="timer-hide-btn" onclick="hideTimerPanel()" aria-label="Hide timer and return to the previous screen" class="text-xs sm:text-sm font-extrabold text-slate-400 hover:text-white cursor-pointer">Hide</button>
             </div>
           </div>
 
@@ -2326,6 +2391,8 @@
     let firebaseApplyingRemote = false;
     let firebaseSeedStarted = false;
     let firebaseWriteTimer = null;
+    let mobileTimerPlaceholder = null;
+    let mobileTimerReturnFocus = null;
 
     function ensureClassBadgeStore(classId) {
       if (!state.classBadges || typeof state.classBadges !== 'object') {
@@ -2900,13 +2967,117 @@
       showToast(`🗑️ Deleted ${removed.name}`, 'amber');
     }
     function toggleTimerFullscreen() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (dialog && dialog.open) {
+        const isFullscreen = dialog.classList.toggle('mobile-timer-fullscreen');
+        const button = document.getElementById('timer-fullscreen-btn');
+        if (button) {
+          button.textContent = isFullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+          button.setAttribute('aria-pressed', String(isFullscreen));
+        }
+        return;
+      }
       document.body.classList.toggle('timer-fullscreen-mode');
       updateMobileBottomDockVisibility();
+      const button = document.getElementById('timer-fullscreen-btn');
+      if (button) {
+        const isFullscreen = document.body.classList.contains('timer-fullscreen-mode');
+        button.textContent = isFullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+        button.setAttribute('aria-pressed', String(isFullscreen));
+      }
+    }
+
+    function initializeMobileTimerPopup() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (!dialog) return;
+      dialog.addEventListener('close', restoreMobileTimerFromPopup);
+      window.addEventListener('resize', updateMobileFloatingTimerButton);
+      updateMobileFloatingTimerButton();
+    }
+
+    function updateMobileFloatingTimerButton() {
+      const button = document.getElementById('mobile-floating-timer-btn');
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (!button) return;
+      const liveRound = getCurrentLiveRound();
+      const visible = window.matchMedia('(max-width: 767px)').matches
+        && isFirebaseSignedIn()
+        && !state.projectorMode
+        && Boolean(liveRound)
+        && !liveRound.completed
+        && !(dialog && dialog.open);
+      button.classList.toggle('hidden', !visible);
+      button.setAttribute('aria-expanded', String(Boolean(dialog && dialog.open)));
+    }
+
+    function openMobileTimerPopup() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      const dialogContent = document.getElementById('mobile-timer-dialog-content');
+      const timerSection = document.getElementById('timer-card-section');
+      const liveRound = getCurrentLiveRound();
+      if (!isFirebaseSignedIn() || state.projectorMode || !liveRound || liveRound.completed) return;
+      if (!dialog || !dialogContent || !timerSection || typeof dialog.showModal !== 'function') {
+        showToast('The mobile timer window is unavailable in this browser.', 'amber');
+        return;
+      }
+      if (dialog.open) return;
+
+      mobileTimerReturnFocus = document.activeElement;
+      mobileTimerPlaceholder = document.createComment('Timer return location');
+      timerSection.parentNode.insertBefore(mobileTimerPlaceholder, timerSection);
+      dialogContent.appendChild(timerSection);
+      dialog.showModal();
+      document.body.classList.add('mobile-timer-dialog-open');
+      renderAll();
+      const hideButton = document.getElementById('timer-hide-btn');
+      if (hideButton) hideButton.focus();
+    }
+
+    function hideTimerPanel() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (dialog && dialog.open) {
+        dialog.close();
+        return;
+      }
+      state.showTimer = false;
+      document.body.classList.remove('timer-fullscreen-mode');
+      resetTimerFullscreenButton();
+      saveState();
+      renderAll();
+    }
+
+    function resetTimerFullscreenButton() {
+      const button = document.getElementById('timer-fullscreen-btn');
+      if (!button) return;
+      button.textContent = '⛶ Fullscreen';
+      button.setAttribute('aria-pressed', 'false');
+    }
+
+    function restoreMobileTimerFromPopup() {
+      const timerSection = document.getElementById('timer-card-section');
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (timerSection && mobileTimerPlaceholder && mobileTimerPlaceholder.parentNode) {
+        mobileTimerPlaceholder.parentNode.insertBefore(timerSection, mobileTimerPlaceholder);
+        mobileTimerPlaceholder.remove();
+      }
+      mobileTimerPlaceholder = null;
+      document.body.classList.remove('mobile-timer-dialog-open');
+      if (dialog) dialog.classList.remove('mobile-timer-fullscreen');
+      resetTimerFullscreenButton();
+      renderAll();
+      const returnFocus = mobileTimerReturnFocus;
+      mobileTimerReturnFocus = null;
+      if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') {
+        returnFocus.focus();
+      } else {
+        updateMobileFloatingTimerButton();
+      }
     }
     function toggleTimerPanel() {
       state.showTimer = !state.showTimer;
       if (!state.showTimer) {
         document.body.classList.remove('timer-fullscreen-mode');
+        resetTimerFullscreenButton();
       }
       saveState();
       renderAll();
@@ -3352,6 +3523,8 @@
           firebaseAuthCheckPending = Boolean(user);
           document.body.classList.add('firebase-viewer');
           state.projectorMode = true;
+          const timerDialog = document.getElementById('mobile-timer-dialog');
+          if (!user && timerDialog && timerDialog.open) timerDialog.close();
           updateFirebaseAuthButton();
           renderAll();
           if (!user) return;
@@ -4440,7 +4613,8 @@
 
       const timerSection = document.getElementById('timer-card-section');
       if (timerSection) {
-        timerSection.classList.toggle('hidden', !state.showTimer || Boolean(state.projectorMode) || Boolean(round.completed));
+        const timerPopupOpen = Boolean(document.getElementById('mobile-timer-dialog')?.open);
+        timerSection.classList.toggle('hidden', Boolean(state.projectorMode) || (!timerPopupOpen && (!state.showTimer || Boolean(round.completed))));
       }
       const showTimerButton = document.getElementById('show-timer-btn');
       if (showTimerButton) {
@@ -4448,6 +4622,7 @@
         showTimerButton.textContent = state.showTimer ? '⏱️ Hide Timer' : '⏱️ Show Timer';
         showTimerButton.setAttribute('aria-pressed', String(Boolean(state.showTimer)));
       }
+      updateMobileFloatingTimerButton();
 
       if (!Array.isArray(round.entries) || round.entries.length === 0) {
         const defaultTemplate = createDefaultState();
@@ -4971,6 +5146,7 @@
       renderAll();
       updateTimerDisplayUI();
       startMobileOpeningScreen();
+      initializeMobileTimerPopup();
       initializeFirebaseSync();
       setInterval(() => {
         if (checkMidnightRollover()) {
