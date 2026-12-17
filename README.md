@@ -809,7 +809,7 @@
             </svg>
           </button>
         </div>
-        <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
+        <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
           Coach sign in
         </button>
         <button type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
@@ -2316,6 +2316,8 @@
     let firebaseGoogleProvider = null;
     let firebaseStateRef = null;
     let firebaseCurrentUser = null;
+    let firebaseCoachAuthorized = false;
+    let firebaseAuthCheckPending = false;
     let firebaseSnapshotReceived = false;
     let firebaseCloudHasData = false;
     let firebaseApplyingRemote = false;
@@ -3218,11 +3220,11 @@
     // =========================================================================
     function saveState() {
       saveStateLocally();
-      if (!firebaseAuth || !firebaseStateRef || !firebaseCurrentUser || firebaseApplyingRemote || !firebaseSnapshotReceived) return;
+      if (!firebaseAuth || !firebaseStateRef || !firebaseCoachAuthorized || firebaseApplyingRemote || !firebaseSnapshotReceived) return;
       if (firebaseWriteTimer) clearTimeout(firebaseWriteTimer);
       firebaseWriteTimer = setTimeout(() => {
         firebaseWriteTimer = null;
-        if (!firebaseCurrentUser) return;
+        if (!firebaseCoachAuthorized) return;
         const stateToSave = JSON.parse(JSON.stringify(state));
         firebaseStateRef.set(stateToSave).catch(error => {
           console.error('Unable to save state to Firebase:', error);
@@ -3240,16 +3242,21 @@
     }
 
     function isFirebaseSignedIn() {
-      return Boolean(firebaseCurrentUser);
+      return firebaseCoachAuthorized && Boolean(firebaseCurrentUser);
     }
 
     function updateFirebaseAuthButton() {
       const button = document.getElementById('firebase-auth-button');
       if (!button) return;
-      button.textContent = isFirebaseSignedIn() ? 'Coach sign out' : 'Coach sign in';
-      button.title = isFirebaseSignedIn()
-        ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}; click to sign out`
-        : 'Sign in with an authorized coach Google account';
+      button.disabled = firebaseAuthCheckPending;
+      button.textContent = firebaseAuthCheckPending
+        ? 'Checking access…'
+        : isFirebaseSignedIn() ? 'Coach sign out' : 'Coach sign in';
+      button.title = firebaseAuthCheckPending
+        ? 'Checking this Google account against the Firebase coach allowlist'
+        : isFirebaseSignedIn()
+          ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}; click to sign out`
+          : 'Sign in with an authorized coach Google account';
     }
 
     async function toggleFirebaseAuth() {
@@ -3270,7 +3277,7 @@
     }
 
     function maybeSeedFirebaseState() {
-      if (!firebaseStateRef || !firebaseSnapshotReceived || firebaseCloudHasData || !firebaseCurrentUser || firebaseSeedStarted) return;
+      if (!firebaseStateRef || !firebaseSnapshotReceived || firebaseCloudHasData || !isFirebaseSignedIn() || firebaseSeedStarted) return;
       firebaseSeedStarted = true;
       const initialState = JSON.parse(JSON.stringify(state));
       firebaseStateRef.transaction(
@@ -3333,14 +3340,40 @@
           showToast('Could not read Firebase data. Check Realtime Database rules.', 'amber');
         });
 
-        firebaseAuth.onAuthStateChanged(user => {
+        firebaseAuth.onAuthStateChanged(async user => {
           firebaseCurrentUser = user;
-          document.body.classList.toggle('firebase-viewer', !user);
+          firebaseCoachAuthorized = false;
+          firebaseAuthCheckPending = Boolean(user);
+          document.body.classList.add('firebase-viewer');
+          state.projectorMode = true;
           updateFirebaseAuthButton();
-          if (!user) state.projectorMode = true;
-          else state.projectorMode = false;
           renderAll();
-          maybeSeedFirebaseState();
+          if (!user) return;
+
+          try {
+            await firebase.database().ref(`coachAccess/${user.uid}`).once('value');
+            if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
+            firebaseCoachAuthorized = true;
+            firebaseAuthCheckPending = false;
+            document.body.classList.remove('firebase-viewer');
+            state.projectorMode = false;
+            updateFirebaseAuthButton();
+            renderAll();
+            maybeSeedFirebaseState();
+          } catch (error) {
+            if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
+            firebaseAuthCheckPending = false;
+            console.error('Unable to verify Firebase coach access:', error);
+            showToast(error.code === 'PERMISSION_DENIED'
+              ? 'Coach access could not be verified. Check the coachAccess rule and email allowlist.'
+              : 'Could not verify coach access. Check your connection and database rules.', 'amber');
+            try {
+              await firebaseAuth.signOut();
+            } catch (signOutError) {
+              console.error('Unable to sign out unauthorized Firebase user:', signOutError);
+              updateFirebaseAuthButton();
+            }
+          }
         });
 
       } catch (error) {
