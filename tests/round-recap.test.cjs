@@ -326,6 +326,31 @@ test('new paired-round check-ins and post-launch completed rounds can earn badge
   assert.ok(state.classBadges.puma['perfect-round']);
 });
 
+test('Firebase removing empty badge collections does not reset earned badges or baselines', () => {
+  const state = {
+    activeRoundId: 'round',
+    rounds: [{ id: 'round', completed: false, entries: [{ classes: [
+      { classId: 'tiger', points: 15, status: 'Please Update', missedDays: 0 }
+    ] }] }],
+    classBadges: { tiger: { 'first-pawprint': { earnedAt: 123 } } },
+    badgeProgress: {
+      version: 1,
+      pointBaselines: { tiger: 14, puma: 0 },
+      streaks: { tiger: 1, puma: 0 }
+    }
+  };
+  const badgeContext = makeBadgeContext(state);
+  badgeContext.evaluateAllBadges();
+
+  assert.equal(state.classBadges.tiger['first-pawprint'].earnedAt, 123);
+  assert.equal(state.badgeProgress.pointBaselines.tiger, 14);
+  assert.equal(state.badgeProgress.streaks.tiger, 1);
+  assert.deepEqual(Array.from(state.badgeProgress.completedRoundIds), []);
+  assert.deepEqual(Object.keys(state.badgeProgress.checkInsByRound), []);
+  badgeContext.recordBadgeCheckIn(state.rounds[0], state.rounds[0].entries[0], 'tiger', 'Yes');
+  assert.equal(state.badgeProgress.streaks.tiger, 2);
+});
+
 test('mobile header keeps the live-round shortcut hidden even when navigation updates it', () => {
   const mobileHeaderStyles = source.match(/@media \(max-width: 767px\) \{[\s\S]*?\n    \}/)[0];
   assert.match(mobileHeaderStyles, /main > header\s*\{\s*flex-wrap:\s*wrap;/);
