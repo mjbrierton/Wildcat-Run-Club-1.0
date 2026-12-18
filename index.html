@@ -1150,6 +1150,10 @@
         <h3 id="round-recap-title" class="font-broadcast text-2xl sm:text-3xl text-white uppercase">Round Recap</h3>
         <div id="round-recap-highlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <p id="round-recap-history-note" class="text-xs text-slate-400"></p>
+        <div id="standings-progress" class="space-y-3 pt-3 border-t border-emerald-500/20">
+          <h4 class="font-broadcast text-xl sm:text-2xl text-white uppercase">Standings over time</h4>
+          <div id="standings-progress-content"></div>
+        </div>
       </section>
 
       <div id="special-format-banner" class="hidden"></div>
@@ -2459,8 +2463,15 @@
         round.meta.standingsTracking = { startedAt: Date.now(), updates: 0, entries: [] };
       }
       const tracking = round.meta.standingsTracking;
+      const ranked = getStandingsRanks(round.entries);
+      if (!Array.isArray(tracking.snapshots) || !tracking.snapshots.length) {
+        tracking.snapshots = [{
+          date: getGurneeDateKey(),
+          ranks: ranked.map(({ entry, rank }) => ({ id: entry.id, rank }))
+        }];
+      }
       if (scoreChanged) tracking.updates += 1;
-      getStandingsRanks(round.entries).forEach(({ entry, rank }) => {
+      ranked.forEach(({ entry, rank }) => {
         let record = tracking.entries.find(item => item.id === entry.id);
         if (!record) {
           record = { id: entry.id, worstRank: rank, bestRank: rank, biggestRise: 0, biggestFall: 0 };
@@ -2471,6 +2482,77 @@
         record.biggestRise = Math.max(record.biggestRise, record.worstRank - rank);
         record.biggestFall = Math.max(record.biggestFall, rank - record.bestRank);
       });
+      if (scoreChanged) {
+        const snapshot = {
+          date: getGurneeDateKey(),
+          ranks: ranked.map(({ entry, rank }) => ({ id: entry.id, rank }))
+        };
+        const lastIndex = tracking.snapshots.length - 1;
+        if (lastIndex > 0 && tracking.snapshots[lastIndex].date === snapshot.date) {
+          tracking.snapshots[lastIndex] = snapshot;
+        } else {
+          tracking.snapshots.push(snapshot);
+        }
+      }
+    }
+
+    function renderStandingsProgress(round) {
+      const tracking = round.meta && round.meta.standingsTracking;
+      const snapshots = tracking && Array.isArray(tracking.snapshots) ? tracking.snapshots : [];
+      const entries = Array.isArray(round.entries) ? round.entries : [];
+      if (snapshots.length < 2) {
+        return '<p class="text-sm text-slate-300">Not enough recorded standings for a graph. Tracking begins with score updates made in the app.</p>';
+      }
+      const colors = ['#34d399', '#fbbf24', '#38bdf8', '#fb7185', '#c084fc', '#fb923c',
+        '#a3e635', '#f472b6', '#2dd4bf', '#facc15', '#a5b4fc', '#fca5a5'];
+      const width = Math.max(560, 72 * (snapshots.length - 1) + 100);
+      const height = Math.max(220, entries.length * 28 + 80);
+      const left = 44, right = 20, top = 24, bottom = 45;
+      const x = index => left + index * (width - left - right) / (snapshots.length - 1);
+      const y = rank => top + (rank - 1) * (height - top - bottom) / Math.max(1, entries.length - 1);
+      const getRank = (snapshot, id) => {
+        const item = Array.isArray(snapshot.ranks) && snapshot.ranks.find(value => value.id === id);
+        return item && Number.isInteger(item.rank) && item.rank >= 1 && item.rank <= entries.length ? item.rank : null;
+      };
+      const grid = entries.map((entry, index) => {
+        const position = y(index + 1);
+        return `<line x1="${left}" y1="${position}" x2="${width - right}" y2="${position}" stroke="#334155" stroke-dasharray="3 4"/>
+          <text x="${left - 8}" y="${position + 4}" fill="#cbd5e1" text-anchor="end" font-size="12">#${index + 1}</text>`;
+      }).join('');
+      const series = entries.map((entry, index) => {
+        const color = colors[index % colors.length];
+        let last = null;
+        return snapshots.map((snapshot, snapshotIndex) => {
+          const rank = getRank(snapshot, entry.id);
+          if (rank === null) {
+            last = null;
+            return '';
+          }
+          const point = { x: x(snapshotIndex), y: y(rank) };
+          const line = last ? `<line x1="${last.x}" y1="${last.y}" x2="${point.x}" y2="${point.y}" stroke="${color}" stroke-width="2.5"/>` : '';
+          last = point;
+          return `${line}<circle cx="${point.x}" cy="${point.y}" r="4" fill="${color}" stroke="#07130e" stroke-width="1">
+            <title>${escapeHTML(entry.teamName)}: #${rank} on ${escapeHTML(snapshot.date)}</title></circle>`;
+        }).join('');
+      }).join('');
+      const dates = snapshots.map((snapshot, index) => {
+        if (index !== 0 && index !== snapshots.length - 1 && index % Math.ceil(snapshots.length / 6) !== 0) return '';
+        return `<text x="${x(index)}" y="${height - 15}" fill="#cbd5e1" text-anchor="middle" font-size="11">${index === 0 ? 'Start' : escapeHTML(snapshot.date)}</text>`;
+      }).join('');
+      const legend = entries.map((entry, index) => `<span class="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" style="background:${colors[index % colors.length]}" class="w-3 h-3 rounded-full"></span>${escapeHTML(entry.teamName)}</span>`).join('');
+      const tableRows = snapshots.map((snapshot, index) => `<tr><th scope="row" class="text-left pr-3 py-1">${escapeHTML(snapshot.date)}${index === 0 ? ' (recording began)' : ''}</th>${entries.map(entry => {
+        const rank = getRank(snapshot, entry.id);
+        return `<td class="text-center px-2">${rank === null ? '—' : '#' + rank}</td>`;
+      }).join('')}</tr>`).join('');
+      return `<p class="text-xs text-slate-400 mb-3">Rank when graph recording began and after the last in-app score update each day. Earlier standings are not shown; ties share a rank and corrections can affect movement.</p>
+        <div class="overflow-x-auto"><svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Standings ranking over recorded days. The table below contains the same information.">
+          ${grid}${series}${dates}
+        </svg></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-slate-200 mt-3">${legend}</div>
+        <details class="mt-3 text-xs text-slate-300"><summary class="cursor-pointer">View standings data</summary>
+          <div class="overflow-x-auto mt-2"><table><thead><tr><th class="text-left pr-3">Date</th>${entries.map(entry => `<th scope="col" class="px-2">${escapeHTML(entry.teamName)}</th>`).join('')}</tr></thead><tbody>${tableRows}</tbody></table></div>
+        </details>`;
     }
 
     function getRoundRecap(round) {
@@ -4788,6 +4870,7 @@
             </div>
           `).join('');
           document.getElementById('round-recap-history-note').textContent = recap.historyNote;
+          document.getElementById('standings-progress-content').innerHTML = renderStandingsProgress(round);
         }
       }
 

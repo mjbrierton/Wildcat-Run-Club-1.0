@@ -9,7 +9,13 @@ const helpers = source.slice(
   source.indexOf('    function getEntryTotalPoints('),
   source.indexOf('    // Safely escapes plain text')
 );
-const context = vm.createContext({});
+let dateKey = '2026-12-01';
+const context = vm.createContext({
+  getGurneeDateKey: () => dateKey,
+  escapeHTML: value => String(value ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+});
 vm.runInContext(helpers, context);
 
 function entry(id, points) {
@@ -77,4 +83,40 @@ test('the actual score controls record changes without altering result behavior'
   assert.equal(round.entries[1].classes[0].status, 'Yes');
   assert.equal(round.meta.standingsTracking.updates, 2);
   assert.equal(round.meta.standingsTracking.entries.find(item => item.id === 'B').biggestRise, 1);
+});
+
+test('graph keeps the starting standings and last update on each recorded day', () => {
+  dateKey = '2026-12-01';
+  const round = { completed: false, entries: [entry('A', 1), entry('B', 0)] };
+  context.recordStandings(round);
+  round.entries[1].classes[0].points = 1;
+  context.recordStandings(round, true);
+  round.entries[1].classes[0].points = 2;
+  context.recordStandings(round, true);
+  dateKey = '2026-12-02';
+  round.entries[0].classes[0].points = 3;
+  context.recordStandings(round, true);
+  const snapshots = round.meta.standingsTracking.snapshots;
+  assert.equal(snapshots.length, 3);
+  assert.deepEqual(Array.from(snapshots, snapshot => snapshot.date), ['2026-12-01', '2026-12-01', '2026-12-02']);
+  assert.deepEqual(Array.from(snapshots, snapshot => snapshot.ranks.find(item => item.id === 'B').rank), [2, 1, 2]);
+  const graph = context.renderStandingsProgress(round);
+  assert.match(graph, /<svg/);
+  assert.match(graph, /B: #1 on 2026-12-01/);
+  assert.match(graph, /View standings data/);
+});
+
+test('graph starts with current standings for existing rounds, and does not invent old history', () => {
+  dateKey = '2026-12-03';
+  const round = { completed: false, entries: [entry('<A>', 4), entry('B', 2)],
+    meta: { standingsTracking: { updates: 5, entries: [] } } };
+  assert.match(context.renderStandingsProgress(round), /Not enough recorded standings/);
+  context.recordStandings(round);
+  round.entries[1].classes[0].points = 5;
+  context.recordStandings(round, true);
+  assert.equal(round.meta.standingsTracking.snapshots.length, 2);
+  const graph = context.renderStandingsProgress(round);
+  assert.match(graph, /&lt;A&gt;/);
+  assert.doesNotMatch(graph, /<A>/);
+  assert.match(graph, /recording began/);
 });
