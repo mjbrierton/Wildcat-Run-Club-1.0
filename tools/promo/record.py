@@ -370,13 +370,13 @@ async def run_chapter(page, ch):
     for icon, *_ in ch["cards"]:
         if icon.startswith("count:"):
             await count_up(page, int(icon[6:]))
-    await page.wait_for_timeout(1000)
+    await page.wait_for_timeout(1800)
     await P("()=>window.scrollTo(0,0)")
     if ch["tab"]:
         await P("t=>switchTab(t)", ch["tab"])
     else:
         await P("openCurrentRoundWithTimer()")
-    await page.wait_for_timeout(2600)
+    await page.wait_for_timeout(3000)
     await P("()=>window.__promo.wipe()")
     await page.wait_for_timeout(350)
     await P("()=>window.__promo.intro(null)")
@@ -387,11 +387,11 @@ async def run_chapter(page, ch):
         ok = await P("([s,n,t,x])=>window.__promo.callout(s,n,t,x)", [sel, i, title, text])
         if not ok:
             print("missing callout target:", sel)
-        await page.wait_for_timeout(2000)
+        await page.wait_for_timeout(3200)
     await P("()=>window.__promo.calloutHide()")
     if ch.get("modal"):
         await P("k=>openWhyWeRunModal(k)", ch["modal"])
-        await page.wait_for_timeout(2600)
+        await page.wait_for_timeout(3600)
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(500)
 
@@ -462,7 +462,7 @@ async def main():
                             f'<img src="{ICON}"><div class="big">{spans("Woodland Intermediate")}</div><div class="sub">Wildcat Run Club</div>'
                             '<p style="margin-top:34px;font-size:22px;color:#fde68a;font-weight:800;letter-spacing:.08em">RUN WITH HEART • WILDCAT PRIDE</p>'
                             '<em>dist50.net &nbsp;•&nbsp; wildcat-run-club.web.app</em>')
-        await page.wait_for_timeout(5200)
+        await page.wait_for_timeout(6200)
         await ctx.close()
         await b.close()
 

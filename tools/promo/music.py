@@ -8,7 +8,7 @@ OUT.mkdir(exist_ok=True)
 SR = 44100
 BPM = 140
 BEAT = 60 / BPM
-BARS = 72  # ~123s
+BARS = 88  # ~151s
 N = int(SR * BEAT * 4 * BARS)
 rng = np.random.default_rng(11)
 
@@ -83,10 +83,14 @@ def bass_note(f, d):
 
 
 def lead_note(f, d):
+    """Distorted lead guitar with a little pitch bend and vibrato."""
     t = t_(d)
-    vib = np.sin(2 * np.pi * 5.5 * t) * 3 * np.minimum(1, t / .3)
-    sig = np.sin(2 * np.pi * f * t + vib) + .35 * np.sin(4 * np.pi * f * t)
-    return np.tanh(sig * 2.5) * np.minimum(1, t / .01) * np.exp(-t * 2.2) * .35
+    bend = 1 - .03 * np.exp(-t * 18)
+    vib = np.sin(2 * np.pi * 5.5 * t) * .004 * np.minimum(1, t / .3)
+    ph = np.cumsum(f * bend * (1 + vib)) / SR
+    sig = (2 * (ph % 1) - 1) + .5 * (2 * ((2 * ph) % 1) - 1)
+    sig = np.convolve(sig, np.ones(4) / 4, mode="same")
+    return np.tanh(sig * 5) * np.minimum(1, t / .006) * np.exp(-t * 1.6) * .42
 
 
 def arp_note(f, d):
@@ -108,7 +112,7 @@ def swell(f, d):
 
 
 # Am  F  C  G  (power chord roots as MIDI)
-roots = [45, 41, 48, 43]
+roots = [45, 48, 50, 45]  # A5 C5 D5 A5: classic hard-rock I-bIII-IV
 K, S, H, HO, CR = kick(), snare(), hat(), hat(True), crash()
 pad = np.zeros(N); drums = np.zeros(N); bass = np.zeros(N); gtr = np.zeros(N); lead = np.zeros(N); arp = np.zeros(N)
 
@@ -119,10 +123,10 @@ def section(b):
     if b < 31: return "chorus"
     if b < 39: return "break"
     if b < 47: return "verse"
-    if b < 63: return "chorus"
+    if b < 79: return "chorus"
     return "outro"
 
-lead_riff = [12, 12, 14, 12, 7, 7, 9, 7]  # semitones above root, eighths
+lead_riff = [24, 27, 24, 22, 19, 22, 24, 19]  # A minor pentatonic lick  # semitones above root, eighths
 for bar in range(BARS):
     b0 = bar * 4 * BEAT
     sec = section(bar)
@@ -146,17 +150,22 @@ for bar in range(BARS):
                 add(drums, tb + h * BEAT, HO if (sec == "chorus" and h == 0) else H, .8 if h == 0 else .55)
         if sec == "chorus" and bar % 4 == 3:
             add(drums, b0 + 3.5 * BEAT, K, .9)
-    if bar in (6, 22, 30, 38, 46, 62):  # fill
+    if bar in (6, 22, 30, 38, 46, 62, 78):  # fill
         for i, f in enumerate((220, 180, 140, 100)):
             add(drums, b0 + (3 + i * .25) * BEAT, tom(f), .9)
     # guitars
     if sec in ("verse", "break") and not (sec == "break" and bar < 38):
         for e in range(8):
-            add(gtr, b0 + e * BEAT / 2, guitar(pc[:2], BEAT * .5, muted=True), .8)
+            if e in (0, 3, 6):  # ringing riff hits
+                add(gtr, b0 + e * BEAT / 2, guitar(pc, BEAT * (.9 if e == 0 else .5)), 1.0)
+            else:
+                add(gtr, b0 + e * BEAT / 2, guitar(pc[:2], BEAT * .5, muted=True), .85)
     elif sec == "chorus":
-        for beat in range(4):
-            add(gtr, b0 + beat * BEAT, guitar(pc, BEAT * 1.0), 1.0 if beat % 2 == 0 else .0)
-        add(gtr, b0, guitar(pc, BEAT * 4), .3)
+        add(gtr, b0, guitar(pc, BEAT * 1.9), 1.1)
+        add(gtr, b0 + 2 * BEAT, guitar(pc, BEAT * 1.2), 1.0)
+        add(gtr, b0 + 3.25 * BEAT, guitar(pc, BEAT * .4), .9)
+        add(gtr, b0 + 3.5 * BEAT, guitar(pc, BEAT * .45), 1.0)
+        add(gtr, b0, guitar([hz(root + 12), hz(root + 19)], BEAT * 4), .35)
     elif sec == "outro":
         add(gtr, b0, guitar(pc, BEAT * 4), .7)
     # bass
@@ -182,9 +191,9 @@ for bar in range(BARS):
     if sec == "chorus" or (sec == "verse" and bar >= 40):
         for e in range(8):
             if sec == "verse" and e % 2: continue
-            add(lead, b0 + e * BEAT / 2, lead_note(hz(root + 12 + lead_riff[e]), BEAT * .9), .8 if sec == "chorus" else .5)
+            add(lead, b0 + e * BEAT / 2, lead_note(hz(root + lead_riff[e] - 12), BEAT * .9), 1.0 if sec == "chorus" else .6)
 
-mix = drums * .85 + bass * .5 + gtr * .55 + lead * .8 + arp * .8 + pad
+mix = drums * .8 + bass * .45 + gtr * .85 + lead * .8 + arp * .7 + pad
 mix = mix / (np.max(np.abs(mix)) * 1.05)
 mix = np.tanh(mix * 1.4) * .75
 fade = int(3 * SR)
