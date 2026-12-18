@@ -78,6 +78,13 @@ OVERLAY_JS = r"""
   #promo-intro.on .c:nth-child(3){animation-delay:.5s,1.8s}
   @keyframes up{to{opacity:1;transform:none}}
   #promo-intro .c b{font-size:22px}
+  #promo-intro .bd{display:flex;flex-direction:column;align-items:center;width:150px;opacity:0;animation:bdin .9s cubic-bezier(.16,1,.3,1) forwards,flt 3.4s ease-in-out 1.2s infinite}
+  @keyframes bdin{from{opacity:0;transform:translateY(50px) rotateY(-180deg) scale(.4)}to{opacity:1;transform:none}}
+  #promo-intro .bd svg{filter:drop-shadow(0 0 16px rgba(250,204,21,.55))}
+  #promo-intro .bd b{margin-top:10px;font-size:15px;line-height:1.2}
+  #promo-intro .bd.big svg{filter:drop-shadow(0 0 36px rgba(250,204,21,.95))}
+  #promo-intro .bds{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;max-width:1100px}
+  #promo-intro .plus{font-size:44px;font-weight:900;color:#facc15;opacity:0;animation:up .6s ease forwards}
   @keyframes pulse{50%{box-shadow:0 0 34px rgba(52,211,153,.4);border-color:#34d399}}
   #promo-intro .c b{display:block;font-size:20px;margin:12px 0 6px}
   #promo-intro .c small{color:#bfe5d1;font-size:14px}
@@ -298,7 +305,7 @@ CHAPTERS = [
          calls=[("#round-header-card", "Live round", "Follow the current format and round at a glance."),
                 ("#podium-section", "Top 3 podium", "See which teams are leading right now."),
                 ("#standings-list", "Team standings", "Every team's points and classroom check-ins in one list.")]),
-    dict(n="02", name="Badges & milestones", title="Badges & Milestones", tab="badges",
+    dict(n="02", name="Badges & milestones", title="Badges & Milestones", tab="badges", showcase=True,
          cards=[("badge:first-pawprint", "First Pawprint", "A classroom's first points"), ("badge:streak-3", "3-Day Streak Starter", "Consistency pays off"), ("badge:pts-25", "25-Point Milestone", "Celebrate the climb")],
          line="Celebrate effort, consistency, and classroom milestones.", tag="Example animation • no badges earned yet",
          cap="Badges and ROAR status recognize effort and consistency.",
@@ -377,11 +384,47 @@ async def run_chapter(page, ch):
             print("missing callout target:", sel)
         await page.wait_for_timeout(2300)
     await P("()=>window.__promo.calloutHide()")
+    if ch.get("showcase"):
+        await badge_showcase(page)
     if ch.get("modal"):
         await P("k=>openWhyWeRunModal(k)", ch["modal"])
         await page.wait_for_timeout(2400)
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(500)
+
+
+ROAR_IDS = ["roar-r1", "roar-o", "roar-a", "roar-r2"]
+MILESTONES = ["first-pawprint", "streak-3", "streak-5", "streak-10", "pts-25", "pts-50", "pts-75", "pts-100", "squad-sync", "perfect-round"]
+
+
+async def badge_cell(page, bid, size, delay, extra=""):
+    h = await page.evaluate("([i,z])=>{const b=BADGE_MAP[i];return b?renderBadgeCoinSVG(b,z,false)+'<b>'+b.name.replace('ROAR • ','')+'</b>':''}", [bid, size])
+    return f'<div class="bd {extra}" style="animation-delay:{delay:.2f}s,{delay + 1:.2f}s">{h}</div>' if h else ""
+
+
+async def badge_showcase(page):
+    P = page.evaluate
+    await P("()=>window.__promo.wipe()")
+    await page.wait_for_timeout(450)
+    cells = [await badge_cell(page, i, 120, .5 + k * .45) for k, i in enumerate(ROAR_IDS)]
+    final = await badge_cell(page, "roar-status", 190, 2.8, "big")
+    html = ('<div class="kk">UNLOCK • R.O.A.R.</div><h1>Earn Full ROAR Status</h1>'
+            f'<div class="bds" style="flex-wrap:nowrap;align-items:center;gap:26px">{"".join(cells)}<span class="plus" style="animation-delay:2.4s">=</span>{final}</div>'
+            '<p>Respect • Ownership • Accepting • Ready — a classroom that earns all four letters is crowned.</p>')
+    await P("h=>window.__promo.intro(h)", html)
+    await page.wait_for_timeout(6800)
+    await P("()=>window.__promo.wipe()")
+    await page.wait_for_timeout(450)
+    cells = [await badge_cell(page, i, 104, .4 + k * .22) for k, i in enumerate(MILESTONES)]
+    html = ('<div class="kk">MILESTONES</div><h1>Badges to Chase</h1>'
+            f'<div class="bds">{"".join(cells)}</div>'
+            '<p>Streaks, point goals, squad sync and perfect rounds — every classroom has something to earn.</p>')
+    await P("h=>window.__promo.intro(h)", html)
+    await page.wait_for_timeout(8500)
+    await P("()=>window.__promo.wipe()")
+    await page.wait_for_timeout(450)
+    await P("()=>window.__promo.intro(null)")
+    await page.wait_for_timeout(700)
 
 
 def build_assets():
