@@ -672,8 +672,8 @@
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-white">
 
-  <!-- MOBILE-ONLY OPENING SPLASH SCREEN (< md) -->
-  <div id="mobile-opening-splash" aria-hidden="true" class="md:hidden fixed inset-0 z-[80] mobile-opening-splash hidden">
+  <!-- OPENING SPLASH SCREEN (mobile and desktop) -->
+  <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash hidden">
     <canvas id="mobile-opening-canvas" class="block w-full h-full"></canvas>
   </div>
 
@@ -5641,11 +5641,11 @@
       }, 60000);
     });
 
-    // Self-contained mobile-only (< md) opening splash animation
+    // Self-contained opening splash animation (scaled up on desktop)
     function startMobileOpeningScreen() {
       const splashEl = document.getElementById('mobile-opening-splash');
       const splashCanvas = document.getElementById('mobile-opening-canvas');
-      if (!splashEl || !splashCanvas || typeof window === 'undefined' || window.innerWidth >= 768) {
+      if (!splashEl || !splashCanvas || typeof window === 'undefined') {
         if (splashEl) splashEl.classList.add('hidden');
         return;
       }
@@ -5770,16 +5770,17 @@
           ? 4 * slideRaw * slideRaw * slideRaw
           : 1 - Math.pow(-2 * slideRaw + 2, 3) / 2;
 
-        const logoSize = 60;
-        const titleFontPx = 22;
-        const subtitleFontPx = 9.5;
+        const k = w >= 768 ? Math.min(2.2, Math.max(1.5, w / 760)) : 1;
+        const logoSize = 60 * k;
+        const titleFontPx = 22 * k;
+        const subtitleFontPx = 9.5 * k;
 
         splashCtx.font = `900 ${titleFontPx}px system-ui, -apple-system, sans-serif`;
         const titleWidth = splashCtx.measureText('WILDCAT RUN CLUB').width;
         splashCtx.font = `800 ${subtitleFontPx}px system-ui, -apple-system, sans-serif`;
         const subtitleWidth = splashCtx.measureText('WOODLAND INTERMEDIATE').width;
 
-        const gapAfterLogo = 12;
+        const gapAfterLogo = 12 * k;
         const textBlockWidth = Math.max(titleWidth, subtitleWidth);
         const headerWidth = Math.min(w - 24, logoSize + gapAfterLogo + textBlockWidth);
         const centerX = w * 0.5;
@@ -5796,7 +5797,7 @@
 
         if (t > 0.08 && t < 1.55) {
           const ringT = Math.min(1, (t - 0.08) / 1.25);
-          const ringRadius = logoSize * 0.52 + ringT * 42;
+          const ringRadius = logoSize * 0.52 + ringT * 42 * k;
           const ringAlpha = (1 - ringT) * 0.35;
           splashCtx.save();
           splashCtx.strokeStyle = `rgba(52, 211, 153, ${ringAlpha.toFixed(3)})`;
@@ -5812,11 +5813,11 @@
           const logoHalfRendered = (logoSize * currentScale) * 0.5;
           const textClipLeft = currentLogoX + logoHalfRendered + 4;
           const textTargetX = currentLogoX + logoHalfRendered + gapAfterLogo;
-          const revealOffset = (1 - slideEase) * 44;
+          const revealOffset = (1 - slideEase) * 44 * k;
 
-          const titleY = centerY - 11;
-          const subtitleY = centerY + 8;
-          const accentBarY = centerY + 18;
+          const titleY = centerY - 11 * k;
+          const subtitleY = centerY + 8 * k;
+          const accentBarY = centerY + 18 * k;
 
           splashCtx.save();
           splashCtx.globalAlpha = textAlpha;
@@ -5853,7 +5854,7 @@
         splashCtx.translate(currentLogoX, currentLogoY);
         splashCtx.scale(currentScale, currentScale);
 
-        const boxRadius = 16;
+        const boxRadius = 16 * k;
         const boxGrad = splashCtx.createLinearGradient(-logoSize * 0.5, -logoSize * 0.5, logoSize * 0.5, logoSize * 0.5);
         boxGrad.addColorStop(0, '#0E6B38');
         boxGrad.addColorStop(1, '#084523');

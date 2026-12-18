@@ -5,7 +5,8 @@ Run from anywhere:  python tools/promo/record.py
 Output: tools/promo/out/wildcat-promo.mp4 (git-ignored)
 The Tailwind CDN is replaced with a locally built stylesheet so recording works offline.
 """
-import re, asyncio, glob, os, shutil, subprocess, sys
+import re, asyncio, glob, os, shutil, subprocess, sys, time, base64, wave
+import numpy as np
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -118,6 +119,138 @@ OVERLAY_JS = r"""
   };
 })();
 """
+
+
+ANN_JS = r"""
+(() => {
+  if (window.__ann) return;
+  const css = document.createElement('style');
+  css.textContent = `
+  #ann{position:fixed;inset:0;z-index:100003;background:#f1f3f4;font-family:Arial,Helvetica,sans-serif;overflow:hidden;opacity:0;transition:opacity .5s}
+  #ann.on{opacity:1}
+  #ann .top{height:92px;background:#fff;border-bottom:1px solid #dadce0;padding:10px 18px;display:flex;gap:14px;align-items:center}
+  #ann .logo{width:34px;height:44px;background:#0f9d58;border-radius:5px;position:relative}
+  #ann .logo:after{content:'';position:absolute;left:8px;top:16px;width:18px;height:20px;border:2px solid #fff;background:linear-gradient(#fff 2px,transparent 2px) 0 5px/100% 7px}
+  #ann .ttl{font-size:20px;color:#202124}
+  #ann .menu{font-size:13px;color:#444;margin-top:4px;word-spacing:14px}
+  #ann .fx{height:30px;background:#fff;border-bottom:1px solid #dadce0;display:flex;align-items:center;font-size:13px;color:#555;padding:0 14px;gap:16px}
+  #ann table{border-collapse:collapse;margin:0;background:#fff;font-size:13px;color:#202124;width:100%;table-layout:fixed}
+  #ann td,#ann th{border:1px solid #e2e3e3;height:27px;padding:0 8px;text-align:left;overflow:hidden;white-space:nowrap}
+  #ann th{background:#f8f9fa;color:#5f6368;font-weight:400;text-align:center}
+  #ann td.n{background:#f8f9fa;color:#5f6368;text-align:center;width:40px}
+  #ann tr.h td:not(.n){background:#e6f4ea;font-weight:700}
+  #ann .bad{color:#d93025;font-weight:700}
+  #ann .tabs{position:absolute;left:0;right:0;bottom:0;height:38px;background:#f1f3f4;border-top:1px solid #dadce0;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#555;gap:22px}
+  #ann .tabs b{background:#e6f4ea;color:#0b8043;padding:7px 14px;border-radius:4px}
+  #ann .dim{position:absolute;inset:0;background:rgba(20,0,0,0);transition:background .5s}
+  #ann.err .dim{background:rgba(70,0,0,.62)}
+  #ann.err.load .dim,#ann.ok .dim{background:rgba(0,20,10,.7)}
+  #ann .dlg{position:absolute;left:50%;top:50%;width:620px;margin:-160px 0 0 -310px;border-radius:18px;overflow:hidden;color:#fff;text-align:center;
+    background:#12090a;border:2px solid #ef4444;box-shadow:0 0 70px rgba(239,68,68,.6);transform:scale(.3);opacity:0}
+  #ann .dlg.pop{animation:dpop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+  @keyframes dpop{to{transform:scale(1);opacity:1}}
+  #ann .dlg.shake{animation:shake .5s linear}
+  @keyframes shake{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+  #ann .dh{padding:12px;background:#dc2626;font-weight:900;letter-spacing:.3em;font-size:16px}
+  #ann .db{padding:26px 30px 30px}
+  #ann .big{font-size:44px;font-weight:900;letter-spacing:.04em}
+  #ann .err .big{}
+  #ann.err:not(.load) .big{animation:glitch .9s steps(2) infinite;text-shadow:3px 0 #ef4444,-3px 0 #22d3ee}
+  @keyframes glitch{50%{text-shadow:-4px 0 #ef4444,4px 0 #22d3ee;transform:translateX(3px)}}
+  #ann .sm{margin-top:10px;font-size:17px;color:#fecaca}
+  #ann .btn{display:inline-block;margin-top:22px;padding:12px 32px;border-radius:12px;background:#ef4444;font-weight:900;letter-spacing:.14em;animation:bp 1s ease-in-out infinite}
+  @keyframes bp{50%{box-shadow:0 0 0 10px rgba(239,68,68,.3)}}
+  #ann .bar{margin:26px 0 8px;height:18px;border-radius:9px;background:#1f2937;overflow:hidden;border:1px solid #34d399}
+  #ann .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#facc15);box-shadow:0 0 16px #34d399}
+  #ann .pct{font-size:20px;font-weight:800;color:#6ee7b7;display:flex;justify-content:space-between}
+  #ann .chk{width:96px;height:96px;margin:0 auto 12px}
+  #ann .chk circle{stroke-dasharray:300;stroke-dashoffset:300;animation:dr .7s ease forwards}
+  #ann .chk path{stroke-dasharray:80;stroke-dashoffset:80;animation:dr .5s .6s ease forwards}
+  @keyframes dr{to{stroke-dashoffset:0}}
+  #shatter{position:fixed;inset:0;z-index:100010;pointer-events:none;overflow:hidden}
+  #shatter .s{position:absolute;inset:0;background-size:100% 100%;animation:fall var(--d) cubic-bezier(.5,0,.9,.6) var(--dl) forwards}
+  @keyframes fall{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.7);opacity:0}}
+  #shatter .flash{position:absolute;inset:0;background:#fff;opacity:.9;animation:fl .35s ease-out forwards}
+  @keyframes fl{to{opacity:0}}
+  #shatter svg{position:absolute;inset:0;width:100%;height:100%;animation:cr .35s ease-out forwards}
+  @keyframes cr{0%{opacity:1}100%{opacity:1}}`;
+  document.head.appendChild(css);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const rows = [['Class 01','4th','Tigers',5,6,4,5,'=SUM(D2:G2)'],['Class 02','5th','Pumas',4,5,6,5,'=SUM(D3:G3)'],['Class 03','4th','Jaguars',6,3,5,4,'#REF!'],
+    ['Class 04','5th','Cheetahs',5,5,4,6,'=SUM(D5:G5)'],['Class 05','4th','Leopards',3,4,5,5,'=SUM(D6:G6)'],['Class 06','5th','Panthers',4,6,5,4,'#N/A'],
+    ['Class 07','4th','Tigers',5,4,6,5,'=SUM(D8:G8)'],['Class 08','5th','Pumas',6,5,4,3,'=SUM(D9:G9)'],['Class 09','4th','Jaguars',4,5,5,5,'=SUM(D10:G10)'],
+    ['Class 10','5th','Cheetahs',5,4,6,4,'=SUM(D11:G11)'],['Class 11','4th','Leopards',4,5,3,6,'#REF!'],['Class 12','5th','Panthers',5,6,5,4,'=SUM(D13:G13)'],
+    ['','','','','','','',''],['','','','','','','','']];
+  const cols = ['A','B','C','D','E','F','G','H'];
+  function sheetHTML(img){
+    if (img) return `<img src="${img}" style="width:100%;height:100%;object-fit:cover">`;
+    const body = rows.map((r,i)=>`<tr${i===0?' class="h"':''}><td class="n">${i+2}</td>${r.map(c=>`<td class="${String(c).startsWith('#')?'bad':''}">${c}</td>`).join('')}</tr>`).join('');
+    return `<div class="top"><div class="logo"></div><div><div class="ttl">Wildcat Run Club - Daily Points</div><div class="menu">File Edit View Insert Format Data Tools Extensions Help</div></div></div>
+      <div class="fx"><b>fx</b><span>=SUM(D2:G2)</span></div>
+      <table><tr><th class="n"></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>
+      <tr><td class="n">1</td>${['Classroom','Grade','Team','Mon','Tue','Wed','Thu','Total'].map(c=>`<td style="font-weight:700;background:#f8f9fa">${c}</td>`).join('')}</tr>${body}</table>
+      <div class="tabs"><span>+</span><b>Daily Points</b><span>Teams</span><span>Check-ins</span></div>`;
+  }
+  const dlg = h => `<div class="dlg pop" id="annd">${h}</div>`;
+  window.__ann = {
+    show(img){ document.getElementById('ann')?.remove(); document.body.insertAdjacentHTML('beforeend',`<div id="ann">${sheetHTML(img)}<div class="dim"></div></div>`);
+      void document.getElementById('ann').offsetWidth; document.getElementById('ann').classList.add('on'); },
+    error(){ const a = document.getElementById('ann'); a.classList.add('err'); a.insertAdjacentHTML('beforeend', dlg(
+      `<div class="dh">⚠ ERROR! ⚠</div><div class="db"><div class="big">UPDATE REQUIRED</div><div class="sm">The spreadsheet can no longer keep up.</div><div class="btn">UPDATE NOW</div></div>`));
+      setTimeout(()=>{ const d=document.getElementById('annd'); d.classList.remove('pop'); d.style.transform='scale(1)'; d.style.opacity=1; d.classList.add('shake'); }, 600); },
+    loading(){ const a = document.getElementById('ann'); a.classList.add('load'); const d = document.getElementById('annd'); d.classList.remove('shake'); d.style.borderColor='#34d399'; d.style.boxShadow='0 0 70px rgba(52,211,153,.5)'; d.style.background='#04140c';
+      d.innerHTML = `<div class="dh" style="background:#0E6B38">UPDATING</div><div class="db"><div class="big" style="color:#fff">UPDATE LOADING<span id="dots">...</span></div><div class="bar"><i id="pb"></i></div>
+        <div class="pct"><span id="step" style="font-size:15px;color:#bbf7d0;font-weight:600">Preparing…</span><span id="pc">0%</span></div></div>`;
+      const steps = ['Syncing classrooms…','Loading badges…','Building the live board…','Connecting teams…']; const t0 = performance.now(); const D = 3000;
+      const f = now => { const t = Math.min(1,(now-t0)/D); const e = t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; document.getElementById('pb').style.width=(e*100)+'%';
+        document.getElementById('pc').textContent=Math.round(e*100)+'%'; document.getElementById('step').textContent=steps[Math.min(3,Math.floor(t*4))];
+        document.getElementById('dots').textContent='.'.repeat(1+Math.floor(now/300)%3); if(t<1) requestAnimationFrame(f); }; requestAnimationFrame(f); },
+    complete(){ const a = document.getElementById('ann'); a.classList.add('ok'); const d = document.getElementById('annd');
+      d.innerHTML = `<div class="dh" style="background:#0E6B38">SUCCESS</div><div class="db"><svg class="chk" viewBox="0 0 96 96" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="48" r="44"/><path d="M28 50l14 14 28-32" stroke="#facc15"/></svg>
+        <div class="big" style="color:#6ee7b7">UPDATE COMPLETE</div><div class="sm" style="color:#d1fae5">Welcome to the new Wildcat Run Club.</div></div>`; },
+    async shatter(img){
+      const W = innerWidth, H = innerHeight, NX = 9, NY = 6, cx = W * .5, cy = H * .5;
+      const pts = []; for(let j=0;j<=NY;j++){ pts[j]=[]; for(let i=0;i<=NX;i++){ const edge = i===0||j===0||i===NX||j===NY;
+        pts[j][i] = [i/NX*100 + (edge?0:(Math.random()-.5)*7), j/NY*100 + (edge?0:(Math.random()-.5)*9)]; } }
+      const box = document.createElement('div'); box.id = 'shatter'; let lines = '';
+      for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const a=pts[j][i], b=pts[j][i+1], c=pts[j+1][i+1], d=pts[j+1][i];
+        for (const tri of (Math.random()<.5 ? [[a,b,c],[a,c,d]] : [[a,b,d],[b,c,d]])) {
+          const mx=(tri[0][0]+tri[1][0]+tri[2][0])/3*W/100, my=(tri[0][1]+tri[1][1]+tri[2][1])/3*H/100;
+          const dist=Math.hypot(mx-cx,my-cy)/Math.hypot(cx,cy), ang=Math.atan2(my-cy,mx-cx), sp=250+Math.random()*500;
+          const s=document.createElement('div'); s.className='s'; s.style.backgroundImage=`url(${img})`;
+          s.style.clipPath=`polygon(${tri.map(p=>p[0]+'% '+p[1]+'%').join(',')})`;
+          s.style.setProperty('--dx',Math.cos(ang)*sp*.5+(Math.random()-.5)*120+'px'); s.style.setProperty('--dy',Math.sin(ang)*sp*.4+500+Math.random()*500+'px');
+          s.style.setProperty('--r',(Math.random()-.5)*140+'deg'); s.style.setProperty('--d',(.9+Math.random()*.5)+'s'); s.style.setProperty('--dl',(.35+dist*.45)+'s');
+          s.style.transformOrigin=`${mx}px ${my}px`; box.appendChild(s); }
+        lines += `<path d="M${a[0]}% ${a[1]}% L${b[0]}% ${b[1]}% L${c[0]}% ${c[1]}% L${d[0]}% ${d[1]}% Z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/>`; }
+      box.insertAdjacentHTML('beforeend', `<svg>${lines}</svg><div class="flash"></div>`);
+      document.body.appendChild(box); document.getElementById('ann')?.remove(); window.__promo.caption('');
+      startMobileOpeningScreen();
+      await wait(2100); box.remove(); }
+  };
+})();
+"""
+
+
+def make_sfx(marks, dur):
+    sr = 44100
+    out = np.zeros(int(sr * dur) + sr * 3)
+    def put(t, sig):
+        i = int(t * sr); out[i:i + len(sig)] += sig[:len(out) - i]
+    def tone(f, d, vol=.5, sq=False):
+        x = np.arange(int(sr * d)) / sr
+        w = np.sin(2 * np.pi * f * x)
+        if sq: w = np.sign(w) * .6
+        return w * vol * np.exp(-3 * x / d)
+    put(marks["error"], np.concatenate([tone(180, .18, .6, True), tone(140, .35, .6, True)]))
+    put(marks["ok"], tone(880, .5))
+    put(marks["ok"] + .12, tone(1320, .7, .35))
+    n = int(sr * 1.4); x = np.arange(n) / sr
+    put(marks["shatter"], np.random.randn(n) * np.exp(-5 * x) * .7)
+    put(marks["shatter"], tone(70, .6, .8))
+    pcm = (np.clip(out, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(OUT / "sfx.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
 
 
 def svg(inner, size=88):
@@ -277,10 +410,31 @@ async def main():
         await page.goto(SITE, wait_until="domcontentloaded")
         await page.evaluate(OVERLAY_JS)
         await page.evaluate("()=>{document.getElementById('promo-intro').style.transition='none'}")
+        await page.evaluate(ANN_JS)
+        t0 = time.monotonic()
+        sfx = {}
+        mark = lambda k: sfx.__setitem__(k, time.monotonic() - t0)
+        sheet = HERE / "sheet.png"
+        img = ("data:image/png;base64," + base64.b64encode(sheet.read_bytes()).decode()) if sheet.exists() else None
+        await page.evaluate("i=>window.__ann.show(i)", img)
+        await page.evaluate("()=>window.__promo.caption('Until now, every score lived in a spreadsheet')")
+        await page.wait_for_timeout(3200)
+        await page.evaluate("()=>window.__ann.error()")
+        mark("error")
+        await page.wait_for_timeout(3200)
+        await page.evaluate("()=>window.__ann.loading()")
+        await page.wait_for_timeout(3300)
+        await page.evaluate("()=>window.__ann.complete()")
+        mark("ok")
+        await page.wait_for_timeout(1800)
+        shot = "data:image/png;base64," + base64.b64encode(await page.screenshot()).decode()
+        mark("shatter")
+        await page.evaluate("s=>window.__ann.shatter(s)", shot)
+        await page.wait_for_timeout(500)
+        await page.evaluate("()=>{document.getElementById('promo-intro').style.transition=''}")
         await page.evaluate("h=>window.__promo.intro(h)",
                             f'<img src="{ICON}"><div class="big">{spans("Wildcat Run Club")}</div><div class="sub">Woodland Intermediate</div>')
         await page.wait_for_timeout(3600)
-        await page.evaluate("()=>{document.getElementById('promo-intro').style.transition=''}")
         await page.evaluate("()=>window.__promo.intro(null)")
         await page.wait_for_timeout(900)
         for i, ch in enumerate(CHAPTERS):
@@ -299,8 +453,9 @@ async def main():
 
     webm = glob.glob(str(raw / "*.webm"))[0]
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", webm]).decode())
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", webm, "-i", str(OUT / "music.wav"),
-                    "-filter_complex", f"[1:a]atrim=0:{dur},afade=t=in:d=1.5,afade=t=out:st={dur - 3}:d=3[a]",
+    make_sfx(sfx, dur)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", webm, "-i", str(OUT / "music.wav"), "-i", str(OUT / "sfx.wav"),
+                    "-filter_complex", f"[1:a]atrim=0:{dur},afade=t=in:d=1.5,afade=t=out:st={dur - 3}:d=3[m];[2:a]atrim=0:{dur}[x];[m][x]amix=inputs=2:duration=first:normalize=0[a]",
                     "-map", "0:v", "-map", "[a]", "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(FINAL)], check=True)
     print("done", FINAL, round(dur, 1), "s")
