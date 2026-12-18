@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const landmarkConfig = source.match(/    const LANDMARK_DESTINATIONS = \{[\s\S]*?\n    \};/)[0];
 const helpers = source.slice(
   source.indexOf('    function getEntryTotalPoints('),
   source.indexOf('    // Safely escapes plain text')
@@ -12,11 +13,12 @@ const helpers = source.slice(
 let dateKey = '2026-12-01';
 const context = vm.createContext({
   getGurneeDateKey: () => dateKey,
+  CLASS_MAP: { tiger: { name: 'Tigers' }, puma: { name: 'Pumas' } },
   escapeHTML: value => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 });
-vm.runInContext(helpers, context);
+vm.runInContext(`${landmarkConfig}\n${helpers}`, context);
 
 function entry(id, points) {
   return { id, teamName: id, classes: [{ points }] };
@@ -132,4 +134,76 @@ test('graph starts with current standings for existing rounds, and does not inve
   assert.match(graph, /&lt;A&gt;/);
   assert.doesNotMatch(graph, /<A>/);
   assert.match(graph, /recording began/);
+});
+
+test('landmark expedition aggregates class points and converts progress using the configured goal', () => {
+  const round = {
+    formatId: 'landmark-expedition',
+    meta: { landmarkExpedition: { destinationId: 'marathon', pointGoal: 200 } },
+    entries: [
+      { classes: [{ classId: 'tiger', points: 10 }, { classId: 'puma', points: 4 }] },
+      { classes: [{ classId: 'tiger', points: 5 }] }
+    ]
+  };
+  const banner = context.renderLandmarkExpedition(round);
+  assert.match(banner, /19 \/ 200 school points/);
+  assert.match(banner, /≈ 2 mi/);
+  assert.match(banner, /Tigers/);
+  assert.match(banner, /15 pts · ≈ 2 mi/);
+  assert.match(banner, /Pumas/);
+  assert.match(banner, /4 pts · ≈ 1 mi/);
+  assert.match(banner, /aria-valuemax="200"/);
+  assert.match(banner, /aria-valuenow="19"/);
+});
+
+test('landmark progress caps the bar, shows destination reached, and supports floor landmarks', () => {
+  const round = {
+    formatId: 'landmark-expedition',
+    meta: { landmarkExpedition: { destinationId: 'willis-tower', pointGoal: 120 } },
+    entries: [{ classes: [{ classId: 'tiger', points: 125 }] }]
+  };
+  const banner = context.renderLandmarkExpedition(round);
+  assert.match(banner, /110 floors/);
+  assert.match(banner, /Destination reached!/);
+  assert.match(banner, /aria-valuenow="120"/);
+  assert.match(banner, /style="width:100%"/);
+});
+
+test('landmark expedition rejects invalid goals and stores valid destination and goal in round metadata', () => {
+  const modal = { dataset: { formatId: 'landmark-expedition' } };
+  const values = {
+    'launch-modal': modal,
+    'modal-round-name': { value: 'Expedition' },
+    'modal-landmark-select': { value: 'across-usa' },
+    'modal-landmark-goal': { valueAsNumber: 119 }
+  };
+  const messages = [];
+  Object.assign(context, {
+    state: { rounds: [], activeRoundId: null, activeTab: null },
+    document: { getElementById: id => values[id] || null },
+    CONTEST_FORMATS: [{ id: 'landmark-expedition', title: 'Landmark Expedition' }],
+    buildEntriesForFormat: () => [{ classes: [{ classId: 'tiger', points: 0 }] }],
+    recordStandings() {},
+    closeLaunchModal() {},
+    saveState() {},
+    renderAll() {},
+    showToast: message => messages.push(message)
+  });
+  const launch = source.slice(
+    source.indexOf('    function confirmLaunchRound()'),
+    source.indexOf('    function checkMidnightRollover()')
+  );
+  vm.runInContext(launch, context);
+
+  context.confirmLaunchRound();
+  assert.equal(context.state.rounds.length, 0);
+  assert.match(messages[0], /120 to 240 points/);
+
+  values['modal-landmark-goal'].valueAsNumber = 180;
+  context.confirmLaunchRound();
+  assert.equal(context.state.rounds.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.state.rounds[0].meta.landmarkExpedition)), {
+    destinationId: 'across-usa',
+    pointGoal: 180
+  });
 });
