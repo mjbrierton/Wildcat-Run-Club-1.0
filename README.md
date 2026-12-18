@@ -2476,13 +2476,17 @@
     }
 
     function ensureBadgeProgress() {
-      if (state.badgeProgress && state.badgeProgress.version === 1 &&
-          state.badgeProgress.pointBaselines && state.badgeProgress.streaks &&
-          state.badgeProgress.streakDates &&
-          state.badgeProgress.roundPointBaselines &&
-          Array.isArray(state.badgeProgress.completedRoundIds) &&
-          state.badgeProgress.checkInsByRound) {
-        return state.badgeProgress;
+      if (state.badgeProgress && state.badgeProgress.version === 1) {
+        const progress = state.badgeProgress;
+        if (!progress.pointBaselines || !progress.streaks) {
+          throw new Error('Badge progress is missing its point or streak baseline.');
+        }
+        // Firebase Realtime Database omits empty objects and arrays.
+        if (!progress.streakDates) progress.streakDates = {};
+        if (!progress.roundPointBaselines) progress.roundPointBaselines = {};
+        if (!progress.completedRoundIds) progress.completedRoundIds = [];
+        if (!progress.checkInsByRound) progress.checkInsByRound = {};
+        return progress;
       }
 
       const pointBaselines = Object.fromEntries(ALL_CLASSES.map(cls => [cls.id, getClassAllTimePoints(cls.id)]));
