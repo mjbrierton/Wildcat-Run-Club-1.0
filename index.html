@@ -107,6 +107,23 @@
     body.firebase-viewer #header-btn-teacher {
       display: none !important;
     }
+    @media (max-width: 767px) {
+      main > header {
+        flex-wrap: wrap;
+        row-gap: 0.75rem;
+      }
+      main > header > div:first-child,
+      main > header > div:last-child {
+        flex-basis: 100%;
+      }
+      main > header > div:last-child {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      #header-live-round-btn {
+        display: none !important;
+      }
+    }
     body.projector-mode .status-btn {
       cursor: default !important;
       pointer-events: none;
@@ -2115,7 +2132,7 @@
         category: 'milestone',
         tier: 2,
         palette: 'silver',
-        description: 'Earned when a classroom reaches 25+ cumulative points across all rounds.'
+        description: 'Earned when a classroom reaches 25+ new points after badges launched.'
       },
       {
         id: 'pts-50',
@@ -2124,7 +2141,7 @@
         category: 'milestone',
         tier: 3,
         palette: 'gold',
-        description: 'Earned when a classroom reaches 50+ cumulative points across all rounds.'
+        description: 'Earned when a classroom reaches 50+ new points after badges launched.'
       },
       {
         id: 'pts-75',
@@ -2133,7 +2150,7 @@
         category: 'milestone',
         tier: 3,
         palette: 'emerald-gold',
-        description: 'Earned when a classroom reaches 75+ cumulative points across all rounds.'
+        description: 'Earned when a classroom reaches 75+ new points after badges launched.'
       },
       {
         id: 'pts-100',
@@ -2142,7 +2159,7 @@
         category: 'milestone',
         tier: 4,
         palette: 'platinum',
-        description: 'Earned when a classroom reaches 100+ cumulative points across all rounds.'
+        description: 'Earned when a classroom reaches 100+ new points after badges launched.'
       },
       {
         id: 'perfect-round',
@@ -2446,6 +2463,7 @@
     let firebaseWriteTimer = null;
     let mobileTimerPlaceholder = null;
     let mobileTimerReturnFocus = null;
+    let badgeMigrationPending = false;
 
     function ensureClassBadgeStore(classId) {
       if (!state.classBadges || typeof state.classBadges !== 'object') {
@@ -2455,6 +2473,84 @@
         state.classBadges[classId] = {};
       }
       return state.classBadges[classId];
+    }
+
+    function ensureBadgeProgress() {
+      if (state.badgeProgress && state.badgeProgress.version === 1 &&
+          state.badgeProgress.pointBaselines && state.badgeProgress.streaks &&
+          state.badgeProgress.streakDates &&
+          state.badgeProgress.roundPointBaselines &&
+          Array.isArray(state.badgeProgress.completedRoundIds) &&
+          state.badgeProgress.checkInsByRound) {
+        return state.badgeProgress;
+      }
+
+      const pointBaselines = Object.fromEntries(ALL_CLASSES.map(cls => [cls.id, getClassAllTimePoints(cls.id)]));
+      const roundPointBaselines = Object.fromEntries((state.rounds || []).map(round => {
+        const classPoints = {};
+        (round.entries || []).forEach(entry => {
+          (entry.classes || []).forEach(classEntry => {
+            classPoints[classEntry.classId] = (classPoints[classEntry.classId] || 0) + (Number(classEntry.points) || 0);
+          });
+        });
+        return [round.id, classPoints];
+      }));
+      state.classBadges = {};
+      state.badgeProgress = {
+        version: 1,
+        pointBaselines,
+        roundPointBaselines,
+        streaks: Object.fromEntries(ALL_CLASSES.map(cls => [cls.id, 0])),
+        streakDates: {},
+        completedRoundIds: (state.rounds || []).filter(round => round.completed).map(round => round.id),
+        checkInsByRound: {}
+      };
+      badgeMigrationPending = true;
+      saveStateLocally();
+      return state.badgeProgress;
+    }
+
+    function persistBadgeMigrationIfAllowed() {
+      if (!badgeMigrationPending) return;
+      saveStateLocally();
+      if (firebaseCoachAuthorized && firebaseSnapshotReceived && !firebaseApplyingRemote) {
+        badgeMigrationPending = false;
+        saveState();
+      }
+    }
+
+    function recordBadgeCheckIn(round, entry, classId, status) {
+      const progress = ensureBadgeProgress();
+      const todayKey = getGurneeDateKey();
+      if (status === 'Yes') {
+        if (progress.streakDates[classId] !== todayKey) {
+          progress.streaks[classId] = (Number(progress.streaks[classId]) || 0) + 1;
+          progress.streakDates[classId] = todayKey;
+        }
+      } else if (status === 'No') {
+        progress.streaks[classId] = 0;
+      }
+
+      if (!round || !entry || !Array.isArray(entry.classes) || status === 'Please Update') return;
+      if (!progress.checkInsByRound[round.id]) progress.checkInsByRound[round.id] = {};
+      progress.checkInsByRound[round.id][classId] = status === 'Yes' ? todayKey : '';
+
+      const allCheckedInToday = entry.classes.length >= 2 && entry.classes.every(classEntry =>
+        classEntry.status === 'Yes' &&
+        progress.checkInsByRound[round.id][classEntry.classId] === todayKey
+      );
+      if (status === 'Yes' && allCheckedInToday) {
+        entry.classes.forEach(classEntry => {
+          const partnerStore = ensureClassBadgeStore(classEntry.classId);
+          if (!partnerStore['squad-sync']) {
+            partnerStore['squad-sync'] = {
+              earnedAt: Date.now(),
+              earnedDateKey: todayKey,
+              roundId: round.id
+            };
+          }
+        });
+      }
     }
 
     function getEntryTotalPoints(entry) {
@@ -2755,16 +2851,14 @@
     }
 
     function evaluateAllBadges() {
-      if (!state.classBadges || typeof state.classBadges !== 'object') {
-        state.classBadges = {};
-      }
+      const progress = ensureBadgeProgress();
       const now = Date.now();
       const todayKey = getGurneeDateKey(now);
 
       ALL_CLASSES.forEach(cls => {
         const store = ensureClassBadgeStore(cls.id);
-        const totalPts = getClassAllTimePoints(cls.id);
-        const bestStreak = getClassBestStreak(cls.id);
+        const totalPts = Math.max(0, getClassAllTimePoints(cls.id) - (Number(progress.pointBaselines[cls.id]) || 0));
+        const bestStreak = Number(progress.streaks[cls.id]) || 0;
 
         const award = (badgeId) => {
           if (!store[badgeId]) {
@@ -2791,30 +2885,29 @@
       });
 
       (state.rounds || []).forEach(r => {
-        (r.entries || []).forEach(entry => {
-          const memberClasses = entry.classes || [];
-          if (memberClasses.length >= 2 && memberClasses.every(c => c.status === 'Yes')) {
-            memberClasses.forEach(c => {
-              const store = ensureClassBadgeStore(c.classId);
-              if (!store['squad-sync']) {
-                store['squad-sync'] = { earnedAt: now, earnedDateKey: todayKey, roundId: r.id };
-              }
-            });
-          }
-          if (r.completed) {
-            memberClasses.forEach(c => {
+        if (r.completed && !progress.completedRoundIds.includes(r.id)) {
+          (r.entries || []).forEach(entry => {
+            (entry.classes || []).forEach(c => {
               const pts = Number(c.points) || 0;
+              const priorPoints = Number(progress.roundPointBaselines[r.id] && progress.roundPointBaselines[r.id][c.classId]) || 0;
               const missed = Number(c.missedDays) || 0;
-              if (pts > 0 && missed === 0) {
+              if (pts > priorPoints && missed === 0) {
                 const store = ensureClassBadgeStore(c.classId);
                 if (!store['perfect-round']) {
                   store['perfect-round'] = { earnedAt: now, earnedDateKey: todayKey, roundId: r.id };
                 }
               }
             });
-          }
+          });
+        }
+        if (r.completed && !progress.completedRoundIds.includes(r.id)) {
+          progress.completedRoundIds.push(r.id);
+        }
+        (r.entries || []).forEach(entry => {
+          (entry.classes || []).forEach(c => ensureClassBadgeStore(c.classId));
         });
       });
+      persistBadgeMigrationIfAllowed();
     }
 
     function getTotalPointsAcrossAllRounds() {
@@ -3000,12 +3093,34 @@
       }
     }
 
+    function getTotalEarnedBadgeCount() {
+      return ALL_CLASSES.reduce((total, cls) => {
+        const store = ensureClassBadgeStore(cls.id);
+        return total + BADGE_CATALOG.filter(badge => Boolean(store[badge.id])).length;
+      }, 0);
+    }
+
+    function renderBadgeEmptyState(earnedBadgeCount) {
+      if (earnedBadgeCount !== 0) return '';
+      return `<div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35" role="status">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl" aria-hidden="true">🐾</span>
+          <div>
+            <h3 class="font-broadcast text-xl sm:text-2xl text-amber-300 uppercase">No badges earned yet</h3>
+            <p class="text-sm text-slate-200 mt-1">Every classroom starts fresh. Badges will unlock as new points, check-ins, and round milestones are earned from here on.</p>
+          </div>
+        </div>
+      </div>`;
+    }
+
     // Safe fallback helpers for optional view/timer actions
     function renderBadges() {
       const summaryPills = document.getElementById('badges-summary-pills');
       const gridEl = document.getElementById('badges-collection-grid');
       const classBtnsEl = document.getElementById('badges-class-buttons');
       const trophyCaseEl = document.getElementById('badges-selected-trophy-case');
+
+      const earnedBadgeCount = getTotalEarnedBadgeCount();
 
       ALL_CLASSES.forEach(cls => {
         const store = ensureClassBadgeStore(cls.id);
@@ -3061,8 +3176,9 @@
         };
 
         gridEl.innerHTML =
+          renderBadgeEmptyState(earnedBadgeCount) +
           renderSection('R.O.A.R. Character & Mastery Badges', 'Earned through character leadership and completing all four R.O.A.R. letters.', roarBadges, roarStatusBadge) +
-          renderSection('⚡ Running & Milestone Badges', 'Automatically unlocked as classrooms earn points, streaks, and completed rounds.', milestoneBadges);
+          renderSection('⚡ Running & Milestone Badges', 'Unlocked by new points, check-ins, and completed rounds from the start of the badge season.', milestoneBadges);
       }
 
       const sortedClasses = getAlphabeticalClasses();
@@ -3615,10 +3731,12 @@
         recordStandings(round);
         clsObj.points = (Number(clsObj.points) || 0) + 1;
         clsObj.streak = (Number(clsObj.streak) || 0) + 1;
+        recordBadgeCheckIn(round, entry, classId, 'Yes');
         recordStandings(round, true);
         triggerPointCelebration(round, entry, 1);
       } else if (status === 'No') {
         clsObj.streak = 0;
+        if (prevStatus !== 'No') recordBadgeCheckIn(round, entry, classId, 'No');
         if (prevStatus !== 'No') {
           clsObj.missedDays = (Number(clsObj.missedDays) || 0) + 1;
         }
@@ -3656,6 +3774,7 @@
         if (clsObj.status !== 'Yes') {
           clsObj.status = 'Yes';
           clsObj.streak = (Number(clsObj.streak) || 0) + 1;
+          recordBadgeCheckIn(round, entry, classId, 'Yes');
         }
         triggerPointCelebration(round, entry, actualDelta);
       }
@@ -3779,6 +3898,7 @@
             return;
           }
           firebaseCloudHasData = Boolean(snapshot && snapshot.exists());
+          if (committed) badgeMigrationPending = false;
           if (!committed && firebaseCloudHasData) {
             const remoteState = normalizeStateData(snapshot.val());
             if (remoteState) {
@@ -3788,6 +3908,7 @@
               saveStateLocally();
               renderAll();
               firebaseApplyingRemote = false;
+              persistBadgeMigrationIfAllowed();
             }
           }
         },
@@ -3824,6 +3945,7 @@
           saveStateLocally();
           renderAll();
           firebaseApplyingRemote = false;
+          persistBadgeMigrationIfAllowed();
         }, error => {
           console.error('Unable to read state from Firebase:', error);
           showToast('Could not read Firebase data. Check Realtime Database rules.', 'amber');
@@ -3850,6 +3972,7 @@
             state.projectorMode = false;
             updateFirebaseAuthButton();
             renderAll();
+            persistBadgeMigrationIfAllowed();
             maybeSeedFirebaseState();
           } catch (error) {
             if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
