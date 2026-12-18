@@ -57,6 +57,16 @@ function entry(id, points) {
   return { id, teamName: id, classes: [{ points }] };
 }
 
+test('bookmark and Apple home-screen icons reference deployed assets', () => {
+  assert.match(source, /rel="icon"[^>]+href="\.\/assets\/wildcat-icon\.svg"/);
+  assert.match(source, /rel="apple-touch-icon"[^>]+href="\.\/assets\/apple-touch-icon\.png"/);
+  const png = fs.readFileSync(path.join(__dirname, '..', 'assets', 'apple-touch-icon.png'));
+  assert.deepEqual(png.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.equal(png.readUInt32BE(16), 180);
+  assert.equal(png.readUInt32BE(20), 180);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'assets', 'wildcat-icon.svg'), 'utf8'), /<svg/);
+});
+
 test('completed rounds without history show results without inventing swings', () => {
   const round = { entries: [entry('Tigers', 26), entry('Pumas', 25), entry('Jaguars', 24)] };
   const recap = context.getRoundRecap(round);
