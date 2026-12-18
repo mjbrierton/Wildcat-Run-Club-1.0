@@ -289,33 +289,33 @@ ICONS = {
 
 SAMPLE = "Desktop preview • sample data"
 CHAPTERS = [
-    dict(n="01", name="Live round board", title="Live Round Board", tab=None,
-         cards=[("crest:tigers", "Live Round", "Follow the current format"), ("crest:pumas", "Teams", "See classroom partnerships"), ("crest:cheetahs", "Check-ins", "Follow the day’s progress")],
-         line="The round board brings the club together in one place.", tag=SAMPLE,
-         cap="Follow the live round, teams and daily progress.",
-         calls=[("#round-header-card", "Live round", "Follow the current format and round at a glance."),
-                ("#podium-section", "Top 3 podium", "See which teams are leading right now."),
-                ("#standings-list", "Team standings", "Every team's points and classroom check-ins in one list.")]),
-    dict(n="02", name="Quick look", title="Quick Look", tab="quicklook",
+    dict(n="01", name="Quick look", title="Quick Look", tab="quicklook",
          cards=[("icon:check", "Check-ins", "Who has checked in today"), ("crest:jaguars", "Top teams", "The leaders at a glance"), ("crest:leopards", "R.O.A.R.", "Who is earning letters")],
          line="Catch up on classroom check-ins at a glance.", tag=SAMPLE,
          cap="See every classroom's check-in at a glance.",
          calls=[("#ql-top3-cards", "Top teams", "The three leading teams, always up front."),
                 ("#ql-roar-leaders", "R.O.A.R. leaders", "Classrooms earning their ROAR letters."),
                 ("#ql-checkin-summary", "Check-in status", "See which classrooms have checked in today.")]),
-    dict(n="03", name="Trends & progress", title="Trends & Progress", tab="trends",
+    dict(n="02", name="Live round board", title="Live Round Board", tab=None,
+         cards=[("crest:tigers", "Live Round", "Follow the current format"), ("crest:pumas", "Teams", "See classroom partnerships"), ("crest:cheetahs", "Check-ins", "Follow the day’s progress")],
+         line="The round board brings the club together in one place.", tag=SAMPLE,
+         cap="Follow the live round, teams and daily progress.",
+         calls=[("#round-header-card", "Live round", "Follow the current format and round at a glance."),
+                ("#podium-section", "Top 3 podium", "See which teams are leading right now."),
+                ("#standings-list", "Team standings", "Every team's points and classroom check-ins in one list.")]),
+    dict(n="03", name="Badges & milestones", title="Badges & Milestones", tab="badges",
+         cards=[("badge:first-pawprint", "First Pawprint", "A classroom's first points"), ("badge:streak-3", "3-Day Streak Starter", "Consistency pays off"), ("badge:pts-25", "25-Point Milestone", "Celebrate the climb")],
+         line="Celebrate effort, consistency, and classroom milestones.", tag="Example animation • no badges earned yet",
+         cap="Badges and ROAR status recognize effort and consistency.",
+         calls=[("#view-badges > :first-child", "Trophy case", "R.O.A.R. honors, streaks and round points."),
+                ("#badges-collection-grid", "Badge collection", "Classrooms unlock badges as they earn points and check-ins.")]),
+    dict(n="04", name="Trends & progress", title="Trends & Progress", tab="trends",
          cards=[("count:96", "Season Points", "All classrooms combined"), ("icon:chart", "4th Grade", "Sample season total"), ("icon:trend", "5th Grade", "Sample season total")],
          line="Explore all-time totals and current-round progress.", tag=SAMPLE,
          cap="Switch between all-time totals and the current round.",
          calls=[("#trends-highlights-grid", "Season highlights", "Points, leaders, streaks and badges in one row."),
                 ("#trends-grade-cards", "Grade totals", "4th and 5th grade, side by side."),
                 ("#trends-table-head", "Standings board", "Toggle all-time totals or the current round.")]),
-    dict(n="04", name="Badges & milestones", title="Badges & Milestones", tab="badges",
-         cards=[("badge:first-pawprint", "First Pawprint", "A classroom's first points"), ("badge:streak-3", "3-Day Streak Starter", "Consistency pays off"), ("badge:pts-25", "25-Point Milestone", "Celebrate the climb")],
-         line="Celebrate effort, consistency, and classroom milestones.", tag="Example animation • no badges earned yet",
-         cap="Badges and ROAR status recognize effort and consistency.",
-         calls=[("#view-badges > :first-child", "Trophy case", "R.O.A.R. honors, streaks and round points."),
-                ("#badges-collection-grid", "Badge collection", "Classrooms unlock badges as they earn points and check-ins.")]),
     dict(n="05", name="Game formats", title="Game Formats", tab="formats",
          cards=[("icon:pin", "Landmark Expedition", "Destination Trek"), ("icon:school", "School-Wide Co-Op", "Team Goal"), ("icon:medal", "Relay Marathon", "Distance Relay")],
          line="Explore different ideas for future rounds.", tag="Format ideas • desktop preview",
@@ -323,13 +323,6 @@ CHAPTERS = [
          calls=[("#view-formats > :first-child", "Round formats", "Pick from lively PE formats for your next round."),
                 ("#formats-grid > :nth-child(1)", "Launch a round", "Every card starts a new round in one tap."),
                 ("#formats-grid > :nth-child(5)", "Always something new", "Try different ideas for future rounds.")]),
-    dict(n="06", name="Why we run", title="Why We Run", tab="whywerun",
-         cards=[("icon:heart", "Stronger Heart & Body", "Physical Health"), ("icon:star", "Effort Over Speed", "Treating Yourself Well"), ("icon:hands", "Inclusive Pride Spirit", "Treating Others Well")],
-         line="The bigger purpose behind every run.", tag="Desktop preview • Why we run",
-         cap="Select a card to discover the bigger purpose.",
-         calls=[("#view-whywerun > :first-child", "Why we run", "Six reasons running matters in PE."),
-                ('[data-why-card="self"]', "Tap to explore", "Each card opens the bigger purpose behind it.")],
-         modal="self"),
 ]
 
 
@@ -370,28 +363,28 @@ async def run_chapter(page, ch):
     for icon, *_ in ch["cards"]:
         if icon.startswith("count:"):
             await count_up(page, int(icon[6:]))
-    await page.wait_for_timeout(1800)
+    await page.wait_for_timeout(1600)
     await P("()=>window.scrollTo(0,0)")
     if ch["tab"]:
         await P("t=>switchTab(t)", ch["tab"])
     else:
         await P("openCurrentRoundWithTimer()")
-    await page.wait_for_timeout(3000)
+    await page.wait_for_timeout(2100)
     await P("()=>window.__promo.wipe()")
     await page.wait_for_timeout(350)
     await P("()=>window.__promo.intro(null)")
-    await page.wait_for_timeout(900)
+    await page.wait_for_timeout(600)
     await P("([k,t])=>window.__promo.caption(k,t)", [f"{ch['n']} / {ch['name'].upper()}", ch["cap"]])
-    await page.wait_for_timeout(900)
+    await page.wait_for_timeout(100)
     for i, (sel, title, text) in enumerate(ch["calls"], 1):
         ok = await P("([s,n,t,x])=>window.__promo.callout(s,n,t,x)", [sel, i, title, text])
         if not ok:
             print("missing callout target:", sel)
-        await page.wait_for_timeout(3200)
+        await page.wait_for_timeout(2300)
     await P("()=>window.__promo.calloutHide()")
     if ch.get("modal"):
         await P("k=>openWhyWeRunModal(k)", ch["modal"])
-        await page.wait_for_timeout(3600)
+        await page.wait_for_timeout(2400)
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(500)
 
@@ -436,25 +429,20 @@ async def main():
         t0 = time.monotonic()
         trim = t0 - ctx_t
         await page.evaluate("()=>window.__promo.caption('Until now, every score lived in a spreadsheet')")
-        await page.wait_for_timeout(3200)
+        await page.wait_for_timeout(2300)
         await page.evaluate("()=>window.__ann.error()")
         mark("error")
-        await page.wait_for_timeout(3200)
+        await page.wait_for_timeout(2300)
         await page.evaluate("()=>window.__ann.loading()")
-        await page.wait_for_timeout(3300)
+        await page.wait_for_timeout(2400)
         await page.evaluate("()=>window.__ann.complete()")
         mark("ok")
-        await page.wait_for_timeout(1800)
+        await page.wait_for_timeout(1000)
         shot = "data:image/png;base64," + base64.b64encode(await page.screenshot()).decode()
         mark("shatter")
         await page.evaluate("s=>window.__ann.shatter(s)", shot)
         await page.wait_for_timeout(500)
         await page.evaluate("()=>{document.getElementById('promo-intro').style.transition=''}")
-        await page.evaluate("h=>window.__promo.intro(h)",
-                            f'<img src="{ICON}"><div class="big">{spans("Wildcat Run Club")}</div><div class="sub">Woodland Intermediate</div>')
-        await page.wait_for_timeout(3600)
-        await page.evaluate("()=>window.__promo.intro(null)")
-        await page.wait_for_timeout(900)
         for i, ch in enumerate(CHAPTERS):
             await run_chapter(page, ch)
             await page.evaluate("p=>window.__promo.prog(p)", (i + 1) / len(CHAPTERS) * 100)
@@ -465,7 +453,7 @@ async def main():
                             f'<img src="{ICON}"><div class="big">{spans("Woodland Intermediate")}</div><div class="sub">Wildcat Run Club</div>'
                             '<p style="margin-top:34px;font-size:22px;color:#fde68a;font-weight:800;letter-spacing:.08em">RUN WITH HEART • WILDCAT PRIDE</p>'
                             '<em>dist50.net &nbsp;•&nbsp; wildcat-run-club.web.app</em>')
-        await page.wait_for_timeout(6200)
+        await page.wait_for_timeout(4500)
         await ctx.close()
         await b.close()
 
