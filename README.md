@@ -2456,6 +2456,21 @@
       }));
     }
 
+    function getCompletedPodiumSlots(entries) {
+      const ranked = getStandingsRanks(entries).filter(item => item.rank <= 3);
+      const slots = ranked.map(({ entry, rank }, placeIndex) => {
+        const tied = ranked.filter(item => getEntryTotalPoints(item.entry) === getEntryTotalPoints(entry)).length > 1;
+        const ordinal = ['1ST', '2ND', '3RD'][rank - 1];
+        return {
+          entry, rank, placeIndex,
+          medal: ['🥇', '🥈', '🥉'][rank - 1],
+          placeLabel: `${tied ? 'TIED ' : ''}${ordinal} PLACE`,
+          styleCls: `podium-${rank}`
+        };
+      });
+      return slots.length > 1 ? [slots[1], slots[0], ...slots.slice(2)] : slots;
+    }
+
     function recordStandings(round, scoreChanged = false) {
       if (!round || round.completed || !Array.isArray(round.entries) || !round.entries.length) return;
       if (!round.meta || typeof round.meta !== 'object') round.meta = {};
@@ -3062,6 +3077,7 @@
 
       const totalPts = classRows.reduce((sum, r) => sum + r.pts, 0);
       const topClass = classRows[0];
+      const pointsLeaders = topClass ? classRows.filter(row => row.pts === topClass.pts) : [];
       const topStreakRow = [...classRows].sort((a, b) => b.bestStreak - a.bestStreak)[0];
       const totalBadgesEarned = classRows.reduce((sum, r) => sum + r.badgeCount, 0);
 
@@ -3069,13 +3085,13 @@
       if (highlightsEl) {
         highlightsEl.innerHTML = [
           { label: isCurrentScope ? 'Round Points' : 'Season Points', value: `${totalPts} PTS`, sub: isCurrentScope && activeRound ? activeRound.name : `${(state.rounds || []).length} Rounds Tracked`, accent: 'text-emerald-300' },
-          { label: 'Points Leader', value: topClass ? topClass.cls.name : '—', sub: topClass ? `${topClass.pts} PTS (${topClass.cls.grade} Gr)` : '', accent: 'text-amber-300' },
+          { label: pointsLeaders.length > 1 ? 'Points Leaders' : 'Points Leader', value: pointsLeaders.length ? pointsLeaders.map(row => row.cls.name).join(', ') : '—', sub: topClass ? `${topClass.pts} PTS${pointsLeaders.length === 1 ? ` (${topClass.cls.grade} Gr)` : ''}` : '', accent: 'text-amber-300' },
           { label: 'Longest Streak', value: topStreakRow ? `🔥 ${topStreakRow.bestStreak}d` : '0d', sub: topStreakRow ? topStreakRow.cls.name : '', accent: 'text-sky-300' },
           { label: 'Badges Earned', value: `${totalBadgesEarned}`, sub: 'Across 12 Classrooms', accent: 'text-purple-300' }
         ].map(card => `
           <div class="glass-card rounded-2xl p-4 space-y-1">
             <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">${card.label}</div>
-            <div class="font-broadcast text-2xl sm:text-3xl ${card.accent} truncate">${card.value}</div>
+            <div class="font-broadcast text-2xl sm:text-3xl ${card.accent} ${card.label === 'Points Leaders' ? 'break-words' : 'truncate'}">${card.value}</div>
             <div class="text-xs text-slate-300 font-semibold truncate">${card.sub}</div>
           </div>
         `).join('');
@@ -3129,9 +3145,9 @@
         `;
       }
       if (tbodyEl) {
-        tbodyEl.innerHTML = classRows.map((row, index) => `
+        tbodyEl.innerHTML = classRows.map(row => `
           <tr onclick="openClassroomProfile('${row.cls.id}')" class="hover:bg-emerald-950/35 cursor-pointer transition">
-            <td class="py-2.5 pl-3 pr-1.5 sm:py-3 sm:pl-5 sm:pr-4 font-broadcast text-sm sm:text-lg text-emerald-400 tabular-nums align-middle">#${index + 1}</td>
+            <td class="py-2.5 pl-3 pr-1.5 sm:py-3 sm:pl-5 sm:pr-4 font-broadcast text-sm sm:text-lg text-emerald-400 tabular-nums align-middle">#${classRows.findIndex(item => item.pts === row.pts) + 1}</td>
             <td class="py-2.5 px-1.5 sm:py-3 sm:px-4 leading-tight align-middle">
               <div class="font-extrabold text-[11px] sm:text-sm text-white break-words">${row.cls.name}</div>
               <div class="text-[10px] font-bold text-emerald-400/90">${row.cls.grade} Grade</div>
@@ -4546,18 +4562,11 @@
         const sortedEntries = round
           ? [...(round.entries || [])].sort((a, b) => getEntryTotalPoints(b) - getEntryTotalPoints(a))
           : [];
-        const topThree = sortedEntries.slice(0, 3);
-        const p1 = topThree[0];
-        const p2 = topThree[1];
-        const p3 = topThree[2];
-        const baseSlots = [
-          p2 ? { entry: p2, placeIndex: 1, medal: '🥈', placeLabel: '2ND PLACE', styleCls: 'podium-2' } : null,
-          p1 ? { entry: p1, placeIndex: 0, medal: '🥇', placeLabel: '1ST PLACE', styleCls: 'podium-1' } : null,
-          p3 ? { entry: p3, placeIndex: 2, medal: '🥉', placeLabel: '3RD PLACE', styleCls: 'podium-3' } : null
-        ].filter(Boolean);
+        const baseSlots = getCompletedPodiumSlots(sortedEntries);
         const centerSlotIdx = Math.max(0, baseSlots.findIndex(s => s.placeIndex === 0));
-        const shift = (((wrappedIdx - centerSlotIdx) % baseSlots.length) + baseSlots.length) % baseSlots.length;
         if (!round.meta || typeof round.meta !== 'object') round.meta = {};
+        const currentShift = Number(round.meta.mobileCarouselShift) || 0;
+        const shift = (((currentShift + wrappedIdx - centerSlotIdx) % baseSlots.length) + baseSlots.length) % baseSlots.length;
         round.meta.mobileCarouselShift = shift;
         completedPodiumCardIndex = centerSlotIdx;
         renderActiveRound();
@@ -4649,22 +4658,12 @@
       }
       if (!podiumContainer) return;
 
-      const topThree = sortedEntries.slice(0, 3);
-      if (!topThree.length) {
+      let podiumSlots = getCompletedPodiumSlots(sortedEntries);
+      if (!podiumSlots.length) {
         podiumContainer.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-end';
         podiumContainer.innerHTML = '';
         return;
       }
-
-      // Arrange podium order [2nd (left), 1st (center), 3rd (right)] so 1st is index 1 in the middle
-      const p1 = topThree[0];
-      const p2 = topThree[1];
-      const p3 = topThree[2];
-      let podiumSlots = [
-        p2 ? { entry: p2, placeIndex: 1, medal: '🥈', placeLabel: '2ND PLACE', styleCls: 'podium-2' } : null,
-        p1 ? { entry: p1, placeIndex: 0, medal: '🥇', placeLabel: '1ST PLACE', styleCls: 'podium-1' } : null,
-        p3 ? { entry: p3, placeIndex: 2, medal: '🥉', placeLabel: '3RD PLACE', styleCls: 'podium-3' } : null
-      ].filter(Boolean);
 
       const shift = isMobileViewportForProfileConfirm() && round.meta && typeof round.meta.mobileCarouselShift === 'number'
         ? (((round.meta.mobileCarouselShift % podiumSlots.length) + podiumSlots.length) % podiumSlots.length)
@@ -4673,7 +4672,9 @@
         podiumSlots = podiumSlots.slice(shift).concat(podiumSlots.slice(0, shift));
       }
 
-      const defaultCenterIdx = Math.max(0, podiumSlots.findIndex(s => s.placeIndex === 0));
+      const defaultCenterIdx = isMobileViewportForProfileConfirm()
+        ? Math.max(0, getCompletedPodiumSlots(sortedEntries).findIndex(s => s.placeIndex === 0))
+        : Math.max(0, podiumSlots.findIndex(s => s.placeIndex === 0));
       const deckSig = `${round.id}:${shift}:${podiumSlots.map(s => `${s.entry.id}:${getEntryTotalPoints(s.entry)}`).join('|')}`;
       if (completedPodiumRoundKey !== deckSig) {
         completedPodiumCardIndex = defaultCenterIdx;
@@ -4758,7 +4759,7 @@
         </div>
         <div class="flex items-center justify-center gap-1.5 pt-0.5">
           ${podiumSlots.map((slot, idx) => `
-            <button type="button" data-podium-dot="${idx}" onclick="goToCompletedPodiumCard(${idx}, true)" aria-label="Rotate #${slot.placeIndex + 1} ${slot.entry.teamName} card to center" aria-pressed="${idx === completedPodiumCardIndex}" class="${idx === completedPodiumCardIndex ? 'h-2 w-5 rounded-full bg-amber-300 transition-all cursor-pointer' : 'h-2 w-2 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer'}"></button>
+            <button type="button" data-podium-dot="${idx}" onclick="goToCompletedPodiumCard(${idx}, true)" aria-label="Rotate #${slot.rank} ${slot.entry.teamName} card to center" aria-pressed="${idx === completedPodiumCardIndex}" class="${idx === completedPodiumCardIndex ? 'h-2 w-5 rounded-full bg-amber-300 transition-all cursor-pointer' : 'h-2 w-2 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer'}"></button>
           `).join('')}
         </div>
       `;
@@ -4855,7 +4856,8 @@
         round.entries = fallbackRound ? JSON.parse(JSON.stringify(fallbackRound.entries)) : [];
       }
 
-      const sortedEntries = [...(round.entries || [])].sort((a, b) => getEntryTotalPoints(b) - getEntryTotalPoints(a));
+      const rankedEntries = getStandingsRanks(round.entries || []);
+      const sortedEntries = rankedEntries.map(item => item.entry);
       const maxEntryPts = Math.max(1, ...sortedEntries.map(e => getEntryTotalPoints(e)));
 
       const recapEl = document.getElementById('round-recap');
@@ -4888,14 +4890,10 @@
           completedPodiumRoundKey = '';
 
           podiumContainer.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-end';
-          const p1 = sortedEntries[0];
-          const p2 = sortedEntries[1];
-          const p3 = sortedEntries[2];
-          const orderedPodium = [
-            { entry: p1, place: 1, medal: '🥇', cardCls: 'podium-1 md:order-2 md:-translate-y-2' },
-            { entry: p2, place: 2, medal: '🥈', cardCls: 'podium-2 md:order-1' },
-            { entry: p3, place: 3, medal: '🥉', cardCls: 'podium-3 md:order-3' }
-          ].filter(x => Boolean(x.entry));
+          const orderedPodium = rankedEntries.slice(0, 3).map(({ entry, rank }, index) => ({
+            entry, place: rank, medal: ['🥇', '🥈', '🥉'][rank - 1],
+            cardCls: `podium-${rank} ${['md:order-2 md:-translate-y-2', 'md:order-1', 'md:order-3'][index]}`
+          }));
 
           podiumContainer.innerHTML = orderedPodium.map(item => `
             <div onclick="openTeamProfile('${round.id}', '${item.entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${round.id}','${item.entry.id}');}" class="rounded-2xl p-4 ${item.cardCls} flex items-center justify-between gap-3 cursor-pointer transition">
@@ -4910,6 +4908,10 @@
               <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0">${getEntryTotalPoints(item.entry)} PTS</div>
             </div>
           `).join('');
+          const extraPodiumEntries = Math.max(0, rankedEntries.filter(item => item.rank <= 3).length - orderedPodium.length);
+          if (extraPodiumEntries) {
+            podiumContainer.innerHTML += `<p class="md:col-span-3 text-xs font-bold text-slate-300">+${extraPodiumEntries} more tied in the top three; see standings below.</p>`;
+          }
         }
       }
 
@@ -4935,7 +4937,7 @@
           ? 'grid grid-cols-1 md:grid-cols-2 gap-3.5'
           : 'grid grid-cols-1 gap-3.5';
 
-        standingsList.innerHTML = sortedEntries.map((entry, idx) => {
+        standingsList.innerHTML = rankedEntries.map(({ entry, rank }) => {
           const entryPts = getEntryTotalPoints(entry);
           const pct = Math.round((entryPts / maxEntryPts) * 100);
 
@@ -5027,7 +5029,7 @@
             <div onclick="openTeamProfile('${round.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${round.id}','${entry.id}');}" class="standings-entry-card glass-card-hover rounded-2xl p-4 bg-slate-900/75 border border-emerald-500/35 space-y-3 cursor-pointer">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-broadcast text-xl text-emerald-400">#${idx + 1}</span>
+                  <span class="font-broadcast text-xl text-emerald-400">#${rank}</span>
                   ${renderEntryLogo(entry, 34)}
                   <span class="font-broadcast text-2xl sm:text-3xl text-white truncate">${entry.teamName}</span>
                 </div>
@@ -5244,13 +5246,13 @@
 
       const top3El = document.getElementById('ql-top3-cards');
       if (top3El) {
-        const sorted = [...(liveRound.entries || [])].sort((a, b) => getEntryTotalPoints(b) - getEntryTotalPoints(a));
+        const ranked = getStandingsRanks(liveRound.entries || []);
         const medals = ['🥇', '🥈', '🥉'];
         const cardStyles = ['podium-1', 'podium-2', 'podium-3'];
-        top3El.innerHTML = sorted.slice(0, 3).map((entry, idx) => `
-          <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl p-4 ${cardStyles[idx]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
+        top3El.innerHTML = ranked.slice(0, 3).map(({ entry, rank }) => `
+          <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl p-4 ${cardStyles[rank - 1]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="text-2xl shrink-0">${medals[idx]}</span>
+              <span class="text-2xl shrink-0">${medals[rank - 1]}</span>
               ${renderEntryLogo(entry, 34)}
               <div class="min-w-0">
                 <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${entry.teamName}</div>
@@ -5259,6 +5261,10 @@
             <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap">${getEntryTotalPoints(entry)} PTS</div>
           </div>
         `).join('');
+        const extraPodiumEntries = Math.max(0, ranked.filter(item => item.rank <= 3).length - 3);
+        if (extraPodiumEntries) {
+          top3El.innerHTML += `<p class="md:col-span-3 text-xs font-bold text-slate-300">+${extraPodiumEntries} more tied in the top three; see the full board.</p>`;
+        }
       }
 
       const roarEl = document.getElementById('ql-roar-leaders');
