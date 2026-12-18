@@ -1407,15 +1407,22 @@
           <input id="modal-round-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/30 text-white text-sm font-semibold focus:outline-none focus:border-emerald-400" />
         </div>
 
-        <div id="modal-landmark-picker" class="hidden">
-          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Choose Landmark Expedition Destination</label>
-          <select id="modal-landmark-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
+        <div id="modal-landmark-picker" class="hidden space-y-2.5">
+          <div>
+            <label for="modal-landmark-select" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Choose Landmark Expedition Destination</label>
+            <select id="modal-landmark-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
             <option value="marathon">🏅 Run a Full Marathon (26.2 Miles)</option>
             <option value="across-usa">🇺🇸 Run Across the Country (Coast-to-Coast • 2,800 Miles)</option>
             <option value="willis-tower">🏙️ Climb Willis Tower Skydeck (110 Floors)</option>
             <option value="empire-state">🗽 Climb Empire State Building (102 Floors)</option>
             <option value="gurnee-chicago">🚆 Gurnee to Downtown Chicago (40 Miles)</option>
-          </select>
+            </select>
+          </div>
+          <div>
+            <label for="modal-landmark-goal" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Shared School Point Goal</label>
+            <input id="modal-landmark-goal" type="number" value="200" min="120" max="240" step="1" required aria-describedby="modal-landmark-goal-help" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none" />
+            <p id="modal-landmark-goal-help" class="text-xs text-slate-400 mt-1">Choose 120–240 points. All classes contribute; 200 points is suggested.</p>
+          </div>
         </div>
 
         <div id="modal-coop-picker" class="hidden">
@@ -1559,6 +1566,13 @@
       { id: 'quinn-cooksey',    name: 'Quinn & Cooksey',    grade: '5th' }
     ];
     const CLASS_MAP = Object.fromEntries(ALL_CLASSES.map(c => [c.id, c]));
+    const LANDMARK_DESTINATIONS = {
+      marathon: { name: 'Full Marathon', distance: 26.2, unit: 'mile', unitShort: 'mi' },
+      'across-usa': { name: 'Across the Country', distance: 2800, unit: 'mile', unitShort: 'mi' },
+      'willis-tower': { name: 'Willis Tower Skydeck', distance: 110, unit: 'floor', unitShort: 'floors' },
+      'empire-state': { name: 'Empire State Building', distance: 102, unit: 'floor', unitShort: 'floors' },
+      'gurnee-chicago': { name: 'Gurnee to Downtown Chicago', distance: 40, unit: 'mile', unitShort: 'mi' }
+    };
 
     function getAlphabeticalClasses() {
       return [...ALL_CLASSES].sort((a, b) => a.name.localeCompare(b.name));
@@ -1605,7 +1619,7 @@
         title: 'Landmark Expedition',
         badge: 'Destination Trek',
         icon: '🗺️',
-        desc: 'Travel toward an iconic destination milestone as points climb.'
+        desc: 'All classes work together toward a landmark, with each classroom seeing its contribution.'
       },
       {
         id: 'school-coop',
@@ -2623,6 +2637,83 @@
         ? 'Standings movement is based on score updates recorded in the app after tracking began; corrections can affect it.'
         : 'Standings movement was not recorded for this round. Future rounds track score updates made in the app.';
       return { highlights, historyNote };
+    }
+
+    function formatLandmarkDistance(distance, unitShort) {
+      if (distance > 0 && distance < 0.5) return `less than 1 ${unitShort}`;
+      return `${Math.round(distance).toLocaleString('en-US')} ${unitShort}`;
+    }
+
+    function renderLandmarkExpedition(round) {
+      const expedition = round.meta && round.meta.landmarkExpedition;
+      const destination = expedition && LANDMARK_DESTINATIONS[expedition.destinationId];
+      if (!destination) {
+        return '<div class="glass-card rounded-2xl p-4 border border-amber-400/35"><p class="text-sm text-slate-200">Landmark Expedition settings are unavailable for this round.</p></div>';
+      }
+
+      const goal = Number(expedition.pointGoal);
+      if (!Number.isInteger(goal) || goal < 120 || goal > 240) {
+        return '<div class="glass-card rounded-2xl p-4 border border-amber-400/35"><p class="text-sm text-slate-200">The school point goal is invalid. Ask a coach to review this expedition.</p></div>';
+      }
+      const classPoints = new Map();
+      (round.entries || []).forEach(entry => {
+        (entry.classes || []).forEach(classEntry => {
+          classPoints.set(classEntry.classId, (classPoints.get(classEntry.classId) || 0) + (Number(classEntry.points) || 0));
+        });
+      });
+      const totalPoints = Array.from(classPoints.values()).reduce((sum, points) => sum + points, 0);
+      const percent = Math.min(100, (totalPoints / goal) * 100);
+      const distancePerPoint = destination.distance / goal;
+      const distanceTravelled = totalPoints * distancePerPoint;
+      const reached = totalPoints >= goal;
+      const contributions = Array.from(classPoints, ([classId, points]) => ({
+        classId,
+        name: (CLASS_MAP[classId] && CLASS_MAP[classId].name) || classId,
+        points,
+        distance: points * distancePerPoint
+      })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+
+      return `<section class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35 space-y-4" aria-labelledby="landmark-expedition-title">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-amber-300">🗺️ Landmark Expedition</div>
+            <h3 id="landmark-expedition-title" class="font-broadcast text-2xl sm:text-3xl text-white mt-1">${escapeHTML(destination.name)}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Every classroom adds to the school’s shared journey.</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-amber-400/30 px-3 py-2 text-right">
+            <div class="text-[10px] font-black uppercase tracking-wide text-amber-200">School progress</div>
+            <div class="font-broadcast text-xl sm:text-2xl text-amber-300">${formatLandmarkDistance(distanceTravelled, destination.unitShort)}</div>
+            <div class="text-xs text-slate-300">of ${formatLandmarkDistance(destination.distance, destination.unitShort)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+            <span>${totalPoints.toLocaleString('en-US')} / ${goal} school points</span>
+            <span>${reached ? '🏁 Destination reached!' : `${Math.floor(percent)}% there`}</span>
+          </div>
+          <div class="h-4 rounded-full bg-slate-950 border border-amber-500/20 overflow-hidden" role="progressbar" aria-label="School-wide landmark expedition progress" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(totalPoints, goal)}">
+            <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-300 transition-all duration-500" style="width:${percent}%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Each point moves the school ${formatLandmarkDistance(distancePerPoint, destination.unitShort)}. Distance labels are rounded; progress uses the exact conversion.</p>
+        </div>
+        <div class="pt-3 border-t border-amber-500/20">
+          <h4 class="text-xs font-black uppercase tracking-wide text-emerald-300 mb-2">Class contributions</h4>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2">
+            ${contributions.map(item => {
+              const share = Math.min(100, (item.points / goal) * 100);
+              return `<li class="min-w-0">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-slate-100 truncate">${escapeHTML(item.name)}</span>
+                  <span class="text-amber-200 font-extrabold whitespace-nowrap">${item.points} pts · ≈ ${formatLandmarkDistance(item.distance, destination.unitShort)}</span>
+                </div>
+                <div class="h-1.5 mt-1 rounded-full bg-slate-950 overflow-hidden" aria-hidden="true">
+                  <div class="h-full bg-emerald-400/80 rounded-full" style="width:${share}%"></div>
+                </div>
+              </li>`;
+            }).join('')}
+          </ul>
+        </div>
+      </section>`;
     }
 
     // Safely escapes plain text (such as custom round names) before inserting into innerHTML
@@ -4822,6 +4913,13 @@
         subtitleEl.textContent = fmt.desc;
       }
 
+      const specialFormatBanner = document.getElementById('special-format-banner');
+      if (specialFormatBanner) {
+        const isLandmarkExpedition = round.formatId === 'landmark-expedition';
+        specialFormatBanner.classList.toggle('hidden', !isLandmarkExpedition);
+        specialFormatBanner.innerHTML = isLandmarkExpedition ? renderLandmarkExpedition(round) : '';
+      }
+
       const completeBtn = document.getElementById('toggle-complete-round-btn');
       if (completeBtn) {
         completeBtn.textContent = round.completed ? '🔓 Reopen Round' : '🏁 Complete Round';
@@ -5170,6 +5268,16 @@
       const fmt = CONTEST_FORMATS.find(f => f.id === formatId) || CONTEST_FORMATS[0];
       const nameInput = document.getElementById('modal-round-name');
       const customName = (nameInput && nameInput.value && nameInput.value.trim()) || `Round ${state.rounds.length + 1} • ${fmt.title}`;
+      let landmarkExpedition = null;
+      if (fmt.id === 'landmark-expedition') {
+        const destinationId = document.getElementById('modal-landmark-select')?.value;
+        const pointGoal = document.getElementById('modal-landmark-goal')?.valueAsNumber;
+        if (!LANDMARK_DESTINATIONS[destinationId] || !Number.isInteger(pointGoal) || pointGoal < 120 || pointGoal > 240) {
+          showToast('Choose a landmark and a whole-number school goal from 120 to 240 points.', 'amber');
+          return;
+        }
+        landmarkExpedition = { destinationId, pointGoal };
+      }
 
       const newRound = {
         id: `round-${Date.now()}`,
@@ -5180,7 +5288,7 @@
         lastCheckInDate: getGurneeDateKey(),
         completed: false,
         entries: buildEntriesForFormat(fmt.id),
-        meta: {}
+        meta: landmarkExpedition ? { landmarkExpedition } : {}
       };
 
       recordStandings(newRound);
