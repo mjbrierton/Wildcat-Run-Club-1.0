@@ -6,6 +6,17 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const landmarkConfig = source.match(/    const LANDMARK_DESTINATIONS = \{[\s\S]*?\n    \};/)[0];
+const badgeCore = source.slice(
+  source.indexOf('    function ensureClassBadgeStore('),
+  source.indexOf('    function renderStandingsProgress(')
+) + source.slice(
+  source.indexOf('    function getClassAllTimePoints('),
+  source.indexOf('    function renderClassroomProfile(')
+);
+const badgeViewHelpers = source.slice(
+  source.indexOf('    function getTotalEarnedBadgeCount('),
+  source.indexOf('    function renderBadges(')
+);
 const helpers = source.slice(
   source.indexOf('    function getEntryTotalPoints('),
   source.indexOf('    // Safely escapes plain text')
@@ -19,6 +30,28 @@ const context = vm.createContext({
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 });
 vm.runInContext(`${landmarkConfig}\n${helpers}`, context);
+
+function makeBadgeContext(state) {
+  const allClasses = [{ id: 'tiger', name: 'Tigers' }, { id: 'puma', name: 'Pumas' }];
+  const badgeCatalog = [
+    'roar-status', 'roar-r1', 'first-pawprint', 'squad-sync', 'streak-3',
+    'streak-5', 'streak-10', 'pts-25', 'pts-50', 'pts-75', 'pts-100', 'perfect-round'
+  ].map(id => ({ id }));
+  const badgeContext = vm.createContext({
+    ALL_CLASSES: allClasses,
+    BADGE_CATALOG: badgeCatalog,
+    ROAR_LETTER_BADGES: [{ id: 'roar-r1' }, { id: 'roar-o' }, { id: 'roar-a' }, { id: 'roar-r2' }],
+    state,
+    getGurneeDateKey: () => '2026-12-18',
+    saveStateLocally() {},
+    saveState() {},
+    firebaseCoachAuthorized: false,
+    firebaseSnapshotReceived: false,
+    firebaseApplyingRemote: false
+  });
+  vm.runInContext(`let badgeMigrationPending = false;\n${badgeCore}\n${badgeViewHelpers}`, badgeContext);
+  return badgeContext;
+}
 
 function entry(id, points) {
   return { id, teamName: id, classes: [{ points }] };
@@ -85,6 +118,7 @@ test('the actual score controls record changes without altering result behavior'
   Object.assign(context, {
     state: { projectorMode: false },
     getRoundById: () => round,
+    recordBadgeCheckIn() {},
     triggerPointCelebration() {},
     saveState() {},
     renderAll() {}
@@ -206,4 +240,94 @@ test('landmark expedition rejects invalid goals and stores valid destination and
     destinationId: 'across-usa',
     pointGoal: 180
   });
+});
+
+test('new badge season clears old awards and does not backfill old points, streaks, or completed rounds', () => {
+  const state = {
+    activeRoundId: 'old-completed',
+    rounds: [{
+      id: 'old-completed',
+      completed: true,
+      entries: [{ classes: [{ classId: 'tiger', points: 40, streak: 8, missedDays: 0 }] }]
+    }],
+    classBadges: { tiger: { 'roar-r1': { earnedAt: 1 }, 'pts-25': { earnedAt: 2 } } }
+  };
+  const badgeContext = makeBadgeContext(state);
+  badgeContext.evaluateAllBadges();
+
+  assert.deepEqual(JSON.parse(JSON.stringify(state.classBadges)), { tiger: {}, puma: {} });
+  assert.equal(state.badgeProgress.pointBaselines.tiger, 40);
+  assert.deepEqual(Array.from(state.badgeProgress.completedRoundIds), ['old-completed']);
+  assert.equal(badgeContext.getTotalEarnedBadgeCount(), 0);
+  assert.match(badgeContext.renderBadgeEmptyState(0), /No badges earned yet/);
+  assert.equal(badgeContext.renderBadgeEmptyState(1), '');
+
+  state.rounds[0].entries[0].classes[0].points = 64;
+  badgeContext.evaluateAllBadges();
+  assert.equal(state.classBadges.tiger['pts-25'], undefined);
+  state.rounds[0].entries[0].classes[0].points = 65;
+  badgeContext.evaluateAllBadges();
+  assert.ok(state.classBadges.tiger['pts-25']);
+  assert.equal(state.classBadges.tiger['perfect-round'], undefined);
+
+  const activeEntry = { classes: [{ classId: 'puma', points: 0, status: 'Please Update', missedDays: 0 }] };
+  const activeRound = { id: 'new-round', completed: false, entries: [activeEntry] };
+  state.rounds.push(activeRound);
+  let checkInDate = '2026-12-18';
+  badgeContext.getGurneeDateKey = () => checkInDate;
+  badgeContext.recordBadgeCheckIn(activeRound, activeEntry, 'puma', 'Yes');
+  badgeContext.recordBadgeCheckIn(activeRound, activeEntry, 'puma', 'Yes');
+  badgeContext.evaluateAllBadges();
+  assert.equal(state.classBadges.puma['streak-3'], undefined);
+  checkInDate = '2026-12-19';
+  badgeContext.recordBadgeCheckIn(activeRound, activeEntry, 'puma', 'Yes');
+  checkInDate = '2026-12-20';
+  badgeContext.recordBadgeCheckIn(activeRound, activeEntry, 'puma', 'Yes');
+  badgeContext.evaluateAllBadges();
+  assert.ok(state.classBadges.puma['streak-3']);
+});
+
+test('new paired-round check-ins and post-launch completed rounds can earn badges', () => {
+  const state = {
+    activeRoundId: 'old-round',
+    rounds: [{
+      id: 'old-round',
+      completed: false,
+      entries: [{ classes: [
+        { classId: 'tiger', points: 12, status: 'Yes', missedDays: 0 },
+        { classId: 'puma', points: 12, status: 'Yes', missedDays: 0 }
+      ] }]
+    }],
+    classBadges: {}
+  };
+  const badgeContext = makeBadgeContext(state);
+  badgeContext.evaluateAllBadges();
+  assert.equal(state.classBadges.tiger['squad-sync'], undefined);
+
+  const newEntry = { classes: [
+    { classId: 'tiger', points: 0, status: 'Please Update', missedDays: 0 },
+    { classId: 'puma', points: 0, status: 'Please Update', missedDays: 0 }
+  ] };
+  const newRound = { id: 'new-round', completed: false, entries: [newEntry] };
+  state.rounds.push(newRound);
+  newEntry.classes[0].points = 1;
+  newEntry.classes[0].status = 'Yes';
+  badgeContext.recordBadgeCheckIn(newRound, newEntry, 'tiger', 'Yes');
+  assert.equal(state.classBadges.tiger['squad-sync'], undefined);
+  newEntry.classes[1].points = 1;
+  newEntry.classes[1].status = 'Yes';
+  badgeContext.recordBadgeCheckIn(newRound, newEntry, 'puma', 'Yes');
+  assert.ok(state.classBadges.tiger['squad-sync']);
+  assert.ok(state.classBadges.puma['squad-sync']);
+
+  newRound.completed = true;
+  badgeContext.evaluateAllBadges();
+  assert.ok(state.classBadges.tiger['perfect-round']);
+  assert.ok(state.classBadges.puma['perfect-round']);
+});
+
+test('mobile header keeps the live-round shortcut hidden even when navigation updates it', () => {
+  const mobileHeaderStyles = source.match(/@media \(max-width: 767px\) \{[\s\S]*?\n    \}/)[0];
+  assert.match(mobileHeaderStyles, /main > header\s*\{\s*flex-wrap:\s*wrap;/);
+  assert.match(mobileHeaderStyles, /#header-live-round-btn\s*\{\s*display:\s*none !important;/);
 });
