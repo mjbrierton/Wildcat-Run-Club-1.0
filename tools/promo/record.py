@@ -240,8 +240,10 @@ ANN_JS = r"""
         lines += `<path d="M${a[0]}% ${a[1]}% L${b[0]}% ${b[1]}% L${c[0]}% ${c[1]}% L${d[0]}% ${d[1]}% Z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/>`; }
       box.insertAdjacentHTML('beforeend', `<svg>${lines}</svg><div class="flash"></div>`);
       document.body.appendChild(box); document.getElementById('ann')?.remove(); window.__promo.caption('');
-      startMobileOpeningScreen();
-      await wait(2100); box.remove(); }
+      // hold the splash longer for the video (site default dismisses at 1750 ms)
+      const st = window.setTimeout; window.setTimeout = (fn, ms, ...r) => st(fn, ms === 1750 ? 4800 : ms, ...r);
+      startMobileOpeningScreen(); window.setTimeout = st;
+      await wait(5400); box.remove(); }
   };
 })();
 """
