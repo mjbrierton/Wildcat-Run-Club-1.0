@@ -47,21 +47,37 @@ OVERLAY_JS = r"""
   #promo-bub:after{content:'';position:absolute;left:var(--ax,50%);width:18px;height:18px;background:#0a2a1b;border:2px solid #34d399;transform:translateX(-50%) rotate(45deg)}
   #promo-bub.below:after{top:-11px;border-right:0;border-bottom:0}
   #promo-bub.above:after{bottom:-11px;border-left:0;border-top:0}
-  #promo-intro{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .7s ease;
+  #promo-intro{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:scale(1.07);filter:blur(6px);transition:opacity .8s ease,transform 1s cubic-bezier(.22,1,.36,1),filter .8s ease;
     background:radial-gradient(circle at 30% 30%,#1a6b47 0,#052015 45%,#020c08 100%);background-size:160% 160%;animation:drift 9s ease-in-out infinite alternate;
     color:#fff;font-family:Inter,Arial,sans-serif;text-align:center;overflow:hidden}
-  #promo-intro.on{opacity:1}
+  #promo-intro.on{opacity:1;transform:none;filter:none}
+  #promo-intro:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(52,211,153,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(52,211,153,.07) 1px,transparent 1px);background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 70%);animation:grid 12s linear infinite}
+  @keyframes grid{to{background-position:56px 56px}}
+  #promo-intro .ghost{position:absolute;right:4%;top:-4%;font-size:380px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(52,211,153,.22);opacity:0;transform:translateX(80px);animation:ghost 1.4s cubic-bezier(.22,1,.36,1) .1s forwards}
+  @keyframes ghost{to{opacity:1;transform:none}}
+  #promo-intro .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:orb 7s ease-in-out infinite alternate}
+  @keyframes orb{to{transform:translate(60px,-40px) scale(1.25)}}
+  #promo-intro h1:after{content:'';display:block;height:4px;margin:16px auto 0;border-radius:3px;width:0;background:linear-gradient(90deg,#10b981,#facc15);box-shadow:0 0 18px #facc15;animation:ul 1s cubic-bezier(.22,1,.36,1) .6s forwards}
+  @keyframes ul{to{width:200px}}
+  #promo-intro .kk{opacity:0;animation:up .8s cubic-bezier(.22,1,.36,1) forwards}
+  #promo-intro p,#promo-intro em{opacity:0;animation:up .9s cubic-bezier(.22,1,.36,1) 1.1s forwards}
   @keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
   #promo-intro .kk{color:#facc15;font-weight:800;letter-spacing:.22em;font-size:18px}
   #promo-intro h1{font-size:52px;margin:22px 0 38px;font-weight:800;text-transform:uppercase;text-shadow:0 0 30px rgba(52,211,153,.55)}
   #promo-intro h1 span,#promo-intro .big span{display:inline-block;opacity:0;animation:chr .7s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes chr{from{opacity:0;transform:translateY(34px) scale(.8);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
   #promo-intro .row{display:flex;gap:26px;min-height:210px}
-  #promo-intro .c{width:260px;padding:26px 12px;border:1px solid #2f7a55;border-radius:26px;background:rgba(4,24,15,.9);opacity:0;transform:translateY(24px)}
-  #promo-intro.on .c{animation:up .7s cubic-bezier(.22,1,.36,1) forwards,pulse 2.6s ease-in-out 1s infinite}
-  #promo-intro.on .c:nth-child(2){animation-delay:.2s,1.2s}
-  #promo-intro.on .c:nth-child(3){animation-delay:.4s,1.4s}
+  #promo-intro .c{position:relative;overflow:hidden;width:260px;padding:26px 12px;border:1px solid rgba(110,231,183,.35);border-radius:26px;background:linear-gradient(160deg,rgba(18,70,48,.85),rgba(4,24,15,.92));backdrop-filter:blur(8px);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transform:translateY(60px) rotateX(35deg) scale(.85);transform-origin:50% 100%}
+  #promo-intro .row{perspective:900px}
+  #promo-intro .c:after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-100px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:shine 1.1s ease-out var(--sd,1s) forwards}
+  #promo-intro .c:nth-child(2){--sd:1.2s}#promo-intro .c:nth-child(3){--sd:1.4s}
+  @keyframes shine{to{left:340px}}
+  #promo-intro.on .c{animation:up 1s cubic-bezier(.16,1,.3,1) forwards,pulse 2.6s ease-in-out 1.4s infinite}
+  #promo-intro.on .c:nth-child(2){animation-delay:.25s,1.6s}
+  #promo-intro.on .c:nth-child(3){animation-delay:.5s,1.8s}
   @keyframes up{to{opacity:1;transform:none}}
+  #promo-intro .c b{font-size:22px}
   @keyframes pulse{50%{box-shadow:0 0 34px rgba(52,211,153,.4);border-color:#34d399}}
   #promo-intro .c b{display:block;font-size:20px;margin:12px 0 6px}
   #promo-intro .c small{color:#bfe5d1;font-size:14px}
@@ -78,7 +94,7 @@ OVERLAY_JS = r"""
   @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-780px);opacity:0}}
   #promo-wipe{position:fixed;top:-10%;bottom:-10%;width:60%;left:-70%;z-index:100001;pointer-events:none;transform:skewX(-14deg);
     background:linear-gradient(90deg,rgba(52,211,153,0),rgba(52,211,153,.9) 45%,#facc15 50%,rgba(52,211,153,.9) 55%,rgba(52,211,153,0))}
-  #promo-wipe.go{animation:wipe .9s cubic-bezier(.6,0,.3,1)}
+  #promo-wipe.go{animation:wipe 1.1s cubic-bezier(.65,0,.35,1)}
   @keyframes wipe{from{left:-70%}to{left:130%}}
   #promo-prog{position:fixed;top:0;left:0;height:5px;width:0;z-index:100002;background:linear-gradient(90deg,#10b981,#facc15);box-shadow:0 0 12px #facc15;transition:width 1.2s ease}`;
   document.head.appendChild(css);
@@ -88,12 +104,11 @@ OVERLAY_JS = r"""
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   window.__promo = {
-    caption(k, t){ const c = $('promo-cap'); if(!k){ c.classList.remove('on'); return; }
-      $('pk').textContent = k; $('pt').textContent = t; c.classList.add('on'); },
+    caption(){ },  // bottom banner disabled; callout popups carry the messaging
     intro(html){ const e = $('promo-intro'); if(html === null){ e.classList.remove('on'); return; }
       e.classList.remove('on'); let pts = '';
       for(let i=0;i<30;i++){ const sz=3+Math.random()*7; pts += `<div class="pt" style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${4+Math.random()*5}s;animation-delay:${Math.random()*4}s"></div>`; }
-      e.innerHTML = html + pts; void e.offsetWidth; e.classList.add('on'); },
+      e.innerHTML = html + '<div class="orb" style="left:8%;top:12%;width:340px;height:340px;background:#10b981"></div><div class="orb" style="right:6%;bottom:6%;width:300px;height:300px;background:#facc15;opacity:.28;animation-delay:-3s"></div>' + pts; void e.offsetWidth; e.classList.add('on'); },
     wipe(){ const w = $('promo-wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); },
     prog(p){ $('promo-prog').style.width = p + '%'; },
     async callout(sel, n, title, text){
@@ -347,7 +362,7 @@ async def run_chapter(page, ch):
     P = page.evaluate
     await P("()=>window.__promo.caption('')")
     await P("()=>window.__promo.calloutHide()")
-    html = (f'<div class="kk">NEW • DISCOVER</div><h1>{spans(ch["title"])}</h1><div class="row">{await card_html(page, ch["cards"])}</div>'
+    html = (f'<div class="ghost">{ch["n"]}</div><div class="kk">NEW • DISCOVER</div><h1>{spans(ch["title"])}</h1><div class="row">{await card_html(page, ch["cards"])}</div>'
             f'<p>{ch["line"]}</p><em>{ch["tag"]}</em>')
     await P("()=>window.__promo.wipe()")
     await page.wait_for_timeout(350)

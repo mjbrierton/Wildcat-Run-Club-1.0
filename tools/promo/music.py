@@ -1,3 +1,4 @@
+"""Synthesizes an original arena-intro style track (cinematic build, then alt-rock drop) to out/music.wav."""
 import numpy as np, wave
 from pathlib import Path
 
@@ -5,11 +6,11 @@ OUT = Path(__file__).resolve().parent / 'out'
 OUT.mkdir(exist_ok=True)
 
 SR = 44100
-BPM = 128
+BPM = 140
 BEAT = 60 / BPM
-BARS = 64  # ~120s
+BARS = 72  # ~123s
 N = int(SR * BEAT * 4 * BARS)
-rng = np.random.default_rng(7)
+rng = np.random.default_rng(11)
 
 
 def t_(d):
@@ -19,115 +20,176 @@ def t_(d):
 def add(buf, start, sig, gain=1.0):
     i = int(start * SR)
     e = min(len(buf), i + len(sig))
-    if i < len(buf):
+    if 0 <= i < len(buf):
         buf[i:e] += sig[:e - i] * gain
-
-
-def kick():
-    t = t_(.35)
-    f = 50 + 110 * np.exp(-t * 30)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)
-
-
-def clap():
-    t = t_(.22)
-    n = rng.standard_normal(len(t))
-    n = n - np.convolve(n, np.ones(8) / 8, mode="same")
-    return n * np.exp(-t * 22) * .55
-
-
-def hat(open_=False):
-    t = t_(.25 if open_ else .06)
-    n = rng.standard_normal(len(t))
-    n = n - np.convolve(n, np.ones(4) / 4, mode="same")
-    return n * np.exp(-t * (14 if open_ else 70)) * .3
-
-
-def note(freq, d, kind="saw", vib=0):
-    t = t_(d)
-    ph = 2 * np.pi * freq * t + vib * np.sin(2 * np.pi * 5 * t)
-    if kind == "saw":
-        sig = sum(np.sin(ph * k) / k for k in range(1, 7)) * .6
-    elif kind == "pluck":
-        sig = (np.sin(ph) + .4 * np.sin(2 * ph) + .25 * np.sin(3 * ph))
-    else:
-        sig = np.sin(ph) + .3 * np.sin(2 * ph)
-    env = np.minimum(1, t / .005) * np.exp(-t * (6 if kind == "pluck" else 2.2))
-    return sig * env
 
 
 def hz(m):
     return 440 * 2 ** ((m - 69) / 12)
 
 
-# A minor driving progression: Am F C G, one chord per bar
-roots = [57, 53, 60, 55]
-chords = [[0, 3, 7], [0, 4, 7], [0, 4, 7], [0, 4, 7]]
-chords[0] = [0, 3, 7]
-chords[1] = [0, 4, 7]
+def kick():
+    t = t_(.3)
+    f = 55 + 120 * np.exp(-t * 35)
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 11)
+            + .25 * rng.standard_normal(len(t)) * np.exp(-t * 80))
 
-drums = np.zeros(N)
-bass = np.zeros(N)
-lead = np.zeros(N)
-pad = np.zeros(N)
-fx = np.zeros(N)
 
-K, C, H, HO = kick(), clap(), hat(), hat(True)
-arp_pat = [0, 7, 12, 7, 15, 12, 7, 12]
+def snare():
+    t = t_(.28)
+    n = rng.standard_normal(len(t))
+    body = np.sin(2 * np.pi * 190 * t) * np.exp(-t * 28)
+    return (n * np.exp(-t * 16) * .7 + body * .8)
+
+
+def hat(open_=False):
+    t = t_(.22 if open_ else .05)
+    n = rng.standard_normal(len(t))
+    n = n - np.convolve(n, np.ones(4) / 4, mode="same")
+    return n * np.exp(-t * (12 if open_ else 80)) * .3
+
+
+def crash():
+    t = t_(1.8)
+    n = rng.standard_normal(len(t))
+    n = n - np.convolve(n, np.ones(3) / 3, mode="same")
+    return n * np.exp(-t * 2.2) * .35
+
+
+def tom(f):
+    t = t_(.35)
+    return np.sin(2 * np.pi * f * np.exp(-t * 3) * t) * np.exp(-t * 9) * .9
+
+
+def guitar(freqs, d, muted=False):
+    """Distorted power chord: detuned saws, low-passed, soft-clipped."""
+    t = t_(d)
+    sig = np.zeros(len(t))
+    for f in freqs:
+        for det in (-.004, 0, .004):
+            ph = (f * (1 + det) * t) % 1
+            sig += (2 * ph - 1)
+    sig /= len(freqs) * 3
+    k = 6 if muted else 3
+    sig = np.convolve(sig, np.ones(k) / k, mode="same")
+    env = np.minimum(1, t / .004) * (np.exp(-t * 26) if muted else np.exp(-t * 1.1))
+    return np.tanh(sig * 7) * env * .5
+
+
+def bass_note(f, d):
+    t = t_(d)
+    sig = np.sin(2 * np.pi * f * t) + .5 * np.tanh(3 * np.sin(2 * np.pi * f * t * 2))
+    return sig * np.minimum(1, t / .004) * np.exp(-t * 3.5)
+
+
+def lead_note(f, d):
+    t = t_(d)
+    vib = np.sin(2 * np.pi * 5.5 * t) * 3 * np.minimum(1, t / .3)
+    sig = np.sin(2 * np.pi * f * t + vib) + .35 * np.sin(4 * np.pi * f * t)
+    return np.tanh(sig * 2.5) * np.minimum(1, t / .01) * np.exp(-t * 2.2) * .35
+
+
+def arp_note(f, d):
+    t = t_(d)
+    sig = np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)
+    return sig * np.minimum(1, t / .003) * np.exp(-t * 7) * .3
+
+
+def drone(f, d):
+    t = t_(d)
+    sig = sum(np.sin(2 * np.pi * f * k * t) / k for k in (1, 2, 3, 4)) + .6 * np.sin(2 * np.pi * f * 1.005 * t)
+    return np.tanh(sig * 1.2) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .3) * .35
+
+
+def swell(f, d):
+    t = t_(d)
+    sig = np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * f * 1.01 * t) + .5 * np.sin(2 * np.pi * f * 2 * t)
+    return sig * (t / d) ** 2 * .5
+
+
+# Am  F  C  G  (power chord roots as MIDI)
+roots = [45, 41, 48, 43]
+K, S, H, HO, CR = kick(), snare(), hat(), hat(True), crash()
+pad = np.zeros(N); drums = np.zeros(N); bass = np.zeros(N); gtr = np.zeros(N); lead = np.zeros(N); arp = np.zeros(N)
+
+# section map by bar: intro / verse / pre / chorus / break / verse / chorus / final chorus / outro
+def section(b):
+    if b < 7: return "intro"
+    if b < 23: return "verse"
+    if b < 31: return "chorus"
+    if b < 39: return "break"
+    if b < 47: return "verse"
+    if b < 63: return "chorus"
+    return "outro"
+
+lead_riff = [12, 12, 14, 12, 7, 7, 9, 7]  # semitones above root, eighths
 for bar in range(BARS):
     b0 = bar * 4 * BEAT
+    sec = section(bar)
     root = roots[bar % 4]
-    ch = chords[bar % 4]
-    section = bar // 8  # 8-bar phrases
-    intro = bar < 4
-    drop = section in (1, 2, 3, 5, 6) or bar >= 32
-    breakdown = bar in range(24, 28) or bar in range(56, 60)
-    for beat in range(4):
-        tb = b0 + beat * BEAT
-        if not breakdown and not (bar < 2 and beat % 2):
-            add(drums, tb, K, 1.0)
-        if beat in (1, 3) and bar >= 2 and not breakdown:
-            add(drums, tb, C, 1.0)
-        if bar >= 2:
-            add(drums, tb + BEAT / 2, HO if not breakdown else H, .8)
-            if drop:
-                add(drums, tb + BEAT / 4, H, .5)
-                add(drums, tb + 3 * BEAT / 4, H, .5)
-    # offbeat bass
-    if bar >= 2 and not breakdown:
+    pc = [hz(root), hz(root + 7), hz(root + 12)]
+    first = ((bar - 7) % 8 == 0)
+    if first and bar > 0:
+        add(drums, b0, CR, 1.0)
+    # drums
+    if sec != "intro":
         for beat in range(4):
-            add(bass, b0 + beat * BEAT + BEAT / 2, note(hz(root - 12), BEAT * .45, "sub"), .9)
-    # pad
-    for iv in ch:
-        add(pad, b0, note(hz(root + iv), BEAT * 4, "saw", .3) * np.minimum(1, t_(BEAT * 4) / .4), .06)
-    # arp lead
-    if bar >= 4 and not (bar < 8 and False):
-        for step in range(16):
-            tb = b0 + step * BEAT / 4
-            m = root + 12 + arp_pat[step % 8] + (12 if (drop and step % 8 == 4) else 0)
-            add(lead, tb, note(hz(m), BEAT / 4 * 1.8, "pluck"), .22 if not breakdown else .14)
-    # riser into drops
-    if bar in (7, 23, 31, 55):
-        t = t_(4 * BEAT)
-        r = rng.standard_normal(len(t)) * (t / t[-1]) ** 2 * .35
-        add(fx, b0, r)
+            tb = b0 + beat * BEAT
+            if sec == "break" and bar < 38:
+                if beat == 0: add(drums, tb, K, 1.0)
+                continue
+            if beat in (0, 2) or (sec == "chorus" and beat == 3 and bar % 2):
+                add(drums, tb, K, 1.0)
+            if beat in (1, 3):
+                add(drums, tb, S, 1.0)
+            for h in (0, .5):
+                add(drums, tb + h * BEAT, HO if (sec == "chorus" and h == 0) else H, .8 if h == 0 else .55)
+        if sec == "chorus" and bar % 4 == 3:
+            add(drums, b0 + 3.5 * BEAT, K, .9)
+    if bar in (6, 22, 30, 38, 46, 62):  # fill
+        for i, f in enumerate((220, 180, 140, 100)):
+            add(drums, b0 + (3 + i * .25) * BEAT, tom(f), .9)
+    # guitars
+    if sec in ("verse", "break") and not (sec == "break" and bar < 38):
+        for e in range(8):
+            add(gtr, b0 + e * BEAT / 2, guitar(pc[:2], BEAT * .5, muted=True), .8)
+    elif sec == "chorus":
+        for beat in range(4):
+            add(gtr, b0 + beat * BEAT, guitar(pc, BEAT * 1.0), 1.0 if beat % 2 == 0 else .0)
+        add(gtr, b0, guitar(pc, BEAT * 4), .3)
+    elif sec == "outro":
+        add(gtr, b0, guitar(pc, BEAT * 4), .7)
+    # bass
+    if sec != "intro":
+        steps = 4 if sec == "break" and bar < 38 else 8
+        for e in range(steps):
+            add(bass, b0 + e * BEAT * (4 / steps) / 1, bass_note(hz(root - 12), BEAT * .45 * 4 / steps), .9)
+    if sec == "intro":
+        # slow heartbeat, low drone, rising swell, tension arp
+        for hb in (0, 1.25):
+            add(drums, b0 + hb * BEAT * 2, K, .55 + .06 * bar)
+            add(drums, b0 + hb * BEAT * 2 + .22, K, .35 + .05 * bar)
+        add(pad, b0, drone(hz(root - 12), BEAT * 4), .7)
+        add(pad, b0, drone(hz(root), BEAT * 4), .35)
+        if bar >= 3:
+            add(pad, b0, swell(hz(root + 12), BEAT * 4), .12 + .05 * (bar - 3))
+    # clean arpeggio in intro / break / outro
+    if (sec == "intro" and bar >= 2) or sec == "outro" or (sec == "break" and bar < 38):
+        for s in range(8):
+            m = root + 12 + [0, 7, 12, 7, 15, 12, 7, 12][s]
+            add(arp, b0 + s * BEAT / 2, arp_note(hz(m), BEAT * .6), 1.0)
+    # lead riff in chorus and second verse
+    if sec == "chorus" or (sec == "verse" and bar >= 40):
+        for e in range(8):
+            if sec == "verse" and e % 2: continue
+            add(lead, b0 + e * BEAT / 2, lead_note(hz(root + 12 + lead_riff[e]), BEAT * .9), .8 if sec == "chorus" else .5)
 
-mix = drums * .9 + bass * .55 + lead + pad * 1.0 + fx
-# sidechain pump on kick
-env = np.ones(N)
-for bar in range(2, BARS):
-    for beat in range(4):
-        i = int((bar * 4 + beat) * BEAT * SR)
-        d = int(.2 * SR)
-        seg = np.linspace(.35, 1, d) ** 1.5
-        e = min(N, i + d)
-        env[i:e] = np.minimum(env[i:e], seg[:e - i])
-mix = drums * .95 + (bass * .55 + lead + pad + fx * .6) * env
-mix /= np.max(np.abs(mix)) * 1.08
-mix = np.tanh(mix * 1.6) * .7
+mix = drums * .85 + bass * .5 + gtr * .55 + lead * .8 + arp * .8 + pad
+mix = mix / (np.max(np.abs(mix)) * 1.05)
+mix = np.tanh(mix * 1.4) * .75
 fade = int(3 * SR)
 mix[-fade:] *= np.linspace(1, 0, fade)
-pcm = (np.stack([mix, np.roll(mix, 220)], 1) * 32767).astype("<i2")
+pcm = (np.stack([mix, np.roll(mix, 160)], 1) * 32767).astype("<i2")
 with wave.open(str(OUT / "music.wav"), "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 print("music ok", N / SR)
