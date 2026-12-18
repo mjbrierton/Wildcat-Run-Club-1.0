@@ -39,6 +39,19 @@ test('tied winners share first place and have no winning margin', () => {
   assert.equal(recap.highlights[0].text, 'A, B finished with 16 points.');
   assert.equal(recap.highlights.some(item => item.label === 'Winning margin'), false);
   assert.deepEqual(Array.from(context.getStandingsRanks(round.entries), item => item.rank), [1, 1, 3]);
+  const slots = context.getCompletedPodiumSlots(round.entries);
+  assert.deepEqual(Array.from(slots, item => item.rank), [1, 1, 3]);
+  assert.deepEqual(Array.from(slots, item => item.placeLabel), ['TIED 1ST PLACE', 'TIED 1ST PLACE', '3RD PLACE']);
+  assert.deepEqual(Array.from(slots, item => item.medal), ['🥇', '🥇', '🥉']);
+});
+
+test('completed podium includes all tied third-place entries without affecting normal order', () => {
+  const tied = [entry('A', 9), entry('B', 8), entry('C', 7), entry('D', 7), entry('E', 6)];
+  const slots = context.getCompletedPodiumSlots(tied);
+  assert.deepEqual(Array.from(slots, item => item.entry.id), ['B', 'A', 'C', 'D']);
+  assert.deepEqual(Array.from(slots, item => item.rank), [2, 1, 3, 3]);
+  assert.deepEqual(Array.from(slots, item => item.placeLabel), ['2ND PLACE', '1ST PLACE', 'TIED 3RD PLACE', 'TIED 3RD PLACE']);
+  assert.deepEqual(Array.from(context.getCompletedPodiumSlots(tied.slice(0, 3)), item => item.entry.id), ['B', 'A', 'C']);
 });
 
 test('recorded score changes capture the largest observed climbs and drops', () => {
