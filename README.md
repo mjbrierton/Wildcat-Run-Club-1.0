@@ -615,6 +615,23 @@
       box-shadow: 0 14px 32px -10px rgba(16, 185, 129, 0.35);
       background: linear-gradient(160deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 29, 23, 0.92) 65%);
     }
+    @media (min-width: 1024px) and (min-height: 800px) {
+      #view-whywerun [data-why-card] {
+        min-height: clamp(11rem, 21vh, 15rem);
+        padding: clamp(1rem, 2vh, 1.5rem);
+      }
+      #view-whywerun [data-why-card] > div:first-child,
+      #view-whywerun [data-why-card] > div:last-child {
+        font-size: clamp(0.75rem, 1.5vh, 1rem);
+      }
+      #view-whywerun [data-why-card] > .font-broadcast {
+        font-size: clamp(1.5rem, 2.8vh, 2rem);
+        line-height: 1.15;
+      }
+      #view-whywerun [data-why-card] > p {
+        font-size: clamp(0.8rem, 1.7vh, 1.05rem);
+      }
+    }
     .ql-checkin-scroll {
       max-height: 12.5rem;
       overflow-y: auto;
@@ -1128,6 +1145,12 @@
           🔓 Reopen Round
         </button>
       </div>
+
+      <section id="round-recap" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-3" aria-labelledby="round-recap-title">
+        <h3 id="round-recap-title" class="font-broadcast text-2xl sm:text-3xl text-white uppercase">Round Recap</h3>
+        <div id="round-recap-highlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <p id="round-recap-history-note" class="text-xs text-slate-400"></p>
+      </section>
 
       <div id="special-format-banner" class="hidden"></div>
 
@@ -2421,6 +2444,90 @@
       return entry.classes.reduce((sum, c) => sum + (Number(c.points) || 0), 0);
     }
 
+    function getStandingsRanks(entries) {
+      const sorted = [...entries].sort((a, b) => getEntryTotalPoints(b) - getEntryTotalPoints(a));
+      return sorted.map((entry, index) => ({
+        entry,
+        rank: sorted.findIndex(other => getEntryTotalPoints(other) === getEntryTotalPoints(entry)) + 1
+      }));
+    }
+
+    function recordStandings(round, scoreChanged = false) {
+      if (!round || round.completed || !Array.isArray(round.entries) || !round.entries.length) return;
+      if (!round.meta || typeof round.meta !== 'object') round.meta = {};
+      if (!round.meta.standingsTracking) {
+        round.meta.standingsTracking = { startedAt: Date.now(), updates: 0, entries: [] };
+      }
+      const tracking = round.meta.standingsTracking;
+      if (scoreChanged) tracking.updates += 1;
+      getStandingsRanks(round.entries).forEach(({ entry, rank }) => {
+        let record = tracking.entries.find(item => item.id === entry.id);
+        if (!record) {
+          record = { id: entry.id, worstRank: rank, bestRank: rank, biggestRise: 0, biggestFall: 0 };
+          tracking.entries.push(record);
+        }
+        record.worstRank = Math.max(record.worstRank, rank);
+        record.bestRank = Math.min(record.bestRank, rank);
+        record.biggestRise = Math.max(record.biggestRise, record.worstRank - rank);
+        record.biggestFall = Math.max(record.biggestFall, rank - record.bestRank);
+      });
+    }
+
+    function getRoundRecap(round) {
+      const entries = Array.isArray(round.entries) ? round.entries : [];
+      const ranked = getStandingsRanks(entries);
+      if (!ranked.length) return { highlights: [], historyNote: 'No results are available yet.' };
+      const topPoints = getEntryTotalPoints(ranked[0].entry);
+      const winners = ranked.filter(item => item.rank === 1).map(item => item.entry.teamName);
+      const runnerUp = ranked.find(item => item.rank > 1);
+      const highlights = [
+        {
+          label: winners.length > 1 ? 'Shared first place' : 'Round winner',
+          text: `${winners.join(', ')} finished with ${topPoints} points.`
+        },
+        {
+          label: 'Points earned',
+          text: `${entries.reduce((sum, entry) => sum + getEntryTotalPoints(entry), 0)} points across ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}.`
+        }
+      ];
+      if (winners.length === 1 && runnerUp) {
+        const gap = topPoints - getEntryTotalPoints(runnerUp.entry);
+        highlights.push({ label: 'Winning margin', text: `${gap} ${gap === 1 ? 'point' : 'points'} ahead of ${runnerUp.entry.teamName}.` });
+      }
+      const tracking = round.meta && round.meta.standingsTracking;
+      const records = tracking && Array.isArray(tracking.entries) ? tracking.entries : [];
+      const biggestRise = Math.max(0, ...records.map(item => Number(item.biggestRise) || 0));
+      if (biggestRise > 0) {
+        const climbers = records.filter(item => item.biggestRise === biggestRise)
+          .map(item => entries.find(entry => entry.id === item.id))
+          .filter(Boolean)
+          .map(entry => entry.teamName);
+        if (climbers.length) {
+          highlights.push({
+            label: 'Biggest observed climb',
+            text: `${climbers.join(', ')} climbed ${biggestRise} ${biggestRise === 1 ? 'place' : 'places'} during recorded updates.`
+          });
+        }
+      }
+      const biggestFall = Math.max(0, ...records.map(item => Number(item.biggestFall) || 0));
+      if (biggestFall > 0) {
+        const fallers = records.filter(item => item.biggestFall === biggestFall)
+          .map(item => entries.find(entry => entry.id === item.id))
+          .filter(Boolean)
+          .map(entry => entry.teamName);
+        if (fallers.length) {
+          highlights.push({
+            label: 'Biggest observed drop',
+            text: `${fallers.join(', ')} dropped ${biggestFall} ${biggestFall === 1 ? 'place' : 'places'} during recorded updates.`
+          });
+        }
+      }
+      const historyNote = tracking
+        ? 'Standings movement is based on score updates recorded in the app after tracking began; corrections can affect it.'
+        : 'Standings movement was not recorded for this round. Future rounds track score updates made in the app.';
+      return { highlights, historyNote };
+    }
+
     // Safely escapes plain text (such as custom round names) before inserting into innerHTML
     function escapeHTML(value) {
       return String(value ?? '')
@@ -3316,8 +3423,10 @@
       const prevStatus = clsObj.status;
       clsObj.status = status;
       if (status === 'Yes' && prevStatus !== 'Yes') {
+        recordStandings(round);
         clsObj.points = (Number(clsObj.points) || 0) + 1;
         clsObj.streak = (Number(clsObj.streak) || 0) + 1;
+        recordStandings(round, true);
         triggerPointCelebration(round, entry, 1);
       } else if (status === 'No') {
         clsObj.streak = 0;
@@ -3351,7 +3460,9 @@
       const d = Number(delta) || 0;
       const nextPts = Math.max(0, (Number(clsObj.points) || 0) + d);
       const actualDelta = nextPts - (Number(clsObj.points) || 0);
+      if (actualDelta !== 0) recordStandings(round);
       clsObj.points = nextPts;
+      if (actualDelta !== 0) recordStandings(round, true);
       if (actualDelta > 0) {
         if (clsObj.status !== 'Yes') {
           clsObj.status = 'Yes';
@@ -4665,6 +4776,21 @@
       const sortedEntries = [...(round.entries || [])].sort((a, b) => getEntryTotalPoints(b) - getEntryTotalPoints(a));
       const maxEntryPts = Math.max(1, ...sortedEntries.map(e => getEntryTotalPoints(e)));
 
+      const recapEl = document.getElementById('round-recap');
+      if (recapEl) {
+        recapEl.classList.toggle('hidden', !round.completed);
+        if (round.completed) {
+          const recap = getRoundRecap(round);
+          document.getElementById('round-recap-highlights').innerHTML = recap.highlights.map(item => `
+            <div class="rounded-xl bg-slate-950/75 border border-emerald-500/25 p-3">
+              <div class="text-xs font-black uppercase tracking-wide text-emerald-300">${escapeHTML(item.label)}</div>
+              <p class="mt-1 text-sm font-bold text-slate-100">${escapeHTML(item.text)}</p>
+            </div>
+          `).join('');
+          document.getElementById('round-recap-history-note').textContent = recap.historyNote;
+        }
+      }
+
       const podiumContainer = document.getElementById('podium-container');
       if (podiumContainer) {
         if (round.completed) {
@@ -4972,6 +5098,7 @@
         meta: {}
       };
 
+      recordStandings(newRound);
       state.rounds.push(newRound);
       state.activeRoundId = newRound.id;
       state.activeTab = newRound.id;
