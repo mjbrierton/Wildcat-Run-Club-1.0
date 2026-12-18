@@ -209,7 +209,7 @@ ANN_JS = r"""
   const dlg = h => `<div class="dlg pop" id="annd">${h}</div>`;
   window.__ann = {
     show(img){ document.getElementById('ann')?.remove(); document.body.insertAdjacentHTML('beforeend',`<div id="ann">${sheetHTML(img)}<div class="dim"></div></div>`);
-      void document.getElementById('ann').offsetWidth; document.getElementById('ann').classList.add('on'); },
+      const a = document.getElementById('ann'); a.style.transition = 'none'; a.classList.add('on'); },
     error(){ const a = document.getElementById('ann'); a.classList.add('err'); a.insertAdjacentHTML('beforeend', dlg(
       `<div class="dh">⚠ ERROR! ⚠</div><div class="db"><div class="big">UPDATE REQUIRED</div><div class="sm">The spreadsheet can no longer keep up.</div><div class="btn">UPDATE NOW</div></div>`));
       setTimeout(()=>{ const d=document.getElementById('annd'); d.classList.remove('pop'); d.style.transform='scale(1)'; d.style.opacity=1; d.classList.add('shake'); }, 600); },
@@ -414,6 +414,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 1280, "height": 720}, record_video_dir=str(raw), record_video_size={"width": 1280, "height": 720})
+        ctx_t = time.monotonic()
         page = await ctx.new_page()
         page.set_default_timeout(6000)
 
@@ -426,12 +427,14 @@ async def main():
         await page.evaluate(OVERLAY_JS)
         await page.evaluate("()=>{document.getElementById('promo-intro').style.transition='none'}")
         await page.evaluate(ANN_JS)
-        t0 = time.monotonic()
         sfx = {}
         mark = lambda k: sfx.__setitem__(k, time.monotonic() - t0)
         sheet = HERE / "sheet.png"
         img = ("data:image/png;base64," + base64.b64encode(sheet.read_bytes()).decode()) if sheet.exists() else None
         await page.evaluate("i=>window.__ann.show(i)", img)
+        await page.wait_for_timeout(250)  # let the sheet image decode before the visible start
+        t0 = time.monotonic()
+        trim = t0 - ctx_t
         await page.evaluate("()=>window.__promo.caption('Until now, every score lived in a spreadsheet')")
         await page.wait_for_timeout(3200)
         await page.evaluate("()=>window.__ann.error()")
@@ -467,9 +470,9 @@ async def main():
         await b.close()
 
     webm = glob.glob(str(raw / "*.webm"))[0]
-    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", webm]).decode())
+    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", webm]).decode()) - trim
     make_sfx(sfx, dur)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", webm, "-i", str(OUT / "music.wav"), "-i", str(OUT / "sfx.wav"),
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{trim:.3f}", "-i", webm, "-i", str(OUT / "music.wav"), "-i", str(OUT / "sfx.wav"),
                     "-filter_complex", f"[1:a]atrim=0:{dur},afade=t=in:d=1.5,afade=t=out:st={dur - 3}:d=3[m];[2:a]atrim=0:{dur}[x];[m][x]amix=inputs=2:duration=first:normalize=0[a]",
                     "-map", "0:v", "-map", "[a]", "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(FINAL)], check=True)
