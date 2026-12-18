@@ -1,0 +1,1 @@
+module.exports={darkMode:'class',content:[require('path').join(__dirname,'../../index.html')],theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],broadcast:['Oswald','Impact','sans-serif']},colors:{woodland:{50:'#ecfdf5',100:'#d1fae5',400:'#34d399',500:'#10b981',600:'#0E6B38',700:'#09522B',800:'#063d20',900:'#042915'}}}}};
