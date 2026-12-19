@@ -3886,9 +3886,22 @@
         const stateToSave = JSON.parse(JSON.stringify(state));
         firebaseStateRef.set(stateToSave).catch(error => {
           console.error('Unable to save state to Firebase:', error);
-          showToast('Firebase denied the save. Check coach access and database rules.', 'amber');
+          if (error && (error.code === 'PERMISSION_DENIED' || String(error.message || '').toLowerCase().includes('permission_denied'))) {
+            firebaseCoachAuthorized = false;
+            document.body.classList.add('firebase-viewer', 'projector-mode');
+            updateFirebaseAuthButton();
+          }
+          showSaveDeniedOnce();
         });
       }, 350);
+    }
+
+    let lastSaveErrorAt = 0;
+    function showSaveDeniedOnce(message = 'Firebase denied the save. Check coach access and database rules.') {
+      const now = Date.now();
+      if (now - lastSaveErrorAt < 8000) return;
+      lastSaveErrorAt = now;
+      showToast(message, 'amber');
     }
 
     function saveStateLocally() {
