@@ -668,6 +668,21 @@
       animation: mobileSplashFadeOut 0.28s ease-out forwards;
       pointer-events: none;
     }
+    #welcome-tour {
+      width: min(30rem, calc(100% - 2rem));
+      max-height: calc(100dvh - 2rem);
+      margin: auto;
+      padding: 0;
+      color: #f8fafc;
+      background: #0a1d14;
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      border-radius: 1.25rem;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      overflow-y: auto;
+    }
+    #welcome-tour::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-white">
@@ -679,6 +694,30 @@
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-24 md:bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <dialog id="welcome-tour" aria-labelledby="welcome-tour-title" aria-describedby="welcome-tour-description">
+    <div class="p-5 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="welcome-tour-progress" class="text-xs font-black uppercase tracking-widest text-emerald-400"></p>
+          <h2 id="welcome-tour-title" class="font-broadcast text-2xl sm:text-3xl uppercase text-white mt-1"></h2>
+        </div>
+        <button type="button" onclick="closeWelcomeTour()" aria-label="Close walkthrough" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-lg font-bold shrink-0 cursor-pointer">✕</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="welcome-tour-location" class="rounded-xl border border-emerald-400/40 bg-emerald-950/70 px-4 py-3 text-sm font-extrabold text-emerald-200"></div>
+        <p id="welcome-tour-description" class="text-sm sm:text-base text-slate-200 leading-relaxed mt-4"></p>
+      </div>
+      <p class="text-xs text-slate-400">Replay anytime from Menu → Walkthrough. Your choice is saved on this browser.</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="closeWelcomeTour()" class="px-3 py-2 text-sm font-bold text-slate-300 hover:text-white cursor-pointer">Skip tour</button>
+        <div class="flex gap-2">
+          <button id="welcome-tour-back" type="button" onclick="changeWelcomeTourStep(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white cursor-pointer">Back</button>
+          <button id="welcome-tour-next" type="button" onclick="changeWelcomeTourStep(1)" class="px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer"></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- MOBILE-ONLY PROFILE NAVIGATION CONFIRMATION POP-UP (< md) -->
   <div id="mobile-profile-confirm-modal" onclick="closeMobileProfileConfirm()" class="hidden md:hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
@@ -848,6 +887,10 @@
           <span>🎮</span>
           <span>Round Formats</span>
         </button>
+        <button type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <span aria-hidden="true">❔</span>
+          <span>Walkthrough</span>
+        </button>
       </div>
 
       <div class="space-y-2 pt-3 border-t border-emerald-500/20">
@@ -918,7 +961,7 @@
         <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
           Coach Mode
         </button>
-        <button type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
+        <button id="header-menu-btn" type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
           <span>☰</span>
           <span>Menu</span>
         </button>
@@ -4202,6 +4245,103 @@
     // =========================================================================
     // NAVIGATION, SIDEBAR & VIEW SWITCHING
     // =========================================================================
+    const WELCOME_TOUR_KEY = 'wildcat_run_club_welcome_tour_v1';
+    let welcomeTourStep = 0;
+    let welcomeTourReturnFocus = null;
+    const WELCOME_TOUR_STEPS = [
+      {
+        title: 'Welcome, Wildcats!',
+        location: 'A quick tour, only if you want one',
+        description: 'Get to know the club in a few short steps, or skip and explore on your own.'
+      },
+      {
+        title: 'Find your way around',
+        location: mobile => mobile ? 'Bottom of the screen: Quick Look · Trends · Live Round · Badges · More' : 'Top right: ☰ Menu',
+        description: mobile => mobile
+          ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
+          : 'Open Menu to find all pages, rounds, and classroom profiles. Choose an item to move there; use its back button to return.'
+      },
+      {
+        title: 'Your club at a glance',
+        location: mobile => mobile ? 'Bottom dock → Quick Look' : 'Menu → Quick Look',
+        description: 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
+      },
+      {
+        title: 'Rounds and the timer',
+        location: mobile => mobile ? 'Bottom dock → Live Round; More → Rounds' : 'Menu → Rounds; top bar → Live Round',
+        description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
+      },
+      {
+        title: 'Progress and more',
+        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Menu → Trends & Progress or Badges & Milestones',
+        description: 'Explore standings and achievements. The full menu also has Why We Run, Round Formats, and Classroom Profiles.'
+      },
+      {
+        title: 'Coach tools',
+        location: 'Top bar → Coach Mode',
+        description: 'Authorized coaches can sign in to manage the club and launch rounds from Round Formats. Everyone else can browse in student view.'
+      }
+    ];
+
+    function renderWelcomeTour() {
+      const step = WELCOME_TOUR_STEPS[welcomeTourStep];
+      const mobile = window.matchMedia('(max-width: 767px)').matches;
+      const text = value => typeof value === 'function' ? value(mobile) : value;
+      document.getElementById('welcome-tour-progress').textContent = `Step ${welcomeTourStep + 1} of ${WELCOME_TOUR_STEPS.length}`;
+      document.getElementById('welcome-tour-title').textContent = step.title;
+      document.getElementById('welcome-tour-location').textContent = text(step.location);
+      document.getElementById('welcome-tour-description').textContent = text(step.description);
+      document.getElementById('welcome-tour-back').hidden = welcomeTourStep === 0;
+      document.getElementById('welcome-tour-next').textContent = welcomeTourStep === 0
+        ? 'Start tour' : welcomeTourStep === WELCOME_TOUR_STEPS.length - 1 ? 'Done' : 'Next';
+    }
+
+    function openWelcomeTour(fromMenu = true) {
+      const dialog = document.getElementById('welcome-tour');
+      if (dialog.open) return;
+      welcomeTourReturnFocus = fromMenu
+        ? document.getElementById(window.matchMedia('(max-width: 767px)').matches ? 'bottom-nav-more' : 'header-menu-btn')
+        : document.activeElement;
+      if (fromMenu) toggleSidebar(false);
+      welcomeTourStep = 0;
+      renderWelcomeTour();
+      dialog.showModal();
+      document.getElementById('welcome-tour-next').focus();
+    }
+
+    function closeWelcomeTour() {
+      const dialog = document.getElementById('welcome-tour');
+      if (!dialog.open) return;
+      try {
+        localStorage.setItem(WELCOME_TOUR_KEY, 'seen');
+      } catch (error) {
+        console.warn('Unable to save walkthrough preference:', error);
+      }
+      dialog.close();
+      if (welcomeTourReturnFocus && typeof welcomeTourReturnFocus.focus === 'function') {
+        welcomeTourReturnFocus.focus();
+      }
+    }
+
+    function changeWelcomeTourStep(direction) {
+      const next = welcomeTourStep + direction;
+      if (next >= WELCOME_TOUR_STEPS.length) {
+        closeWelcomeTour();
+        return;
+      }
+      welcomeTourStep = Math.max(0, next);
+      renderWelcomeTour();
+    }
+
+    function maybeOpenWelcomeTour() {
+      try {
+        if (localStorage.getItem(WELCOME_TOUR_KEY)) return;
+      } catch (error) {
+        console.warn('Unable to read walkthrough preference:', error);
+      }
+      openWelcomeTour(false);
+    }
+
     function toggleSidebar(forceOpen = null) {
       const sidebar = document.getElementById('left-sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
@@ -4622,7 +4762,7 @@
 
     function shouldIgnorePageSwipe(target) {
       if (!target || typeof target.closest !== 'function') return false;
-      if (target.closest('#launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
+      if (target.closest('#welcome-tour, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
       if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .ql-checkin-scroll, .overflow-x-auto')) {
@@ -5631,7 +5771,14 @@
       state.projectorMode = true;
       renderAll();
       updateTimerDisplayUI();
-      startMobileOpeningScreen();
+      document.getElementById('welcome-tour').addEventListener('cancel', event => {
+        event.preventDefault();
+        closeWelcomeTour();
+      });
+      window.addEventListener('resize', () => {
+        if (document.getElementById('welcome-tour').open) renderWelcomeTour();
+      });
+      startMobileOpeningScreen(maybeOpenWelcomeTour);
       initializeMobileTimerPopup();
       initializeFirebaseSync();
       setInterval(() => {
@@ -5642,17 +5789,19 @@
     });
 
     // Self-contained opening splash animation (scaled up on desktop)
-    function startMobileOpeningScreen() {
+    function startMobileOpeningScreen(onFinished) {
       const splashEl = document.getElementById('mobile-opening-splash');
       const splashCanvas = document.getElementById('mobile-opening-canvas');
       if (!splashEl || !splashCanvas || typeof window === 'undefined') {
         if (splashEl) splashEl.classList.add('hidden');
+        onFinished();
         return;
       }
 
       const splashCtx = splashCanvas.getContext('2d');
       if (!splashCtx) {
         splashEl.classList.add('hidden');
+        onFinished();
         return;
       }
 
@@ -5701,6 +5850,7 @@
           splashEl.classList.add('hidden');
           splashEl.classList.remove('is-fading');
           splashEl.style.opacity = '';
+          onFinished();
         }, 290);
       }
 
