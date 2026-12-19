@@ -4014,8 +4014,25 @@
           if (!user) return;
 
           try {
-            await firebase.database().ref(`coachAccess/${user.uid}`).once('value');
+            const accessSnap = await firebase.database().ref(`coachAccess/${user.uid}`).once('value');
             if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
+
+            const isAllowedCoach = accessSnap.exists() && accessSnap.val() === true;
+            if (!isAllowedCoach) {
+              firebaseCoachAuthorized = false;
+              firebaseAuthCheckPending = false;
+              document.body.classList.add('firebase-viewer');
+              updateFirebaseAuthButton();
+              renderAll();
+              showToast('This Google account is not on the coach allowlist.', 'amber');
+              try {
+                await firebaseAuth.signOut();
+              } catch (signOutError) {
+                console.error('Unable to sign out unauthorized Firebase user:', signOutError);
+              }
+              return;
+            }
+
             firebaseCoachAuthorized = true;
             firebaseAuthCheckPending = false;
             document.body.classList.remove('firebase-viewer');
@@ -4026,10 +4043,12 @@
             maybeSeedFirebaseState();
           } catch (error) {
             if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
+            firebaseCoachAuthorized = false;
             firebaseAuthCheckPending = false;
+            document.body.classList.add('firebase-viewer');
             console.error('Unable to verify Firebase coach access:', error);
             showToast(error.code === 'PERMISSION_DENIED'
-              ? 'Coach access could not be verified. Check the coachAccess rule and email allowlist.'
+              ? 'Coach access could not be verified. Check the coachAccess rule and UID allowlist.'
               : 'Could not verify coach access. Check your connection and database rules.', 'amber');
             try {
               await firebaseAuth.signOut();
