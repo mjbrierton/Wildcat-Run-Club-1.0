@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -13,8 +15,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   
-  <!-- NEW: Modern Firebase v10 entry script -->
-  <script type="module" src="/main.js"></script>
+  <!-- Firebase compat SDK 10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3064,7 +3068,7 @@
                 <div class="flex items-center gap-3">
                   ${renderEntryLogo(entry, 44)}
                   <div>
-                    <div class="text-xs font-black uppercase tracking-wider text-emerald-400">${round.name}</div>
+                    <div class="text-xs font-black uppercase tracking-wider text-emerald-400">${escapeHTML(round.name)}</div>
                     <h3 class="font-broadcast text-3xl text-white uppercase">${entry.teamName}</h3>
                   </div>
                 </div>
@@ -5570,7 +5574,7 @@
       const formatId = (modal && modal.dataset.formatId) || 'classic-12';
       const fmt = CONTEST_FORMATS.find(f => f.id === formatId) || CONTEST_FORMATS[0];
       const nameInput = document.getElementById('modal-round-name');
-      const customName = (nameInput && nameInput.value && nameInput.value.trim()) || `Round ${state.rounds.length + 1} • ${fmt.title}`;
+      const customName = (nameInput && nameInput.value && nameInput.value.replace(/[<>]/g, '').trim().slice(0, 60)) || `Round ${state.rounds.length + 1} • ${fmt.title}`;
       let landmarkExpedition = null;
       if (fmt.id === 'landmark-expedition') {
         const destinationId = document.getElementById('modal-landmark-select')?.value;
