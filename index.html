@@ -689,6 +689,72 @@
       background: rgba(0, 0, 0, 0.8);
     }
   </style>
+
+<style id="wrc-spotlight-tour-style">
+  [data-tour-ui="backdrop"] {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    pointer-events: none;
+    display: none;
+  }
+  [data-tour-ui="backdrop"].is-open { display: block; }
+  [data-tour-ui="ring"] {
+    position: fixed;
+    z-index: 9991;
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px #f59e0b;
+    transition: all 180ms ease;
+    pointer-events: none;
+  }
+  [data-tour-ui="callout"] {
+    position: fixed;
+    z-index: 9992;
+    width: min(320px, calc(100vw - 24px));
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+    pointer-events: auto;
+  }
+  [data-tour-ui="callout"] {
+    overflow: visible;
+  }
+  [data-tour-ui="arrow"] {
+    position: absolute;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    background: #ffffff;
+    transform: rotate(45deg);
+    left: 24px;
+  }
+  [data-tour-ui="arrow"][data-dir="up"] { top: -6px; }
+  [data-tour-ui="arrow"][data-dir="down"] { bottom: -6px; }
+  [data-tour-ui="actions"] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  [data-tour-ui="actions"] button {
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 6px 12px;
+    font-size: 13px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  [data-tour-ui="actions"] button[data-tour-next] {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+</style>
+
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-white">
 
@@ -966,7 +1032,7 @@
         <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
           Coach Mode
         </button>
-        <button id="header-menu-btn" type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
+        <button id="header-menu-btn" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
           <span>☰</span>
           <span>Menu</span>
         </button>
@@ -1424,11 +1490,16 @@
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
           <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 18 lively PE round formats and get the Wildcats moving!</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 7 launch PE round formats (with reserve options available) and get the Wildcats moving!</p>
         </div>
-        <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
-          ← Quick Look
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="formats-toggle-btn" type="button" onclick="toggleShowAllFormats()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-200 cursor-pointer">
+            Show All Formats
+          </button>
+          <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 cursor-pointer">
+            ← Quick Look
+          </button>
+        </div>
       </div>
       <div id="formats-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
@@ -1666,7 +1737,7 @@
         title: 'Grade Level Showdown',
         badge: '4th vs 5th',
         icon: '⚔️',
-        desc: '4th Grade and 5th Grade combine their classroom points in a grade-wide battle.'
+        desc: 'Friendly 4th vs. 5th check-ins that still roll up into a shared Woodland total.'
       },
       {
         id: 'rookie-vet-draft',
@@ -1746,6 +1817,13 @@
         desc: 'Seed teams by points and streaks for a postseason championship push.'
       },
       {
+        id: 'nhl-playoffs',
+        title: 'NHL Playoffs',
+        badge: 'Series Bracket',
+        icon: '🏒',
+        desc: 'Best-of series matchups and postseason momentum with the same bracket scoring.'
+      },
+      {
         id: 'streak-survivor',
         title: 'Streak Survivor',
         badge: 'Consistency',
@@ -1774,6 +1852,21 @@
         desc: 'High-energy sprint format celebrating quick, focused effort.'
       }
     ];
+
+    const LAUNCH_FORMAT_IDS = new Set([
+      'classic-12',
+      'big-cat-duos',
+      'grade-war',
+      'relay-marathon',
+      'nfl-playoffs',
+      'nhl-playoffs',
+      'wildcat-olympics'
+    ]);
+    let wrcShowAllFormats = false;
+    function toggleShowAllFormats() {
+      wrcShowAllFormats = !wrcShowAllFormats;
+      renderAll();
+    }
 
     function getGurneeDateKey(dateInput = new Date()) {
       const dateObj = dateInput instanceof Date ? dateInput : new Date(dateInput);
@@ -2014,7 +2107,7 @@
       }
 
       const fmtId = String((round && round.formatId) || (fmt && fmt.id) || 'classic-12').toLowerCase();
-      if (fmtId === 'grade-war' || fmtId === 'nfl-playoffs') {
+      if (fmtId === 'grade-war' || fmtId === 'nfl-playoffs' || fmtId === 'nhl-playoffs') {
         return `
           <svg viewBox="0 0 32 32" class="w-7 h-7 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 12L4 7L16 19L28 7L23 12" />
@@ -2477,7 +2570,7 @@
       if (!parsed || !Array.isArray(parsed.rounds) || parsed.rounds.length === 0) return null;
       if (!parsed.classBadges) parsed.classBadges = {};
       if (!parsed.activeRoundId) parsed.activeRoundId = parsed.rounds[parsed.rounds.length - 1].id;
-      if (!parsed.activeTab) parsed.activeTab = parsed.activeRoundId;
+      if (!parsed.activeTab) parsed.activeTab = 'quicklook';
       if (typeof parsed.boardCompact !== 'boolean') parsed.boardCompact = true;
       if (typeof parsed.showTimer !== 'boolean') parsed.showTimer = true;
       if (parsed.trendsScope !== 'current' && parsed.trendsScope !== 'total') parsed.trendsScope = 'total';
@@ -3439,8 +3532,11 @@
       if (idx === -1) return;
       const removed = state.rounds.splice(idx, 1)[0];
       const nextRound = state.rounds[Math.max(0, idx - 1)] || state.rounds[0];
+      const wasViewingDeletedRound = state.activeTab === removed.id;
       state.activeRoundId = nextRound.id;
-      state.activeTab = nextRound.id;
+      if (wasViewingDeletedRound) {
+        state.activeTab = nextRound.id;
+      }
       saveState();
       renderAll();
       showToast(`🗑️ Deleted ${removed.name}`, 'amber');
@@ -3952,7 +4048,7 @@
       }
     }
 
-    function maybeSeedFirebaseState() {
+   function maybeSeedFirebaseState() {
       if (!firebaseStateRef || !firebaseSnapshotReceived || firebaseCloudHasData || !isFirebaseSignedIn() || firebaseSeedStarted) return;
       firebaseSeedStarted = true;
       const initialState = JSON.parse(JSON.stringify(state));
@@ -3970,8 +4066,10 @@
           if (!committed && firebaseCloudHasData) {
             const remoteState = normalizeStateData(snapshot.val());
             if (remoteState) {
+              const currentTab = state.activeTab;
               firebaseApplyingRemote = true;
               state = remoteState;
+              state.activeTab = currentTab || remoteState.activeTab || 'quicklook';
               state.projectorMode = !isFirebaseSignedIn();
               saveStateLocally();
               renderAll();
@@ -5778,10 +5876,19 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
-      if (state.activeTab === 'formats' || document.getElementById('view-formats')) {
+      if (state.activeTab === 'formats') {
+        const toggleBtn = document.getElementById('formats-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.textContent = wrcShowAllFormats
+            ? 'Show 7 Launch Formats'
+            : `Show All ${CONTEST_FORMATS.length} Formats`;
+        }
         const grid = document.getElementById('formats-grid');
         if (grid) {
-          grid.innerHTML = CONTEST_FORMATS.map(fmt => `
+          const visibleFormats = wrcShowAllFormats
+            ? CONTEST_FORMATS
+            : CONTEST_FORMATS.filter(f => LAUNCH_FORMAT_IDS.has(f.id));
+          grid.innerHTML = visibleFormats.map(fmt => `
             <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3">
               <div class="space-y-1">
                 <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">${fmt.icon} ${fmt.badge}</div>
@@ -6140,5 +6247,153 @@
       fadeTimeoutId = setTimeout(dismissSplash, 1750);
     }
   </script>
+
+<div data-tour-ui="backdrop" aria-hidden="true">
+  <div data-tour-ui="ring"></div>
+  <div data-tour-ui="callout" role="dialog" aria-live="polite">
+    <div data-tour-ui="arrow" data-dir="up"></div>
+    <div data-tour-step-label style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#b45309;"></div>
+    <p data-tour-text style="margin:6px 0 0;font-size:14px;line-height:1.45;"></p>
+    <div data-tour-ui="actions">
+      <button type="button" data-tour-skip>Skip</button>
+      <button type="button" data-tour-next>Next</button>
+    </div>
+  </div>
+</div>
+<script id="wrc-spotlight-tour-script">
+(() => {
+  const STEPS = [
+    {
+      label: 'Navigation',
+      selectors: ['[data-tour="more-menu"]', '[data-tour="nav-bar"]', 'button[aria-expanded]', 'header'],
+      text: 'Use the menu button to jump between views.'
+    },
+    {
+      label: 'More Options',
+      selectors: ['[data-tour="more-menu"]', '[aria-haspopup="menu"]', 'button[aria-expanded]'],
+      text: 'Open this dropdown for extra options.',
+      openTarget: true
+    },
+    {
+      label: 'Quick Look',
+      selectors: ['[data-tour="quicklook-board"]', 'main'],
+      text: 'Start here for Quick Look. Not sure where something is? Ask Coach directly.'
+    }
+  ];
+
+  const backdrop = document.querySelector('[data-tour-ui="backdrop"]');
+  if (!backdrop) return;
+  const ring = backdrop.querySelector('[data-tour-ui="ring"]');
+  const callout = backdrop.querySelector('[data-tour-ui="callout"]');
+  const arrow = backdrop.querySelector('[data-tour-ui="arrow"]');
+  const labelEl = backdrop.querySelector('[data-tour-step-label]');
+  const textEl = backdrop.querySelector('[data-tour-text]');
+  const nextBtn = backdrop.querySelector('[data-tour-next]');
+  const skipBtn = backdrop.querySelector('[data-tour-skip]');
+
+  let index = 0;
+  let active = false;
+
+  let openedSidebarByTour = false;
+  function findTarget(step) {
+    for (const sel of step.selectors) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return el;
+    }
+    return null;
+  }
+
+  function positionCurrent() {
+    if (!active) return;
+    const step = STEPS[index];
+    const target = findTarget(step);
+    if (!target) {
+      if (index < STEPS.length - 1) {
+        index += 1;
+        renderStep();
+      } else {
+        closeTour();
+      }
+      return;
+    }
+
+    if (step.openTarget && typeof window.toggleSidebar === 'function') {
+      const sidebar = document.getElementById('left-sidebar');
+      const isClosed = !sidebar || sidebar.classList.contains('translate-x-full');
+      if (isClosed) {
+        window.toggleSidebar(true);
+        openedSidebarByTour = true;
+      }
+    }
+
+    const rect = target.getBoundingClientRect();
+    const pad = 6;
+    ring.style.left = (rect.left - pad) + 'px';
+    ring.style.top = (rect.top - pad) + 'px';
+    ring.style.width = (rect.width + pad * 2) + 'px';
+    ring.style.height = (rect.height + pad * 2) + 'px';
+
+    const placeBelow = window.innerHeight - rect.bottom > 170;
+    const calloutRect = callout.getBoundingClientRect();
+    const top = placeBelow
+      ? Math.min(window.innerHeight - calloutRect.height - 12, rect.bottom + 14)
+      : Math.max(12, rect.top - calloutRect.height - 14);
+    const preferRight = rect.left > window.innerWidth * 0.55;
+    const desiredLeft = preferRight ? rect.right - calloutRect.width : rect.left;
+    const left = Math.min(
+      Math.max(12, desiredLeft),
+      Math.max(12, window.innerWidth - calloutRect.width - 12)
+    );
+
+    callout.style.left = left + 'px';
+    callout.style.top = top + 'px';
+    arrow.dataset.dir = placeBelow ? 'up' : 'down';
+    const anchorX = preferRight ? rect.right - 28 : rect.left + 18;
+    const arrowOffset = Math.min(Math.max(16, anchorX - left), calloutRect.width - 28);
+    arrow.style.left = arrowOffset + 'px';
+  }
+
+  function renderStep() {
+    const step = STEPS[index];
+    labelEl.textContent = (index + 1) + ' of ' + STEPS.length + ' · ' + step.label;
+    textEl.textContent = step.text;
+    nextBtn.textContent = index === STEPS.length - 1 ? 'Done' : 'Next';
+    requestAnimationFrame(positionCurrent);
+  }
+
+  function openTour(startIndex = 0) {
+    index = startIndex;
+    active = true;
+    backdrop.classList.add('is-open');
+    renderStep();
+  }
+
+  function closeTour() {
+    active = false;
+    backdrop.classList.remove('is-open');
+    if (openedSidebarByTour && typeof window.toggleSidebar === 'function') {
+      window.toggleSidebar(false);
+    }
+    openedSidebarByTour = false;
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (index < STEPS.length - 1) {
+      index += 1;
+      renderStep();
+    } else {
+      closeTour();
+    }
+  });
+  skipBtn.addEventListener('click', closeTour);
+  window.addEventListener('resize', positionCurrent);
+  window.addEventListener('scroll', positionCurrent, { passive: true });
+
+  window.wrcStartTour = openTour;
+})();
+</script>
+
 </body>
 </html>
