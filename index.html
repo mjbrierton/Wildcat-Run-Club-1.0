@@ -116,17 +116,51 @@
       display: none !important;
     }
     @media (max-width: 767px) {
+      /* Keep logo, title and controls on ONE row on phones */
       main > header {
-        flex-wrap: wrap;
-        row-gap: 0.75rem;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
       }
-      main > header > div:first-child,
-      main > header > div:last-child {
-        flex-basis: 100%;
+      main > header > div:first-child {
+        flex: 1 1 0%;
+        min-width: 0;
+        gap: 0.5rem;
       }
-      main > header > div:last-child {
+      main > header > div:first-child .header-logo-frame-glow {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0.3rem;
+      }
+      main > header > div:first-child > div:last-child {
+        flex: 1 1 0%;
+        min-width: 0;
+        align-items: flex-start;
+        text-align: left;
+      }
+      main > header h1 {
+        font-size: 1.1rem !important;
         width: 100%;
+        max-width: 100%;
+      }
+      main > header > div:first-child > div:last-child > div {
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
+      main > header > div:last-child {
+        flex: 0 0 auto;
+        width: auto;
+        gap: 0.375rem;
         justify-content: flex-end;
+      }
+      main > header [role="group"] button {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      #firebase-auth-button {
+        padding: 0.5rem;
+        font-size: 10px;
       }
       #header-live-round-btn {
         display: none !important;
@@ -669,6 +703,11 @@
     .mobile-opening-splash {
       background: #040906;
     }
+    #mobile-opening-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+    }
     .mobile-opening-splash.is-fading {
       animation: mobileSplashFadeOut 0.28s ease-out forwards;
       pointer-events: none;
@@ -759,9 +798,16 @@
 <body class="antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- OPENING SPLASH SCREEN (mobile and desktop) -->
-  <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash hidden">
+  <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash">
     <canvas id="mobile-opening-canvas" class="block w-full h-full"></canvas>
   </div>
+  <script>
+    // Safety net: if the main script never starts the splash, do not leave a blank cover over the site.
+    setTimeout(function () {
+      var s = document.getElementById('mobile-opening-splash');
+      if (s && !s.dataset.started) s.classList.add('hidden');
+    }, 8000);
+  </script>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-24 md:bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
@@ -5950,6 +5996,7 @@
       }
 
       splashEl.classList.remove('hidden', 'is-fading');
+      splashEl.dataset.started = '1';
       splashEl.style.opacity = '1';
 
       const startMs = performance.now();
