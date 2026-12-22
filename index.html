@@ -2729,10 +2729,36 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
-        return normalizeStateData(JSON.parse(raw)) || createDefaultState();
+        const saved = normalizeStateData(JSON.parse(raw)) || createDefaultState();
+        saved.activeTab = 'quicklook'; // always open on Quick Look
+        return saved;
       } catch (e) {
         return createDefaultState();
       }
+    }
+
+    // What each device is looking at. Scores, rounds, and badges sync; these never do.
+    const DEVICE_VIEW_KEYS = [
+      'activeTab', 'previousTab', 'selectedProfileClassId', 'selectedProfileTeamId', 'showTimer',
+      'boardCompact', 'trendsScope', 'trendsSelectedClassId', 'spotlightReturnClassId'
+    ];
+
+    // Takes the shared club data but keeps this device on its own page.
+    function keepDeviceView(remoteState, deviceState) {
+      DEVICE_VIEW_KEYS.forEach(key => {
+        if (deviceState[key] !== undefined) remoteState[key] = deviceState[key];
+      });
+      const hasRound = id => remoteState.rounds.some(round => round.id === id);
+      const tab = remoteState.activeTab;
+      const viewingRound = tab === 'teamprofile' || String(tab).startsWith('round-');
+      if (viewingRound && hasRound(deviceState.activeRoundId)) {
+        remoteState.activeRoundId = deviceState.activeRoundId;
+        return remoteState;
+      }
+      if (viewingRound) remoteState.activeTab = 'quicklook'; // that round was deleted
+      const liveRound = remoteState.rounds.find(round => !round.completed);
+      if (liveRound) remoteState.activeRoundId = liveRound.id;
+      return remoteState;
     }
 
     let state = loadState();
@@ -3765,7 +3791,7 @@
       state.showTimer = false;
       document.body.classList.remove('timer-fullscreen-mode');
       resetTimerFullscreenButton();
-      saveState();
+      saveStateLocally();
       renderAll();
     }
 
@@ -3802,7 +3828,7 @@
         document.body.classList.remove('timer-fullscreen-mode');
         resetTimerFullscreenButton();
       }
-      saveState();
+      saveStateLocally();
       renderAll();
     }
     const DEFAULT_TIMER_SECONDS = 135;
@@ -4008,7 +4034,7 @@
     }
     function setBoardCompact(compact) {
       state.boardCompact = Boolean(compact);
-      saveState();
+      saveStateLocally();
       renderActiveRound();
     }
     function toggleLeaderboardEditMenu(roundId, entryId, classId) {
@@ -4214,10 +4240,8 @@
           if (!committed && firebaseCloudHasData) {
             const remoteState = normalizeStateData(snapshot.val());
             if (remoteState) {
-              const currentTab = state.activeTab;
               firebaseApplyingRemote = true;
-              state = remoteState;
-              state.activeTab = currentTab || remoteState.activeTab || 'quicklook';
+              state = keepDeviceView(remoteState, state);
               state.projectorMode = !isFirebaseSignedIn();
               saveStateLocally();
               renderAll();
@@ -4254,7 +4278,7 @@
           }
           firebaseApplyingRemote = true;
           const currentDisplayMode = Boolean(state.projectorMode);
-          state = remoteState;
+          state = keepDeviceView(remoteState, state);
           state.projectorMode = !isFirebaseSignedIn() || currentDisplayMode;
           saveStateLocally();
           renderAll();
@@ -4825,7 +4849,7 @@
       }
       state.activeTab = tabName;
       toggleSidebar(false);
-      saveState();
+      saveStateLocally();
       renderAll();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
@@ -4845,7 +4869,7 @@
       state.activeTab = targetRound.id;
       state.showTimer = true;
       toggleSidebar(false);
-      saveState();
+      saveStateLocally();
       renderAll();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
@@ -4864,7 +4888,7 @@
       if (targetClassId) {
         state.trendsSelectedClassId = targetClassId;
       }
-      saveState();
+      saveStateLocally();
       switchTab('trends');
     }
 
@@ -4876,7 +4900,7 @@
       state.selectedProfileClassId = classId;
       state.activeTab = 'classprofile';
       toggleSidebar(false);
-      saveState();
+      saveStateLocally();
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4892,7 +4916,7 @@
       state.selectedProfileTeamId = entry.id;
       state.activeTab = 'teamprofile';
       toggleSidebar(false);
-      saveState();
+      saveStateLocally();
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4972,13 +4996,13 @@
     function setDisplayMode(isStudentMode) {
       if (!isFirebaseSignedIn() && !isStudentMode) return;
       state.projectorMode = Boolean(isStudentMode);
-      saveState();
+      saveStateLocally();
       renderAll();
     }
 
     function setTrendsScope(scope) {
       state.trendsScope = scope === 'current' ? 'current' : 'total';
-      saveState();
+      saveStateLocally();
       renderTrends();
     }
 
