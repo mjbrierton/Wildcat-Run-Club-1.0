@@ -2745,6 +2745,7 @@
     let firebaseApplyingRemote = false;
     let firebaseSeedStarted = false;
     let firebaseWriteTimer = null;
+    let firebaseLastClubData = '';
     let mobileTimerPlaceholder = null;
     let mobileTimerReturnFocus = null;
     let badgeMigrationPending = false;
@@ -3914,85 +3915,131 @@
       }
     }
 
-    function startSquadSpotsCountdown() {
-      timerIsSquadSpots = true;
-      timerTotalSeconds = SQUAD_SPOTS_SECONDS;
-      timerRemainingSeconds = SQUAD_SPOTS_SECONDS;
-      updateTimerDisplayUI();
+    // One timer shared by every device. Only taps are saved, never each tick: the record says
+    // how much time was left at a moment, and every device counts down from there on its own.
+    // It lives beside the scores at clubState/liveTimer, and score saves must never touch it.
+    const LIVE_TIMER_KEY = 'liveTimer';
+    let liveTimer = null;
+    let serverTimeOffsetMs = 0;
+
+    function getServerNow() {
+      return Date.now() + serverTimeOffsetMs;
     }
 
-    function startTimerCountdownLoop() {
-      clearTimerInterval();
-      timerIntervalId = setInterval(() => {
-        if (!timerRunning) {
-          clearTimerInterval();
+    function getReadyTimer() {
+      return { running: false, squad: false, total: DEFAULT_TIMER_SECONDS, remaining: DEFAULT_TIMER_SECONDS };
+    }
+
+    // Works out what a saved timer should show at a given moment.
+    function resolveLiveTimer(saved, now) {
+      if (!saved || !Number.isFinite(saved.at) || !Number.isFinite(saved.remaining) || !Number.isFinite(saved.total)) {
+        return getReadyTimer();
+      }
+      const timer = { running: Boolean(saved.running), squad: Boolean(saved.squad), total: saved.total, remaining: saved.remaining };
+      if (!timer.running) {
+        // A timer left paused on an earlier day starts fresh.
+        const sameDay = getGurneeDateKey(new Date(saved.at)) === getGurneeDateKey(new Date(now));
+        return sameDay ? timer : getReadyTimer();
+      }
+      timer.remaining -= Math.max(0, now - saved.at) / 1000;
+      if (timer.remaining <= 0 && !timer.squad) {
+        timer.squad = true;
+        timer.total = SQUAD_SPOTS_SECONDS;
+        timer.remaining += SQUAD_SPOTS_SECONDS;
+      }
+      return timer.remaining > 0 ? timer : getReadyTimer();
+    }
+
+    // Returns the timer record after a coach's tap, or undefined if the tap changes nothing.
+    function applyTimerTap(saved, tap, tappedAt, now) {
+      if (saved && saved.tapId === tap.id) return undefined; // already saved, then retried
+      const savedAt = saved && Number.isFinite(saved.at) ? Math.min(saved.at, now) : 0;
+      // A tap that was stuck offline must not undo a newer one.
+      if (savedAt - tappedAt > 5000) return undefined;
+      const at = Math.max(savedAt, tappedAt);
+      let timer = resolveLiveTimer(saved, at);
+
+      if (tap.type === 'play') {
+        if (timer.running) return undefined;
+        if (timer.remaining <= 0) {
+          timer.total = timer.squad ? SQUAD_SPOTS_SECONDS : DEFAULT_TIMER_SECONDS;
+          timer.remaining = timer.total;
+        }
+        timer.total = Math.max(timer.total, timer.remaining);
+        timer.running = true;
+      } else if (tap.type === 'pause') {
+        if (!timer.running) return undefined;
+        timer.running = false;
+        timer.remaining = Math.ceil(timer.remaining);
+      } else if (tap.type === 'adjust') {
+        timer.remaining = Math.max(0, Math.min(5999, timer.remaining + tap.seconds));
+        if (!timer.running) timer.total = Math.max(timer.total, timer.remaining);
+        if (timer.running && timer.remaining === 0) {
+          timer = timer.squad
+            ? getReadyTimer()
+            : { running: true, squad: true, total: SQUAD_SPOTS_SECONDS, remaining: SQUAD_SPOTS_SECONDS };
+        }
+      } else {
+        timer = getReadyTimer();
+      }
+      return { ...timer, at, tapId: tap.id };
+    }
+
+    function showLiveTimer() {
+      const timer = resolveLiveTimer(liveTimer, getServerNow());
+      const finished = timerRunning && timerIsSquadSpots && liveTimer && liveTimer.running && !timer.running;
+      const remaining = Math.ceil(timer.remaining);
+      const changed = timerRunning !== timer.running || timerIsSquadSpots !== timer.squad
+        || timerTotalSeconds !== timer.total || timerRemainingSeconds !== remaining;
+      timerRunning = timer.running;
+      timerIsSquadSpots = timer.squad;
+      timerTotalSeconds = timer.total;
+      timerRemainingSeconds = remaining;
+      if (changed) updateTimerDisplayUI();
+      if (timerRunning && timerIntervalId === null) {
+        timerIntervalId = setInterval(showLiveTimer, 200);
+      } else if (!timerRunning) {
+        clearTimerInterval();
+      }
+      if (finished && !state.projectorMode) {
+        showToast('🐾 Squad Spots complete! Timer reset to 02:15.', 'amber');
+      }
+    }
+
+    function receiveLiveTimer(saved) {
+      liveTimer = saved || null;
+      showLiveTimer();
+    }
+
+    function sendTimerTap(tap, tappedAt = Date.now()) {
+      if (!tap.id) tap.id = `${tappedAt}-${Math.random().toString(36).slice(2, 8)}`;
+      const nextTimer = saved => applyTimerTap(saved, tap, tappedAt + serverTimeOffsetMs, getServerNow());
+      if (!firebaseStateRef || !isFirebaseSignedIn() || !firebaseCloudHasData) {
+        const next = nextTimer(liveTimer);
+        if (next) receiveLiveTimer(next);
+        return;
+      }
+      firebaseStateRef.child(LIVE_TIMER_KEY).transaction(nextTimer, error => {
+        if (!error) return;
+        if (error.message === 'disconnect') { // Wi-Fi dropped mid-save, so send the same tap again
+          sendTimerTap(tap, tappedAt);
           return;
         }
-        if (timerRemainingSeconds > 1) {
-          timerRemainingSeconds -= 1;
-          updateTimerDisplayUI();
-        } else if (!timerIsSquadSpots) {
-          startSquadSpotsCountdown();
-        } else {
-          timerIsSquadSpots = false;
-          timerTotalSeconds = DEFAULT_TIMER_SECONDS;
-          timerRemainingSeconds = DEFAULT_TIMER_SECONDS;
-          timerRunning = false;
-          clearTimerInterval();
-          updateTimerDisplayUI();
-          showToast('🐾 Squad Spots complete! Timer reset to 02:15.', 'amber');
-        }
-      }, 1000);
+        console.error('Unable to share the timer:', error);
+        showToast('The timer change did not reach the other devices. Please tap again.', 'amber');
+      });
     }
 
     function adjustTimerSeconds(deltaSecs) {
-      const delta = Number(deltaSecs) || 0;
-      const nextVal = Math.max(0, Math.min(5999, timerRemainingSeconds + delta));
-      timerRemainingSeconds = nextVal;
-      if (!timerRunning && nextVal > timerTotalSeconds) {
-        timerTotalSeconds = nextVal;
-      }
-      if (timerRemainingSeconds === 0 && timerRunning) {
-        if (!timerIsSquadSpots) {
-          startSquadSpotsCountdown();
-        } else {
-          timerIsSquadSpots = false;
-          timerTotalSeconds = DEFAULT_TIMER_SECONDS;
-          timerRemainingSeconds = DEFAULT_TIMER_SECONDS;
-          timerRunning = false;
-          clearTimerInterval();
-        }
-      }
-      updateTimerDisplayUI();
+      sendTimerTap({ type: 'adjust', seconds: Number(deltaSecs) || 0 });
     }
 
     function toggleTimerPlayPause() {
-      if (timerRunning) {
-        timerRunning = false;
-        clearTimerInterval();
-        updateTimerDisplayUI();
-        return;
-      }
-
-      if (timerRemainingSeconds <= 0) {
-        timerTotalSeconds = timerIsSquadSpots ? SQUAD_SPOTS_SECONDS : DEFAULT_TIMER_SECONDS;
-        timerRemainingSeconds = timerTotalSeconds;
-      } else if (timerRemainingSeconds > timerTotalSeconds) {
-        timerTotalSeconds = timerRemainingSeconds;
-      }
-
-      timerRunning = true;
-      updateTimerDisplayUI();
-      startTimerCountdownLoop();
+      sendTimerTap({ type: timerRunning ? 'pause' : 'play' });
     }
 
     function stopTimer() {
-      timerRunning = false;
-      clearTimerInterval();
-      timerIsSquadSpots = false;
-      timerTotalSeconds = DEFAULT_TIMER_SECONDS;
-      timerRemainingSeconds = DEFAULT_TIMER_SECONDS;
-      updateTimerDisplayUI();
+      sendTimerTap({ type: 'stop' });
     }
 
     function resetTimer() {
@@ -4237,7 +4284,13 @@
             maybeSeedFirebaseState();
             return;
           }
-          const remoteState = normalizeStateData(snapshot.val());
+          // A timer tap alone must not redraw the page or replace a score still being saved.
+          const clubData = snapshot.val();
+          delete clubData[LIVE_TIMER_KEY];
+          const clubDataText = JSON.stringify(clubData);
+          if (clubDataText === firebaseLastClubData) return;
+          firebaseLastClubData = clubDataText;
+          const remoteState = normalizeStateData(clubData);
           if (!remoteState) {
             showToast('Firebase contains invalid club data; local data was kept.', 'amber');
             return;
@@ -4253,6 +4306,16 @@
         }, error => {
           console.error('Unable to read state from Firebase:', error);
           showToast('Could not read Firebase data. Check Realtime Database rules.', 'amber');
+        });
+
+        firebase.database().ref('.info/serverTimeOffset').on('value', snapshot => {
+          serverTimeOffsetMs = Number(snapshot.val()) || 0;
+          showLiveTimer();
+        });
+        firebaseStateRef.child(LIVE_TIMER_KEY).on('value', snapshot => {
+          receiveLiveTimer(snapshot.val());
+        }, error => {
+          console.error('Unable to read the shared timer:', error);
         });
 
         firebaseAuth.onAuthStateChanged(async user => {
