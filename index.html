@@ -304,14 +304,120 @@
       flex: 0 0 auto;
       margin: 0;
     }
+    #mobile-timer-dialog,
+    #mobile-timer-dialog * {
+      touch-action: manipulation;
+    }
+    /* Phone remote: the timer fills the whole screen, never scrolls, and never zooms. */
     #mobile-timer-dialog.mobile-timer-fullscreen {
-      width: 100vw;
-      height: 100dvh;
-      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-      border-radius: 0;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen,
+    #mobile-timer-dialog.mobile-timer-fullscreen * {
+      touch-action: none;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen,
+    #mobile-timer-dialog.mobile-timer-fullscreen::backdrop,
+    #mobile-timer-dialog.mobile-timer-fullscreen #mobile-timer-dialog-content {
+      background: #06110c;
     }
     #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      overflow: hidden;
+      border: 0;
       border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section > * {
+      margin: 0;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-hide-btn {
+      display: none;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-fullscreen-btn {
+      min-height: 2.75rem;
+      padding-inline: 1.1rem;
+      font-size: 0.95rem;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-phase-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+      min-height: 4.25rem;
+      padding: 0.5rem 0.75rem;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-ring-box {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      container-type: size;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-display-text {
+      margin: 0;
+      line-height: 1.15;
+      font-size: 5rem;
+      font-size: 27cqmin;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #timer-ring-box button {
+      width: 4.5rem;
+      height: clamp(1.75rem, 14cqmin, 3rem);
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen .timer-control-row {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen .timer-control-row button {
+      flex: 1 1 0;
+      height: clamp(3rem, 9dvh, 4.5rem);
+      justify-content: center;
+      border-radius: 1.25rem;
+      font-size: 1.1rem;
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen .timer-control-row button:active {
+      filter: brightness(1.25);
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-play-btn,
+    #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-stop-btn {
+      height: clamp(4rem, 14dvh, 7.5rem);
+    }
+    #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-play-btn {
+      flex-grow: 2;
+      font-size: 1.75rem;
+    }
+    @media (orientation: landscape) {
+      #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+        column-gap: 1.25rem;
+      }
+      #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section > * {
+        grid-column: 2;
+      }
+      #mobile-timer-dialog.mobile-timer-fullscreen #timer-ring-box {
+        grid-column: 1;
+        grid-row: 1 / -1;
+      }
+      /* Keep the buttons still when the phase name changes length. */
+      #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section > .timer-controls {
+        align-self: end;
+      }
+      #mobile-timer-dialog.mobile-timer-fullscreen #fs-timer-phase-text {
+        font-size: 1.4rem;
+      }
     }
     @keyframes celebrationCardIn {
       0% { opacity: 0; transform: translateY(-20px) scale(0.92); }
@@ -1482,8 +1588,8 @@
             </div>
           </div>
 
-          <div class="flex flex-col items-center justify-center gap-2.5 w-full">
-            <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+          <div class="timer-controls flex flex-col items-center justify-center gap-2.5 w-full">
+            <div class="timer-control-row flex flex-wrap items-center justify-center gap-2.5 w-full">
               <button type="button" id="fs-timer-play-btn" onclick="toggleTimerPlayPause()" class="px-5 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
                 <span>▶</span>
                 <span>Start</span>
@@ -1493,7 +1599,7 @@
                 <span>Stop</span>
               </button>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <div class="timer-control-row flex flex-wrap items-center justify-center gap-2 w-full">
               <button type="button" onclick="adjustTimerSeconds(-5)" class="px-3.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs sm:text-sm font-black cursor-pointer" title="Subtract 5 seconds">−5s</button>
               <button type="button" id="fs-timer-reset-btn" onclick="resetTimer()" class="px-3.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-1 cursor-pointer" title="Reset Timer">
                 <span>↺</span>
@@ -3734,12 +3840,17 @@
     function toggleTimerFullscreen() {
       const dialog = document.getElementById('mobile-timer-dialog');
       if (dialog && dialog.open) {
-        const isFullscreen = dialog.classList.toggle('mobile-timer-fullscreen');
-        const button = document.getElementById('timer-fullscreen-btn');
-        if (button) {
-          button.textContent = isFullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
-          button.setAttribute('aria-pressed', String(isFullscreen));
+        if (dialog.classList.contains('mobile-timer-fullscreen')) {
+          closePhoneTimerRemote();
+        } else {
+          openPhoneTimerRemote();
         }
+        return;
+      }
+      const isPhone = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
+      if (isPhone && !document.body.classList.contains('timer-fullscreen-mode') && showMobileTimerDialog()) {
+        phoneRemoteOpenedFromPage = true;
+        openPhoneTimerRemote();
         return;
       }
       document.body.classList.toggle('timer-fullscreen-mode');
@@ -3752,10 +3863,69 @@
       }
     }
 
+    // Phone remote: the timer popup stretched over the whole screen. It only changes this phone.
+    let phoneRemoteOpenedFromPage = false;
+
+    function setPhoneZoomLock(locked) {
+      const viewport = document.querySelector('meta[name="viewport"]');
+      if (!viewport) return;
+      const base = viewport.content.replace(', maximum-scale=1.0', '');
+      viewport.content = locked ? `${base}, maximum-scale=1.0` : base;
+    }
+
+    function openPhoneTimerRemote() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      const content = document.getElementById('mobile-timer-dialog-content');
+      const button = document.getElementById('timer-fullscreen-btn');
+      dialog.classList.add('mobile-timer-fullscreen');
+      button.textContent = '✕ Exit';
+      button.setAttribute('aria-pressed', 'true');
+      button.focus();
+      setPhoneZoomLock(true);
+      // Android can also hide the browser's own bars. iPhone does not offer this to websites.
+      if (document.fullscreenEnabled && content.requestFullscreen) {
+        content.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+          if (!dialog.classList.contains('mobile-timer-fullscreen')) leaveBrowserFullscreen();
+        }).catch(() => {});
+      }
+    }
+
+    function leaveBrowserFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+
+    // Goes back to wherever the coach opened the remote: the timer popup or the round page.
+    function closePhoneTimerRemote() {
+      const dialog = document.getElementById('mobile-timer-dialog');
+      if (phoneRemoteOpenedFromPage) {
+        dialog.close();
+        return;
+      }
+      dialog.classList.remove('mobile-timer-fullscreen');
+      setPhoneZoomLock(false);
+      leaveBrowserFullscreen();
+      resetTimerFullscreenButton();
+    }
+
     function initializeMobileTimerPopup() {
       const dialog = document.getElementById('mobile-timer-dialog');
       if (!dialog) return;
       dialog.addEventListener('close', restoreMobileTimerFromPopup);
+      const isRemoteOpen = () => dialog.classList.contains('mobile-timer-fullscreen');
+      // Android's back gesture leaves browser full screen, so close the remote with it.
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && isRemoteOpen()) closePhoneTimerRemote();
+      });
+      // Backup for iPhone: block pinching and dragging while the remote is open.
+      ['gesturestart', 'touchmove'].forEach(type => {
+        dialog.addEventListener(type, event => {
+          if (isRemoteOpen() && event.cancelable) event.preventDefault();
+        }, { passive: false });
+      });
+      // A swipe on the timer must not change the page behind it.
+      ['touchstart', 'touchend'].forEach(type => {
+        dialog.addEventListener(type, event => event.stopPropagation(), { passive: true });
+      });
       window.addEventListener('resize', updateMobileFloatingTimerButton);
       updateMobileFloatingTimerButton();
     }
@@ -3776,16 +3946,20 @@
     }
 
     function openMobileTimerPopup() {
+      const liveRound = getCurrentLiveRound();
+      if (!isFirebaseSignedIn() || state.projectorMode || !liveRound || liveRound.completed) return;
+      if (!showMobileTimerDialog()) {
+        showToast('The mobile timer window is unavailable in this browser.', 'amber');
+      }
+    }
+
+    // Moves the timer into its popup window. Returns false if this browser cannot show one.
+    function showMobileTimerDialog() {
       const dialog = document.getElementById('mobile-timer-dialog');
       const dialogContent = document.getElementById('mobile-timer-dialog-content');
       const timerSection = document.getElementById('timer-card-section');
-      const liveRound = getCurrentLiveRound();
-      if (!isFirebaseSignedIn() || state.projectorMode || !liveRound || liveRound.completed) return;
-      if (!dialog || !dialogContent || !timerSection || typeof dialog.showModal !== 'function') {
-        showToast('The mobile timer window is unavailable in this browser.', 'amber');
-        return;
-      }
-      if (dialog.open) return;
+      if (!dialog || !dialogContent || !timerSection || typeof dialog.showModal !== 'function') return false;
+      if (dialog.open) return true;
 
       mobileTimerReturnFocus = document.activeElement;
       mobileTimerPlaceholder = document.createComment('Timer return location');
@@ -3796,6 +3970,7 @@
       renderAll();
       const hideButton = document.getElementById('timer-hide-btn');
       if (hideButton) hideButton.focus();
+      return true;
     }
 
     function hideTimerPanel() {
@@ -3828,6 +4003,9 @@
       mobileTimerPlaceholder = null;
       document.body.classList.remove('mobile-timer-dialog-open');
       if (dialog) dialog.classList.remove('mobile-timer-fullscreen');
+      phoneRemoteOpenedFromPage = false;
+      setPhoneZoomLock(false);
+      leaveBrowserFullscreen();
       resetTimerFullscreenButton();
       renderAll();
       const returnFocus = mobileTimerReturnFocus;
