@@ -2778,7 +2778,6 @@
     let firebaseCloudHasData = false;
     let firebaseApplyingRemote = false;
     let firebaseSeedStarted = false;
-    let firebaseWriteTimer = null;
     let mobileTimerPlaceholder = null;
     let mobileTimerReturnFocus = null;
     let badgeMigrationPending = false;
@@ -2837,7 +2836,11 @@
       saveStateLocally();
       if (firebaseCoachAuthorized && firebaseSnapshotReceived && !firebaseApplyingRemote) {
         badgeMigrationPending = false;
-        saveState();
+        saveState(() => {
+          if (state.badgeProgress && state.badgeProgress.version === 1) return false;
+          ensureBadgeProgress();
+          return true;
+        });
       }
     }
 
@@ -3695,8 +3698,15 @@
     function toggleRoundCompleted() {
       const round = getRoundById(state.activeRoundId);
       if (!round || state.projectorMode) return;
-      round.completed = !round.completed;
-      saveState();
+      const completed = !round.completed;
+      const change = () => {
+        const target = getRoundById(round.id);
+        if (!target || target.completed === completed) return false;
+        target.completed = completed;
+        return true;
+      };
+      change();
+      saveState(change);
       renderAll();
       showToast(round.completed ? `🏁 ${round.name} marked completed!` : `🔓 ${round.name} reopened!`, 'emerald');
     }
@@ -3711,7 +3721,12 @@
       if (wasViewingDeletedRound) {
         state.activeTab = nextRound.id;
       }
-      saveState();
+      saveState(() => {
+        const index = state.rounds.findIndex(r => r.id === removed.id);
+        if (index === -1 || state.rounds.length <= 1) return false;
+        state.rounds.splice(index, 1);
+        return true;
+      });
       renderAll();
       showToast(`🗑️ Deleted ${removed.name}`, 'amber');
     }
@@ -4045,66 +4060,75 @@
     }
     function setClassResultStatus(roundId, entryId, classId, status) {
       if (state.projectorMode) return;
+      const found = findOpenClassResult(roundId, entryId, classId);
+      if (!found) return;
+      const change = () => applyClassResultStatus(roundId, entryId, classId, status);
+      openLeaderboardEditKey = '';
+      if (change()) {
+        if (status === 'Yes') triggerPointCelebration(found.round, found.entry, 1);
+        saveState(change);
+      }
+      renderAll();
+    }
+    function reopenClassForEdit(roundId, entryId, classId) {
+      setClassResultStatus(roundId, entryId, classId, 'Please Update');
+    }
+    function adjustClassPoints(roundId, entryId, classId, delta) {
+      if (state.projectorMode) return;
+      const found = findOpenClassResult(roundId, entryId, classId);
+      if (!found) return;
+      const change = () => applyClassPoints(roundId, entryId, classId, delta);
+      const prevPts = Number(found.clsObj.points) || 0;
+      if (change()) {
+        const earned = found.clsObj.points - prevPts;
+        if (earned > 0) triggerPointCelebration(found.round, found.entry, earned);
+        saveState(change);
+      }
+      renderAll();
+    }
+    // The apply... functions make one edit to whatever `state` holds and return false if there is
+    // nothing to do. saveState() runs them again on the newest shared scores, so keep screen work out.
+    function findOpenClassResult(roundId, entryId, classId) {
       const round = getRoundById(roundId);
-      if (!round || round.completed) return;
+      if (!round || round.completed) return null;
       const entry = (round.entries || []).find(e => e.id === entryId);
       const clsObj = entry && (entry.classes || []).find(c => c.classId === classId);
-      if (!clsObj) return;
-      const prevStatus = clsObj.status;
+      return clsObj ? { round, entry, clsObj } : null;
+    }
+    function applyClassResultStatus(roundId, entryId, classId, status) {
+      const found = findOpenClassResult(roundId, entryId, classId);
+      if (!found || found.clsObj.status === status) return false;
+      const { round, entry, clsObj } = found;
       clsObj.status = status;
-      if (status === 'Yes' && prevStatus !== 'Yes') {
+      if (status === 'Yes') {
         recordStandings(round);
         clsObj.points = (Number(clsObj.points) || 0) + 1;
         clsObj.streak = (Number(clsObj.streak) || 0) + 1;
         recordBadgeCheckIn(round, entry, classId, 'Yes');
         recordStandings(round, true);
-        triggerPointCelebration(round, entry, 1);
       } else if (status === 'No') {
         clsObj.streak = 0;
-        if (prevStatus !== 'No') recordBadgeCheckIn(round, entry, classId, 'No');
-        if (prevStatus !== 'No') {
-          clsObj.missedDays = (Number(clsObj.missedDays) || 0) + 1;
-        }
+        recordBadgeCheckIn(round, entry, classId, 'No');
+        clsObj.missedDays = (Number(clsObj.missedDays) || 0) + 1;
       }
-      openLeaderboardEditKey = '';
-      saveState();
-      renderAll();
+      return true;
     }
-    function reopenClassForEdit(roundId, entryId, classId) {
-      if (state.projectorMode) return;
-      const round = getRoundById(roundId);
-      if (!round || round.completed) return;
-      const entry = (round.entries || []).find(e => e.id === entryId);
-      const clsObj = entry && (entry.classes || []).find(c => c.classId === classId);
-      if (!clsObj) return;
-      clsObj.status = 'Please Update';
-      openLeaderboardEditKey = '';
-      saveState();
-      renderAll();
-    }
-    function adjustClassPoints(roundId, entryId, classId, delta) {
-      if (state.projectorMode) return;
-      const round = getRoundById(roundId);
-      if (!round || round.completed) return;
-      const entry = (round.entries || []).find(e => e.id === entryId);
-      const clsObj = entry && (entry.classes || []).find(c => c.classId === classId);
-      if (!clsObj) return;
-      const d = Number(delta) || 0;
-      const nextPts = Math.max(0, (Number(clsObj.points) || 0) + d);
-      const actualDelta = nextPts - (Number(clsObj.points) || 0);
-      if (actualDelta !== 0) recordStandings(round);
+    function applyClassPoints(roundId, entryId, classId, delta) {
+      const found = findOpenClassResult(roundId, entryId, classId);
+      if (!found) return false;
+      const { round, entry, clsObj } = found;
+      const prevPts = Number(clsObj.points) || 0;
+      const nextPts = Math.max(0, prevPts + (Number(delta) || 0));
+      if (nextPts === prevPts) return false;
+      recordStandings(round);
       clsObj.points = nextPts;
-      if (actualDelta !== 0) recordStandings(round, true);
-      if (actualDelta > 0) {
-        if (clsObj.status !== 'Yes') {
-          clsObj.status = 'Yes';
-          clsObj.streak = (Number(clsObj.streak) || 0) + 1;
-          recordBadgeCheckIn(round, entry, classId, 'Yes');
-        }
-        triggerPointCelebration(round, entry, actualDelta);
+      recordStandings(round, true);
+      if (nextPts > prevPts && clsObj.status !== 'Yes') {
+        clsObj.status = 'Yes';
+        clsObj.streak = (Number(clsObj.streak) || 0) + 1;
+        recordBadgeCheckIn(round, entry, classId, 'Yes');
       }
-      saveState();
-      renderAll();
+      return true;
     }
     function exportCSV() {
       const rows = [['Round', 'Squad/Team', 'Classroom', 'Grade', 'Points', 'Streak', 'Status']];
@@ -4139,7 +4163,10 @@
     function resetAllDemoData() {
       localStorage.removeItem(STORAGE_KEY);
       state = createDefaultState();
-      saveState();
+      saveState(() => {
+        state = createDefaultState();
+        return true;
+      });
       renderAll();
       showToast('🔄 Reset sample data!', 'emerald');
     }
@@ -4151,24 +4178,62 @@
     // =========================================================================
     // STORAGE, ROUND HELPERS & BADGE EVALUATION
     // =========================================================================
-    function saveState() {
+    // Saves one edit without disturbing what other coaches just saved. Instead of sending this
+    // device's whole scoreboard, Firebase hands us the newest shared copy, `change` makes the same
+    // edit to it, and Firebase starts over if another device saved first.
+    function saveState(change) {
       saveStateLocally();
       if (!firebaseAuth || !firebaseStateRef || !firebaseCoachAuthorized || firebaseApplyingRemote || !firebaseSnapshotReceived) return;
-      if (firebaseWriteTimer) clearTimeout(firebaseWriteTimer);
-      firebaseWriteTimer = setTimeout(() => {
-        firebaseWriteTimer = null;
-        if (!firebaseCoachAuthorized) return;
-        const stateToSave = JSON.parse(JSON.stringify(state));
-        firebaseStateRef.set(stateToSave).catch(error => {
-          console.error('Unable to save state to Firebase:', error);
-          if (error && (error.code === 'PERMISSION_DENIED' || String(error.message || '').toLowerCase().includes('permission_denied'))) {
-            firebaseCoachAuthorized = false;
-            document.body.classList.add('firebase-viewer', 'projector-mode');
-            updateFirebaseAuthButton();
-          }
-          showSaveDeniedOnce();
-        });
-      }, 350);
+      sendSharedChange(change, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+    }
+
+    const RECENT_CHANGE_LIMIT = 60;
+
+    function sendSharedChange(change, changeId) {
+      firebaseStateRef.transaction(current => applySharedChange(current, change, changeId)).catch(error => {
+        if (String((error && error.message) || '').toLowerCase().includes('disconnect')) {
+          // Wi-Fi dropped mid-save, so we can't tell if it arrived. The change ID keeps it from counting twice.
+          sendSharedChange(change, changeId);
+          return;
+        }
+        console.error('Unable to save state to Firebase:', error);
+        if (error && (error.code === 'PERMISSION_DENIED' || String(error.message || '').toLowerCase().includes('permission_denied'))) {
+          firebaseCoachAuthorized = false;
+          document.body.classList.add('firebase-viewer', 'projector-mode');
+          updateFirebaseAuthButton();
+        }
+        showSaveDeniedOnce();
+      });
+    }
+
+    // Returns the shared copy with one edit added, or undefined when there is nothing to save.
+    function applySharedChange(current, change, changeId) {
+      if (current === null) return null; // not loaded yet; Firebase calls again with the real data
+      const recentChanges = Array.isArray(current.recentChanges) ? current.recentChanges : [];
+      if (recentChanges.includes(changeId)) return undefined;
+      const liveTimer = current.liveTimer;
+      const sharedState = normalizeStateData(current);
+      if (!sharedState) return undefined;
+
+      const deviceState = state;
+      const wasApplyingRemote = firebaseApplyingRemote;
+      firebaseApplyingRemote = true; // the helpers below must not start another save
+      try {
+        state = keepDeviceView(sharedState, deviceState);
+        state.projectorMode = Boolean(deviceState.projectorMode);
+        const rolledOver = applyDailyRollover();
+        const changed = change() !== false;
+        if (!rolledOver && !changed) return undefined;
+        evaluateAllBadges();
+        const nextState = JSON.parse(JSON.stringify(state));
+        nextState.recentChanges = [...recentChanges, changeId].slice(-RECENT_CHANGE_LIMIT);
+        if (liveTimer !== undefined) nextState.liveTimer = liveTimer; // the shared timer saves separately
+        return nextState;
+      } finally {
+        state = deviceState;
+        firebaseApplyingRemote = wasApplyingRemote;
+        saveStateLocally();
+      }
     }
 
     let lastSaveErrorAt = 0;
@@ -4466,15 +4531,20 @@
 
     function toggleCoachRoarBadge(classId, badgeId) {
       if (state.projectorMode) return;
-      const store = ensureClassBadgeStore(classId);
-      if (store[badgeId]) {
-        delete store[badgeId];
-      } else {
-        const now = Date.now();
-        store[badgeId] = { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: state.activeRoundId };
-      }
+      const now = Date.now();
+      const award = ensureClassBadgeStore(classId)[badgeId]
+        ? null
+        : { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: state.activeRoundId };
+      const change = () => {
+        const store = ensureClassBadgeStore(classId);
+        if (Boolean(store[badgeId]) === Boolean(award)) return false;
+        if (award) store[badgeId] = award;
+        else delete store[badgeId];
+        return true;
+      };
+      change();
       evaluateAllBadges(state.activeRoundId);
-      saveState();
+      saveState(change);
       renderAll();
     }
 
@@ -5873,12 +5943,18 @@
       state.activeRoundId = newRound.id;
       state.activeTab = newRound.id;
       closeLaunchModal();
-      saveState();
+      const savedRound = JSON.stringify(newRound);
+      saveState(() => {
+        if (getRoundById(newRound.id)) return false;
+        state.rounds.push(JSON.parse(savedRound));
+        return true;
+      });
       renderAll();
       showToast(`🚀 Launched ${newRound.name}!`, 'emerald');
     }
 
-    function checkMidnightRollover() {
+    // Starts a new day in `state`. Returns true if yesterday's check-ins were cleared.
+    function applyDailyRollover() {
       const todayKey = getGurneeDateKey();
       const prevBaselineKey = state.dailyBaseline && state.dailyBaseline.dateKey;
       ensureDailyBaselineForToday();
@@ -5900,9 +5976,12 @@
         }
       });
 
-      if (didRollover) {
-        saveState();
-      }
+      return didRollover;
+    }
+
+    function checkMidnightRollover() {
+      const didRollover = applyDailyRollover();
+      if (didRollover) saveState(() => false); // every save rolls the shared copy over first
       return didRollover;
     }
 
