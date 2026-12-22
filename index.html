@@ -4236,7 +4236,10 @@
 
     const RECENT_CHANGE_LIMIT = 60;
 
+    let pendingSharedSaves = 0;
+
     function sendSharedChange(change, changeId) {
+      pendingSharedSaves += 1;
       firebaseStateRef.transaction(current => applySharedChange(current, change, changeId)).catch(error => {
         if (String((error && error.message) || '').toLowerCase().includes('disconnect')) {
           // Wi-Fi dropped mid-save, so we can't tell if it arrived. The change ID keeps it from counting twice.
@@ -4250,6 +4253,8 @@
           updateFirebaseAuthButton();
         }
         showSaveDeniedOnce();
+      }).finally(() => {
+        pendingSharedSaves -= 1;
       });
     }
 
@@ -6241,12 +6246,45 @@
       startMobileOpeningScreen(maybeOpenWelcomeTour);
       initializeMobileTimerPopup();
       initializeFirebaseSync();
+      initializeReturnToApp();
       setInterval(() => {
         if (checkMidnightRollover()) {
           renderAll();
         }
       }, 60000);
     });
+
+    // Phones keep the app in memory, so tapping the icon can bring back an old page or an old version.
+    const AWAY_RESET_MS = 10 * 60 * 1000;
+
+    function isBusyOnReturn() {
+      return timerRunning || pendingSharedSaves > 0
+        || Boolean(document.querySelector('dialog[open], #launch-modal:not(.hidden)'));
+    }
+
+    async function reloadIfNewVersion() {
+      try {
+        const response = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+        const published = Date.parse(response.headers.get('last-modified') || '');
+        const running = Date.parse(document.lastModified);
+        if (response.ok && published > running && !isBusyOnReturn()) location.reload();
+      } catch (error) {
+        // Offline: keep using the version that is already open.
+      }
+    }
+
+    function initializeReturnToApp() {
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          hiddenAt = Date.now();
+          return;
+        }
+        if (!hiddenAt || isBusyOnReturn()) return;
+        if (Date.now() - hiddenAt >= AWAY_RESET_MS) switchTab('quicklook');
+        reloadIfNewVersion();
+      });
+    }
 
     // === SPLASH JS START ===
     function startMobileOpeningScreen(onFinished) {
