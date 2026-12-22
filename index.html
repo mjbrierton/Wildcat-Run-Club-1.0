@@ -5157,6 +5157,7 @@
 
     // Horizontal swipe order across main views:
     // Quick Look -> Trends & Progress -> Live Round -> Badges & Milestones
+    // Live Round is skipped when no round is open.
     const SWIPE_PAGE_SEQUENCE = ['quicklook', 'trends', 'liveround', 'badges'];
     let pageSwipeStartX = 0;
     let pageSwipeStartY = 0;
@@ -5185,7 +5186,8 @@
       }
       const curIdx = SWIPE_PAGE_SEQUENCE.indexOf(curKey);
       if (curIdx === -1) return;
-      const nextIdx = curIdx + direction;
+      let nextIdx = curIdx + direction;
+      if (SWIPE_PAGE_SEQUENCE[nextIdx] === 'liveround' && !getUnfinishedRound()) nextIdx += direction;
       if (nextIdx < 0 || nextIdx >= SWIPE_PAGE_SEQUENCE.length) return;
       const targetKey = SWIPE_PAGE_SEQUENCE[nextIdx];
       if (targetKey === 'liveround') {
@@ -5251,7 +5253,7 @@
       }
 
       // On the Badges & Milestones page, swiping left pulls out the right-side menu drawer;
-      // swiping right navigates back toward Live Round
+      // swiping right navigates back to Live Round, or Trends when no round is open
       if (state.activeTab === 'badges') {
         if (deltaX < 0) {
           toggleSidebar(true);
