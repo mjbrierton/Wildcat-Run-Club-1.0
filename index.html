@@ -1,53 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" style="background-color:#040906">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#050a08" />
+  <meta name="color-scheme" content="dark" />
   <link rel="icon" type="image/svg+xml" href="./assets/wildcat-icon.svg" />
   <link rel="alternate icon" type="image/png" href="./assets/apple-touch-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <title>Wildcat Run Club • Woodland Intermediate</title>
   
   <!-- Utility scripts -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   
-  <!-- Firebase compat SDK 10.12.2 -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            broadcast: ['Oswald', 'Impact', 'sans-serif'],
-          },
-          colors: {
-            woodland: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#0E6B38',
-              700: '#09522B',
-              800: '#063d20',
-              900: '#042915',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     /* [LOCKED FEATURE: HORIZONTAL OVERFLOW & BORDER LOCK] */
     html {
@@ -708,6 +678,57 @@
       inset: 0;
       z-index: 80;
     }
+    #mobile-opening-splash.hidden {
+      display: none;
+    }
+    body { color-scheme: light; } /* keep form fields unchanged */
+    /* Start Line splash: only transform/opacity move, so it stays smooth while the app loads */
+    #mobile-opening-splash.is-fading { animation: wrcSplashFade 0.36s ease-out 0.1s both; pointer-events: none; }
+    .wrc-splash {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px 4vh;
+      box-sizing: border-box;
+      font: clamp(8.5px, 2.75vw, 10px)/1.2 system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #0d3a24 0%, #06160f 55%, #040906 100%);
+      overflow: hidden;
+    }
+    .wrc-splash-core { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 100%; }
+    .wrc-splash-logo { width: 6.8em; height: 6.8em; margin-bottom: 0.72em; flex: none; animation: wrcSlideDown 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both; }
+    .wrc-start-line {
+      width: min(22em, 80vw);
+      height: 1.5px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.85) 22%, rgba(251, 191, 36, 0.96) 50%, rgba(52, 211, 153, 0.85) 78%, transparent 100%);
+      animation: wrcLineOpen 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    }
+    .wrc-splash-title { font-size: 2.55em; font-weight: 900; color: #fff; letter-spacing: 0.02em; line-height: 1.05; margin-top: 0.36em; white-space: nowrap; animation: wrcGlideUp 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+    .wrc-splash-sub { position: relative; overflow: hidden; font-size: 1.06em; font-weight: 800; color: #34d399; letter-spacing: 0.11em; margin-top: 0.28em; padding-left: 0.11em; white-space: nowrap; animation: wrcGlideUp 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+    /* Shine: a soft window slides right while the bright text inside slides left, so the text stays lined up */
+    .wrc-shine, .wrc-shine span { position: absolute; inset: 0; animation: wrcShineWindow 1.8s linear 0.24s infinite both; }
+    .wrc-shine { overflow: hidden; -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 50%, transparent 70%); mask-image: linear-gradient(100deg, transparent 30%, #000 50%, transparent 70%); }
+    .wrc-shine span { padding-left: 0.11em; color: #fef3c7; animation-name: wrcShineText; }
+    #mobile-opening-splash.is-fading .wrc-splash-logo { animation: wrcBadgeExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both; }
+    #mobile-opening-splash.is-fading .wrc-start-line { animation: wrcLineClose 0.28s cubic-bezier(0.4, 0, 0.2, 1) both; }
+    #mobile-opening-splash.is-fading .wrc-splash-title { animation: wrcTitleTuck 0.3s cubic-bezier(0.4, 0, 0.2, 1) both; }
+    #mobile-opening-splash.is-fading .wrc-splash-sub { animation: wrcSubTuck 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.02s both; }
+    @keyframes wrcSplashFade { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes wrcSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    @keyframes wrcLineOpen { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes wrcGlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes wrcShineWindow { 0% { transform: translateX(-100%); } 72%, 100% { transform: translateX(100%); } }
+    @keyframes wrcShineText { 0% { transform: translateX(100%); } 72%, 100% { transform: translateX(-100%); } }
+    @keyframes wrcLineClose { from { opacity: 1; transform: scaleX(1); } to { opacity: 0; transform: scaleX(0); } }
+    @keyframes wrcTitleTuck { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-24px) scale(0.84); } }
+    @keyframes wrcSubTuck { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-30px) scale(0.8); } }
+    @keyframes wrcBadgeExit { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.94); } }
+    /* DESKTOP SWITCH: full splash on all screens. For a plain cover on wide screens instead, use:
+       @media (min-width: 768px) { .wrc-splash-core { display: none; } } */
+    @media (min-width: 768px) { .wrc-splash { font-size: clamp(15px, 1.32vw, 22px); } }
+    @media (prefers-reduced-motion: reduce) { .wrc-splash * { animation: none !important; } .wrc-shine { display: none; } }
     .mobile-opening-splash.is-fading {
       animation: mobileSplashFadeOut 0.28s ease-out forwards;
       pointer-events: none;
@@ -799,7 +820,23 @@
 
   <!-- OPENING SPLASH SCREEN (mobile and desktop) -->
   <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash">
-    <canvas id="mobile-opening-canvas" class="block w-full h-full"></canvas>
+    <div class="wrc-splash">
+      <div class="wrc-splash-core">
+        <svg class="wrc-splash-logo" viewBox="0 0 60 60">
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="#0b5a2f" stroke="#6ee7b7" stroke-width="2" />
+          <g transform="translate(6.6 10.5) scale(.39)">
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
+            <g transform="translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
+              <ellipse cx="20" cy="24" rx="11" ry="9" />
+              <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
+            </g>
+          </g>
+        </svg>
+        <div class="wrc-start-line"></div>
+        <div class="wrc-splash-title">WILDCAT RUN CLUB</div>
+        <div class="wrc-splash-sub">WOODLAND INTERMEDIATE<div class="wrc-shine"><span>WOODLAND INTERMEDIATE</span></div></div>
+      </div>
+    </div>
   </div>
   <script>
     // Safety net: if the main script never starts the splash, do not leave a blank cover over the site.
@@ -808,6 +845,37 @@
       if (s && !s.dataset.started) s.classList.add('hidden');
     }, 8000);
   </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            broadcast: ['Oswald', 'Impact', 'sans-serif'],
+          },
+          colors: {
+            woodland: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#0E6B38',
+              700: '#09522B',
+              800: '#063d20',
+              900: '#042915',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Firebase compat SDK 10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-24 md:bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
@@ -5981,317 +6049,26 @@
     // Self-contained opening splash animation (scaled up on desktop)
     function startMobileOpeningScreen(onFinished) {
       const splashEl = document.getElementById('mobile-opening-splash');
-      const splashCanvas = document.getElementById('mobile-opening-canvas');
-      if (!splashEl || !splashCanvas || typeof window === 'undefined') {
-        if (splashEl) splashEl.classList.add('hidden');
+      if (!splashEl || splashEl.classList.contains('hidden')) {
         onFinished();
         return;
       }
-
-      const splashCtx = splashCanvas.getContext('2d');
-      if (!splashCtx) {
-        splashEl.classList.add('hidden');
-        onFinished();
-        return;
-      }
-
-      splashEl.classList.remove('hidden', 'is-fading');
       splashEl.dataset.started = '1';
-      splashEl.style.opacity = '1';
 
-      const startMs = performance.now();
-      let prevMs = startMs;
-      let rafId = null;
-      let fadeTimeoutId = null;
-      let hideTimeoutId = null;
-      let finished = false;
-
-      const pulseCount = 12;
-      let pulses = [];
-
-      function seedPulses() {
-        pulses = Array.from({ length: pulseCount }, (_, i) => ({
-          xRatio: (i + 0.5) / pulseCount,
-          speed: 0.35 + (i % 4) * 0.12,
-          phase: (i * 0.23) % 1,
-          len: 44 + (i % 3) * 20,
-          bright: i % 3 === 0
-        }));
-      }
-
-      function sizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        splashCanvas.width = Math.max(1, Math.floor(w * dpr));
-        splashCanvas.height = Math.max(1, Math.floor(h * dpr));
-        splashCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function dismissSplash() {
-        if (finished) return;
-        finished = true;
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        window.removeEventListener('resize', sizeCanvas);
+      // Phones: about 1.9s total. Wide screens: a plain cover that lifts soon after the app is ready.
+      const core = splashEl.querySelector('.wrc-splash-core');
+      const plainCover = !core || getComputedStyle(core).display === 'none';
+      const now = performance.now();
+      const paint = performance.getEntriesByType('paint')[0];
+      const shownFor = now - (paint ? paint.startTime : now);
+      setTimeout(() => {
         splashEl.classList.add('is-fading');
-        hideTimeoutId = setTimeout(() => {
+        setTimeout(() => {
           splashEl.classList.add('hidden');
           splashEl.classList.remove('is-fading');
-          splashEl.style.opacity = '';
           onFinished();
-        }, 290);
-      }
-
-      function drawBackdrop(w, h, t, dt) {
-        const grad = splashCtx.createRadialGradient(w * 0.5, h * 0.44, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-        grad.addColorStop(0, '#0d3b25');
-        grad.addColorStop(0.52, '#071710');
-        grad.addColorStop(1, '#040806');
-        splashCtx.fillStyle = grad;
-        splashCtx.fillRect(0, 0, w, h);
-
-        splashCtx.save();
-        splashCtx.strokeStyle = 'rgba(52, 211, 153, 0.055)';
-        splashCtx.lineWidth = 1;
-        const step = Math.max(36, Math.min(60, Math.round(w / 10)));
-        for (let gx = step; gx < w; gx += step) {
-          splashCtx.beginPath();
-          splashCtx.moveTo(gx, 0);
-          splashCtx.lineTo(gx, h);
-          splashCtx.stroke();
-        }
-        for (let gy = step; gy < h; gy += step) {
-          splashCtx.beginPath();
-          splashCtx.moveTo(0, gy);
-          splashCtx.lineTo(w, gy);
-          splashCtx.stroke();
-        }
-
-        for (const p of pulses) {
-          p.phase = (p.phase + dt * p.speed) % 1;
-          const px = p.xRatio * w;
-          const py = h - p.phase * (h + p.len);
-          const lineGrad = splashCtx.createLinearGradient(px, py, px, py + p.len);
-          lineGrad.addColorStop(0, p.bright ? 'rgba(110, 231, 183, 0.34)' : 'rgba(52, 211, 153, 0.16)');
-          lineGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
-          splashCtx.strokeStyle = lineGrad;
-          splashCtx.lineWidth = p.bright ? 2 : 1.25;
-          splashCtx.beginPath();
-          splashCtx.moveTo(px, py);
-          splashCtx.lineTo(px, py + p.len);
-          splashCtx.stroke();
-        }
-
-        const cx = w * 0.5;
-        const cy = h * 0.46;
-        const radius = Math.min(w, h) * 0.19;
-        splashCtx.save();
-        splashCtx.translate(cx, cy);
-        splashCtx.rotate(t * 0.65);
-        splashCtx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
-        splashCtx.lineWidth = 2;
-        splashCtx.setLineDash([18, 12]);
-        splashCtx.beginPath();
-        splashCtx.arc(0, 0, radius, 0, Math.PI * 1.45);
-        splashCtx.stroke();
-        splashCtx.restore();
-        splashCtx.restore();
-      }
-
-      function drawBanner(w, h, t) {
-        const burstRaw = Math.min(1, Math.max(0, t / 0.45));
-        if (burstRaw <= 0) return;
-
-        const burstEase = 1 - Math.pow(1 - burstRaw, 3);
-        const slideRaw = Math.min(1, Math.max(0, (t - 0.52) / 0.72));
-        const slideEase = slideRaw < 0.5
-          ? 4 * slideRaw * slideRaw * slideRaw
-          : 1 - Math.pow(-2 * slideRaw + 2, 3) / 2;
-
-        const k = w >= 768 ? Math.min(2.2, Math.max(1.5, w / 760)) : 1;
-        const logoSize = 60 * k;
-        const titleFontPx = 22 * k;
-        const subtitleFontPx = 9.5 * k;
-
-        splashCtx.font = `900 ${titleFontPx}px system-ui, -apple-system, sans-serif`;
-        const titleWidth = splashCtx.measureText('WILDCAT RUN CLUB').width;
-        splashCtx.font = `800 ${subtitleFontPx}px system-ui, -apple-system, sans-serif`;
-        const subtitleWidth = splashCtx.measureText('WOODLAND INTERMEDIATE').width;
-
-        const gapAfterLogo = 12 * k;
-        const textBlockWidth = Math.max(titleWidth, subtitleWidth);
-        const headerWidth = Math.min(w - 24, logoSize + gapAfterLogo + textBlockWidth);
-        const centerX = w * 0.5;
-        const centerY = h * 0.46;
-
-        const headerLeftX = centerX - headerWidth * 0.5;
-        const logoFinalCenterX = headerLeftX + logoSize * 0.5;
-        const currentLogoX = centerX + (logoFinalCenterX - centerX) * slideEase;
-        const currentLogoY = centerY;
-        const currentScale = (0.45 + burstEase * 0.61) * (1 - slideEase * 0.06);
-
-        splashCtx.save();
-        splashCtx.globalAlpha = Math.min(1, burstRaw * 2.2);
-
-        if (t > 0.08 && t < 1.55) {
-          const ringT = Math.min(1, (t - 0.08) / 1.25);
-          const ringRadius = logoSize * 0.52 + ringT * 42 * k;
-          const ringAlpha = (1 - ringT) * 0.35;
-          splashCtx.save();
-          splashCtx.strokeStyle = `rgba(52, 211, 153, ${ringAlpha.toFixed(3)})`;
-          splashCtx.lineWidth = 2.5;
-          splashCtx.beginPath();
-          splashCtx.arc(currentLogoX, currentLogoY, ringRadius, 0, Math.PI * 2);
-          splashCtx.stroke();
-          splashCtx.restore();
-        }
-
-        if (slideEase > 0.02) {
-          const textAlpha = Math.min(1, Math.max(0, (slideEase - 0.05) / 0.95));
-          const logoHalfRendered = (logoSize * currentScale) * 0.5;
-          const textClipLeft = currentLogoX + logoHalfRendered + 4;
-          const textTargetX = currentLogoX + logoHalfRendered + gapAfterLogo;
-          const revealOffset = (1 - slideEase) * 44 * k;
-
-          const titleY = centerY - 11 * k;
-          const subtitleY = centerY + 8 * k;
-          const accentBarY = centerY + 18 * k;
-
-          splashCtx.save();
-          splashCtx.globalAlpha = textAlpha;
-          splashCtx.beginPath();
-          splashCtx.rect(textClipLeft, centerY - logoSize * 0.85, Math.max(0, w - textClipLeft - 8), logoSize * 1.7);
-          splashCtx.clip();
-
-          splashCtx.fillStyle = '#ffffff';
-          splashCtx.font = `900 ${titleFontPx}px system-ui, -apple-system, sans-serif`;
-          splashCtx.textAlign = 'left';
-          splashCtx.textBaseline = 'middle';
-          splashCtx.fillText('WILDCAT RUN CLUB', textTargetX + revealOffset, titleY);
-
-          splashCtx.fillStyle = '#34d399';
-          splashCtx.font = `800 ${subtitleFontPx}px system-ui, -apple-system, sans-serif`;
-          splashCtx.textAlign = 'left';
-          splashCtx.textBaseline = 'middle';
-          splashCtx.fillText('WOODLAND INTERMEDIATE', textTargetX + revealOffset, subtitleY);
-
-          if (slideEase > 0.45) {
-            const barAlpha = Math.min(1, (slideEase - 0.45) / 0.55);
-            const barW = Math.min(textBlockWidth, textBlockWidth * ((slideEase - 0.45) / 0.55));
-            const barGrad = splashCtx.createLinearGradient(textTargetX + revealOffset, 0, textTargetX + revealOffset + textBlockWidth, 0);
-            barGrad.addColorStop(0, `rgba(52, 211, 153, ${(0.85 * barAlpha).toFixed(2)})`);
-            barGrad.addColorStop(0.75, `rgba(251, 191, 36, ${(0.75 * barAlpha).toFixed(2)})`);
-            barGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-            splashCtx.fillStyle = barGrad;
-            splashCtx.fillRect(textTargetX + revealOffset, accentBarY, barW, 2.5);
-          }
-          splashCtx.restore();
-        }
-
-        splashCtx.save();
-        splashCtx.translate(currentLogoX, currentLogoY);
-        splashCtx.scale(currentScale, currentScale);
-
-        const boxRadius = 16 * k;
-        const boxGrad = splashCtx.createLinearGradient(-logoSize * 0.5, -logoSize * 0.5, logoSize * 0.5, logoSize * 0.5);
-        boxGrad.addColorStop(0, '#0E6B38');
-        boxGrad.addColorStop(1, '#084523');
-
-        splashCtx.shadowColor = 'rgba(74, 222, 128, 0.55)';
-        splashCtx.shadowBlur = 22;
-        splashCtx.fillStyle = boxGrad;
-        splashCtx.strokeStyle = 'rgba(110, 231, 183, 0.78)';
-        splashCtx.lineWidth = 2.5;
-        splashCtx.beginPath();
-        splashCtx.roundRect(-logoSize * 0.5, -logoSize * 0.5, logoSize, logoSize, boxRadius);
-        splashCtx.fill();
-        splashCtx.stroke();
-        splashCtx.shadowBlur = 0;
-
-        splashCtx.beginPath();
-        splashCtx.roundRect(-logoSize * 0.5 + 2, -logoSize * 0.5 + 2, logoSize - 4, logoSize - 4, Math.max(8, boxRadius - 2));
-        splashCtx.clip();
-
-        const artBoxSize = logoSize * 0.78;
-        const artScale = Math.min(artBoxSize / 120, artBoxSize / 100);
-        const artOffsetX = -(120 * artScale) * 0.5;
-        const artOffsetY = -(100 * artScale) * 0.5;
-
-        splashCtx.save();
-        splashCtx.translate(artOffsetX, artOffsetY);
-        splashCtx.scale(artScale, artScale);
-
-        splashCtx.fillStyle = '#ffffff';
-        splashCtx.strokeStyle = '#052e16';
-        splashCtx.lineWidth = 3.5;
-        splashCtx.lineJoin = 'round';
-        splashCtx.beginPath();
-        splashCtx.moveTo(8, 16);
-        splashCtx.lineTo(31, 16);
-        splashCtx.lineTo(41, 64);
-        splashCtx.lineTo(51, 26);
-        splashCtx.lineTo(69, 26);
-        splashCtx.lineTo(79, 64);
-        splashCtx.lineTo(89, 16);
-        splashCtx.lineTo(112, 16);
-        splashCtx.lineTo(92, 88);
-        splashCtx.lineTo(68, 88);
-        splashCtx.lineTo(60, 56);
-        splashCtx.lineTo(52, 88);
-        splashCtx.lineTo(28, 88);
-        splashCtx.closePath();
-        splashCtx.fill();
-        splashCtx.stroke();
-
-        splashCtx.save();
-        splashCtx.translate(74, 54);
-        splashCtx.scale(0.84, 0.84);
-        splashCtx.fillStyle = '#0E6B38';
-        splashCtx.strokeStyle = '#ffffff';
-        splashCtx.lineWidth = 2.5;
-        splashCtx.beginPath();
-        splashCtx.ellipse(20, 24, 11, 9, 0, 0, Math.PI * 2);
-        splashCtx.fill();
-        splashCtx.stroke();
-
-        [[8, 11], [16, 6], [25, 6], [33, 11]].forEach(([px, py]) => {
-          splashCtx.beginPath();
-          splashCtx.arc(px, py, 4.5, 0, Math.PI * 2);
-          splashCtx.fill();
-          splashCtx.stroke();
-        });
-        splashCtx.restore();
-        splashCtx.restore();
-
-        splashCtx.restore();
-        splashCtx.restore();
-      }
-
-      function step(now) {
-        if (finished) return;
-        const dt = Math.min(0.05, (now - prevMs) / 1000);
-        prevMs = now;
-        const t = (now - startMs) / 1000;
-
-        try {
-          drawBackdrop(window.innerWidth, window.innerHeight, t, dt);
-          drawBanner(window.innerWidth, window.innerHeight, t);
-        } catch (err) {
-          dismissSplash();
-          return;
-        }
-
-        rafId = requestAnimationFrame(step);
-      }
-
-      seedPulses();
-      sizeCanvas();
-      window.addEventListener('resize', sizeCanvas);
-      rafId = requestAnimationFrame(step);
-      fadeTimeoutId = setTimeout(dismissSplash, 1750);
+        }, 470);
+      }, plainCover ? 200 : Math.max(450, 1460 - shownFor));
     }
   </script>
 
