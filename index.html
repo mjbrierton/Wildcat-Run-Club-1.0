@@ -550,8 +550,8 @@
       color: #fff;
     }
     /* Laptops, Chromebooks and tablets: the phone's bottom bar stands up as a side bar.
-       body.bar-right moves it to the right edge (the Switch side button). */
-    .bar-side-btn {
+       body.bar-right moves it to the right edge (More > Switch side). */
+    .bar-wide-btn {
       display: none;
     }
     @media (min-width: 768px) {
@@ -583,9 +583,24 @@
         gap: clamp(0.125rem, 0.8vh, 0.375rem);
         border-radius: 1.125rem;
       }
-      #mobile-bottom-dock #bottom-nav-quicklook {
-        order: -1;
-        flex-grow: 1.2;
+      #mobile-bottom-dock .bar-wide-btn {
+        display: flex;
+      }
+      #mobile-bottom-dock #bottom-nav-quicklook { order: 1; flex-grow: 1.2; }
+      #bottom-nav-classes { order: 2; }
+      #bottom-nav-rounds { order: 3; }
+      #bottom-nav-badges { order: 4; }
+      #bottom-nav-trends { order: 5; }
+      #bottom-nav-whywerun { order: 6; }
+      #bottom-nav-more { order: 7; }
+      /* These have their own buttons on the bar, so the More menu leaves them out. */
+      #tab-btn-quicklook,
+      #tab-btn-whywerun,
+      #tab-btn-badges,
+      #tab-btn-trends,
+      #menu-rounds-section,
+      #menu-classes-section {
+        display: none;
       }
       #mobile-bottom-dock .dock-icon {
         width: clamp(1.25rem, 6.4vh, 2.75rem);
@@ -597,15 +612,6 @@
       }
       #mobile-bottom-dock .dock-label {
         font-size: clamp(0.6875rem, 2.1vh, 0.875rem);
-      }
-      #mobile-bottom-dock .bar-side-btn {
-        display: flex;
-        flex-grow: 0.65;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        border: 1px dashed rgba(110, 231, 183, 0.5);
-        cursor: pointer;
       }
       body.bar-right #mobile-bottom-dock:not(.hidden) {
         left: auto;
@@ -622,7 +628,7 @@
         padding-left: max(0.75rem, calc(50vw - 40rem));
         padding-right: max(8.25rem, calc(50vw - 40rem));
       }
-      /* The full menu opens on the same side as the bar, next to the More button. */
+      /* The More menu opens on the same side as the bar, next to the More button. */
       body:not(.bar-right) #left-sidebar {
         left: 0;
         right: auto;
@@ -1246,9 +1252,21 @@
         <span class="dock-label">More</span>
       </button>
 
-      <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="bar-side-btn">
-        <svg viewBox="0 0 24 24" class="w-6 h-4 shrink-0" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7 2 12l5 5M17 7l5 5-5 5M2 12h20"/></svg>
-        <span class="dock-label">Switch side</span>
+      <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn bar-wide-btn">
+        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
+          <g fill="#6ee7b7"><circle cx="20" cy="36" r="12"/><circle cx="80" cy="36" r="12"/><path d="M2 80 V70 a18 18 0 0 1 25-16.500 C20 61 18 68 18 80 Z M98 80 V70 a18 18 0 0 0-25-16.500 C80 61 82 68 82 80 Z"/></g>
+          <g fill="#fbbf24"><circle cx="50" cy="28" r="16"/><path d="M25 88 V74 a25 24 0 0 1 50 0 V88 Z"/></g>
+        </svg>
+        <span class="dock-label">Classes</span>
+      </button>
+
+      <button id="bottom-nav-rounds" type="button" onclick="switchTab('rounds')" class="dock-btn bar-wide-btn">
+        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
+          <path fill="none" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round" d="M16 8 V94"/>
+          <path fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linejoin="round" d="M16 14 H90 V62 H16"/>
+          <path fill="#fbbf24" d="M22 20 H42 V38 H22 Z M64 20 H84 V38 H64 Z M42 38 H64 V56 H42 Z"/>
+        </svg>
+        <span class="dock-label">Rounds</span>
       </button>
     </div>
   </nav>
@@ -1340,14 +1358,18 @@
           <span aria-hidden="true">❔</span>
           <span>Walkthrough</span>
         </button>
+        <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="hidden md:flex w-full h-10 px-3.5 rounded-xl text-sm font-extrabold items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <span aria-hidden="true">↔️</span>
+          <span>Switch side</span>
+        </button>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-emerald-500/20">
+      <div id="menu-rounds-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Rounds</div>
         <div id="rounds-nav-container" class="space-y-1.5"></div>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-emerald-500/20">
+      <div id="menu-classes-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-slate-200 flex items-center justify-between cursor-pointer transition">
           <span>🏫 Classroom Profiles</span>
           <span id="classprofile-menu-chevron" class="transition-transform duration-200">⌄</span>
@@ -1841,6 +1863,10 @@
 
     <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
+    <!-- VIEWS: CLASSES AND ROUNDS (opened from the side bar on big screens) -->
+    <div id="view-classes" class="hidden space-y-5"></div>
+    <div id="view-rounds" class="hidden space-y-5"></div>
+
     <div id="view-classprofile" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -5004,10 +5030,10 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Side of the screen: Home · Why We Run · Badges · Trends · More',
+        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Side of the screen: Home · Classes · Rounds · Badges · Trends · Why We Run · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
-          : 'Use the side bar to move between main pages. Tap More for rounds and classroom profiles, or Switch side to move the bar to your other hand.'
+          : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch side, which moves the bar to your other hand.'
       },
       {
         title: 'Your club at a glance',
@@ -5018,13 +5044,13 @@
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'More → Rounds; top bar → Live Round',
+        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Side bar → Rounds; top bar → Live Round',
         description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
         title: 'Progress and more',
-        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Side bar → Trends or Badges; More → other pages',
-        description: 'Explore standings and achievements. The full menu also has Round Formats and Classroom Profiles.'
+        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Side bar → Trends or Badges',
+        description: 'Explore standings and achievements. The More menu also has Round Formats.'
       },
       {
         title: 'Coach tools',
@@ -5148,6 +5174,12 @@
       if (prev === 'badges') {
         return { tab: 'badges', label: '← Badges' };
       }
+      if (prev === 'classes') {
+        return { tab: 'classes', label: '← Classes' };
+      }
+      if (prev === 'rounds') {
+        return { tab: 'rounds', label: '← Rounds' };
+      }
       if (prev === 'whywerun') {
         return { tab: 'whywerun', label: '← Why We Run' };
       }
@@ -5235,20 +5267,26 @@
         badges: 'view-badges',
         classprofile: 'view-classprofile',
         teamprofile: 'view-classprofile',
-        formats: 'view-formats'
+        formats: 'view-formats',
+        classes: 'view-classes',
+        rounds: 'view-rounds'
       };
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
 
-      ['whywerun', 'badges', 'quicklook', 'trends'].forEach(tabKey => {
+      // A class profile lights up Classes, and a round or its teams light up Rounds.
+      const barTab = state.activeTab === 'classprofile' ? 'classes'
+        : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
+        : state.activeTab;
+      ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
         if (!button) return;
-        const active = state.activeTab === tabKey;
+        const active = barTab === tabKey;
         button.classList.toggle(tabKey === 'quicklook' ? 'paw-lit-active' : 'is-active', active);
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
@@ -5458,6 +5496,8 @@
 
     // Swipes follow the bottom bar, left to right. More (the menu) sits after Trends.
     const SWIPE_PAGE_SEQUENCE = ['whywerun', 'badges', 'quicklook', 'trends'];
+    // On big screens they follow the side bar, top to bottom.
+    const SIDE_BAR_SEQUENCE = ['quicklook', 'classes', 'rounds', 'badges', 'trends', 'whywerun'];
     let pageSwipeStartX = 0;
     let pageSwipeStartY = 0;
     let pageSwipeIgnored = false;
@@ -5468,18 +5508,19 @@
         switchTab('quicklook'); // rounds open from Home, so any swipe goes back there
         return;
       }
-      // Round Formats opens from More, so it sits just past Trends.
+      const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
+      // Round Formats opens from More, so it sits just past the last page.
       const curIdx = state.activeTab === 'formats'
-        ? SWIPE_PAGE_SEQUENCE.length
-        : SWIPE_PAGE_SEQUENCE.indexOf(state.activeTab);
+        ? pages.length
+        : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
       const nextIdx = curIdx + direction;
       if (nextIdx < 0) return;
-      if (nextIdx >= SWIPE_PAGE_SEQUENCE.length) {
+      if (nextIdx >= pages.length) {
         toggleSidebar(true);
         return;
       }
-      switchTab(SWIPE_PAGE_SEQUENCE[nextIdx]);
+      switchTab(pages[nextIdx]);
     }
 
     function isSidebarDrawerOpen() {
@@ -6346,8 +6387,12 @@
     }
 
     function switchBarSide() {
-      const onRight = document.body.classList.toggle('bar-right');
-      writeDeviceSetting(BAR_SIDE_KEY, onRight ? 'right' : 'left');
+      toggleSidebar(false);
+      // Let the menu finish sliding shut before everything changes sides.
+      setTimeout(() => {
+        const onRight = document.body.classList.toggle('bar-right');
+        writeDeviceSetting(BAR_SIDE_KEY, onRight ? 'right' : 'left');
+      }, 300);
     }
 
     let myClassId = readDeviceSetting(MY_CLASS_KEY);
@@ -6476,6 +6521,52 @@
       container.classList.toggle('md:block', show);
       snapshot.classList.toggle('md:hidden', picked);
       container.innerHTML = !show ? '' : picked ? renderMyClassCards(round, myClassId) : renderClassPicker();
+    }
+
+    function renderClassesPage() {
+      const card = cls => `
+        <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
+          <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
+          <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
+            <span class="text-amber-200">${getClassAllTimePoints(cls.id)} pts</span>
+            <span class="text-emerald-200">🔥 ${getClassBestStreak(cls.id)} day best</span>
+          </span>
+        </button>`;
+      document.getElementById('view-classes').innerHTML = `
+        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
+        ${['4th', '5th'].map(grade => `
+          <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3">
+            <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} grade</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${ALL_CLASSES.filter(c => c.grade === grade).map(card).join('')}</div>
+          </section>`).join('')}`;
+    }
+
+    // Live round first, then finished rounds from newest to oldest.
+    function getRoundsNewestFirst(rounds) {
+      return [...rounds].reverse().sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)));
+    }
+
+    function renderRoundsPage() {
+      const card = round => `
+        <button type="button" onclick="switchTab('${round.id}')" class="glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
+          <span class="flex items-center justify-between gap-3">
+            <span class="font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(round.name)}</span>
+            <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live now'}</span>
+          </span>
+          <span class="grid grid-cols-3 gap-3">
+            ${getStandingsRanks(round.entries || []).slice(0, 3).map(({ entry, rank }) => `
+              <span class="rounded-xl bg-slate-950/70 border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                ${renderEntryLogo(entry, 34)}
+                <span class="min-w-0">
+                  <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
+                  <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+                </span>
+              </span>`).join('')}
+          </span>
+        </button>`;
+      document.getElementById('view-rounds').innerHTML = `
+        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Rounds</h2>
+        ${getRoundsNewestFirst(state.rounds || []).map(card).join('')}`;
     }
 
     function renderQuickLook() {
@@ -6621,6 +6712,8 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
+      if (state.activeTab === 'classes') renderClassesPage();
+      if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
         const toggleBtn = document.getElementById('formats-toggle-btn');
         if (toggleBtn) {
