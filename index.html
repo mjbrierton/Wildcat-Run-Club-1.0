@@ -549,6 +549,94 @@
     [aria-current="page"] > .dock-label {
       color: #fff;
     }
+    /* Laptops, Chromebooks and tablets: the phone's bottom bar stands up as a side bar.
+       body.bar-right moves it to the right edge (the Switch side button). */
+    .bar-side-btn {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      #mobile-bottom-dock:not(.hidden) {
+        display: flex;
+        top: 0.75rem;
+        bottom: 0.75rem !important;
+        left: max(0.75rem, env(safe-area-inset-left, 0px));
+        right: auto;
+        width: 6.5rem;
+        max-height: 48rem;
+        margin-block: auto;
+        padding: 0.625rem 0.5rem;
+        border-radius: 1.625rem;
+      }
+      #mobile-bottom-dock > div {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.25rem, 1.4vh, 0.625rem);
+        width: 100%;
+        min-height: 0;
+      }
+      #mobile-bottom-dock button {
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        gap: clamp(0.125rem, 0.8vh, 0.375rem);
+        border-radius: 1.125rem;
+      }
+      #mobile-bottom-dock #bottom-nav-quicklook {
+        order: -1;
+        flex-grow: 1.2;
+      }
+      #mobile-bottom-dock .dock-icon {
+        width: clamp(1.25rem, 6.4vh, 2.75rem);
+        height: clamp(1.25rem, 6.4vh, 2.75rem);
+      }
+      #mobile-bottom-dock #live-round-paw-svg {
+        width: clamp(1.5rem, 8.4vh, 3.5rem);
+        height: clamp(1.5rem, 8.4vh, 3.5rem);
+      }
+      #mobile-bottom-dock .dock-label {
+        font-size: clamp(0.6875rem, 2.1vh, 0.875rem);
+      }
+      #mobile-bottom-dock .bar-side-btn {
+        display: flex;
+        flex-grow: 0.65;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed rgba(110, 231, 183, 0.5);
+        cursor: pointer;
+      }
+      body.bar-right #mobile-bottom-dock:not(.hidden) {
+        left: auto;
+        right: max(0.75rem, env(safe-area-inset-right, 0px));
+      }
+      body:not(.timer-fullscreen-mode) > main {
+        max-width: none;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: max(8.25rem, calc(50vw - 40rem));
+        padding-right: max(0.75rem, calc(50vw - 40rem));
+      }
+      body.bar-right:not(.timer-fullscreen-mode) > main {
+        padding-left: max(0.75rem, calc(50vw - 40rem));
+        padding-right: max(8.25rem, calc(50vw - 40rem));
+      }
+      /* The full menu opens on the same side as the bar, next to the More button. */
+      body:not(.bar-right) #left-sidebar {
+        left: 0;
+        right: auto;
+        border-left: 0;
+        border-right: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      body:not(.bar-right) #left-sidebar.translate-x-full {
+        --tw-translate-x: -100%;
+      }
+    }
+    .my-class-goal {
+      border: 1px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
     .ql-live-round-pill {
       background: linear-gradient(135deg, #071910 0%, #092919 55%, #06150e 100%);
       color: #a7f3d0;
@@ -1075,7 +1163,7 @@
         <div id="welcome-tour-location" class="rounded-xl border border-emerald-400/40 bg-emerald-950/70 px-4 py-3 text-sm font-extrabold text-emerald-200"></div>
         <p id="welcome-tour-description" class="text-sm sm:text-base text-slate-200 leading-relaxed mt-4"></p>
       </div>
-      <p class="text-xs text-slate-400">Replay anytime from Menu → Walkthrough. Your choice is saved on this browser.</p>
+      <p class="text-xs text-slate-400">Replay anytime from More → Walkthrough. Your choice is saved on this browser.</p>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onclick="closeWelcomeTour()" class="px-3 py-2 text-sm font-bold text-slate-300 hover:text-white cursor-pointer">Skip tour</button>
         <div class="flex gap-2">
@@ -1105,8 +1193,8 @@
     </div>
   </div>
 
-  <!-- [LOCKED FEATURE: MOBILE BOTTOM NAVIGATION DOCK (< md)] -->
-  <nav id="mobile-bottom-dock" aria-label="Mobile Quick Navigation" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="md:hidden fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
+  <!-- [LOCKED FEATURE: MAIN BAR: along the bottom on phones, down the side at md and wider] -->
+  <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
       <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
@@ -1151,11 +1239,16 @@
         <span class="dock-label">Trends</span>
       </button>
 
-      <button id="bottom-nav-more" type="button" onclick="toggleSidebar(true)" class="dock-btn">
+      <button id="bottom-nav-more" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <g fill="#fbbf24"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/><circle cx="85" cy="50" r="12"/></g>
         </svg>
         <span class="dock-label">More</span>
+      </button>
+
+      <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="bar-side-btn">
+        <svg viewBox="0 0 24 24" class="w-6 h-4 shrink-0" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7 2 12l5 5M17 7l5 5-5 5M2 12h20"/></svg>
+        <span class="dock-label">Switch side</span>
       </button>
     </div>
   </nav>
@@ -1285,7 +1378,7 @@
           </svg>
         </div>
         <div class="min-w-0 inline-flex flex-col items-center text-center">
-          <h1 class="font-broadcast text-2xl sm:text-4xl text-white leading-none tracking-wide uppercase truncate">WILDCAT RUN CLUB</h1>
+          <h1 class="font-broadcast text-2xl sm:text-4xl md:text-3xl lg:text-4xl text-white leading-none tracking-wide uppercase truncate">WILDCAT RUN CLUB</h1>
           <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-emerald-400 truncate mt-1">WOODLAND INTERMEDIATE</div>
         </div>
       </div>
@@ -1317,10 +1410,6 @@
         <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
           Coach Mode
         </button>
-        <button id="header-menu-btn" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
-          <span>☰</span>
-          <span>Menu</span>
-        </button>
       </div>
     </header>
 
@@ -1329,7 +1418,9 @@
       <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="ql-live-round-pill hidden md:hidden w-full px-5 py-4 rounded-2xl font-broadcast text-2xl uppercase tracking-wide text-center cursor-pointer active:scale-95 transition">
         Live Round →
       </button>
-      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
+      <div id="ql-my-class" class="hidden space-y-4"></div>
+      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">Live Standings Snapshot</span>
@@ -1358,7 +1449,7 @@
             </button>
           </div>
         </div>
-        <div id="ql-roar-leaders" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="ql-roar-leaders" class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -4913,25 +5004,27 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Top right: ☰ Menu',
+        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Side of the screen: Home · Why We Run · Badges · Trends · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
-          : 'Open Menu to find all pages, rounds, and classroom profiles. Choose an item to move there; use its back button to return.'
+          : 'Use the side bar to move between main pages. Tap More for rounds and classroom profiles, or Switch side to move the bar to your other hand.'
       },
       {
         title: 'Your club at a glance',
-        location: mobile => mobile ? 'Bottom dock → Home' : 'Menu → Home',
-        description: 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
+        location: mobile => mobile ? 'Bottom dock → Home' : 'Side bar → Home',
+        description: mobile => mobile
+          ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
+          : 'Pick your class to see its points, streak, and ROAR letters, plus how every team is doing.'
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Menu → Rounds; top bar → Live Round',
+        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'More → Rounds; top bar → Live Round',
         description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
         title: 'Progress and more',
-        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Menu → Trends & Progress or Badges & Milestones',
-        description: 'Explore standings and achievements. The full menu also has Why We Run, Round Formats, and Classroom Profiles.'
+        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Side bar → Trends or Badges; More → other pages',
+        description: 'Explore standings and achievements. The full menu also has Round Formats and Classroom Profiles.'
       },
       {
         title: 'Coach tools',
@@ -4957,7 +5050,7 @@
       const dialog = document.getElementById('welcome-tour');
       if (dialog.open) return;
       welcomeTourReturnFocus = fromMenu
-        ? document.getElementById(window.matchMedia('(max-width: 767px)').matches ? 'bottom-nav-more' : 'header-menu-btn')
+        ? document.getElementById('bottom-nav-more')
         : document.activeElement;
       if (fromMenu) toggleSidebar(false);
       welcomeTourStep = 0;
@@ -6230,7 +6323,163 @@
       return didRollover;
     }
 
+    // =========================================================================
+    // SIDE BAR AND MY CLASS: remembered on this device only, never in the shared scores
+    // =========================================================================
+    const BAR_SIDE_KEY = 'wildcat_run_club_bar_side_v1';
+    const MY_CLASS_KEY = 'wildcat_run_club_my_class_v1';
+
+    function readDeviceSetting(key) {
+      try {
+        return localStorage.getItem(key) || '';
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function writeDeviceSetting(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (error) {
+        console.warn('Unable to save this device\'s setting:', error);
+      }
+    }
+
+    function switchBarSide() {
+      const onRight = document.body.classList.toggle('bar-right');
+      writeDeviceSetting(BAR_SIDE_KEY, onRight ? 'right' : 'left');
+    }
+
+    let myClassId = readDeviceSetting(MY_CLASS_KEY);
+
+    function chooseMyClass(classId) {
+      myClassId = CLASS_MAP[classId] ? classId : '';
+      writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      renderMyClass();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const firstButton = document.querySelector('#ql-my-class button');
+      if (firstButton) firstButton.focus({ preventScroll: true });
+    }
+
+    function getMyClassStanding(round, classId) {
+      const ranked = getStandingsRanks(round.entries || []);
+      const mine = ranked.find(({ entry }) => (entry.classes || []).some(c => c.classId === classId));
+      return mine ? { ranked, ...mine, result: mine.entry.classes.find(c => c.classId === classId) } : null;
+    }
+
+    // One short, reachable goal: the next team up the board.
+    function getNextGoalText(round, standing) {
+      const points = getEntryTotalPoints(standing.entry);
+      const names = entries => entries.map(e => isBigCatRound(round) ? `the ${e.teamName}` : e.teamName).join(' and ');
+      const ahead = standing.ranked.map(item => item.entry).filter(e => getEntryTotalPoints(e) > points);
+      if (round.completed) return `Finished in place #${standing.rank}`;
+      if (!ahead.length) {
+        const tied = standing.ranked.some(item => item.entry !== standing.entry && item.rank === 1);
+        return tied ? 'Tied for first! 1 more point takes the lead' : 'In first place! Keep running';
+      }
+      const nextPoints = getEntryTotalPoints(ahead[ahead.length - 1]);
+      const next = ahead.filter(e => getEntryTotalPoints(e) === nextPoints);
+      const needed = nextPoints - points + 1;
+      return `${needed} more points to pass ${next.length > 2 ? `${next.length} teams` : names(next)}`;
+    }
+
+    function renderClassPicker() {
+      const group = grade => `
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-emerald-300">${grade} grade</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => `
+              <button type="button" onclick="chooseMyClass('${c.id}')" class="min-h-[3.75rem] px-3 py-2 rounded-2xl bg-slate-950/70 border border-emerald-500/35 hover:border-amber-400 active:scale-95 font-broadcast text-xl leading-tight text-white cursor-pointer transition">${escapeHTML(c.name)}</button>
+            `).join('')}
+          </div>
+        </div>`;
+      return `
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4" aria-labelledby="my-class-title">
+          <h2 id="my-class-title" class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Which class are you in?</h2>
+          ${group('4th')}${group('5th')}
+        </section>`;
+    }
+
+    function renderMyClassCards(round, classId) {
+      const cls = CLASS_MAP[classId];
+      const standing = getMyClassStanding(round, classId);
+      const store = ensureClassBadgeStore(classId);
+      const nextLetter = ROAR_LETTER_BADGES.find(badge => !store[badge.id]);
+      const stat = (value, label, color) => `
+        <div class="rounded-2xl bg-slate-950/70 border border-emerald-500/30 px-2 py-3 text-center">
+          <div class="font-broadcast text-3xl lg:text-4xl leading-tight ${color}">${value}</div>
+          <div class="text-xs lg:text-sm font-bold text-emerald-200">${label}</div>
+        </div>`;
+      const smallBtn = 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold border cursor-pointer active:scale-95 transition whitespace-nowrap';
+      let team = `${cls.grade} grade`;
+      if (standing && standing.entry.classes.length > 1) {
+        team = `You run with ${isBigCatRound(round) ? 'the ' : ''}${standing.entry.teamName}`;
+      }
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4">
+          <section class="glass-card rounded-2xl p-5 lg:p-6 space-y-4 min-w-0" aria-labelledby="my-class-title">
+            <div class="flex items-center gap-4 min-w-0">
+              ${standing && resolveBigCatKey(standing.entry) ? renderEntryLogo(standing.entry, 88) : ''}
+              <div class="min-w-0 flex-1">
+                <h2 id="my-class-title" class="font-broadcast text-3xl lg:text-[2.6rem] leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
+                <p class="text-base font-extrabold text-emerald-200 mt-1">${escapeHTML(team)}</p>
+              </div>
+              <div class="flex flex-col gap-2 shrink-0 self-start">
+                <button type="button" onclick="chooseMyClass('')" class="${smallBtn} border-amber-400 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20">Change class</button>
+                <button type="button" onclick="openClassroomProfile('${cls.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Class profile</button>
+              </div>
+            </div>
+            ${standing ? `
+              <div class="grid grid-cols-3 gap-3">
+                ${stat(Number(standing.result.points) || 0, 'points this round', 'text-white')}
+                ${stat(Number(standing.result.streak) || 0, 'days in a row', 'text-amber-300')}
+                ${round.completed
+                  ? stat(getClassAllTimePoints(classId), 'points this season', 'text-emerald-300')
+                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not yet', 'ran today', 'text-emerald-300')}
+              </div>
+              <p class="my-class-goal rounded-2xl px-4 py-3 font-broadcast text-xl lg:text-2xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>
+            ` : '<p class="text-base text-slate-200">Your class is not in this round. Check back for the next one!</p>'}
+          </section>
+          <section class="glass-card rounded-2xl p-5 lg:p-6 min-w-0 flex flex-col" aria-labelledby="my-class-roar-title">
+            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your ROAR letters</h3>
+            <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => renderBadgeCoinSVG(badge, 72, !store[badge.id])).join('')}</div>
+            <p class="text-base leading-relaxed text-emerald-100">${nextLetter
+              ? `<strong class="text-white">Next: ${nextLetter.name.replace('ROAR • ', '')}.</strong> ${nextLetter.description}`
+              : '<strong class="text-white">Full ROAR!</strong> Your class earned all four letters.'}</p>
+          </section>
+        </div>
+        <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3" aria-labelledby="my-class-teams-title">
+          <div class="flex items-center justify-between gap-3">
+            <h3 id="my-class-teams-title" class="font-broadcast text-xl lg:text-2xl text-white uppercase">${escapeHTML(round.name)}</h3>
+            <button type="button" onclick="switchTab('${round.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Open full board →</button>
+          </div>
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+            ${getStandingsRanks(round.entries || []).map(({ entry, rank }) => `
+              <button type="button" onclick="openTeamProfile('${round.id}', '${entry.id}')" class="rounded-2xl bg-slate-950/70 px-2 py-3 flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition border-2 ${standing && entry === standing.entry ? 'border-amber-400' : 'border-emerald-500/25 hover:border-emerald-300'}">
+                ${renderEntryLogo(entry, 40)}
+                <span class="font-broadcast text-base leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
+                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>`;
+    }
+
+    function renderMyClass() {
+      const container = document.getElementById('ql-my-class');
+      const snapshot = document.getElementById('ql-snapshot-card');
+      const round = getCurrentLiveRound();
+      if (!container || !snapshot || !round) return;
+      // Coach Mode keeps the standings view, so the class Chromebook works as before.
+      const show = Boolean(state.projectorMode);
+      const picked = show && Boolean(CLASS_MAP[myClassId]);
+      container.classList.toggle('md:block', show);
+      snapshot.classList.toggle('md:hidden', picked);
+      container.innerHTML = !show ? '' : picked ? renderMyClassCards(round, myClassId) : renderClassPicker();
+    }
+
     function renderQuickLook() {
+      renderMyClass();
       const liveRound = getCurrentLiveRound() || (state.rounds || [])[0];
       if (!liveRound) return;
 
@@ -6408,6 +6657,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       checkMidnightRollover();
       document.body.classList.add('firebase-viewer');
+      document.body.classList.toggle('bar-right', readDeviceSetting(BAR_SIDE_KEY) === 'right');
       state.projectorMode = true;
       renderAll();
       updateTimerDisplayUI();
@@ -6514,7 +6764,7 @@
     {
       label: 'Navigation',
       selectors: ['[data-tour="more-menu"]', '[data-tour="nav-bar"]', 'button[aria-expanded]', 'header'],
-      text: 'Use the menu button to jump between views.'
+      text: 'Use More to jump between views.'
     },
     {
       label: 'More Options',
