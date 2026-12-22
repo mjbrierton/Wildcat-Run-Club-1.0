@@ -10,37 +10,37 @@ const swipeCode = source.slice(
   source.indexOf('    function isSidebarDrawerOpen()')
 );
 
-function swipe(startPage, direction, rounds) {
+function swipe(startPage, direction) {
+  const rounds = [{ id: 'round-1', completed: true }, { id: 'round-2', completed: false }];
+  let page = startPage;
   const context = vm.createContext({
-    state: { activeTab: startPage, rounds },
+    state: { activeTab: startPage },
     getRoundById: id => rounds.find(round => round.id === id) || null,
-    getUnfinishedRound: () => rounds.find(round => !round.completed) || null,
-    switchTab: tab => { context.state.activeTab = tab; },
-    openCurrentRoundWithTimer: () => {
-      const round = context.getUnfinishedRound();
-      context.state.activeTab = round ? round.id : 'quicklook';
-    },
-    toggleSidebar: () => {}
+    switchTab: tab => { page = tab; },
+    toggleSidebar: () => { page = 'menu'; }
   });
   vm.runInContext(swipeCode, context);
   context.navigateSwipePage(direction);
-  return context.state.activeTab;
+  return page;
 }
 
-const finished = [{ id: 'round-1', completed: true }];
-const live = [...finished, { id: 'round-2', completed: false }];
-
-test('swiping skips Live Round in both directions when no round is open', () => {
-  assert.equal(swipe('trends', 1, finished), 'badges');
-  assert.equal(swipe('badges', -1, finished), 'trends');
+test('swipes follow the bottom bar from left to right and back', () => {
+  assert.equal(swipe('whywerun', 1), 'badges');
+  assert.equal(swipe('badges', 1), 'quicklook');
+  assert.equal(swipe('quicklook', 1), 'trends');
+  assert.equal(swipe('trends', 1), 'menu');
+  assert.equal(swipe('trends', -1), 'quicklook');
+  assert.equal(swipe('quicklook', -1), 'badges');
+  assert.equal(swipe('badges', -1), 'whywerun');
+  assert.equal(swipe('whywerun', -1), 'whywerun');
 });
 
-test('swiping still stops on Live Round when a round is open', () => {
-  assert.equal(swipe('trends', 1, live), 'round-2');
-  assert.equal(swipe('badges', -1, live), 'round-2');
+test('any swipe on a round returns Home', () => {
+  assert.equal(swipe('round-2', 1), 'quicklook');
+  assert.equal(swipe('round-1', -1), 'quicklook');
 });
 
-test('swiping away from a finished round goes to its neighbors', () => {
-  assert.equal(swipe('round-1', 1, finished), 'badges');
-  assert.equal(swipe('round-1', -1, finished), 'trends');
+test('Round Formats sits between Trends and the menu', () => {
+  assert.equal(swipe('formats', -1), 'trends');
+  assert.equal(swipe('formats', 1), 'menu');
 });

@@ -507,6 +507,52 @@
       stroke: none !important;
       filter: none !important;
     }
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.125rem;
+      min-width: 0;
+      height: 3rem;
+      padding: 0 0.125rem;
+      border: 1px solid transparent;
+      border-radius: 0.75rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: color 0.15s, background-color 0.15s, transform 0.15s;
+    }
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+    .dock-btn.is-active {
+      background: rgba(2, 44, 34, 0.9);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .dock-btn-more {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+    }
+    .dock-icon {
+      font-size: 0.875rem;
+      line-height: 1;
+    }
+    svg.dock-icon {
+      width: 1rem;
+      height: 1rem;
+      color: #6ee7b7;
+    }
+    .dock-label {
+      max-width: 100%;
+      font-size: min(9px, 2.4vw);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
     .ql-live-round-pill {
       background: linear-gradient(135deg, #071910 0%, #092919 55%, #06150e 100%);
       color: #a7f3d0;
@@ -1066,30 +1112,20 @@
   <!-- [LOCKED FEATURE: MOBILE BOTTOM NAVIGATION DOCK (< md)] -->
   <nav id="mobile-bottom-dock" aria-label="Mobile Quick Navigation" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="md:hidden fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
+      <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" class="dock-btn">
+        <span class="dock-icon" aria-hidden="true">🏃</span>
+        <span class="dock-label">Why We Run</span>
+      </button>
+
+      <button id="bottom-nav-badges" type="button" onclick="switchTab('badges')" class="dock-btn">
+        <span class="dock-icon" aria-hidden="true">🏅</span>
+        <span class="dock-label">Badges</span>
+      </button>
+
       <button
         id="bottom-nav-quicklook"
         type="button"
         onclick="switchTab('quicklook')"
-        class="h-12 min-w-0 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900/90 border border-transparent flex flex-col items-center justify-center gap-0.5 transition duration-150 cursor-pointer active:scale-95"
-      >
-        <span class="text-sm leading-none">⚡</span>
-        <span class="text-[9px] font-extrabold uppercase tracking-tight leading-none truncate max-w-full">Quick Look</span>
-      </button>
-
-      <button
-        id="bottom-nav-trends"
-        type="button"
-        onclick="switchTab('trends')"
-        class="h-12 min-w-0 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900/90 border border-transparent flex flex-col items-center justify-center gap-0.5 transition duration-150 cursor-pointer active:scale-95"
-      >
-        <span class="text-sm leading-none">📈</span>
-        <span class="text-[9px] font-extrabold uppercase tracking-tight leading-none truncate max-w-full">Trends</span>
-      </button>
-
-      <button
-        id="bottom-nav-liveround"
-        type="button"
-        onclick="openCurrentRoundWithTimer()"
         class="relative overflow-hidden h-14 min-w-0 px-1.5 -my-1 rounded-2xl bg-gradient-to-br from-[#071910] via-[#092919] to-[#06150e] hover:from-[#0a2417] hover:to-[#081d14] text-emerald-100 border border-emerald-400/55 shadow-[0_0_16px_-2px_rgba(52,211,153,0.42),0_10px_22px_-6px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95"
       >
         <svg id="live-round-paw-svg" viewBox="0 0 100 100" class="relative z-10 w-7 h-7 shrink-0 text-[#063d20]" fill="currentColor" aria-hidden="true">
@@ -1100,31 +1136,21 @@
           <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
           <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
         </svg>
-        <span class="relative z-10 text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">Live Round</span>
+        <span class="relative z-10 text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">Home</span>
       </button>
 
-      <button
-        id="bottom-nav-badges"
-        type="button"
-        onclick="switchTab('badges')"
-        class="h-12 min-w-0 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900/90 border border-transparent flex flex-col items-center justify-center gap-0.5 transition duration-150 cursor-pointer active:scale-95"
-      >
-        <span class="text-sm leading-none">🏅</span>
-        <span class="text-[9px] font-extrabold uppercase tracking-tight leading-none truncate max-w-full">Badges</span>
+      <button id="bottom-nav-trends" type="button" onclick="switchTab('trends')" class="dock-btn">
+        <span class="dock-icon" aria-hidden="true">📈</span>
+        <span class="dock-label">Trends</span>
       </button>
 
-      <button
-        id="bottom-nav-more"
-        type="button"
-        onclick="toggleSidebar(true)"
-        class="h-12 min-w-0 px-1 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/30 flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95"
-      >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="bottom-nav-more" type="button" onclick="toggleSidebar(true)" class="dock-btn dock-btn-more">
+        <svg viewBox="0 0 24 24" class="dock-icon" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="15" y2="18" />
         </svg>
-        <span class="text-[9px] font-extrabold uppercase tracking-tight leading-none truncate max-w-full">More</span>
+        <span class="dock-label">More</span>
       </button>
     </div>
   </nav>
@@ -1193,8 +1219,8 @@
 
       <div class="space-y-1">
         <button id="tab-btn-quicklook" type="button" onclick="switchTab('quicklook')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>⚡</span>
-          <span>Quick Look</span>
+          <span>🐾</span>
+          <span>Home</span>
         </button>
         <button id="tab-btn-whywerun" type="button" onclick="switchTab('whywerun')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <span>🏃</span>
@@ -1295,6 +1321,9 @@
 
     <!-- VIEW 1: QUICK LOOK -->
     <div id="view-quicklook" class="space-y-6">
+      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="ql-live-round-pill hidden md:hidden w-full px-5 py-4 rounded-2xl font-broadcast text-2xl uppercase tracking-wide text-center cursor-pointer active:scale-95 transition">
+        Live Round →
+      </button>
       <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1368,7 +1397,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div class="space-y-2 max-w-3xl">
             <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
-              ← Quick Look
+              ← Home
             </button>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
               <svg viewBox="0 0 100 100" class="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
@@ -1720,7 +1749,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="profile-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
-            ← Quick Look
+            ← Home
           </button>
           <div class="min-w-0">
             <span id="profile-page-eyebrow" class="block text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Classroom Profile</span>
@@ -1751,7 +1780,7 @@
             Show All Formats
           </button>
           <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 cursor-pointer">
-            ← Quick Look
+            ← Home
           </button>
         </div>
       </div>
@@ -4879,19 +4908,19 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Quick Look · Trends · Live Round · Badges · More' : 'Top right: ☰ Menu',
+        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Top right: ☰ Menu',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
           : 'Open Menu to find all pages, rounds, and classroom profiles. Choose an item to move there; use its back button to return.'
       },
       {
         title: 'Your club at a glance',
-        location: mobile => mobile ? 'Bottom dock → Quick Look' : 'Menu → Quick Look',
+        location: mobile => mobile ? 'Bottom dock → Home' : 'Menu → Home',
         description: 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Bottom dock → Live Round; More → Rounds' : 'Menu → Rounds; top bar → Live Round',
+        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Menu → Rounds; top bar → Live Round',
         description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
@@ -5010,10 +5039,10 @@
     function getBackTargetInfo() {
       const prev = state.previousTab;
       if (!prev || prev === state.activeTab || prev === 'classprofile' || prev === 'teamprofile') {
-        return { tab: 'quicklook', label: '← Quick Look' };
+        return { tab: 'quicklook', label: '← Home' };
       }
       if (prev === 'quicklook') {
-        return { tab: 'quicklook', label: '← Quick Look' };
+        return { tab: 'quicklook', label: '← Home' };
       }
       if (prev === 'trends') {
         return { tab: 'trends', label: '← Trends' };
@@ -5031,7 +5060,7 @@
       if (round) {
         return { tab: round.id, label: `← ${round.name}` };
       }
-      return { tab: 'quicklook', label: '← Quick Look' };
+      return { tab: 'quicklook', label: '← Home' };
     }
 
     function updateBackButtons() {
@@ -5118,26 +5147,17 @@
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
 
-      const bottomNavMap = {
-        quicklook: 'bottom-nav-quicklook',
-        trends: 'bottom-nav-trends',
-        badges: 'bottom-nav-badges'
-      };
-      Object.entries(bottomNavMap).forEach(([tabKey, btnId]) => {
-        const b = document.getElementById(btnId);
-        if (!b) return;
+      ['whywerun', 'badges', 'quicklook', 'trends'].forEach(tabKey => {
+        const button = document.getElementById(`bottom-nav-${tabKey}`);
+        if (!button) return;
         const active = state.activeTab === tabKey;
-        b.className = active
-          ? 'h-12 min-w-0 px-1 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-400/45 flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95'
-          : 'h-12 min-w-0 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900/90 border border-transparent flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95';
+        button.classList.toggle(tabKey === 'quicklook' ? 'paw-lit-active' : 'is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
       });
 
-      const livePawBtn = document.getElementById('bottom-nav-liveround');
-      if (livePawBtn) {
-        const currentRound = getCurrentLiveRound();
-        const isLiveRound = activeViewId === 'view-round' && (!currentRound || state.activeRoundId === currentRound.id);
-        livePawBtn.classList.toggle('paw-lit-active', isLiveRound);
-      }
+      const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
+      if (homeLiveRoundBtn) homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
 
       updateBackButtons();
     }
@@ -5148,7 +5168,7 @@
       if (!shortcut || !label) return;
       const unfinishedRound = getUnfinishedRound();
       const shortcutTargetTab = unfinishedRound ? unfinishedRound.id : 'quicklook';
-      const shortcutLabel = unfinishedRound ? 'Live Round' : 'Quick Look';
+      const shortcutLabel = unfinishedRound ? 'Live Round' : 'Home';
       shortcut.classList.toggle('hidden', state.activeTab === shortcutTargetTab);
       shortcut.setAttribute('aria-label', `Open ${shortcutLabel}`);
       shortcut.title = `Go to ${shortcutLabel}`;
@@ -5338,46 +5358,30 @@
     let scrollDockHiddenByDirection = false;
     let dockScrollTicking = false;
 
-    // Horizontal swipe order across main views:
-    // Quick Look -> Trends & Progress -> Live Round -> Badges & Milestones
-    // Live Round is skipped when no round is open.
-    const SWIPE_PAGE_SEQUENCE = ['quicklook', 'trends', 'liveround', 'badges'];
+    // Swipes follow the bottom bar, left to right. More (the menu) sits after Trends.
+    const SWIPE_PAGE_SEQUENCE = ['whywerun', 'badges', 'quicklook', 'trends'];
     let pageSwipeStartX = 0;
     let pageSwipeStartY = 0;
     let pageSwipeIgnored = false;
     let pageSwipeTracking = false;
 
-    function getCurrentSwipePageKey() {
-      if (state.activeTab === 'quicklook') return 'quicklook';
-      if (state.activeTab === 'trends') return 'trends';
-      if (state.activeTab === 'badges') return 'badges';
-      if (state.activeTab === 'formats') return 'formats';
-      if (getRoundById(state.activeTab)) return 'liveround';
-      return null;
-    }
-
     function navigateSwipePage(direction) {
-      const curKey = getCurrentSwipePageKey();
-      if (!curKey) return;
-      if (curKey === 'formats') {
-        if (direction < 0) {
-          switchTab('badges');
-        } else {
-          toggleSidebar(true);
-        }
+      if (getRoundById(state.activeTab)) {
+        switchTab('quicklook'); // rounds open from Home, so any swipe goes back there
         return;
       }
-      const curIdx = SWIPE_PAGE_SEQUENCE.indexOf(curKey);
+      // Round Formats opens from More, so it sits just past Trends.
+      const curIdx = state.activeTab === 'formats'
+        ? SWIPE_PAGE_SEQUENCE.length
+        : SWIPE_PAGE_SEQUENCE.indexOf(state.activeTab);
       if (curIdx === -1) return;
-      let nextIdx = curIdx + direction;
-      if (SWIPE_PAGE_SEQUENCE[nextIdx] === 'liveround' && !getUnfinishedRound()) nextIdx += direction;
-      if (nextIdx < 0 || nextIdx >= SWIPE_PAGE_SEQUENCE.length) return;
-      const targetKey = SWIPE_PAGE_SEQUENCE[nextIdx];
-      if (targetKey === 'liveround') {
-        openCurrentRoundWithTimer();
-      } else {
-        switchTab(targetKey);
+      const nextIdx = curIdx + direction;
+      if (nextIdx < 0) return;
+      if (nextIdx >= SWIPE_PAGE_SEQUENCE.length) {
+        toggleSidebar(true);
+        return;
       }
+      switchTab(SWIPE_PAGE_SEQUENCE[nextIdx]);
     }
 
     function isSidebarDrawerOpen() {
@@ -5435,18 +5439,6 @@
         return;
       }
 
-      // On the Badges & Milestones page, swiping left pulls out the right-side menu drawer;
-      // swiping right navigates back to Live Round, or Trends when no round is open
-      if (state.activeTab === 'badges') {
-        if (deltaX < 0) {
-          toggleSidebar(true);
-        } else {
-          navigateSwipePage(-1);
-        }
-        return;
-      }
-
-      // Navigate across pages for all other left/right horizontal swipes
       if (deltaX < 0) {
         navigateSwipePage(1);
       } else {
@@ -6526,9 +6518,9 @@
       openTarget: true
     },
     {
-      label: 'Quick Look',
+      label: 'Home',
       selectors: ['[data-tour="quicklook-board"]', 'main'],
-      text: 'Start here for Quick Look. Not sure where something is? Ask Coach directly.'
+      text: 'Start here at Home. Not sure where something is? Ask Coach directly.'
     }
   ];
 
