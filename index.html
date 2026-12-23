@@ -4465,6 +4465,23 @@
       </svg>
     `;
 
+    // A kid sitting criss-cross. The dark lines match the Squad Spots banner, so the arms and legs stand apart.
+    const CRISS_CROSS_SVG = `
+      <svg fill="none" stroke-linecap="round" stroke-linejoin="round" viewBox="2 0 60 61" class="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+        <circle cx="32" cy="11" r="9" fill="currentColor"/>
+        <path d="M32 22.5 C36 22.5 40 23.5 42 27 C41 33 39.5 39 40 51 H24 C24.5 39 23 33 22 27 C24 23.5 28 22.5 32 22.5 Z" fill="currentColor"/>
+        <path d="M28 45 C22 45 16 46 11.5 48.5" stroke="currentColor" stroke-width="8"/>
+        <path d="M36 45 C42 45 48 46 52.5 48.5" stroke="currentColor" stroke-width="8"/>
+        <path d="M11.5 48.5 C20 50 31 53 39 56" stroke="currentColor" stroke-width="7.4"/>
+        <path d="M44 51 C37 52 31 54 25 56" stroke="#40300f" stroke-width="10.4"/>
+        <path d="M52.5 48.5 C44 50 33 53 25 56" stroke="currentColor" stroke-width="7.4"/>
+        <path d="M15.6 41 L14.5 45" stroke="#40300f" stroke-width="8.2"/>
+        <path d="M27.5 26.3 C18.5 27 16.5 36 14.5 45" stroke="currentColor" stroke-width="5.4"/>
+        <path d="M48.4 41 L49.5 45" stroke="#40300f" stroke-width="8.2"/>
+        <path d="M36.5 26.3 C45.5 27 47.5 36 49.5 45" stroke="currentColor" stroke-width="5.4"/>
+      </svg>
+    `;
+
     function getCurrentTimerPhase(hasStarted) {
       if (timerIsSquadSpots) return TIMER_PHASE_STYLES.squadSpots;
       if (!hasStarted) return TIMER_PHASE_STYLES.ready;
@@ -4490,7 +4507,9 @@
       const phase = getCurrentTimerPhase(hasStarted);
 
       if (contestSvgEl) {
-        if (!hasStarted && !timerIsSquadSpots) {
+        if (timerIsSquadSpots) {
+          contestSvgEl.innerHTML = CRISS_CROSS_SVG;
+        } else if (!hasStarted) {
           contestSvgEl.innerHTML = WOODLAND_W_SVG;
         } else {
           contestSvgEl.innerHTML = '';
