@@ -278,6 +278,179 @@
         max-height: none;
       }
     }
+    /* Full-screen leaderboard: every class on one screen, big enough to read across the gym. */
+    #fullscreen-leaderboard {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      body.timer-fullscreen-mode #view-round {
+        grid-template-columns: clamp(15rem, 23.5vw, 30rem) minmax(0, 1fr) !important;
+      }
+      body.timer-fullscreen-mode #combined-podium-standings-card {
+        padding: 0.8rem 0.7rem !important;
+        background: #07140f;
+        opacity: 1;
+        container-type: size;
+      }
+      body.timer-fullscreen-mode #combined-podium-standings-card > div:not(#fullscreen-leaderboard) {
+        display: none !important;
+      }
+      body.timer-fullscreen-mode #combined-podium-standings-card > #fullscreen-leaderboard {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6cqh !important;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        font-family: Oswald, Impact, sans-serif;
+        font-weight: 600;
+      }
+      .fs-board-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4cqh 2cqw 1cqh;
+        color: #6ee7b7;
+        font-size: 7.2cqw;
+        line-height: 1;
+        letter-spacing: 0.06em;
+      }
+      .fs-board-row {
+        flex: 1 1 0;
+        min-height: min-content;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 0.7rem;
+        background: rgba(16, 185, 129, 0.09);
+        color: #fff;
+      }
+      .fs-board-row.is-leader {
+        background: rgba(251, 191, 36, 0.13);
+        box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.55);
+      }
+      .fs-board-head {
+        flex: 1;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 10.5cqw auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 2.4cqw;
+        padding: 0 3.6cqw 0 2.4cqw;
+        border-radius: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .fs-board-head:focus-visible,
+      .fs-board-points button:focus-visible {
+        outline: 3px solid #fcd34d;
+        outline-offset: -3px;
+      }
+      .fs-board-rank {
+        color: #6ee7b7;
+        font-size: 7.4cqw;
+        line-height: 1;
+        text-align: center;
+      }
+      .fs-board-rank .drawn-icon {
+        display: block;
+        margin: auto;
+        font-size: min(9.5cqw, 5.4cqh);
+      }
+      .fs-board-name {
+        overflow: hidden;
+        font-size: min(7.9cqw, 4.6cqh);
+        line-height: 1.12;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .fs-board-name small {
+        display: block;
+        font: 600 min(4.3cqw, 2.1cqh)/1.3 Inter, sans-serif;
+        color: #a7f3d0;
+      }
+      .fs-board-total {
+        color: #fcd34d;
+        font-size: min(10cqw, 5.4cqh);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .is-teams .fs-board-name {
+        font-size: min(10.5cqw, 5.2cqh);
+      }
+      .is-teams .fs-board-total {
+        font-size: min(14cqw, 7cqh);
+      }
+      .is-duel .fs-board-row:not(.is-open) .fs-board-head {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        justify-items: center;
+        row-gap: 1.5cqh;
+      }
+      .is-duel .fs-board-row:not(.is-open) .fs-board-rank {
+        display: none;
+      }
+      .is-duel .fs-board-name {
+        font-size: min(14cqw, 7cqh);
+      }
+      .is-duel .fs-board-total {
+        font-size: min(14cqw, 7cqh);
+      }
+      .is-duel .fs-board-row:not(.is-open) .fs-board-total {
+        font-size: min(44cqw, 20cqh);
+      }
+      .fs-board-row.is-open {
+        flex: 0 0 auto;
+        background: #0c3626;
+        box-shadow: inset 0 0 0 2px #6ee7b7;
+      }
+      .is-open .fs-board-head {
+        padding-top: 1.2cqh;
+        padding-bottom: 0.6cqh;
+      }
+      .fs-board-points {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 3rem 3rem;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0 3.6cqw 0.9cqh 4.4cqw;
+        color: #d1fae5;
+        font: 700 5cqw/1.2 Inter, sans-serif;
+      }
+      .fs-board-points button {
+        height: clamp(2.25rem, 6.4cqh, 3rem);
+        border-radius: 0.7rem;
+        background: #1e293b;
+        color: #fff;
+        font: 600 1.7rem/1 Oswald, sans-serif;
+        cursor: pointer;
+      }
+      .fs-board-points button:last-child {
+        background: #6ee7b7;
+        color: #04251a;
+      }
+      /* The points pop-up sits under the clock and lets taps through, so scoring never waits for it. */
+      body.timer-fullscreen-mode #point-celebration-overlay {
+        align-items: flex-end;
+        padding: 0 1.15rem 20.5vh calc(clamp(15rem, 23.5vw, 30rem) + 2.3rem);
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        pointer-events: none;
+      }
+      body.timer-fullscreen-mode #point-celebration-card {
+        max-width: 34rem;
+      }
+      body.timer-fullscreen-mode #point-celebration-card > button {
+        display: none;
+      }
+      body.timer-fullscreen-mode #point-celebration-body {
+        padding: 0.8rem 1.25rem;
+      }
+    }
     /* Run with Remi: the chase fills the timer card, with the countdown on top of it. */
     #remi-chase-view,
     #remi-fact {
@@ -2280,6 +2453,7 @@
             </div>
             <div id="standings-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
+          <div id="fullscreen-leaderboard"></div>
         </section>
       </div>
     </div>
@@ -4517,6 +4691,7 @@
         return;
       }
       document.body.classList.toggle('timer-fullscreen-mode');
+      renderFullscreenLeaderboard();
       updateMobileBottomDockVisibility();
       const button = document.getElementById('timer-fullscreen-btn');
       if (button) {
@@ -5034,6 +5209,91 @@
     function resetTimer() {
       stopTimer();
     }
+    // Full-screen timer leaderboard. Tapping a class or team opens its − and + on this device only.
+    // While they are open the rows keep their places, so quick taps never land on another class.
+    const FULLSCREEN_POINTS_OPEN_MS = 10000;
+    let fullscreenPointsEntryId = '';
+    let fullscreenRowOrder = [];
+    let fullscreenPointsTimer = null;
+    let fullscreenBoardHTML = '';
+
+    function toggleFullscreenPoints(entryId) {
+      const opening = Boolean(entryId) && fullscreenPointsEntryId !== entryId;
+      if (opening && !fullscreenPointsEntryId) {
+        fullscreenRowOrder = [...document.querySelectorAll('#fullscreen-leaderboard .fs-board-row')].map(row => row.dataset.entryId);
+      }
+      fullscreenPointsEntryId = opening ? entryId : '';
+      keepFullscreenPointsOpen();
+      renderFullscreenLeaderboard();
+    }
+
+    function keepFullscreenPointsOpen() {
+      clearTimeout(fullscreenPointsTimer);
+      if (fullscreenPointsEntryId) {
+        fullscreenPointsTimer = setTimeout(() => toggleFullscreenPoints(''), FULLSCREEN_POINTS_OPEN_MS);
+      }
+    }
+
+    function adjustFullscreenPoints(roundId, entryId, classId, delta) {
+      keepFullscreenPointsOpen();
+      adjustClassPoints(roundId, entryId, classId, delta);
+    }
+
+    function renderFullscreenLeaderboard() {
+      const board = document.getElementById('fullscreen-leaderboard');
+      if (!board) return;
+      const round = getRoundById(state.activeRoundId);
+      if (!round || !document.body.classList.contains('timer-fullscreen-mode')) {
+        fullscreenPointsEntryId = '';
+        clearTimeout(fullscreenPointsTimer);
+        board.innerHTML = fullscreenBoardHTML = '';
+        return;
+      }
+
+      const ranked = getStandingsRanks(round.entries || []);
+      const canScore = !state.projectorMode && !round.completed;
+      if (!canScore || !ranked.some(({ entry }) => entry.id === fullscreenPointsEntryId)) fullscreenPointsEntryId = '';
+      if (fullscreenPointsEntryId) {
+        ranked.sort((a, b) => fullscreenRowOrder.indexOf(a.entry.id) - fullscreenRowOrder.indexOf(b.entry.id));
+      }
+      const anyPoints = ranked.some(({ entry }) => getEntryTotalPoints(entry) > 0);
+      const isDuel = ranked.length === 2;
+      const isTeams = !isDuel && ranked.some(({ entry }) => (entry.classes || []).length > 1);
+
+      const boardHTML = `<h3 class="fs-board-title">${drawnIcon('trophy')}LEADERBOARD</h3>` + ranked.map(({ entry, rank }) => {
+        const classes = (entry.classes || []).map(c => ({ id: c.classId, name: (CLASS_MAP[c.classId] || { name: c.classId }).name }));
+        const isOpen = fullscreenPointsEntryId === entry.id;
+        const place = !anyPoints ? drawnIcon('paw') : rank <= 3 ? drawnIcon(['gold', 'silver', 'bronze'][rank - 1], '', `Place ${rank}`) : rank;
+        const name = isDuel ? String(entry.teamName).replace(/ Squad$/, '') : entry.teamName;
+        const classNames = isTeams && !isOpen ? classes.map(c => `<small>${escapeHTML(c.name)}</small>`).join('') : '';
+        const pointRows = !isOpen ? '' : classes.map(c => {
+          const tap = delta => `onclick="adjustFullscreenPoints('${round.id}', '${entry.id}', '${c.id}', ${delta})" data-board-key="${entry.id}:${c.id}:${delta}"`;
+          return `
+            <div class="fs-board-points">
+              <span>${classes.length > 1 ? escapeHTML(c.name) : 'Points'}</span>
+              <button type="button" ${tap(-1)} aria-label="Take a point from ${escapeHTML(c.name)}">−</button>
+              <button type="button" ${tap(1)} aria-label="Add a point for ${escapeHTML(c.name)}">+</button>
+            </div>`;
+        }).join('');
+        return `
+          <div class="fs-board-row ${anyPoints && rank === 1 ? 'is-leader' : ''} ${isOpen ? 'is-open' : ''}" data-entry-id="${entry.id}">
+            <button type="button" class="fs-board-head" onclick="toggleFullscreenPoints('${entry.id}')" data-board-key="${entry.id}" aria-expanded="${isOpen}" ${canScore ? '' : 'disabled'}>
+              <span class="fs-board-rank">${place}</span>
+              <span>${isTeams ? renderEntryLogo(entry, 46) : ''}</span>
+              <span class="fs-board-name">${escapeHTML(name)}${classNames}</span>
+              <span class="fs-board-total">${getEntryTotalPoints(entry)}</span>
+            </button>${pointRows}
+          </div>`;
+      }).join('');
+      // Leave the buttons alone when nothing changed, so another coach's save can't swallow a tap.
+      if (boardHTML === fullscreenBoardHTML) return;
+      fullscreenBoardHTML = boardHTML;
+      const focusedKey = board.contains(document.activeElement) ? document.activeElement.dataset.boardKey : '';
+      board.className = isDuel ? 'is-duel' : isTeams ? 'is-teams' : '';
+      board.innerHTML = boardHTML;
+      if (focusedKey) [...board.querySelectorAll('[data-board-key]')].find(el => el.dataset.boardKey === focusedKey)?.focus();
+    }
+
     function setBoardCompact(compact) {
       state.boardCompact = Boolean(compact);
       saveStateLocally();
@@ -6687,6 +6947,7 @@
           : 'px-2.5 py-1 rounded-md text-[11px] font-extrabold transition cursor-pointer text-slate-400 hover:text-white';
       }
 
+      renderFullscreenLeaderboard();
       const standingsList = document.getElementById('standings-list');
       if (standingsList) {
         const standingsTitleEl = document.getElementById('standings-board-title');
