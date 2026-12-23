@@ -363,7 +363,7 @@
       .fs-board-name {
         overflow: hidden;
         font-size: min(7.9cqw, 4.6cqh);
-        line-height: 1.12;
+        line-height: 1.4; /* room for the tails of g, j and y */
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -380,6 +380,9 @@
       }
       .is-teams .fs-board-name {
         font-size: min(10.5cqw, 5.2cqh);
+      }
+      .is-teams .fs-board-row:not(.is-open) .fs-board-name {
+        line-height: 1.12;
       }
       .is-teams .fs-board-total {
         font-size: min(14cqw, 7cqh);
