@@ -10,10 +10,11 @@ const swipeCode = source.slice(
   source.indexOf('    function isSidebarDrawerOpen()')
 );
 
-function swipe(startPage, direction) {
+function swipe(startPage, direction, width = 390) {
   const rounds = [{ id: 'round-1', completed: true }, { id: 'round-2', completed: false }];
   let page = startPage;
   const context = vm.createContext({
+    window: { innerWidth: width },
     state: { activeTab: startPage },
     getRoundById: id => rounds.find(round => round.id === id) || null,
     switchTab: tab => { page = tab; },
@@ -43,4 +44,11 @@ test('any swipe on a round returns Home', () => {
 test('Round Formats sits between Trends and the menu', () => {
   assert.equal(swipe('formats', -1), 'trends');
   assert.equal(swipe('formats', 1), 'menu');
+});
+
+test('on big screens swipes follow the side bar from top to bottom', () => {
+  const order = ['quicklook', 'classes', 'rounds', 'badges', 'trends', 'whywerun', 'menu'];
+  for (let i = 0; i < order.length - 1; i++) assert.equal(swipe(order[i], 1, 1366), order[i + 1]);
+  assert.equal(swipe('classes', -1, 1366), 'quicklook');
+  assert.equal(swipe('formats', -1, 1366), 'whywerun');
 });

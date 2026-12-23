@@ -11,7 +11,7 @@ function makeTour({ mobile = false, stored = false } = {}) {
   const items = new Map(stored ? [['wildcat_run_club_welcome_tour_v1', 'seen']] : []);
   const elements = {};
   for (const id of ['welcome-tour', 'welcome-tour-progress', 'welcome-tour-title', 'welcome-tour-location',
-    'welcome-tour-description', 'welcome-tour-back', 'welcome-tour-next', 'bottom-nav-more', 'header-menu-btn']) {
+    'welcome-tour-description', 'welcome-tour-back', 'welcome-tour-next', 'bottom-nav-more']) {
     elements[id] = { textContent: '', hidden: false, focus() { this.focused = true; } };
   }
   elements['welcome-tour'].showModal = function () { this.open = true; };
@@ -45,11 +45,11 @@ test('replay starts over, shows device-specific directions, and completion close
     assert.ok(!elements['welcome-tour'].open);
     context.openWelcomeTour();
     context.changeWelcomeTourStep(1);
-    assert.match(elements['welcome-tour-location'].textContent, mobile ? /Bottom of the screen/ : /Top right/);
+    assert.match(elements['welcome-tour-location'].textContent, mobile ? /Bottom of the screen/ : /Side of the screen/);
     context.changeWelcomeTourStep(-1);
     assert.equal(elements['welcome-tour-next'].textContent, 'Start tour');
     for (let i = 0; i < 6; i++) context.changeWelcomeTourStep(1);
     assert.equal(elements['welcome-tour'].open, false);
-    assert.equal(elements[mobile ? 'bottom-nav-more' : 'header-menu-btn'].focused, true);
+    assert.equal(elements['bottom-nav-more'].focused, true);
   }
 });

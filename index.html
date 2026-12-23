@@ -271,6 +271,18 @@
     .feedback-toast-enter {
       animation: feedbackPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    /* The check mark on a "complete" message draws itself, like a pen stroke. */
+    @keyframes toastCheckDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    .toast-check path {
+      stroke-dasharray: 1;
+      animation: toastCheckDraw 0.45s ease-out 0.25s both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast-check path { animation: none; }
+    }
     #mobile-timer-dialog {
       border: 0;
       padding: 0.5rem;
@@ -435,25 +447,8 @@
       animation: celebrationProgressShrink 30s linear forwards;
     }
     /* [LOCKED FEATURE: MOBILE BOTTOM DOCK & LIVE ROUND PAW EFFECT] */
-    @keyframes pawOutlineElectrifyTeacher {
-      0% {
-        stroke: #a7f3d0;
-        stroke-width: 6.5;
-        stroke-dashoffset: 0;
-        filter: drop-shadow(0 0 6px rgba(167, 243, 208, 0.95)) drop-shadow(0 0 13px rgba(52, 211, 153, 0.72));
-      }
-      50% {
-        stroke: #4ade80;
-        stroke-width: 6;
-        stroke-dashoffset: -50;
-        filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.85)) drop-shadow(0 0 11px rgba(52, 211, 153, 0.62));
-      }
-      100% {
-        stroke: #a7f3d0;
-        stroke-width: 6.5;
-        stroke-dashoffset: -100;
-        filter: drop-shadow(0 0 6px rgba(167, 243, 208, 0.95)) drop-shadow(0 0 13px rgba(52, 211, 153, 0.72));
-      }
+    @keyframes pawTrail {
+      to { stroke-dashoffset: -100; }
     }
     @keyframes pawOutlineElectrifyStudent {
       0% {
@@ -475,11 +470,22 @@
         filter: drop-shadow(0 0 3px rgba(110, 231, 183, 0.55));
       }
     }
+    /* Resting Home paw: one slow light runs around the edge like an EKG, a little ball
+       at the front with a thin, fading tail. The tail is layers of the same outline, added by the script beside the paw. */
+    .paw-trail {
+      filter: drop-shadow(0 0 5px rgba(110, 231, 183, 0.8));
+    }
     .paw-outline-electrified-teacher {
-      stroke-dasharray: 24 76;
+      stroke: #d1fae5;
+      stroke-width: 7;
+      stroke-dasharray: 0.01 99.99;
       stroke-linecap: round;
       stroke-linejoin: round;
-      animation: pawOutlineElectrifyTeacher 3.8s linear infinite;
+      animation: pawTrail 8s linear infinite;
+    }
+    .paw-trail .paw-tail {
+      stroke: #8df0c8;
+      stroke-linecap: butt;
     }
     .paw-outline-electrified-student {
       stroke-dasharray: 20 80;
@@ -525,15 +531,106 @@
     .dock-btn:active {
       transform: scale(0.95);
     }
-    .dock-btn.is-active {
-      background: #0f6040;
-      border-color: #a7f3d0;
-      box-shadow: 0 0 0 0.5px #a7f3d0, 0 0 16px 1px rgba(74, 222, 128, 0.7);
+    /* Icons are all mint until selected. Selected: a mint glow around the box,
+       and one part of the icon turns yellow (.lit-part, plus .lit-line for strokes). */
+    #mobile-bottom-dock .is-active {
+      background: rgba(110, 231, 183, 0.15) !important;
+      border-color: #6ee7b7 !important;
+      box-shadow:
+        0 0 0 1px rgba(110, 231, 183, 0.55),
+        0 0 14px 1px rgba(110, 231, 183, 0.5),
+        0 0 30px 2px rgba(52, 211, 153, 0.3),
+        inset 0 0 14px rgba(110, 231, 183, 0.18) !important;
+      filter: none;
+    }
+    /* Home is the special one: same mint box and yellow glow as the others, but the
+       whole paw turns yellow and has a resting heartbeat (lub-dub, then a pause). */
+    #mobile-bottom-dock .paw-lit-active {
+      background: #0a2a1d !important;
+      border-color: #6ee7b7 !important;
+      box-shadow:
+        0 0 0 1px rgba(110, 231, 183, 0.55),
+        0 0 14px 1px rgba(110, 231, 183, 0.5),
+        0 0 30px 2px rgba(52, 211, 153, 0.3),
+        inset 0 0 14px rgba(110, 231, 183, 0.18) !important;
+      filter: none;
+    }
+    #mobile-bottom-dock .paw-lit-active #live-round-paw-svg {
+      color: #ffd84d !important;
+      filter: none;
+      animation: homeHeartbeat 1.8s ease-in-out infinite;
+    }
+    /* The whole paw leans a little, like a real paw print. */
+    #mobile-bottom-dock #live-round-paw-svg {
+      rotate: 10deg;
+    }
+    /* Selected paw, back to front: the yellow glow, a dark center that fades out evenly
+       so the space between the toes stays clean, then the paw itself. */
+    .paw-glow,
+    .paw-gaps {
+      display: none;
+    }
+    .paw-lit-active .paw-glow,
+    .paw-lit-active .paw-gaps {
+      display: inline;
+    }
+    .paw-glow {
+      filter: drop-shadow(0 0 3px #fbbf24) drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+    }
+    /* Drawn as thick as the line around the students on the Classes icon. */
+    #mobile-bottom-dock .paw-lit-active .paw-shape {
+      stroke: #0a4a36;
+      stroke-width: 2.05;
+    }
+    .paw-lit-active .paw-trail {
+      display: none;
+    }
+    /* Stop every layer, so the front and its tail restart together after leaving Home. */
+    .paw-lit-active .paw-trail path {
+      animation: none;
+    }
+    @keyframes homeHeartbeat {
+      0%, 48%, 100% { transform: scale(1); }
+      12% { transform: scale(1.14); }
+      24% { transform: scale(1); }
+      34% { transform: scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mobile-bottom-dock .paw-lit-active #live-round-paw-svg { animation: none; }
+      .paw-trail path { animation: none !important; }
+    }
+    #mobile-bottom-dock #bottom-nav-quicklook:not(.paw-lit-active) {
+      border-color: rgba(52, 211, 153, 0.32);
+      box-shadow: none;
+    }
+    .is-active .lit-part {
+      fill: #ffd84d;
+      filter: drop-shadow(0 0 3px #fbbf24) drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+    }
+    .is-active .lit-line {
+      stroke: #ffd84d;
+    }
+    .wiley-aha,
+    .is-active .wiley-thinking {
+      display: none;
+    }
+    .is-active .wiley-aha {
+      display: inline;
+    }
+    .is-active .rounds-ring {
+      stroke: #6ee7b7;
+      stroke-width: 5;
+      filter: drop-shadow(0 0 3px #6ee7b7) drop-shadow(0 0 8px rgba(110, 231, 183, 0.8));
     }
     .dock-icon {
       width: 2rem;
       height: 2rem;
       flex-shrink: 0;
+      overflow: visible;
+    }
+    .rounds-ring {
+      stroke: #2f7d5f;
+      transition: stroke 0.25s;
     }
     .dock-label {
       max-width: 100%;
@@ -546,8 +643,126 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-    [aria-current="page"] > .dock-label {
-      color: #fff;
+    /* Laptops, Chromebooks and tablets: the phone's bottom bar stands up as a side bar.
+       body.bar-right moves it to the right edge (More > Switch side). */
+    .bar-wide-btn {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      #mobile-bottom-dock:not(.hidden) {
+        display: flex;
+        top: 0.75rem;
+        bottom: 0.75rem !important;
+        left: max(0.75rem, env(safe-area-inset-left, 0px));
+        right: auto;
+        width: 6.5rem;
+        max-height: 48rem;
+        margin-block: auto;
+        padding: 0.625rem 0.5rem;
+        border-radius: 1.625rem;
+      }
+      #mobile-bottom-dock > div {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.25rem, 1.4vh, 0.625rem);
+        width: 100%;
+        min-height: 0;
+      }
+      #mobile-bottom-dock button {
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        gap: clamp(0.125rem, 0.8vh, 0.375rem);
+        border-radius: 1.125rem;
+      }
+      #mobile-bottom-dock .bar-wide-btn {
+        display: flex;
+      }
+      #mobile-bottom-dock #bottom-nav-quicklook { order: 1; flex-grow: 1.2; }
+      #bottom-nav-classes { order: 2; }
+      #bottom-nav-rounds { order: 3; }
+      #bottom-nav-badges { order: 4; }
+      #bottom-nav-trends { order: 5; }
+      #bottom-nav-whywerun { order: 6; }
+      #bottom-nav-more { order: 7; }
+      /* These have their own buttons on the bar, so the More menu leaves them out. */
+      #tab-btn-quicklook,
+      #tab-btn-whywerun,
+      #tab-btn-badges,
+      #tab-btn-trends,
+      #menu-rounds-section,
+      #menu-classes-section {
+        display: none;
+      }
+      #mobile-bottom-dock .dock-icon {
+        width: clamp(1.25rem, 6.8vh, 3rem);
+        height: clamp(1.25rem, 6.8vh, 3rem);
+      }
+      #mobile-bottom-dock #live-round-paw-svg {
+        width: clamp(1.75rem, 10vh, 4.5rem);
+        height: clamp(1.75rem, 10vh, 4.5rem);
+      }
+      #mobile-bottom-dock .paw-lit-active .paw-shape {
+        stroke-width: 1.65;
+      }
+      #mobile-bottom-dock .dock-label {
+        font-size: clamp(0.6875rem, 2.1vh, 0.875rem);
+      }
+      /* Very short screens (a phone on its side): tighten the spacing so labels fit. */
+      @media (max-height: 520px) {
+        #mobile-bottom-dock button {
+          gap: 0.0625rem;
+        }
+        #mobile-bottom-dock .dock-label {
+          line-height: 1.1;
+        }
+        #mobile-bottom-dock #live-round-paw-svg {
+          width: 8.4vh;
+          height: 8.4vh;
+        }
+        #mobile-bottom-dock .paw-lit-active .paw-shape {
+          stroke-width: 1.95;
+        }
+        #mobile-bottom-dock #bottom-nav-whywerun.is-active .dock-icon {
+          width: 5.8vh;
+          height: 5.8vh;
+        }
+      }
+      /* With the bar on the right, the paw leans the other way, so it still points into the page. */
+      body.bar-right #mobile-bottom-dock #live-round-paw-svg {
+        rotate: -10deg;
+      }
+      body.bar-right #mobile-bottom-dock:not(.hidden) {
+        left: auto;
+        right: max(0.75rem, env(safe-area-inset-right, 0px));
+      }
+      body:not(.timer-fullscreen-mode) > main {
+        max-width: none;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: max(8.25rem, calc(50vw - 40rem));
+        padding-right: max(0.75rem, calc(50vw - 40rem));
+      }
+      body.bar-right:not(.timer-fullscreen-mode) > main {
+        padding-left: max(0.75rem, calc(50vw - 40rem));
+        padding-right: max(8.25rem, calc(50vw - 40rem));
+      }
+      /* The More menu opens on the same side as the bar, next to the More button. */
+      body:not(.bar-right) #left-sidebar {
+        left: 0;
+        right: auto;
+        border-left: 0;
+        border-right: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      body:not(.bar-right) #left-sidebar.translate-x-full {
+        --tw-translate-x: -100%;
+      }
+    }
+    .my-class-goal {
+      border: 1px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
     }
     .ql-live-round-pill {
       background: linear-gradient(135deg, #071910 0%, #092919 55%, #06150e 100%);
@@ -1075,7 +1290,7 @@
         <div id="welcome-tour-location" class="rounded-xl border border-emerald-400/40 bg-emerald-950/70 px-4 py-3 text-sm font-extrabold text-emerald-200"></div>
         <p id="welcome-tour-description" class="text-sm sm:text-base text-slate-200 leading-relaxed mt-4"></p>
       </div>
-      <p class="text-xs text-slate-400">Replay anytime from Menu → Walkthrough. Your choice is saved on this browser.</p>
+      <p class="text-xs text-slate-400">Replay anytime from More → Walkthrough. Your choice is saved on this browser.</p>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onclick="closeWelcomeTour()" class="px-3 py-2 text-sm font-bold text-slate-300 hover:text-white cursor-pointer">Skip tour</button>
         <div class="flex gap-2">
@@ -1105,22 +1320,109 @@
     </div>
   </div>
 
-  <!-- [LOCKED FEATURE: MOBILE BOTTOM NAVIGATION DOCK (< md)] -->
-  <nav id="mobile-bottom-dock" aria-label="Mobile Quick Navigation" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="md:hidden fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
+  <!-- One paw drawing for the small paws around the app. It matches the Home paw,
+       with slightly wider gaps so the toes stay separate at small sizes. -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <g id="small-paw" transform="rotate(10 50 50)">
+        <ellipse cx="16" cy="47.5" rx="9.9" ry="13.9" transform="rotate(-20 16 47.5)"/>
+        <ellipse cx="37.3" cy="28" rx="11.2" ry="15.8" transform="rotate(-7 37.3 28)"/>
+        <ellipse cx="62.7" cy="28" rx="11.2" ry="15.8" transform="rotate(7 62.7 28)"/>
+        <ellipse cx="84" cy="47.5" rx="9.9" ry="13.9" transform="rotate(20 84 47.5)"/>
+        <path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- [LOCKED FEATURE: MAIN BAR: along the bottom on phones, down the side at md and wider] -->
+  <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
-      <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" class="dock-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
-          <path fill="#6ee7b7" fill-rule="evenodd" d="M35.5 96.3C35.1 95.9 35.0 95.6 34.9 94.8C34.9 94.2 34.8 92.7 34.8 91.5L34.7 89.1L28.9 89.0C23.8 88.9 22.9 88.8 21.8 88.5C16.7 86.8 14.1 83.3 14.3 78.1C14.3 75.9 14.3 75.9 13.5 74.4C12.6 72.8 12.6 72.8 12.6 70.1C12.6 66.8 12.6 66.9 10.5 66.7C7.0 66.3 5.1 64.2 5.1 61.0C5.1 59.3 6.5 56.1 9.2 51.9C9.6 51.4 10.8 49.3 11.9 47.4L13.9 44.0L13.9 38.4C14.0 20.2 25.6 6.9 44.5 3.5C65.9 -0.3 83.5 8.2 90.9 26.1C93.5 32.2 93.5 41.7 90.9 48.9C89.5 53.0 81.4 66.0 80.8 65.2C79.9 63.9 79.5 63.6 78.4 63.0C77.7 62.7 76.9 62.4 76.5 62.4C75.6 62.4 75.6 62.2 76.8 60.5C77.3 59.7 78.7 57.6 79.8 55.8C87.7 43.6 88.8 34.8 83.5 24.5C71.8 1.8 30.9 4.2 22.1 28.1C20.5 32.5 20.2 35.9 20.6 41.9C20.8 45.1 21.1 44.4 15.5 53.7C11.3 60.6 11.3 60.9 15.4 61.4C17.5 61.6 17.7 61.7 18.4 62.9C18.8 63.7 18.9 63.9 18.9 67.3C19.0 70.8 19.0 70.8 19.9 72.5C20.7 74.2 20.7 74.2 20.7 76.6C20.7 81.8 21.5 82.2 30.9 82.2C40.0 82.1 41.2 83.2 41.3 92.5C41.3 93.3 41.4 94.4 41.4 94.9L41.6 95.8L56.4 95.8C64.6 95.7 71.3 95.6 71.4 95.6C71.5 95.5 71.4 94.6 71.2 93.7C70.9 92.4 70.9 91.9 71.1 91.6C71.2 91.4 71.3 91.1 71.3 90.9C71.3 90.4 74.5 87.0 74.9 87.0C75.2 87.0 75.3 87.3 75.6 89.1C75.7 89.9 76.0 91.4 76.2 92.5C76.8 95.4 76.7 95.8 75.2 96.6C74.0 97.2 36.2 97.0 35.5 96.3Z"/>
-          <path fill="#fbbf24" fill-rule="evenodd" d="M66.8 88.2C64.6 86.9 57.0 78.6 55.6 76.0C51.7 68.2 63.0 60.7 67.3 68.3C67.9 69.3 68.4 69.3 68.9 68.4C71.2 63.5 79.0 64.3 80.6 69.6C81.9 74.0 80.5 77.0 74.3 83.3C68.6 88.9 68.5 89.1 66.8 88.2ZM64.9 61.2C64.7 61.1 63.2 59.5 61.7 57.6C60.2 55.7 58.2 53.3 57.3 52.2C56.3 51.1 55.3 49.9 55.0 49.5C54.4 48.7 53.9 48.6 52.7 49.1C48.4 50.6 42.7 49.7 40.2 47.0C35.5 42.0 39.7 35.5 48.4 34.1C49.2 34.0 50.5 33.6 51.2 33.3C52.6 32.7 55.7 31.9 57.9 31.5C62.8 30.6 66.1 28.4 62.4 28.4C60.8 28.4 60.7 28.2 60.6 25.7C60.5 23.0 60.8 22.3 63.1 20.8C65.4 19.4 65.5 19.1 63.9 18.6C61.2 17.7 58.4 21.5 58.4 26.1C58.4 29.3 58.6 29.1 56.0 29.7C55.0 29.9 53.4 30.4 52.4 30.7C50.2 31.4 49.8 31.2 48.9 28.9C47.6 25.5 46.2 25.8 47.0 29.3C47.6 32.0 47.7 31.7 44.7 32.5C42.9 33.0 42.1 33.4 40.2 34.3C38.5 35.3 37.9 35.2 35.1 33.1C33.2 31.6 33.0 31.5 32.8 32.1C32.4 33.5 33.8 35.2 36.3 36.5C37.8 37.2 37.8 37.1 37.1 38.5C36.8 39.1 36.6 40.0 36.5 40.6C36.3 42.1 35.9 42.5 34.4 42.5C29.5 42.5 24.9 36.2 26.5 31.8C26.6 31.3 26.9 30.4 27.1 29.8C28.4 25.9 31.4 23.9 35.4 24.7C36.4 24.8 36.4 24.8 36.3 23.9L36.3 22.9L34.4 22.9C32.9 23.0 32.6 23.0 32.5 22.7C32.1 21.7 35.3 19.9 35.9 20.7C36.2 21.2 36.6 20.9 37.1 19.8C38.9 16.0 44.4 13.9 48.9 15.3C50.2 15.7 50.3 16.0 49.5 17.2C48.2 19.1 48.0 22.2 49.3 22.2C50.0 22.2 50.6 21.1 51.0 19.1C52.3 12.5 65.4 10.5 66.6 16.7C66.8 17.9 67.1 18.0 68.9 17.7C73.1 17.1 78.4 21.7 78.6 26.0C78.7 27.6 78.7 27.6 77.1 28.5C75.4 29.5 75.5 29.7 77.6 29.8C80.5 29.8 81.0 30.2 82.6 33.5C85.2 39.1 81.4 45.8 75.7 45.8C73.8 45.8 73.6 45.7 70.2 44.1C69.2 43.6 69.3 43.6 67.3 44.8C66.5 45.3 65.5 45.7 63.2 46.2C59.0 47.3 58.9 47.3 60.6 49.3C61.6 50.5 62.7 51.8 64.6 54.3C66.2 56.3 67.8 60.4 67.3 61.1C67.0 61.4 65.6 61.5 64.9 61.2ZM68.3 54.0C66.5 53.6 66.2 53.3 64.7 51.1C63.4 49.3 63.4 49.3 69.4 49.3C74.0 49.3 74.6 49.3 75.2 48.9C77.4 47.8 76.9 51.1 74.7 52.8C73.0 54.1 70.6 54.5 68.3 54.0ZM50.1 43.2C51.2 42.8 52.6 42.3 53.3 42.1C55.9 41.1 58.0 40.5 60.7 40.0C63.1 39.5 63.6 38.9 62.2 38.1C60.9 37.4 58.7 37.8 51.6 40.2C49.6 40.9 47.6 41.5 47.1 41.6C46.0 41.8 45.5 42.2 45.6 42.9C45.9 44.1 47.2 44.2 50.1 43.2ZM77.5 39.8C78.4 39.1 78.3 37.7 77.3 36.7C76.1 35.5 74.6 35.8 75.4 37.1C75.6 37.4 75.9 38.1 76.0 38.5C76.5 40.1 76.8 40.3 77.5 39.8ZM70.0 37.0C72.7 34.9 73.5 28.9 71.3 27.8C70.3 27.4 70.1 27.8 70.1 30.2C70.1 32.8 69.7 34.2 68.4 35.5C66.7 37.1 68.1 38.5 70.0 37.0ZM42.7 25.1C43.0 24.7 44.3 22.4 44.6 21.7C45.1 20.2 42.4 20.2 41.5 21.7C40.6 23.1 41.7 26.2 42.7 25.1Z"/>
+      <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" aria-label="Why We Run" class="dock-btn">
+        <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
+        <svg viewBox="10.7 4.7 125 125" class="dock-icon" aria-hidden="true">
+          <g class="wiley-thinking">
+            <g transform="translate(72.5,59.5) scale(1.27)">
+              <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
+              <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
+              <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
+              <circle cx="33" cy="-28" r="7.5" fill="#2f9e74"/>
+              <path d="M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="1" cy="18" rx="21" ry="14" fill="#a7f3d0"/>
+              <circle cx="-14" cy="-5" r="9" fill="#d9fbea"/>
+              <circle cx="-12" cy="-7" r="5.2" fill="#0a4a36"/>
+              <circle cx="-10.4" cy="-9" r="1.7" fill="#d9fbea"/>
+              <circle cx="15" cy="-5" r="9" fill="#d9fbea"/>
+              <circle cx="17" cy="-7" r="5.2" fill="#0a4a36"/>
+              <circle cx="18.6" cy="-9" r="1.7" fill="#d9fbea"/>
+              <path d="M-25 -16 Q-15 -20 -6 -15" fill="none" stroke="#0a4a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 -20 Q15 -29 25 -21" fill="none" stroke="#0a4a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-6 7 H8 L1 13.5 Z" fill="#0a4a36" stroke="#0a4a36" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M-7 22 Q3 17 14 19" fill="none" stroke="#0a4a36" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="rotate(-12 -14 41) translate(0,17) scale(.72)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-30 26 L-27 14 M-24 32 L8 29 M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#0a4a36" stroke-width="18"/>
+                <path d="M-30 26 L-27 14 M-24 32 L8 29" stroke="#6ee7b7" stroke-width="10"/>
+                <path d="M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#6ee7b7" stroke-width="10"/>
+              </g>
+            </g>
+          </g>
+          <g class="wiley-aha">
+            <g transform="translate(145,0) scale(-1,1)">
+              <g class="lit-part">
+                <g transform="translate(113,18) scale(0.98)">
+                  <path d="M-6 12 C-6 7 -13 4 -13 -5 A13 13 0 0 1 13 -5 C13 4 6 7 6 12 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-3 10 V2 L-6.5 -4 M3 10 V2 L6.5 -4 M-3 2 H3" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-5 17 H5 M-3 21.5 H3" fill="none" stroke="#d1fae5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-21 -5 H-25 M21 -5 H25 M-15 -20 L-18 -23 M15 -20 L18 -23 M0 -25 V-28" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <g transform="translate(60,82) scale(1.24)">
+                <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
+                <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
+                <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
+                <circle cx="33" cy="-28" r="7.5" fill="#2f9e74"/>
+                <path d="M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <g transform="scale(-1,1)">
+                  <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <ellipse cx="0" cy="19" rx="23" ry="16" fill="#a7f3d0"/>
+                <circle cx="-15" cy="-6" r="10" fill="#d9fbea"/>
+                <circle cx="-14" cy="-7" r="6" fill="#0a4a36"/>
+                <circle cx="-12" cy="-9.5" r="2.1" fill="#d9fbea"/>
+                <circle cx="15" cy="-6" r="10" fill="#d9fbea"/>
+                <circle cx="16" cy="-7" r="6" fill="#0a4a36"/>
+                <circle cx="18" cy="-9.5" r="2.1" fill="#d9fbea"/>
+                <path d="M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20" fill="none" stroke="#0a4a36" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-6 5 H6 L0 11 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-13 19 Q0 32 13 19" fill="none" stroke="#0a4a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g transform="translate(124,104) scale(1)">
+                <g fill="none" stroke="#0a4a36" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-7 8 V-19" stroke-width="17"/>
+                  <path d="M1.5 3 V12 M9 5 V13" stroke-width="15.5"/>
+                  <path d="M-5 14 H7 M-3 22 H6" stroke-width="21"/>
+                </g>
+                <g fill="none" stroke="#6ee7b7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-7 8 V-19" stroke-width="10"/>
+                  <path d="M1.5 3 V12 M9 5 V13" stroke-width="8.5"/>
+                  <path d="M-5 14 H7 M-3 22 H6" stroke-width="14"/>
+                </g>
+                <path d="M-2.5 1 V8 M5.2 2 V9" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-8 13 Q-1 10 5 14" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
         </svg>
-        <span class="dock-label">Why We Run</span>
+        <span class="dock-label"><span class="wiley-thinking">Why?</span><span class="wiley-aha">Aha!</span></span>
       </button>
 
       <button id="bottom-nav-badges" type="button" onclick="switchTab('badges')" class="dock-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
+        <svg viewBox="-4.9 -4.2 109.9 109.9" class="dock-icon" aria-hidden="true">
           <path fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linejoin="round" d="M27 62 L13 88 L27 86 L35 97 L47 73 M73 62 L87 88 L73 86 L65 97 L53 73"/>
           <circle cx="50" cy="37" r="32" fill="none" stroke="#6ee7b7" stroke-width="8"/>
-          <polygon fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
+          <polygon class="lit-part lit-line" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
         </svg>
         <span class="dock-label">Badges</span>
       </button>
@@ -1131,31 +1433,97 @@
         onclick="switchTab('quicklook')"
         class="relative overflow-hidden h-14 min-w-0 px-1.5 -my-1 rounded-2xl bg-gradient-to-br from-[#071910] via-[#092919] to-[#06150e] hover:from-[#0a2417] hover:to-[#081d14] text-emerald-100 border border-emerald-400/55 shadow-[0_0_16px_-2px_rgba(52,211,153,0.42),0_10px_22px_-6px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95"
       >
-        <svg id="live-round-paw-svg" viewBox="0 0 100 100" class="relative z-10 w-[2.125rem] h-[2.125rem] shrink-0 overflow-visible text-[#063d20]" fill="currentColor" aria-hidden="true">
-          <path id="live-round-paw-outline" pathLength="100" class="paw-outline-electrified-teacher" fill="none" d="M27.5 45.2 C25.5 36.2, 21.5 29.8, 15.8 31 C10.6 32.2, 7 36.4, 7 44 C7 52.6, 12.6 59.6, 18.8 60 C21.2 60.1, 23.2 59.3, 24.8 58.2 C20.8 63.4, 15.2 69.2, 16 77 C17 85, 25 90, 34 89 C41 88, 45 91, 53 92 C64 93, 73 89, 75 81 C76.6 74.6, 72.6 68.6, 68.4 62.6 C70.5 63.8, 73.2 64.2, 75.8 63.1 C82.2 64.8, 89 60.5, 92 53 C95 44, 92 36, 86 35 C81.4 34.1, 77 36.1, 74.1 39.8 C76.4 36.8, 77.7 33.8, 78 31 C79 21, 74 13, 67 12 C60.8 11.1, 55.8 16.5, 54.4 24.6 C53.4 29.6, 54.8 34.8, 57.6 38.8 C54.2 35.4, 51.4 32.2, 49.8 29.2 C49.4 19.6, 43.6 12.1, 37 13 C30.6 13.8, 25.8 19.6, 25.1 28.4 C24.9 31.2, 25.6 34.4, 27.1 37.6 C25.6 34.6, 23.8 32.2, 21.6 30.8 Z"/>
-          <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-          <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-          <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-          <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-          <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+        <svg id="live-round-paw-svg" viewBox="0 0 100 100" class="relative z-10 w-[2.4rem] h-[2.4rem] shrink-0 overflow-visible text-[#063d20]" fill="currentColor" aria-hidden="true">
+          <defs>
+            <g id="home-paw">
+              <ellipse cx="16" cy="47.5" rx="10.6" ry="14.6" transform="rotate(-20 16 47.5)"/>
+              <ellipse cx="37.3" cy="28" rx="12" ry="16.6" transform="rotate(-7 37.3 28)"/>
+              <ellipse cx="62.7" cy="28" rx="12" ry="16.6" transform="rotate(7 62.7 28)"/>
+              <ellipse cx="84" cy="47.5" rx="10.6" ry="14.6" transform="rotate(20 84 47.5)"/>
+              <path d="M50 48 C59 48 65 55 71 62 C78 69 82 75 79 83 C76 91 66 92 59 89.5 C54 87.5 46 87.5 41 89.5 C34 92 24 91 21 83 C18 75 22 69 29 62 C35 55 41 48 50 48 Z"/>
+            </g>
+            <radialGradient id="home-paw-gaps">
+              <stop offset="0.6" stop-color="#0a2a1d"/>
+              <stop offset="0.8" stop-color="#0a2a1d" stop-opacity="0.6"/>
+              <stop offset="1" stop-color="#0a2a1d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <use href="#home-paw" class="paw-glow"/>
+          <ellipse class="paw-gaps" cx="50" cy="50" rx="37" ry="33" fill="url(#home-paw-gaps)"/>
+          <use href="#home-paw" class="paw-shape"/>
+          <g class="paw-trail">
+            <path id="live-round-paw-outline" pathLength="100" class="paw-outline-electrified-teacher" fill="none" d="M4.9 45 C4.9 46.7 5.2 48.3 5.6 49.9 C6.1 51.4 6.7 53 7.6 54.4 C8.4 55.8 9.4 57.2 10.6 58.3 C11.8 59.4 13.2 60.4 14.7 61 C16.2 61.5 18 61.2 19.5 61.6 C21.1 62 23.2 62.1 23.9 63.2 C24.6 64.2 24.3 66.3 23.8 67.8 C23.4 69.3 21.9 70.5 21.3 72 C20.7 73.5 20.2 75.2 20 76.8 C19.9 78.4 20.1 80.1 20.6 81.6 C21 83.2 21.7 84.8 22.7 86 C23.7 87.3 25.1 88.3 26.5 89.1 C27.9 89.8 29.6 90.3 31.2 90.5 C32.8 90.8 34.5 90.8 36.1 90.6 C37.7 90.4 39.3 89.9 40.9 89.5 C42.5 89.1 44.1 88.6 45.7 88.3 C47.3 88.1 49 88 50.6 88 C52.2 88 53.9 88.2 55.5 88.5 C57.1 88.8 58.6 89.5 60.2 89.9 C61.8 90.2 63.4 90.6 65.1 90.7 C66.7 90.8 68.4 90.7 70 90.3 C71.5 89.9 73.2 89.4 74.5 88.5 C75.9 87.6 77.1 86.4 78 85 C78.9 83.7 79.4 82 79.7 80.5 C80 78.9 80.1 77.2 79.8 75.6 C79.6 74 78.9 72.4 78.2 70.9 C77.5 69.5 75.8 68.2 75.6 66.7 C75.4 65.3 75.9 63.2 76.9 62.3 C77.9 61.5 80.1 62 81.7 61.7 C83.2 61.4 84.9 61.2 86.4 60.4 C87.8 59.7 89.1 58.6 90.2 57.4 C91.3 56.2 92.3 54.8 93 53.4 C93.7 51.9 94.3 50.3 94.7 48.7 C95 47.1 95.2 45.5 95.1 43.8 C95 42.2 94.8 40.5 94.1 39 C93.5 37.6 92.5 36 91.3 35.1 C90 34.1 88.3 33.4 86.8 33.3 C85.2 33.2 83.5 33.9 82 34.4 C80.4 34.8 78.7 36.1 77.4 35.8 C76.2 35.5 74.7 33.8 74.3 32.4 C73.9 31 74.7 29.2 74.8 27.5 C74.8 25.9 74.7 24.2 74.4 22.6 C74.1 21 73.6 19.4 72.9 18 C72.1 16.5 71.1 15.1 70 14 C68.8 13 67.2 12 65.7 11.7 C64.1 11.3 62.3 11.5 60.8 11.9 C59.3 12.4 57.8 13.4 56.6 14.4 C55.4 15.5 54.7 17.3 53.5 18.3 C52.3 19.2 50.7 20.5 49.4 20.3 C48.1 20.2 47 18.4 45.8 17.2 C44.7 16.1 43.8 14.6 42.5 13.7 C41.2 12.7 39.6 11.9 38 11.6 C36.5 11.4 34.7 11.5 33.2 12 C31.7 12.6 30.3 13.7 29.2 14.9 C28.1 16 27.3 17.6 26.6 19.1 C26 20.5 25.6 22.2 25.4 23.8 C25.2 25.4 25.3 27.1 25.3 28.7 C25.3 30.4 26 32.4 25.4 33.6 C24.7 34.8 22.8 35.8 21.4 35.9 C20 35.9 18.5 34.3 16.9 33.9 C15.4 33.5 13.6 33.1 12.1 33.5 C10.6 33.8 9 34.8 7.9 35.9 C6.8 37 6 38.6 5.5 40.2 C5 41.7 4.8 43.4 4.9 45 Z"/>
+          </g>
         </svg>
+        <script>
+          // Builds the fading tail: longer and fainter copies of the outline, all ending at the ball.
+          (() => {
+            const ball = document.getElementById('live-round-paw-outline');
+            const layers = 24;
+            const tailLength = 48; // out of 100, once around the paw
+            const wait = (length) => `${(length - tailLength) * 0.08}s`; // 8s per lap
+            let shown = 0;
+            for (let i = 1; i <= layers; i += 1) {
+              const length = tailLength * (1 - (i - 1) / layers);
+              const target = 0.96 * (i / layers) ** 1.5;
+              const tail = ball.cloneNode();
+              tail.removeAttribute('id');
+              tail.classList.add('paw-tail');
+              tail.style.strokeDasharray = `${length} ${100 - length}`;
+              tail.style.strokeWidth = 1.2 + (1.6 * i) / layers;
+              tail.style.opacity = 1 - (1 - target) / (1 - shown);
+              tail.style.animationDelay = wait(length);
+              ball.before(tail);
+              shown = target;
+            }
+            ball.style.animationDelay = wait(0);
+          })();
+        </script>
         <span class="dock-label relative z-10">Home</span>
       </button>
 
       <button id="bottom-nav-trends" type="button" onclick="switchTab('trends')" class="dock-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
+        <svg viewBox="-5.2 -4.9 109.9 109.9" class="dock-icon" aria-hidden="true">
           <path fill="#6ee7b7" d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z"/>
-          <path fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
-          <path fill="#fbbf24" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+          <g class="lit-part" fill="#6ee7b7">
+            <path class="lit-line" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
+            <path class="lit-line" stroke="#6ee7b7" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+          </g>
         </svg>
         <span class="dock-label">Trends</span>
       </button>
 
-      <button id="bottom-nav-more" type="button" onclick="toggleSidebar(true)" class="dock-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
-          <g fill="#fbbf24"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/><circle cx="85" cy="50" r="12"/></g>
+      <button id="bottom-nav-more" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="dock-btn">
+        <svg viewBox="-9.5 -9.5 119 119" class="dock-icon" aria-hidden="true">
+          <g fill="#6ee7b7"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/></g>
+          <circle class="lit-part" fill="#6ee7b7" cx="85" cy="50" r="12"/>
         </svg>
         <span class="dock-label">More</span>
+      </button>
+
+      <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn bar-wide-btn">
+        <svg viewBox="-3.2 -3.7 106.4 106.4" class="dock-icon" aria-hidden="true">
+          <g class="lit-part" fill="#6ee7b7"><circle cx="50" cy="19" r="16"/><path d="M20 92 V68 A30 28 0 0 1 80 68 V92 Z"/></g>
+          <g fill="#6ee7b7" stroke="#04211a" stroke-width="6" paint-order="stroke">
+            <g transform="translate(17 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
+            <g transform="translate(83 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
+            <g transform="translate(50 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
+          </g>
+        </svg>
+        <span class="dock-label">Classes</span>
+      </button>
+
+      <button id="bottom-nav-rounds" type="button" onclick="switchTab('rounds')" class="dock-btn bar-wide-btn">
+        <svg viewBox="8.1 3.4 118.3 118.3" class="dock-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="rounds-ring" d="M25.4 40.5 A52 52 0 1 1 27.5 88.5" stroke-width="4"/>
+          <g transform="translate(21.5 14.8) scale(.74)" stroke="#6ee7b7" stroke-width="11">
+            <path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90"/>
+            <path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#6ee7b7" stroke-width="6"/>
+            <circle cx="93" cy="27" r="12.5" fill="#6ee7b7" stroke="none"/>
+          </g>
+          <path class="lit-part lit-line" d="M22 60.5 H52 M10 67 H50 M18 73.5 H44" stroke="#6ee7b7" stroke-width="3.6"/>
+        </svg>
+        <span class="dock-label">Rounds</span>
       </button>
     </div>
   </nav>
@@ -1247,14 +1615,18 @@
           <span aria-hidden="true">❔</span>
           <span>Walkthrough</span>
         </button>
+        <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="hidden md:flex w-full h-10 px-3.5 rounded-xl text-sm font-extrabold items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <span aria-hidden="true">↔️</span>
+          <span>Switch side</span>
+        </button>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-emerald-500/20">
+      <div id="menu-rounds-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Rounds</div>
         <div id="rounds-nav-container" class="space-y-1.5"></div>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-emerald-500/20">
+      <div id="menu-classes-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-slate-200 flex items-center justify-between cursor-pointer transition">
           <span>🏫 Classroom Profiles</span>
           <span id="classprofile-menu-chevron" class="transition-transform duration-200">⌄</span>
@@ -1285,7 +1657,7 @@
           </svg>
         </div>
         <div class="min-w-0 inline-flex flex-col items-center text-center">
-          <h1 class="font-broadcast text-2xl sm:text-4xl text-white leading-none tracking-wide uppercase truncate">WILDCAT RUN CLUB</h1>
+          <h1 class="font-broadcast text-2xl sm:text-4xl md:text-3xl lg:text-4xl text-white leading-none tracking-wide uppercase truncate">WILDCAT RUN CLUB</h1>
           <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-emerald-400 truncate mt-1">WOODLAND INTERMEDIATE</div>
         </div>
       </div>
@@ -1306,20 +1678,12 @@
           </button>
           <button id="header-btn-student" type="button" onclick="setDisplayMode(true)" title="Student View" aria-label="Student View" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer">
             <svg viewBox="0 0 100 100" class="w-4 h-4" fill="currentColor" aria-hidden="true">
-              <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-              <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-              <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-              <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-              <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+              <use href="#small-paw"/>
             </svg>
           </button>
         </div>
         <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
           Coach Mode
-        </button>
-        <button id="header-menu-btn" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-xs font-extrabold uppercase tracking-wider items-center gap-2 transition cursor-pointer">
-          <span>☰</span>
-          <span>Menu</span>
         </button>
       </div>
     </header>
@@ -1329,7 +1693,9 @@
       <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="ql-live-round-pill hidden md:hidden w-full px-5 py-4 rounded-2xl font-broadcast text-2xl uppercase tracking-wide text-center cursor-pointer active:scale-95 transition">
         Live Round →
       </button>
-      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
+      <div id="ql-my-class" class="hidden space-y-4"></div>
+      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">Live Standings Snapshot</span>
@@ -1358,7 +1724,7 @@
             </button>
           </div>
         </div>
-        <div id="ql-roar-leaders" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="ql-roar-leaders" class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -1374,11 +1740,7 @@
           <div class="flex items-center justify-between">
             <h3 class="font-broadcast text-xl text-white inline-flex items-center gap-2">
               <svg viewBox="0 0 100 100" class="w-5 h-5 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
-                <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-                <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-                <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-                <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-                <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+                <use href="#small-paw"/>
               </svg>
               <span>TOTAL SEASON POINTS BY GRADE</span>
             </h3>
@@ -1406,11 +1768,7 @@
             </button>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
               <svg viewBox="0 0 100 100" class="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
-                <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-                <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-                <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-                <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-                <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+                <use href="#small-paw"/>
               </svg>
               <span>Woodland Intermediate PE</span>
             </div>
@@ -1422,11 +1780,7 @@
           <div class="rounded-2xl bg-slate-950/85 border border-emerald-400/35 p-4 flex items-center gap-4 shrink-0">
             <div class="w-14 h-14 rounded-2xl bg-[#0E6B38] border border-emerald-300/50 flex items-center justify-center text-white shadow-lg">
               <svg viewBox="0 0 100 100" class="w-9 h-9" fill="currentColor" aria-label="Wildcat Paw Print">
-                <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-                <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-                <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-                <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-                <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+                <use href="#small-paw"/>
               </svg>
             </div>
             <div>
@@ -1585,11 +1939,7 @@
           <div class="w-full flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-400">
               <svg viewBox="0 0 100 100" class="w-4 h-4 text-amber-300 shrink-0" fill="currentColor" aria-hidden="true">
-                <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-                <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-                <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-                <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-                <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+                <use href="#small-paw"/>
               </svg>
               <span>PE Run Timer</span>
             </span>
@@ -1750,6 +2100,10 @@
 
     <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
+    <!-- VIEWS: CLASSES AND ROUNDS (opened from the side bar on big screens) -->
+    <div id="view-classes" class="hidden space-y-5"></div>
+    <div id="view-rounds" class="hidden space-y-5"></div>
+
     <div id="view-classprofile" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -2377,18 +2731,10 @@
         return `
           <span class="inline-flex items-center gap-1 text-emerald-300 shrink-0" aria-hidden="true">
             <svg viewBox="0 0 100 100" class="w-6 h-6 sm:w-7 sm:h-7" fill="currentColor">
-              <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-              <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-              <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-              <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-              <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+              <use href="#small-paw"/>
             </svg>
             <svg viewBox="0 0 100 100" class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300 -ml-1" fill="currentColor">
-              <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-              <path d="M16 31 C22 29, 27 36, 28 45 C29 53, 25 60, 19 60 C13 60, 7 53, 7 44 C7 36, 11 32, 16 31 Z"/>
-              <path d="M37 13 C44 12, 50 20, 50 30 C50 39, 44 45, 37 45 C30 45, 25 38, 25 29 C25 20, 30 14, 37 13 Z"/>
-              <path d="M67 12 C74 13, 79 21, 78 31 C77 40, 70 46, 63 45 C56 44, 53 36, 54 27 C55 18, 60 11, 67 12 Z"/>
-              <path d="M86 35 C92 36, 95 44, 92 53 C89 61, 82 65, 76 63 C70 61, 68 53, 71 45 C74 37, 80 34, 86 35 Z"/>
+              <use href="#small-paw"/>
             </svg>
           </span>
         `;
@@ -2699,11 +3045,7 @@
       } else {
         innerGraphic = `
           <g transform="translate(15, 14) scale(0.34)" fill="${c.inner}">
-            <path d="M48 44 C53 43, 59 50, 65 58 C71 66, 77 73, 75 81 C73 89, 64 93, 53 92 C45 91, 41 88, 34 89 C25 90, 17 85, 16 77 C15 70, 22 65, 28 58 C35 50, 42 45, 48 44 Z"/>
-            <circle cx="18" cy="43" r="10"/>
-            <circle cx="38" cy="27" r="11"/>
-            <circle cx="65" cy="27" r="11"/>
-            <circle cx="83" cy="46" r="10"/>
+            <use href="#small-paw"/>
           </g>
         `;
       }
@@ -4109,13 +4451,36 @@
       return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
-    function getActiveTimerRoundAndFormat() {
-      const round = getRoundById(state.activeRoundId) || getCurrentLiveRound() || (state.rounds || [])[0] || null;
-      const fmt = round
-        ? (CONTEST_FORMATS.find(f => f.id === round.formatId) || CONTEST_FORMATS[0])
-        : CONTEST_FORMATS[0];
-      return { round, fmt };
-    }
+    // The Woodland W from the app logo.
+    const WOODLAND_W_SVG = `
+      <svg viewBox="4 10 112 82" class="w-9 h-7 sm:w-11 sm:h-8 shrink-0" aria-hidden="true">
+        <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
+        <g transform="translate(76, 56) scale(0.9)">
+          <ellipse cx="20" cy="24" rx="11" ry="9" fill="#0E6B38" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="8" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="16" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="25" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="33" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+        </g>
+      </svg>
+    `;
+
+    // A kid sitting criss-cross. The dark lines match the Squad Spots banner, so the arms and legs stand apart.
+    const CRISS_CROSS_SVG = `
+      <svg fill="none" stroke-linecap="round" stroke-linejoin="round" viewBox="2 0 60 61" class="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+        <circle cx="32" cy="11" r="9" fill="currentColor"/>
+        <path d="M32 22.5 C36 22.5 40 23.5 42 27 C41 33 39.5 39 40 51 H24 C24.5 39 23 33 22 27 C24 23.5 28 22.5 32 22.5 Z" fill="currentColor"/>
+        <path d="M28 45 C22 45 16 46 11.5 48.5" stroke="currentColor" stroke-width="8"/>
+        <path d="M36 45 C42 45 48 46 52.5 48.5" stroke="currentColor" stroke-width="8"/>
+        <path d="M11.5 48.5 C20 50 31 53 39 56" stroke="currentColor" stroke-width="7.4"/>
+        <path d="M44 51 C37 52 31 54 25 56" stroke="#40300f" stroke-width="10.4"/>
+        <path d="M52.5 48.5 C44 50 33 53 25 56" stroke="currentColor" stroke-width="7.4"/>
+        <path d="M15.6 41 L14.5 45" stroke="#40300f" stroke-width="8.2"/>
+        <path d="M27.5 26.3 C18.5 27 16.5 36 14.5 45" stroke="currentColor" stroke-width="5.4"/>
+        <path d="M48.4 41 L49.5 45" stroke="#40300f" stroke-width="8.2"/>
+        <path d="M36.5 26.3 C45.5 27 47.5 36 49.5 45" stroke="currentColor" stroke-width="5.4"/>
+      </svg>
+    `;
 
     function getCurrentTimerPhase(hasStarted) {
       if (timerIsSquadSpots) return TIMER_PHASE_STYLES.squadSpots;
@@ -4142,9 +4507,10 @@
       const phase = getCurrentTimerPhase(hasStarted);
 
       if (contestSvgEl) {
-        if (!hasStarted && !timerIsSquadSpots) {
-          const { round, fmt } = getActiveTimerRoundAndFormat();
-          contestSvgEl.innerHTML = renderRoundContestFormatSVG(round, fmt);
+        if (timerIsSquadSpots) {
+          contestSvgEl.innerHTML = CRISS_CROSS_SVG;
+        } else if (!hasStarted) {
+          contestSvgEl.innerHTML = WOODLAND_W_SVG;
         } else {
           contestSvgEl.innerHTML = '';
         }
@@ -4263,7 +4629,7 @@
         clearTimerInterval();
       }
       if (finished && !state.projectorMode) {
-        showToast('🐾 Squad Spots complete! Timer reset to 02:15.', 'amber');
+        showToast('Squad Spots complete! Timer reset to 02:15.', 'amber', { check: true });
       }
     }
 
@@ -4831,7 +5197,13 @@
     // =========================================================================
     // TOAST & CELEBRATION HELPERS
     // =========================================================================
-    function showToast(message, tone = 'emerald') {
+    const TOAST_CHECK_SVG = `
+      <svg viewBox="0 0 24 24" class="toast-check w-5 h-5 shrink-0 text-emerald-300" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 13.5 C6 15 7.6 17 9 19.5 C11.5 13.5 15 8.5 20.5 4.5" pathLength="1"/>
+      </svg>
+    `;
+
+    function showToast(message, tone = 'emerald', { check = false } = {}) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toneMap = {
@@ -4843,6 +5215,10 @@
       const el = document.createElement('div');
       el.className = `feedback-toast-enter px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold ${cls}`;
       el.textContent = message;
+      if (check) {
+        el.classList.add('flex', 'items-center', 'gap-2');
+        el.insertAdjacentHTML('afterbegin', TOAST_CHECK_SVG);
+      }
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -4913,25 +5289,27 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Top right: ☰ Menu',
+        location: mobile => mobile ? 'Bottom of the screen: Why? · Badges · Home · Trends · More' : 'Side of the screen: Home · Classes · Rounds · Badges · Trends · Why? · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
-          : 'Open Menu to find all pages, rounds, and classroom profiles. Choose an item to move there; use its back button to return.'
+          : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch side, which moves the bar to your other hand.'
       },
       {
         title: 'Your club at a glance',
-        location: mobile => mobile ? 'Bottom dock → Home' : 'Menu → Home',
-        description: 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
+        location: mobile => mobile ? 'Bottom dock → Home' : 'Side bar → Home',
+        description: mobile => mobile
+          ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
+          : 'Pick your class to see its points, streak, and ROAR letters, plus how every team is doing.'
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Menu → Rounds; top bar → Live Round',
+        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Side bar → Rounds; top bar → Live Round',
         description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
         title: 'Progress and more',
-        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Menu → Trends & Progress or Badges & Milestones',
-        description: 'Explore standings and achievements. The full menu also has Why We Run, Round Formats, and Classroom Profiles.'
+        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Side bar → Trends or Badges',
+        description: 'Explore standings and achievements. The More menu also has Round Formats.'
       },
       {
         title: 'Coach tools',
@@ -4957,7 +5335,7 @@
       const dialog = document.getElementById('welcome-tour');
       if (dialog.open) return;
       welcomeTourReturnFocus = fromMenu
-        ? document.getElementById(window.matchMedia('(max-width: 767px)').matches ? 'bottom-nav-more' : 'header-menu-btn')
+        ? document.getElementById('bottom-nav-more')
         : document.activeElement;
       if (fromMenu) toggleSidebar(false);
       welcomeTourStep = 0;
@@ -5055,6 +5433,12 @@
       if (prev === 'badges') {
         return { tab: 'badges', label: '← Badges' };
       }
+      if (prev === 'classes') {
+        return { tab: 'classes', label: '← Classes' };
+      }
+      if (prev === 'rounds') {
+        return { tab: 'rounds', label: '← Rounds' };
+      }
       if (prev === 'whywerun') {
         return { tab: 'whywerun', label: '← Why We Run' };
       }
@@ -5142,24 +5526,34 @@
         badges: 'view-badges',
         classprofile: 'view-classprofile',
         teamprofile: 'view-classprofile',
-        formats: 'view-formats'
+        formats: 'view-formats',
+        classes: 'view-classes',
+        rounds: 'view-rounds'
       };
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
 
-      ['whywerun', 'badges', 'quicklook', 'trends'].forEach(tabKey => {
+      // A class profile lights up Classes, and a round or its teams light up Rounds.
+      const barTab = state.activeTab === 'classprofile' ? 'classes'
+        : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
+        : state.activeTab;
+      ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
         if (!button) return;
-        const active = state.activeTab === tabKey;
+        const active = barTab === tabKey;
         button.classList.toggle(tabKey === 'quicklook' ? 'paw-lit-active' : 'is-active', active);
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
+
+      // Round Formats opens from More, so More lights up there.
+      const moreButton = document.getElementById('bottom-nav-more');
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats');
 
       const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
       if (homeLiveRoundBtn) homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
@@ -5365,6 +5759,8 @@
 
     // Swipes follow the bottom bar, left to right. More (the menu) sits after Trends.
     const SWIPE_PAGE_SEQUENCE = ['whywerun', 'badges', 'quicklook', 'trends'];
+    // On big screens they follow the side bar, top to bottom.
+    const SIDE_BAR_SEQUENCE = ['quicklook', 'classes', 'rounds', 'badges', 'trends', 'whywerun'];
     let pageSwipeStartX = 0;
     let pageSwipeStartY = 0;
     let pageSwipeIgnored = false;
@@ -5375,18 +5771,19 @@
         switchTab('quicklook'); // rounds open from Home, so any swipe goes back there
         return;
       }
-      // Round Formats opens from More, so it sits just past Trends.
+      const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
+      // Round Formats opens from More, so it sits just past the last page.
       const curIdx = state.activeTab === 'formats'
-        ? SWIPE_PAGE_SEQUENCE.length
-        : SWIPE_PAGE_SEQUENCE.indexOf(state.activeTab);
+        ? pages.length
+        : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
       const nextIdx = curIdx + direction;
       if (nextIdx < 0) return;
-      if (nextIdx >= SWIPE_PAGE_SEQUENCE.length) {
+      if (nextIdx >= pages.length) {
         toggleSidebar(true);
         return;
       }
-      switchTab(SWIPE_PAGE_SEQUENCE[nextIdx]);
+      switchTab(pages[nextIdx]);
     }
 
     function isSidebarDrawerOpen() {
@@ -6230,7 +6627,213 @@
       return didRollover;
     }
 
+    // =========================================================================
+    // SIDE BAR AND MY CLASS: remembered on this device only, never in the shared scores
+    // =========================================================================
+    const BAR_SIDE_KEY = 'wildcat_run_club_bar_side_v1';
+    const MY_CLASS_KEY = 'wildcat_run_club_my_class_v1';
+
+    function readDeviceSetting(key) {
+      try {
+        return localStorage.getItem(key) || '';
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function writeDeviceSetting(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (error) {
+        console.warn('Unable to save this device\'s setting:', error);
+      }
+    }
+
+    function switchBarSide() {
+      toggleSidebar(false);
+      // Let the menu finish sliding shut before everything changes sides.
+      setTimeout(() => {
+        const onRight = document.body.classList.toggle('bar-right');
+        writeDeviceSetting(BAR_SIDE_KEY, onRight ? 'right' : 'left');
+      }, 300);
+    }
+
+    let myClassId = readDeviceSetting(MY_CLASS_KEY);
+
+    function chooseMyClass(classId) {
+      myClassId = CLASS_MAP[classId] ? classId : '';
+      writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      renderMyClass();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const firstButton = document.querySelector('#ql-my-class button');
+      if (firstButton) firstButton.focus({ preventScroll: true });
+    }
+
+    function getMyClassStanding(round, classId) {
+      const ranked = getStandingsRanks(round.entries || []);
+      const mine = ranked.find(({ entry }) => (entry.classes || []).some(c => c.classId === classId));
+      return mine ? { ranked, ...mine, result: mine.entry.classes.find(c => c.classId === classId) } : null;
+    }
+
+    // One short, reachable goal: the next team up the board.
+    function getNextGoalText(round, standing) {
+      const points = getEntryTotalPoints(standing.entry);
+      const names = entries => entries.map(e => isBigCatRound(round) ? `the ${e.teamName}` : e.teamName).join(' and ');
+      const ahead = standing.ranked.map(item => item.entry).filter(e => getEntryTotalPoints(e) > points);
+      if (round.completed) return `Finished in place #${standing.rank}`;
+      if (!ahead.length) {
+        const tied = standing.ranked.some(item => item.entry !== standing.entry && item.rank === 1);
+        return tied ? 'Tied for first! 1 more point takes the lead' : 'In first place! Keep running';
+      }
+      const nextPoints = getEntryTotalPoints(ahead[ahead.length - 1]);
+      const next = ahead.filter(e => getEntryTotalPoints(e) === nextPoints);
+      const needed = nextPoints - points + 1;
+      return `${needed} more points to pass ${next.length > 2 ? `${next.length} teams` : names(next)}`;
+    }
+
+    function renderClassPicker() {
+      const group = grade => `
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-emerald-300">${grade} grade</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => `
+              <button type="button" onclick="chooseMyClass('${c.id}')" class="min-h-[3.75rem] px-3 py-2 rounded-2xl bg-slate-950/70 border border-emerald-500/35 hover:border-amber-400 active:scale-95 font-broadcast text-xl leading-tight text-white cursor-pointer transition">${escapeHTML(c.name)}</button>
+            `).join('')}
+          </div>
+        </div>`;
+      return `
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4" aria-labelledby="my-class-title">
+          <h2 id="my-class-title" class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Which class are you in?</h2>
+          ${group('4th')}${group('5th')}
+        </section>`;
+    }
+
+    function renderMyClassCards(round, classId) {
+      const cls = CLASS_MAP[classId];
+      const standing = getMyClassStanding(round, classId);
+      const store = ensureClassBadgeStore(classId);
+      const nextLetter = ROAR_LETTER_BADGES.find(badge => !store[badge.id]);
+      const stat = (value, label, color) => `
+        <div class="rounded-2xl bg-slate-950/70 border border-emerald-500/30 px-2 py-3 text-center">
+          <div class="font-broadcast text-3xl lg:text-4xl leading-tight ${color}">${value}</div>
+          <div class="text-xs lg:text-sm font-bold text-emerald-200">${label}</div>
+        </div>`;
+      const smallBtn = 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold border cursor-pointer active:scale-95 transition whitespace-nowrap';
+      let team = `${cls.grade} grade`;
+      if (standing && standing.entry.classes.length > 1) {
+        team = `You run with ${isBigCatRound(round) ? 'the ' : ''}${standing.entry.teamName}`;
+      }
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4">
+          <section class="glass-card rounded-2xl p-5 lg:p-6 space-y-4 min-w-0" aria-labelledby="my-class-title">
+            <div class="flex items-center gap-4 min-w-0">
+              ${standing && resolveBigCatKey(standing.entry) ? renderEntryLogo(standing.entry, 88) : ''}
+              <div class="min-w-0 flex-1">
+                <h2 id="my-class-title" class="font-broadcast text-3xl lg:text-[2.6rem] leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
+                <p class="text-base font-extrabold text-emerald-200 mt-1">${escapeHTML(team)}</p>
+              </div>
+              <div class="flex flex-col gap-2 shrink-0 self-start">
+                <button type="button" onclick="chooseMyClass('')" class="${smallBtn} border-amber-400 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20">Change class</button>
+                <button type="button" onclick="openClassroomProfile('${cls.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Class profile</button>
+              </div>
+            </div>
+            ${standing ? `
+              <div class="grid grid-cols-3 gap-3">
+                ${stat(Number(standing.result.points) || 0, 'points this round', 'text-white')}
+                ${stat(Number(standing.result.streak) || 0, 'days in a row', 'text-amber-300')}
+                ${round.completed
+                  ? stat(getClassAllTimePoints(classId), 'points this season', 'text-emerald-300')
+                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not yet', 'ran today', 'text-emerald-300')}
+              </div>
+              <p class="my-class-goal rounded-2xl px-4 py-3 font-broadcast text-xl lg:text-2xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>
+            ` : '<p class="text-base text-slate-200">Your class is not in this round. Check back for the next one!</p>'}
+          </section>
+          <section class="glass-card rounded-2xl p-5 lg:p-6 min-w-0 flex flex-col" aria-labelledby="my-class-roar-title">
+            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your ROAR letters</h3>
+            <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => renderBadgeCoinSVG(badge, 72, !store[badge.id])).join('')}</div>
+            <p class="text-base leading-relaxed text-emerald-100">${nextLetter
+              ? `<strong class="text-white">Next: ${nextLetter.name.replace('ROAR • ', '')}.</strong> ${nextLetter.description}`
+              : '<strong class="text-white">Full ROAR!</strong> Your class earned all four letters.'}</p>
+          </section>
+        </div>
+        <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3" aria-labelledby="my-class-teams-title">
+          <div class="flex items-center justify-between gap-3">
+            <h3 id="my-class-teams-title" class="font-broadcast text-xl lg:text-2xl text-white uppercase">${escapeHTML(round.name)}</h3>
+            <button type="button" onclick="switchTab('${round.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Open full board →</button>
+          </div>
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+            ${getStandingsRanks(round.entries || []).map(({ entry, rank }) => `
+              <button type="button" onclick="openTeamProfile('${round.id}', '${entry.id}')" class="rounded-2xl bg-slate-950/70 px-2 py-3 flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition border-2 ${standing && entry === standing.entry ? 'border-amber-400' : 'border-emerald-500/25 hover:border-emerald-300'}">
+                ${renderEntryLogo(entry, 40)}
+                <span class="font-broadcast text-base leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
+                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>`;
+    }
+
+    function renderMyClass() {
+      const container = document.getElementById('ql-my-class');
+      const snapshot = document.getElementById('ql-snapshot-card');
+      const round = getCurrentLiveRound();
+      if (!container || !snapshot || !round) return;
+      // Coach Mode keeps the standings view, so the class Chromebook works as before.
+      const show = Boolean(state.projectorMode);
+      const picked = show && Boolean(CLASS_MAP[myClassId]);
+      container.classList.toggle('md:block', show);
+      snapshot.classList.toggle('md:hidden', picked);
+      container.innerHTML = !show ? '' : picked ? renderMyClassCards(round, myClassId) : renderClassPicker();
+    }
+
+    function renderClassesPage() {
+      const card = cls => `
+        <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
+          <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
+          <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
+            <span class="text-amber-200">${getClassAllTimePoints(cls.id)} pts</span>
+            <span class="text-emerald-200">🔥 ${getClassBestStreak(cls.id)} day best</span>
+          </span>
+        </button>`;
+      document.getElementById('view-classes').innerHTML = `
+        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
+        ${['4th', '5th'].map(grade => `
+          <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3">
+            <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} grade</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${ALL_CLASSES.filter(c => c.grade === grade).map(card).join('')}</div>
+          </section>`).join('')}`;
+    }
+
+    // Live round first, then finished rounds from newest to oldest.
+    function getRoundsNewestFirst(rounds) {
+      return [...rounds].reverse().sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)));
+    }
+
+    function renderRoundsPage() {
+      const card = round => `
+        <button type="button" onclick="switchTab('${round.id}')" class="glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
+          <span class="flex items-center justify-between gap-3">
+            <span class="font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(round.name)}</span>
+            <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live now'}</span>
+          </span>
+          <span class="grid grid-cols-3 gap-3">
+            ${getStandingsRanks(round.entries || []).slice(0, 3).map(({ entry, rank }) => `
+              <span class="rounded-xl bg-slate-950/70 border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
+                ${renderEntryLogo(entry, 34)}
+                <span class="min-w-0">
+                  <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
+                  <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+                </span>
+              </span>`).join('')}
+          </span>
+        </button>`;
+      document.getElementById('view-rounds').innerHTML = `
+        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Rounds</h2>
+        ${getRoundsNewestFirst(state.rounds || []).map(card).join('')}`;
+    }
+
     function renderQuickLook() {
+      renderMyClass();
       const liveRound = getCurrentLiveRound() || (state.rounds || [])[0];
       if (!liveRound) return;
 
@@ -6372,6 +6975,8 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
+      if (state.activeTab === 'classes') renderClassesPage();
+      if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
         const toggleBtn = document.getElementById('formats-toggle-btn');
         if (toggleBtn) {
@@ -6408,6 +7013,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       checkMidnightRollover();
       document.body.classList.add('firebase-viewer');
+      document.body.classList.toggle('bar-right', readDeviceSetting(BAR_SIDE_KEY) === 'right');
       state.projectorMode = true;
       renderAll();
       updateTimerDisplayUI();
@@ -6514,7 +7120,7 @@
     {
       label: 'Navigation',
       selectors: ['[data-tour="more-menu"]', '[data-tour="nav-bar"]', 'button[aria-expanded]', 'header'],
-      text: 'Use the menu button to jump between views.'
+      text: 'Use More to jump between views.'
     },
     {
       label: 'More Options',
