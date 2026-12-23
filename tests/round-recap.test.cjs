@@ -21,8 +21,10 @@ const helpers = source.slice(
   source.indexOf('    function getEntryTotalPoints('),
   source.indexOf('    // Safely escapes plain text')
 );
+const drawnIcon = (name) => `<svg data-icon="${name}"></svg>`;
 let dateKey = '2026-12-01';
 const context = vm.createContext({
+  drawnIcon,
   getGurneeDateKey: () => dateKey,
   CLASS_MAP: { tiger: { name: 'Tigers' }, puma: { name: 'Pumas' } },
   escapeHTML: value => String(value ?? '')
@@ -87,7 +89,7 @@ test('tied winners share first place and have no winning margin', () => {
   const slots = context.getCompletedPodiumSlots(round.entries);
   assert.deepEqual(Array.from(slots, item => item.rank), [1, 1, 3]);
   assert.deepEqual(Array.from(slots, item => item.placeLabel), ['TIED 1ST PLACE', 'TIED 1ST PLACE', '3RD PLACE']);
-  assert.deepEqual(Array.from(slots, item => item.medal), ['🥇', '🥇', '🥉']);
+  assert.deepEqual(Array.from(slots, item => item.medal), ['gold', 'gold', 'bronze']);
 });
 
 test('completed podium includes all tied third-place entries without affecting normal order', () => {

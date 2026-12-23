@@ -636,6 +636,26 @@
       stroke-width: 5;
       filter: drop-shadow(0 0 3px #6ee7b7) drop-shadow(0 0 8px rgba(110, 231, 183, 0.8));
     }
+    /* Drawings that replace emojis. Mint with one yellow part, unless the button says otherwise. */
+    .drawn-icon {
+      --icon-main: #6ee7b7;
+      --icon-accent: #ffd84d;
+      --icon-gap: #04211a;
+      display: inline-block;
+      flex: none;
+      width: 1.35em;
+      height: 1.35em;
+      vertical-align: -0.32em;
+      overflow: visible;
+    }
+    .drawn-icon.why-icon { width: 3.25rem; height: 3.25rem; margin-left: 0.125rem; }
+    .drawn-icon.remi-sitting { width: 5rem; height: 8.5rem; }
+    .drawn-icon.is-mint { --icon-accent: var(--icon-main); }
+    .drawn-icon.is-text { --icon-main: currentColor; }
+    .drawn-icon.is-plain { --icon-main: currentColor; --icon-accent: currentColor; }
+    .drawn-icon.on-amber { --icon-main: currentColor; --icon-accent: #f59e0b; --icon-gap: #f59e0b; }
+    .drawn-icon.on-green { --icon-main: currentColor; --icon-gap: #0e6b38; }
+    .drawn-icon.on-red { --icon-main: currentColor; --icon-gap: #9f1239; }
     .dock-icon {
       width: 2rem;
       height: 2rem;
@@ -1378,6 +1398,66 @@
     </defs>
   </svg>
 
+  <!-- Every small drawing in the app (no emojis). Use one with <svg class="drawn-icon"><use href="#icon-name"/></svg>,
+       or drawnIcon('name') in the code below. Colors come from the .drawn-icon rules in the styles. -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <symbol id="icon-paw" viewBox="-3 -3 106 106" overflow="visible"><use href="#small-paw" style="fill:var(--icon-main)"/></symbol>
+      <symbol id="icon-paws" viewBox="-3 -3 106 106" overflow="visible"><use href="#small-paw" transform="translate(-4 8) scale(.68)" style="fill:var(--icon-main)"/><use href="#small-paw" transform="translate(50 34) scale(.52)" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-badge" viewBox="-3 -3 106 106" overflow="visible"><path d="M27 62 L13 88 L27 86 L35 97 L47 73 M73 62 L87 88 L73 86 L65 97 L53 73" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="37" r="32" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M50 20L54.6 30.7L66.2 31.7L57.4 39.4L60 50.8L50 44.8L40 50.8L42.6 39.4L33.8 31.7L45.4 30.7Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-trends" viewBox="-3 -3 106 106" overflow="visible"><path d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z" style="fill:var(--icon-main)"/><path d="M12 51 C36 48, 58 36, 76 18" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M64 9 L89 5 L86 30 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-classes" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="19" r="16" style="fill:var(--icon-accent)"/><path d="M20 92 V68 A30 28 0 0 1 80 68 V92 Z" style="fill:var(--icon-accent)"/><g transform="translate(17 60) scale(0.88)" stroke-width="6" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g><g transform="translate(83 60) scale(0.88)" stroke-width="6" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g><g transform="translate(50 60) scale(0.88)" stroke-width="6" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g></symbol>
+      <symbol id="icon-runner" viewBox="-3 -3 106 106" overflow="visible"><g transform="translate(2 -2) scale(.8)"><path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="93" cy="27" r="12.5" style="fill:var(--icon-main)"/><path d="M4 52 H26 M-2 65 H34 M8 78 H40" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-controller" viewBox="-3 -3 106 106" overflow="visible"><path d="M30 24 H70 C88 24 96 46 96 66 C96 80 84 84 76 74 L68 64 H32 L24 74 C16 84 4 80 4 66 C4 46 12 24 30 24 Z" style="fill:var(--icon-main)"/><path d="M31 34 V52 M22 43 H40" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><circle cx="64" cy="49" r="5.5" style="fill:var(--icon-accent)"/><circle cx="75" cy="38" r="5.5" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-question" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="50" r="41" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M37 40 C37 23 64 23 64 40 C64 51 50 50 50 61" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="75" r="5.8" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-sides" viewBox="-3 -3 106 106" overflow="visible"><path d="M14 50 H86 M32 28 L10 50 L32 72 M68 28 L90 50 L68 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/></symbol>
+      <symbol id="icon-stopwatch" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="58" r="33" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M50 22 V12 M39 8 H61 M79 27 L85 21" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 58 L62 43" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><circle cx="50" cy="58" r="6" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-clipboard" viewBox="-3 -3 106 106" overflow="visible"><rect x="17" y="15" width="66" height="78" rx="10" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M37 5 H63 a5 5 0 0 1 5 5 V21 a5 5 0 0 1 -5 5 H37 a5 5 0 0 1 -5 -5 V10 a5 5 0 0 1 5 -5 Z" stroke-width="6" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><path d="M33 59 L45 71 L67 45" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-flame" viewBox="-3 -3 106 106" overflow="visible"><path d="M52 4 C56 22 80 34 80 62 C80 81 67 95 50 95 C33 95 20 81 20 62 C20 48 28 38 35 30 C36 40 40 46 46 47 C42 32 44 16 52 4 Z" style="fill:var(--icon-main)"/><path d="M51 52 C53 62 64 66 64 76 C64 84 58 89 50 89 C42 89 36 84 36 76 C36 69 44 64 51 52 Z" stroke-width="6" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/></symbol>
+      <symbol id="icon-flashlight" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-35 50 50) translate(-3 0)"><rect x="4" y="39" width="44" height="22" rx="6" style="fill:var(--icon-main)"/><path d="M50 39 L66 27 V73 L50 61 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><rect x="20" y="45" width="12" height="7" rx="3.5" style="fill:var(--icon-gap)"/><path d="M78 50 H97 M77 33 L92 24 M77 67 L92 76" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-trash" viewBox="-3 -3 106 106" overflow="visible"><path d="M14 24 H86 M37 22 V12 H63 V22" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M23 34 H77 L72 90 a5 5 0 0 1 -5 4 H33 a5 5 0 0 1 -5 -4 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M41 47 L43 80 M59 47 L57 80" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></symbol>
+      <symbol id="icon-unlock" viewBox="-3 -3 106 106" overflow="visible"><path d="M33 48 V29 A17 17 0 0 1 66 23" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><rect x="17" y="46" width="66" height="48" rx="10" style="fill:var(--icon-main)"/><circle cx="50" cy="66" r="7.5" style="fill:var(--icon-accent)"/><path d="M50 68 V80" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-trophy" viewBox="-3 -3 106 106" overflow="visible"><path d="M28 20 H11 C11 40 19 50 33 51 M72 20 H89 C89 40 81 50 67 51" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M26 8 H74 V36 C74 53 63 62 50 62 C37 62 26 53 26 36 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><rect x="45" y="60" width="10" height="18" rx="0" style="fill:var(--icon-main)"/><rect x="28" y="77" width="44" height="16" rx="5" style="fill:var(--icon-main)"/><path d="M50 19L54.1 28.4L64.3 29.4L56.6 36.1L58.8 46.1L50 40.9L41.2 46.1L43.4 36.1L35.7 29.4L45.9 28.4Z" stroke-width="2" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-download" viewBox="-3 -3 106 106" overflow="visible"><path d="M10 62 V84 a6 6 0 0 0 6 6 H84 a6 6 0 0 0 6 -6 V62" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 10 V64 M29 45 L50 66 L71 45" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-reset" viewBox="-3 -3 106 106" overflow="visible"><path d="M16 46 A35 35 0 0 1 78 28" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M84 8 L87 38 L58 34 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M84 54 A35 35 0 0 1 22 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M16 92 L13 62 L42 66 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-rocket" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(38 50 50)"><path d="M40 74 C38 86 44 92 50 100 C56 92 62 86 60 74 Z" style="fill:var(--icon-accent)"/><path d="M30 44 L14 62 V78 L32 68 Z M70 44 L86 62 V78 L68 68 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M50 -2 C68 12 73 38 67 69 H33 C27 38 32 12 50 -2 Z" stroke-width="6" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><circle cx="50" cy="32" r="9.5" style="fill:var(--icon-gap)"/><circle cx="50" cy="32" r="4.5" fill="#d9fbea"/></g></symbol>
+      <symbol id="icon-play" viewBox="-3 -3 106 106" overflow="visible"><path d="M24 14 L82 50 L24 86 Z" stroke-width="10" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/></symbol>
+      <symbol id="icon-pause" viewBox="-3 -3 106 106" overflow="visible"><rect x="20" y="12" width="22" height="76" rx="7" style="fill:var(--icon-main)"/><rect x="58" y="12" width="22" height="76" rx="7" style="fill:var(--icon-main)"/></symbol>
+      <symbol id="icon-bolt" viewBox="-3 -3 106 106" overflow="visible"><path d="M62 5 L28 55 H50 L40 95 L84 40 H60 Z" stroke-width="5" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M8 32 H28 M3 50 H16 M10 68 H28" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-hockey" viewBox="-3 -3 106 106" overflow="visible"><path d="M80 8 L43 74 C40 80 36 82 30 82 H10" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M20 8 L57 74 C60 80 64 82 70 82 H90" fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M20 8 L57 74 C60 80 64 82 70 82 H90" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><ellipse cx="50" cy="93" rx="13" ry="6" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-map" viewBox="-3 -3 106 106" overflow="visible"><path d="M7 30 L32 18 V80 L7 92 Z M37 18 L63 30 V92 L37 80 Z M68 30 L93 18 V80 L68 92 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M50 66 C36 48 31 40 31 29 A19 19 0 0 1 69 29 C69 40 64 48 50 66 Z" stroke-width="7" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/><circle cx="50" cy="29" r="7" style="fill:var(--icon-gap)"/></symbol>
+      <symbol id="icon-ice-cube" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 7 L88 26 L50 45 L12 26 Z" fill="#d9fbea" stroke="#d9fbea" stroke-width="5" stroke-linejoin="round"/><path d="M10 36 L45 54 V93 L10 75 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M90 36 L55 54 V93 L90 75 Z" fill="#3fbf90" stroke="#3fbf90" stroke-width="4" stroke-linejoin="round"/><path d="M27 38 L20 58 L30 63 L22 87 L40 60 L31 56 L37 43 Z" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/></symbol>
+      <symbol id="icon-bucket" viewBox="-3 -3 106 106" overflow="visible"><path d="M20 40 C20 6 80 6 80 40" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><rect x="38" y="8" width="24" height="12" rx="6" style="fill:var(--icon-accent)"/><g fill="#d9fbea" stroke-width="4" paint-order="stroke" style="stroke:var(--icon-gap)"><rect x="26" y="29" width="20" height="20" rx="4" transform="rotate(-14 36 39)"/><rect x="53" y="28" width="21" height="21" rx="4" transform="rotate(16 63 38)"/></g><path d="M15 44 H85 L76 90 a5 5 0 0 1 -5 4 H29 a5 5 0 0 1 -5 -4 Z" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><path d="M21 60 H79" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></symbol>
+      <symbol id="icon-sparkle" viewBox="-3 -3 106 106" overflow="visible"><path d="M42 10 C46 40 54 50 84 54 C54 58 46 68 42 98 C38 68 30 58 0 54 C30 50 38 40 42 10 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M80 2 C82 16 85 19 98 21 C85 23 82 26 80 40 C78 26 75 23 62 21 C75 19 78 16 80 2 Z" stroke-width="2" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-eye" viewBox="-3 -3 106 106" overflow="visible"><path d="M22 24 L16 14 M50 15 V4 M78 24 L84 14" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M2 56 C20 24 80 24 98 56 C80 88 20 88 2 56 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M50 34 a22 22 0 1 0 .01 0 Z" fill="#d9fbea" stroke-width="0" stroke-linejoin="round" paint-order="stroke" style="stroke:var(--icon-gap)"/><circle cx="50" cy="56" r="22" style="fill:var(--icon-gap)"/><circle cx="50" cy="56" r="17" style="fill:var(--icon-accent)"/><circle cx="50" cy="56" r="8.5" style="fill:var(--icon-gap)"/><circle cx="56" cy="49" r="4.5" fill="#d9fbea"/></symbol>
+      <symbol id="icon-gold" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#fde68a"/><circle cx="76.8" cy="75.1" r="6.2" fill="#fde68a"/><circle cx="70.5" cy="84.5" r="6.2" fill="#fde68a"/><circle cx="61.1" cy="90.8" r="6.2" fill="#fde68a"/><circle cx="50" cy="93" r="6.2" fill="#fde68a"/><circle cx="38.9" cy="90.8" r="6.2" fill="#fde68a"/><circle cx="29.5" cy="84.5" r="6.2" fill="#fde68a"/><circle cx="23.2" cy="75.1" r="6.2" fill="#fde68a"/><circle cx="21" cy="64" r="6.2" fill="#fde68a"/><circle cx="23.2" cy="52.9" r="6.2" fill="#fde68a"/><circle cx="29.5" cy="43.5" r="6.2" fill="#fde68a"/><circle cx="38.9" cy="37.2" r="6.2" fill="#fde68a"/><circle cx="50" cy="35" r="6.2" fill="#fde68a"/><circle cx="61.1" cy="37.2" r="6.2" fill="#fde68a"/><circle cx="70.5" cy="43.5" r="6.2" fill="#fde68a"/><circle cx="76.8" cy="52.9" r="6.2" fill="#fde68a"/><circle cx="50" cy="64" r="30" fill="#fde68a"/><circle cx="50" cy="64" r="25" fill="#fbbf24"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">1</text></symbol>
+      <symbol id="icon-silver" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#eef3f8"/><circle cx="76.8" cy="75.1" r="6.2" fill="#eef3f8"/><circle cx="70.5" cy="84.5" r="6.2" fill="#eef3f8"/><circle cx="61.1" cy="90.8" r="6.2" fill="#eef3f8"/><circle cx="50" cy="93" r="6.2" fill="#eef3f8"/><circle cx="38.9" cy="90.8" r="6.2" fill="#eef3f8"/><circle cx="29.5" cy="84.5" r="6.2" fill="#eef3f8"/><circle cx="23.2" cy="75.1" r="6.2" fill="#eef3f8"/><circle cx="21" cy="64" r="6.2" fill="#eef3f8"/><circle cx="23.2" cy="52.9" r="6.2" fill="#eef3f8"/><circle cx="29.5" cy="43.5" r="6.2" fill="#eef3f8"/><circle cx="38.9" cy="37.2" r="6.2" fill="#eef3f8"/><circle cx="50" cy="35" r="6.2" fill="#eef3f8"/><circle cx="61.1" cy="37.2" r="6.2" fill="#eef3f8"/><circle cx="70.5" cy="43.5" r="6.2" fill="#eef3f8"/><circle cx="76.8" cy="52.9" r="6.2" fill="#eef3f8"/><circle cx="50" cy="64" r="30" fill="#eef3f8"/><circle cx="50" cy="64" r="25" fill="#c3cedb"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">2</text></symbol>
+      <symbol id="icon-bronze" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#efb083"/><circle cx="76.8" cy="75.1" r="6.2" fill="#efb083"/><circle cx="70.5" cy="84.5" r="6.2" fill="#efb083"/><circle cx="61.1" cy="90.8" r="6.2" fill="#efb083"/><circle cx="50" cy="93" r="6.2" fill="#efb083"/><circle cx="38.9" cy="90.8" r="6.2" fill="#efb083"/><circle cx="29.5" cy="84.5" r="6.2" fill="#efb083"/><circle cx="23.2" cy="75.1" r="6.2" fill="#efb083"/><circle cx="21" cy="64" r="6.2" fill="#efb083"/><circle cx="23.2" cy="52.9" r="6.2" fill="#efb083"/><circle cx="29.5" cy="43.5" r="6.2" fill="#efb083"/><circle cx="38.9" cy="37.2" r="6.2" fill="#efb083"/><circle cx="50" cy="35" r="6.2" fill="#efb083"/><circle cx="61.1" cy="37.2" r="6.2" fill="#efb083"/><circle cx="70.5" cy="43.5" r="6.2" fill="#efb083"/><circle cx="76.8" cy="52.9" r="6.2" fill="#efb083"/><circle cx="50" cy="64" r="30" fill="#efb083"/><circle cx="50" cy="64" r="25" fill="#d07f3f"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#ffd9b8" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">3</text></symbol>
+      <symbol id="icon-grade-4" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">4</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
+      <symbol id="icon-grade-5" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">5</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
+      <symbol id="icon-stop" viewBox="-3 -3 106 106" overflow="visible"><rect x="6" y="6" width="88" height="88" rx="22" style="fill:var(--icon-main)"/><rect x="17" y="17" width="66" height="66" rx="13" style="fill:var(--icon-gap)"/><rect x="28" y="28" width="44" height="44" rx="8" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-flag" viewBox="-3 -3 106 106" overflow="visible"><g transform="translate(0 6) scale(0.9)"><g transform="rotate(8 20 95)"><path d="M18 6 V97" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M24 12L26.3 13.8L28.7 15.5L31 17.1L33.3 18.4L35.7 19.5L38 20.2L40.3 20.5L42.7 20.4L45 20L47.3 19.1L49.7 18L52 16.5L54.3 14.8L56.7 12.9L59 11L61.3 9.1L63.7 7.2L66 5.5L68.3 4L70.7 2.9L73 2L75.3 1.6L77.7 1.5L80 1.8L82.3 2.5L84.7 3.6L87 4.9L89.3 6.5L91.7 8.2L94 10L94 60L91.7 58.2L89.3 56.5L87 54.9L84.7 53.6L82.3 52.5L80 51.8L77.7 51.5L75.3 51.6L73 52L70.7 52.9L68.3 54L66 55.5L63.7 57.2L61.3 59.1L59 61L56.7 62.9L54.3 64.8L52 66.5L49.7 68L47.3 69.1L45 70L42.7 70.4L40.3 70.5L38 70.2L35.7 69.5L33.3 68.4L31 67.1L28.7 65.5L26.3 63.8L24 62Z" stroke-width="7" stroke-linejoin="round" style="fill:var(--icon-gap);stroke:var(--icon-main)"/><path d="M24 12L26.3 13.8L28.7 15.5L31 17.1L33.3 18.4L35.7 19.5L38 20.2L38 32.7L35.7 32L33.3 30.9L31 29.6L28.7 28L26.3 26.3L24 24.5Z" style="fill:var(--icon-main)"/><path d="M24 37L26.3 38.8L28.7 40.5L31 42.1L33.3 43.4L35.7 44.5L38 45.2L38 57.7L35.7 57L33.3 55.9L31 54.6L28.7 53L26.3 51.3L24 49.5Z" style="fill:var(--icon-main)"/><path d="M38 32.7L40.3 33L42.7 32.9L45 32.5L47.3 31.6L49.7 30.5L52 29L52 41.5L49.7 43L47.3 44.1L45 45L42.7 45.4L40.3 45.5L38 45.2Z" style="fill:var(--icon-main)"/><path d="M38 57.7L40.3 58L42.7 57.9L45 57.5L47.3 56.6L49.7 55.5L52 54L52 66.5L49.7 68L47.3 69.1L45 70L42.7 70.4L40.3 70.5L38 70.2Z" style="fill:var(--icon-main)"/><path d="M52 16.5L54.3 14.8L56.7 12.9L59 11L61.3 9.1L63.7 7.2L66 5.5L66 18L63.7 19.7L61.3 21.6L59 23.5L56.7 25.4L54.3 27.3L52 29Z" style="fill:var(--icon-main)"/><path d="M52 41.5L54.3 39.8L56.7 37.9L59 36L61.3 34.1L63.7 32.2L66 30.5L66 43L63.7 44.7L61.3 46.6L59 48.5L56.7 50.4L54.3 52.3L52 54Z" style="fill:var(--icon-main)"/><path d="M66 18L68.3 16.5L70.7 15.4L73 14.5L75.3 14.1L77.7 14L80 14.3L80 26.8L77.7 26.5L75.3 26.6L73 27L70.7 27.9L68.3 29L66 30.5Z" style="fill:var(--icon-main)"/><path d="M66 43L68.3 41.5L70.7 40.4L73 39.5L75.3 39.1L77.7 39L80 39.3L80 51.8L77.7 51.5L75.3 51.6L73 52L70.7 52.9L68.3 54L66 55.5Z" style="fill:var(--icon-main)"/><path d="M80 1.8L82.3 2.5L84.7 3.6L87 4.9L89.3 6.5L91.7 8.2L94 10L94 22.5L91.7 20.7L89.3 19L87 17.4L84.7 16.1L82.3 15L80 14.3Z" style="fill:var(--icon-main)"/><path d="M80 26.8L82.3 27.5L84.7 28.6L87 29.9L89.3 31.5L91.7 33.2L94 35L94 47.5L91.7 45.7L89.3 44L87 42.4L84.7 41.1L82.3 40L80 39.3Z" style="fill:var(--icon-main)"/></g></g></symbol>
+      <symbol id="icon-rings" viewBox="-3 -3 145 106" overflow="visible"><g transform="translate(-3 -18) scale(1.42)"><circle cx="33.5" cy="57" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="33.5" cy="57" r="13.5" fill="none" stroke="#d9fbea" stroke-width="5"/><circle cx="66.5" cy="57" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="66.5" cy="57" r="13.5" fill="none" stroke="#34a57d" stroke-width="5"/><circle cx="17" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="17" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-main)"/><circle cx="50" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="50" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-accent)"/><circle cx="83" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="83" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-main)"/><path d="M20 56.76 A13.5 13.5 0 0 1 22.18 49.65" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M20 56.76 A13.5 13.5 0 0 1 22.18 49.65" fill="none" stroke="#d9fbea" stroke-width="5"/><path d="M44.82 49.65 A13.5 13.5 0 0 1 47 56.76" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M44.82 49.65 A13.5 13.5 0 0 1 47 56.76" fill="none" stroke="#d9fbea" stroke-width="5"/><path d="M53 56.76 A13.5 13.5 0 0 1 55.18 49.65" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M53 56.76 A13.5 13.5 0 0 1 55.18 49.65" fill="none" stroke="#34a57d" stroke-width="5"/><path d="M77.82 49.65 A13.5 13.5 0 0 1 80 56.76" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M77.82 49.65 A13.5 13.5 0 0 1 80 56.76" fill="none" stroke="#34a57d" stroke-width="5"/></g></symbol>
+      <symbol id="icon-football" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-28 50 50)"><path d="M-3 50 C14 14 86 14 103 50 C86 86 14 86 -3 50 Z" style="fill:var(--icon-main)"/><path d="M20 24 C28 40 28 60 20 76 M80 24 C72 40 72 60 80 76" fill="none" stroke-width="14" stroke-linejoin="round" stroke-linecap="butt" style="stroke:var(--icon-gap)"/><path d="M20 26 C28 40 28 60 20 74 M80 26 C72 40 72 60 80 74" fill="none" stroke="#d9fbea" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/><path d="M34 50 H66 M41 40 V60 M50 40 V60 M59 40 V60" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M34 50 H66 M41 40 V60 M50 40 V60 M59 40 V60" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-grade-showdown" viewBox="-3 -3 146 106" overflow="visible"><text x="24" y="83" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="88" style="fill:var(--icon-main)">4</text><text x="116" y="83" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="88" style="fill:var(--icon-main)">5</text><g transform="translate(70 51) scale(0.98)"><path d="M8 -50 L-22 6 H-4 L-12 50 L24 -12 H4 Z" stroke-width="6.122448979591836" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/></g></symbol>
+      <symbol id="icon-school" viewBox="-3 -3 106 106" overflow="visible"><rect x="4" y="62" width="92" height="34" rx="4" style="fill:var(--icon-main)"/><path d="M27 96 V58 L50 42 L73 58 V96 Z" stroke-width="6" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><path d="M42 96 V82 a8 8 0 0 1 16 0 V96 Z" style="fill:var(--icon-gap)"/><circle cx="50" cy="62" r="5.5" style="fill:var(--icon-gap)"/><rect x="11" y="71" width="9" height="11" rx="2" style="fill:var(--icon-gap)"/><rect x="80" y="71" width="9" height="11" rx="2" style="fill:var(--icon-gap)"/><g transform="translate(35 25) rotate(16) scale(.6)"><path d="M-15 2 V-20 M-5 0 V-28 M5 0 V-27 M15 2 V-19 M-15 14 L-26 2" fill="none" stroke-width="16.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><rect x="-23.2" y="-10" width="46.4" height="40" rx="14" style="fill:var(--icon-gap)"/><path d="M0 18 V26" fill="none" stroke-width="28" stroke-linejoin="round" stroke-linecap="butt" style="stroke:var(--icon-gap)"/><path d="M-15 2 V-20 M-5 0 V-28 M5 0 V-27 M15 2 V-19 M-15 14 L-26 2" fill="none" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><rect x="-19.2" y="-6" width="38.4" height="32" rx="13" style="fill:var(--icon-main)"/><rect x="-10" y="16" width="20" height="16" style="fill:var(--icon-main)"/></g><g transform="translate(65 25) rotate(-16) scale(-.6 .6)"><path d="M-15 2 V-20 M-5 0 V-28 M5 0 V-27 M15 2 V-19 M-15 14 L-26 2" fill="none" stroke-width="16.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><rect x="-23.2" y="-10" width="46.4" height="40" rx="14" style="fill:var(--icon-gap)"/><path d="M0 18 V26" fill="none" stroke-width="28" stroke-linejoin="round" stroke-linecap="butt" style="stroke:var(--icon-gap)"/><path d="M-15 2 V-20 M-5 0 V-28 M5 0 V-27 M15 2 V-19 M-15 14 L-26 2" fill="none" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><rect x="-19.2" y="-6" width="38.4" height="32" rx="13" style="fill:var(--icon-accent)"/><rect x="-10" y="16" width="20" height="16" style="fill:var(--icon-accent)"/></g><path d="M50 -1 V-8 M39 -4 L36 -9 M61 -4 L64 -9" fill="none" stroke="#d9fbea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-flask" viewBox="-3 -3 106 106" overflow="visible"><path d="M31 68 L21 82 C18 88 22 92 28 92 H72 C78 92 82 88 79 82 L69 68 C62 62 56 74 50 68 C44 62 38 74 31 68 Z" style="fill:var(--icon-accent)"/><path d="M41 34 V46 L16 82 C12 90 17 96 26 96 H74 C83 96 88 90 84 82 L59 46 V34" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M34 40 C26 40 26 29 34 29 C33 19 46 16 50 23 C55 15 68 20 66 29 C75 29 75 40 66 40 C67 46 72 48 70 55 C68 60 62 57 61 50 L59 40 Z" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/><circle cx="42" cy="82" r="5" style="fill:var(--icon-gap)"/><circle cx="56" cy="85" r="3.8" style="fill:var(--icon-gap)"/><circle cx="62" cy="77" r="3" style="fill:var(--icon-gap)"/><circle cx="38" cy="10" r="5.5" fill="#d9fbea"/><circle cx="56" cy="6" r="7.5" style="fill:var(--icon-accent)"/><circle cx="72" cy="13" r="4.5" style="fill:var(--icon-main)"/><path d="M16 34 L8 29 M16 48 H7 M84 34 L92 29 M84 48 H93" fill="none" stroke="#d9fbea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-big-flame" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 1 C53 17 73 26 77 44 C80 40 80 35 78 29 C90 41 95 54 92 68 C88 88 70 98 50 98 C30 98 12 88 8 68 C5 52 13 41 22 31 C22 38 24 43 28 46 C28 28 42 17 50 1 Z" style="fill:var(--icon-main)"/><path d="M51 34 C54 47 72 54 72 73 C72 87 62 94 50 94 C38 94 28 87 28 74 C28 63 36 58 38 49 C42 52 44 55 45 58 C49 51 51 43 51 34 Z" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-accent);stroke:var(--icon-gap)"/><path d="M50 66 C52 73 60 76 60 83 C60 89 56 92 50 92 C44 92 40 89 40 83 C40 77 48 73 50 66 Z" fill="#fff7d6"/></symbol>
+      <symbol id="icon-why-physical" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 91 C20 68 7 52 7 34 C7 19 18 9 29 9 C39 9 46 15 50 24 C54 15 61 9 71 9 C82 9 93 19 93 34 C93 52 80 68 50 91 Z" style="fill:var(--icon-main)"/><path d="M-3 47 H26 L37 29 L50 67 L61 38 L67 47 H103" fill="none" stroke-width="15.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M-3 47 H26 L37 29 L50 67 L61 38 L67 47 H103" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-why-mind" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 5 C68 5 81 18 81 35 C81 48 73 54 68 62 C66 66 65 68 65 71 H35 C35 68 34 66 32 62 C27 54 19 48 19 35 C19 18 32 5 50 5 Z" style="fill:var(--icon-accent)"/><path d="M50 70 V48 L40 37 M50 48 L60 37" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><rect x="34" y="76" width="32" height="8" rx="4" style="fill:var(--icon-main)"/><rect x="39" y="88" width="22" height="8" rx="4" style="fill:var(--icon-main)"/></symbol>
+      <symbol id="icon-why-mood" viewBox="-3 -3 106 106" overflow="visible"><path d="M20 52 A30 30 0 0 1 80 52 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/><path d="M50 9 V2 M22 20 L17 15 M78 20 L83 15 M9 42 L2 40 M91 42 L98 40" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M4 68 C12 60 20 60 27 68 S43 76 50 68 S66 60 73 68 S89 76 96 68 M14 87 C22 79 30 79 37 87 S53 95 60 87 S76 79 86 87" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/></symbol>
+      <symbol id="icon-why-academics" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(45 50 50)"><rect x="36" y="-10" width="28" height="17" rx="6" style="fill:var(--icon-accent)"/><rect x="36" y="11" width="28" height="9" rx="0" fill="#d9fbea"/><rect x="36" y="24" width="28" height="54" rx="0" style="fill:var(--icon-main)"/><path d="M50 24 V78" fill="none" stroke="#34a57d" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/><path d="M36 82 H64 L50 112 Z" fill="#d9fbea" stroke="#d9fbea" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 99 H55.5 L50 112 Z" stroke-width="2" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-why-self" viewBox="-3 -3 106 106" overflow="visible"><path d="M4 92 L42 30 L60 60 L70 46 L97 92 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M42 30 L54 50 L46 57 L40 50 L31 56 L28 53 Z" fill="#d9fbea" stroke-width="0" stroke-linejoin="round" paint-order="stroke" style="stroke:var(--icon-gap)"/><path d="M42 30 V5" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M45 4 L70 12 L45 21 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-why-others" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-14 50 50)"><path d="M16 40 H34 L70 18 V84 L34 62 H16 C9 62 5 57 5 51 C5 45 9 40 16 40 Z" stroke-width="5" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M27 64 L33 88 H44 L39 68" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M34 41 V61" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M82 34 L93 27 M85 51 H98 M82 68 L93 75" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-relay" viewBox="-3 -3 178 106" overflow="visible"><g transform="translate(-20 4) scale(.86)"><path d="M37.5 50 L54 36 L85 47.5 L104 58 L124 54 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="93" cy="25" r="12.5" style="fill:var(--icon-main)"/></g><g transform="translate(72 4) scale(.86)"><path d="M20 60 L46 52 L64 40 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" fill="none" stroke="#d9fbea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#d9fbea" stroke="#d9fbea" stroke-width="6" stroke-linejoin="round"/><circle cx="93" cy="25" r="12.5" fill="#d9fbea"/></g><path d="M84 53 L101 47" fill="none" stroke-width="15.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M84 53 L101 47" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-torch" viewBox="-3 -3 124 106" overflow="visible"><g transform="translate(10 3) scale(0.92)"><g transform="translate(15.5 -7) scale(.49)"><path d="M50 1 C53 17 73 26 77 44 C80 40 80 35 78 29 C90 41 95 54 92 68 C88 88 70 98 50 98 C30 98 12 88 8 68 C5 52 13 41 22 31 C22 38 24 43 28 46 C28 28 42 17 50 1 Z" style="fill:var(--icon-accent)"/></g><rect x="21" y="43.5" width="38" height="9" rx="4.5" fill="#d9fbea"/><path d="M29.5 55.5 H50.5 L45.5 99 H34.5 Z" fill="#d9fbea" stroke="#d9fbea" stroke-width="2" stroke-linejoin="round"/><path d="M10 92 C16 88 21 84 27 80" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M38 63.5 C29 62.5 22.5 68 22.5 76.5 C22.5 85 29 90.5 38 89.5 Z" stroke-width="7" stroke-linejoin="round" style="fill:var(--icon-gap);stroke:var(--icon-gap)"/><path d="M36 66.9 H49" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M36 73.3 H51.5" fill="none" stroke-width="14.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M36 79.7 H51" fill="none" stroke-width="14.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M36 85.9 H47.5" fill="none" stroke-width="13.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M10 92 C16 88 21 84 27 80" fill="none" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M38 63.5 C29 62.5 22.5 68 22.5 76.5 C22.5 85 29 90.5 38 89.5 Z" style="fill:var(--icon-main)"/><path d="M36 66.9 H49" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M36 73.3 H51.5" fill="none" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M36 79.7 H51" fill="none" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M36 85.9 H47.5" fill="none" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M47 70.1 H54.5" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M48 76.5 H54.5" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M47 82.9 H54" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><g transform="translate(11 91.5) rotate(-32)"><rect x="-12" y="-9.5" width="13" height="19" rx="4" fill="#34a57d"/></g><g transform="translate(86 66) rotate(-62) scale(-.74 .74)"><path d="M-13.5 2 V-9 M-4.5 0 V-15 M4.5 0 V-14.5 M13.5 2 V-7" fill="none" stroke="#d9fbea" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 -14 V-2 M0 -19 V-2 M9 -14 V-2" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M-18.5 0 H18.5 V8 C18.5 19 12 25 0 25 C-12 25 -18.5 19 -18.5 8 Z" fill="#d9fbea"/><path d="M-11 11 L-25 1" fill="none" stroke="#d9fbea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="-7.5" y="20" width="15" height="12" fill="#d9fbea"/><rect x="-12" y="30" width="24" height="15" rx="4.5" fill="#34a57d"/></g></g></symbol>
+      <symbol id="icon-helping-hand" viewBox="-3 -3 110 106" overflow="visible"><path d="M60 100 V76 H104 V100 Z" fill="#34a57d" stroke="#34a57d" stroke-width="4" stroke-linejoin="round"/><circle cx="77" cy="12" r="10.5" style="fill:var(--icon-accent)"/><path d="M86 48 L78 58 L79 70 M88 48 L95 58 L95 70 M80 30 L64 43 L50 54" fill="none" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M75 27 L86 27 L92 47 L82 49 Z" stroke-width="5" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/><circle cx="21" cy="43" r="9" style="fill:var(--icon-main)"/><path d="M22 60 L24 76 L12 88 L14 99 M24 76 L38 82 L44 98 M22 60 L38 62 L50 54" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M16 58 L27 57 L30 74 L20 77 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="50" cy="54" r="5.5" fill="#d9fbea"/></symbol>
+      <symbol id="icon-remi" viewBox="-3 -3 106 106" overflow="visible"><defs><linearGradient id="rb-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3d46"/><stop offset=".6" stop-color="#1b252b"/><stop offset="1" stop-color="#151d22"/></linearGradient><linearGradient id="rb-rust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#da8745"/><stop offset="1" stop-color="#bf6c32"/></linearGradient><linearGradient id="rb-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc4ff"/><stop offset=".35" stop-color="#c37bff"/><stop offset=".58" stop-color="#ff9fe0"/><stop offset=".78" stop-color="#a9f0dc"/><stop offset="1" stop-color="#9c78ff"/></linearGradient></defs><defs><clipPath id="remi-c"><circle cx="50" cy="50" r="47.5"/></clipPath></defs><circle cx="50" cy="50" r="50" style="fill:var(--icon-main)"/><g clip-path="url(#remi-c)"><g transform="translate(50.8 10) scale(.1665)"><path d="M-84 270 C-88 340 -94 384 -124 430 C-150 466 -166 500 -172 560 H172 C168 500 156 462 138 424 C104 382 90 340 84 270 Z" fill="url(#rb-coat)"/><path d="M-64 440 C-86 462 -104 482 -114 502" fill="none" stroke="#4a6470" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 440 C88 462 104 482 114 500" fill="none" stroke="#4a6470" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-101 338 Q0 384 101 338 L111 378 Q0 428 -111 378 Z" fill="#a56fe3" stroke="#0d1418" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/><path d="M-30 369 Q0 372 26 368" fill="none" stroke="#cba6f6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-101 338 Q-80 349 -60 353 C-46 356 -42 366 -43 377 C-44 390 -50 398 -62 396 Q-88 391 -111 378 Z" fill="#8fb0ff" stroke="#0d1418" stroke-width="6" stroke-linejoin="round"/><path d="M-92 352 Q-78 359 -62 363" fill="none" stroke="#c9d9ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-72" cy="376" r="7" fill="#0d1418"/><path d="M36 354 L74 344 L82 392 L40 403 Z" fill="none" stroke="#0d1418" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="418" r="14" fill="none" stroke="#dfe7ea" stroke-width="7"/><path d="M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z" fill="url(#rb-star)" stroke="#0d1418" stroke-width="22" stroke-linejoin="round" paint-order="stroke"/><path d="M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z" fill="none" stroke="#f6e2ff" stroke-width="5.5" stroke-linejoin="round"/><path d="M-12 456 L-3 446" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-2 0 300)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" fill="url(#rb-coat)"/><path d="M136 62 C168 74 186 98 186 138" fill="none" stroke="#4a6470" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 100 C116 136 122 168 140 190" fill="none" stroke="#0d1418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" fill="url(#rb-coat)"/><path d="M136 62 C168 74 186 98 186 138" fill="none" stroke="#4a6470" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 100 C116 136 122 168 140 190" fill="none" stroke="#0d1418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 0 C42 0 74 4 95 22 C113 38 118 64 117 96 C116 130 121 158 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-121 158 -116 130 -117 96 C-118 64 -113 38 -95 22 C-74 4 -42 0 0 0 Z" fill="#1c262c"/><path d="M-58 20 C-34 8 34 8 58 20 C44 38 34 62 30 84 C20 94 -20 94 -30 84 C-34 62 -44 38 -58 20 Z" fill="#2b3a43"/><path d="M92 40 C102 54 105 72 104 92" fill="none" stroke="#2f414b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M92 40 C102 54 105 72 104 92" fill="none" stroke="#2f414b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-119 180 -119 166 -118 154 C-112 142 -107 146 -104 150 C-104 134 -98 126 -91 130 C-89 112 -78 100 -64 102 C-54 106 -50 122 -44 140 L44 140 C50 122 54 106 64 102 C78 100 89 112 91 130 C98 126 104 134 104 150 C107 146 112 142 118 154 C119 166 119 180 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 Z" fill="url(#rb-rust)"/><path d="M70 122 C84 132 92 150 94 172" fill="none" stroke="#e79b5c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M70 122 C84 132 92 150 94 172" fill="none" stroke="#e79b5c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204 C100 198 107 204 104 216 C95 264 56 295 0 295 C-56 295 -95 264 -104 216 C-107 204 -100 198 -92 204 Z" fill="#2b1116"/><path d="M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z" fill="#fff"/><g transform="scale(-1 1)"><path d="M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z" fill="#fff"/></g><path d="M-50 252 C-50 222 -20 214 0 226 C20 214 50 222 50 252 C49 268 44 280 42 292 C39 306 22 314 0 314 C-22 314 -39 306 -42 292 C-44 280 -49 268 -50 252 Z" fill="#f08ea6" stroke="#2b1116" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M0 234 V286" fill="none" stroke="#d2688a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34 250 C-33 238 -24 232 -15 233" fill="none" stroke="#ffc6d4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 150 V186" fill="none" stroke="#0d1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="176" r="3.6" fill="#a4592a"/><circle cx="54" cy="170" r="3.6" fill="#a4592a"/><circle cx="50" cy="190" r="3.6" fill="#a4592a"/><circle cx="73" cy="182" r="3.6" fill="#a4592a"/><g transform="scale(-1 1)"><circle cx="34" cy="176" r="3.6" fill="#a4592a"/><circle cx="54" cy="170" r="3.6" fill="#a4592a"/><circle cx="50" cy="190" r="3.6" fill="#a4592a"/><circle cx="73" cy="182" r="3.6" fill="#a4592a"/></g><path d="M-50 112 C-50 86 -26 78 0 78 C26 78 50 86 50 112 C50 140 22 155 0 155 C-22 155 -50 140 -50 112 Z" fill="#0a0f12"/><path d="M13 130 C19 116 36 115 40 122 C38 135 25 142 13 130 Z" fill="#2b363c"/><g transform="scale(-1 1)"><path d="M13 130 C19 116 36 115 40 122 C38 135 25 142 13 130 Z" fill="#2b363c"/></g><ellipse cx="-12" cy="95" rx="21" ry="7" fill="#86a1ab"/><path d="M34 34 C34 20 50 14 63 21 C73 27 71 41 58 44 C46 46 35 44 34 34 Z" fill="#d58342"/><path d="M44 27 C50 23 57 24 61 28" fill="none" stroke="#e79b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M34 34 C34 20 50 14 63 21 C73 27 71 41 58 44 C46 46 35 44 34 34 Z" fill="#d58342"/><path d="M44 27 C50 23 57 24 61 28" fill="none" stroke="#e79b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(-70 70)"><ellipse rx="25" ry="23" fill="#070b0d"/><circle r="17.5" fill="#8a4c20"/><path d="M-15 6 A16.5 16.5 0 0 0 15 6 C8 11 -8 11 -15 6 Z" fill="#cf8a4a"/><circle r="10.5" fill="#070b0d"/><circle cx="7" cy="-8" r="6.5" fill="#fff"/><circle cx="-6" cy="7" r="2.6" fill="#fff" opacity=".8"/><path d="M-27 -9 C-18 -28 16 -30 27 -8" fill="none" stroke="#4a6470" stroke-width="5.5" stroke-linecap="round"/></g><g transform="translate(70 70)"><ellipse rx="25" ry="23" fill="#070b0d"/><circle r="17.5" fill="#8a4c20"/><path d="M-15 6 A16.5 16.5 0 0 0 15 6 C8 11 -8 11 -15 6 Z" fill="#cf8a4a"/><circle r="10.5" fill="#070b0d"/><circle cx="7" cy="-8" r="6.5" fill="#fff"/><circle cx="-6" cy="7" r="2.6" fill="#fff" opacity=".8"/><path d="M-27 -9 C-18 -28 16 -30 27 -8" fill="none" stroke="#4a6470" stroke-width="5.5" stroke-linecap="round"/></g></g></g></g></symbol>
+      <symbol id="icon-remi-sitting" viewBox="-3 -3 62 106" overflow="visible"><g transform="translate(-23 0)"><defs><linearGradient id="rs-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3d46"/><stop offset=".6" stop-color="#1b252b"/><stop offset="1" stop-color="#151d22"/></linearGradient><linearGradient id="rs-rust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#da8745"/><stop offset="1" stop-color="#bf6c32"/></linearGradient><linearGradient id="rs-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc4ff"/><stop offset=".35" stop-color="#c37bff"/><stop offset=".58" stop-color="#ff9fe0"/><stop offset=".78" stop-color="#a9f0dc"/><stop offset="1" stop-color="#9c78ff"/></linearGradient></defs><g transform="translate(48.5 3) scale(.1)"><g stroke-width="44" stroke-linejoin="round" style="stroke:var(--icon-main)"><path d="M-84 270 C-88 340 -94 384 -124 430 C-156 480 -166 540 -156 620 C-150 690 -146 730 -138 772 L-70 760 C-50 742 20 742 44 760 L130 806 C180 814 238 796 268 752 C294 712 292 668 262 618 C226 552 178 482 138 424 C104 382 90 340 84 270 Z" style="fill:var(--icon-main)"/><path d="M-157 580 C-160 660 -154 730 -148 776 C-152 826 -188 850 -208 880 C-222 902 -210 922 -186 922 H-124 C-102 922 -92 904 -92 880 C-92 830 -78 786 -70 740 C-62 700 -52 670 -36 650 Z" style="fill:var(--icon-main)"/><path d="M36 650 C46 700 46 744 42 788 C38 836 18 866 6 896 C-4 924 10 944 36 944 H92 C116 944 124 924 118 900 C110 860 116 800 122 752 C130 700 138 640 134 580 Z" style="fill:var(--icon-main)"/><path d="M150 806 C164 778 210 770 252 784 C294 796 318 822 308 846 C302 858 160 860 146 850 C136 838 140 820 150 806 Z" style="fill:var(--icon-main)"/><g transform="rotate(-2 0 300)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" style="fill:var(--icon-main)"/><g transform="scale(-1 1)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" style="fill:var(--icon-main)"/></g><path d="M0 0 C42 0 74 4 95 22 C113 38 118 64 117 96 C116 130 121 158 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-121 158 -116 130 -117 96 C-118 64 -113 38 -95 22 C-74 4 -42 0 0 0 Z" style="fill:var(--icon-main)"/></g></g><path d="M150 806 C164 778 210 770 252 784 C294 796 318 822 308 846 C302 858 160 860 146 850 C136 838 140 820 150 806 Z" fill="url(#rs-rust)"/><path d="M256 826 V846" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 826 V844" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-84 270 C-88 340 -94 384 -124 430 C-156 480 -166 540 -156 620 C-150 690 -146 730 -138 772 L-70 760 C-50 742 20 742 44 760 L130 806 C180 814 238 796 268 752 C294 712 292 668 262 618 C226 552 178 482 138 424 C104 382 90 340 84 270 Z" fill="url(#rs-coat)"/><path d="M156 780 C140 720 170 668 232 664" fill="none" stroke="#4a6470" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 520 C200 562 224 600 240 632" fill="none" stroke="#4a6470" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-157 580 C-160 660 -154 730 -148 776 C-152 826 -188 850 -208 880 C-222 902 -210 922 -186 922 H-124 C-102 922 -92 904 -92 880 C-92 830 -78 786 -70 740 C-62 700 -52 670 -36 650 Z" fill="#1c262c"/><path d="M36 650 C46 700 46 744 42 788 C38 836 18 866 6 896 C-4 924 10 944 36 944 H92 C116 944 124 924 118 900 C110 860 116 800 122 752 C130 700 138 640 134 580 Z" fill="#1c262c"/><path d="M-134 640 C-136 680 -132 712 -128 730" fill="none" stroke="#3a4f59" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 640 C112 680 106 716 102 742" fill="none" stroke="#3a4f59" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M-151 756 C-142 776 -134 762 -128 748 C-120 768 -110 752 -104 730 C-96 746 -84 724 -70 738 C-78 786 -92 830 -92 880 C-92 904 -102 922 -124 922 H-186 C-210 922 -222 902 -208 880 C-188 850 -152 826 -148 776 Z" fill="url(#rs-rust)"/><path d="M44 752 C54 740 62 764 72 750 C78 772 88 786 96 768 C104 788 112 780 119 772 C114 814 111 864 118 900 C124 924 116 944 92 944 H36 C10 944 -4 924 6 896 C18 866 38 836 42 788 Z" fill="url(#rs-rust)"/><path d="M-124 786 C-130 822 -146 846 -160 864" fill="none" stroke="#e79b5c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 806 C78 842 72 868 68 886" fill="none" stroke="#e79b5c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M-176 896 V920" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-146 898 V922" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 918 V942" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 918 V942" fill="none" stroke="#7d4420" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 440 C-86 462 -104 482 -114 502" fill="none" stroke="#4a6470" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 440 C88 462 104 482 114 500" fill="none" stroke="#4a6470" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 552 C36 534 52 540 68 528 C88 532 108 518 132 530 C146 562 138 604 116 634 C106 628 100 640 90 628 C78 632 70 612 58 610 C40 596 24 574 20 552 Z" fill="url(#rs-rust)"/><g transform="scale(-1 1)"><path d="M20 552 C36 534 52 540 68 528 C88 532 108 518 132 530 C146 562 138 604 116 634 C106 628 100 640 90 628 C78 632 70 612 58 610 C40 596 24 574 20 552 Z" fill="url(#rs-rust)"/></g><path d="M74 546 C92 544 108 538 122 546" fill="none" stroke="#e79b5c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M74 546 C92 544 108 538 122 546" fill="none" stroke="#e79b5c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 560 C-4 610 -4 660 0 700" fill="none" stroke="#0d1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-101 338 Q0 384 101 338 L111 378 Q0 428 -111 378 Z" fill="#a56fe3" stroke="#0d1418" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/><path d="M-30 369 Q0 372 26 368" fill="none" stroke="#cba6f6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-101 338 Q-80 349 -60 353 C-46 356 -42 366 -43 377 C-44 390 -50 398 -62 396 Q-88 391 -111 378 Z" fill="#8fb0ff" stroke="#0d1418" stroke-width="6" stroke-linejoin="round"/><path d="M-92 352 Q-78 359 -62 363" fill="none" stroke="#c9d9ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-72" cy="376" r="7" fill="#0d1418"/><path d="M36 354 L74 344 L82 392 L40 403 Z" fill="none" stroke="#0d1418" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="418" r="14" fill="none" stroke="#dfe7ea" stroke-width="7"/><path d="M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z" fill="url(#rs-star)" stroke="#0d1418" stroke-width="22" stroke-linejoin="round" paint-order="stroke"/><path d="M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z" fill="none" stroke="#f6e2ff" stroke-width="5.5" stroke-linejoin="round"/><path d="M-12 456 L-3 446" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-2 0 300)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" fill="url(#rs-coat)"/><path d="M136 62 C168 74 186 98 186 138" fill="none" stroke="#4a6470" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 100 C116 136 122 168 140 190" fill="none" stroke="#0d1418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z" fill="url(#rs-coat)"/><path d="M136 62 C168 74 186 98 186 138" fill="none" stroke="#4a6470" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 100 C116 136 122 168 140 190" fill="none" stroke="#0d1418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 0 C42 0 74 4 95 22 C113 38 118 64 117 96 C116 130 121 158 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-121 158 -116 130 -117 96 C-118 64 -113 38 -95 22 C-74 4 -42 0 0 0 Z" fill="#1c262c"/><path d="M-58 20 C-34 8 34 8 58 20 C44 38 34 62 30 84 C20 94 -20 94 -30 84 C-34 62 -44 38 -58 20 Z" fill="#2b3a43"/><path d="M92 40 C102 54 105 72 104 92" fill="none" stroke="#2f414b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M92 40 C102 54 105 72 104 92" fill="none" stroke="#2f414b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-119 180 -119 166 -118 154 C-112 142 -107 146 -104 150 C-104 134 -98 126 -91 130 C-89 112 -78 100 -64 102 C-54 106 -50 122 -44 140 L44 140 C50 122 54 106 64 102 C78 100 89 112 91 130 C98 126 104 134 104 150 C107 146 112 142 118 154 C119 166 119 180 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 Z" fill="url(#rs-rust)"/><path d="M70 122 C84 132 92 150 94 172" fill="none" stroke="#e79b5c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M70 122 C84 132 92 150 94 172" fill="none" stroke="#e79b5c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204 C100 198 107 204 104 216 C95 264 56 295 0 295 C-56 295 -95 264 -104 216 C-107 204 -100 198 -92 204 Z" fill="#2b1116"/><path d="M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z" fill="#fff"/><g transform="scale(-1 1)"><path d="M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z" fill="#fff"/></g><path d="M-50 252 C-50 222 -20 214 0 226 C20 214 50 222 50 252 C49 268 44 280 42 292 C39 306 22 314 0 314 C-22 314 -39 306 -42 292 C-44 280 -49 268 -50 252 Z" fill="#f08ea6" stroke="#2b1116" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M0 234 V286" fill="none" stroke="#d2688a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34 250 C-33 238 -24 232 -15 233" fill="none" stroke="#ffc6d4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 150 V186" fill="none" stroke="#0d1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="176" r="3.6" fill="#a4592a"/><circle cx="54" cy="170" r="3.6" fill="#a4592a"/><circle cx="50" cy="190" r="3.6" fill="#a4592a"/><circle cx="73" cy="182" r="3.6" fill="#a4592a"/><g transform="scale(-1 1)"><circle cx="34" cy="176" r="3.6" fill="#a4592a"/><circle cx="54" cy="170" r="3.6" fill="#a4592a"/><circle cx="50" cy="190" r="3.6" fill="#a4592a"/><circle cx="73" cy="182" r="3.6" fill="#a4592a"/></g><path d="M-50 112 C-50 86 -26 78 0 78 C26 78 50 86 50 112 C50 140 22 155 0 155 C-22 155 -50 140 -50 112 Z" fill="#0a0f12"/><path d="M13 130 C19 116 36 115 40 122 C38 135 25 142 13 130 Z" fill="#2b363c"/><g transform="scale(-1 1)"><path d="M13 130 C19 116 36 115 40 122 C38 135 25 142 13 130 Z" fill="#2b363c"/></g><ellipse cx="-12" cy="95" rx="21" ry="7" fill="#86a1ab"/><path d="M34 34 C34 20 50 14 63 21 C73 27 71 41 58 44 C46 46 35 44 34 34 Z" fill="#d58342"/><path d="M44 27 C50 23 57 24 61 28" fill="none" stroke="#e79b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="scale(-1 1)"><path d="M34 34 C34 20 50 14 63 21 C73 27 71 41 58 44 C46 46 35 44 34 34 Z" fill="#d58342"/><path d="M44 27 C50 23 57 24 61 28" fill="none" stroke="#e79b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(-70 70)"><ellipse rx="25" ry="23" fill="#070b0d"/><circle r="17.5" fill="#8a4c20"/><path d="M-15 6 A16.5 16.5 0 0 0 15 6 C8 11 -8 11 -15 6 Z" fill="#cf8a4a"/><circle r="10.5" fill="#070b0d"/><circle cx="7" cy="-8" r="6.5" fill="#fff"/><circle cx="-6" cy="7" r="2.6" fill="#fff" opacity=".8"/><path d="M-27 -9 C-18 -28 16 -30 27 -8" fill="none" stroke="#4a6470" stroke-width="5.5" stroke-linecap="round"/></g><g transform="translate(70 70)"><ellipse rx="25" ry="23" fill="#070b0d"/><circle r="17.5" fill="#8a4c20"/><path d="M-15 6 A16.5 16.5 0 0 0 15 6 C8 11 -8 11 -15 6 Z" fill="#cf8a4a"/><circle r="10.5" fill="#070b0d"/><circle cx="7" cy="-8" r="6.5" fill="#fff"/><circle cx="-6" cy="7" r="2.6" fill="#fff" opacity=".8"/><path d="M-27 -9 C-18 -28 16 -30 27 -8" fill="none" stroke="#4a6470" stroke-width="5.5" stroke-linecap="round"/></g></g></g></g></symbol>
+      <symbol id="icon-race-car" viewBox="-3 -3 166 106" overflow="visible"><rect x="0" y="30" width="26" height="8" rx="3" style="fill:var(--icon-accent)"/><rect x="8" y="35" width="8" height="24" rx="0" style="fill:var(--icon-main)"/><path d="M10 60 L36 52 L58 36 C62 33 67 34 69 38 L73 49 H92 L106 53 L152 67 C157 69 156 76 151 76 H12 Z" stroke-width="2" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="82" cy="43" r="8.5" style="fill:var(--icon-accent)"/><path d="M73 50 C74 31 90 33 98 51" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M73 50 C74 31 90 33 98 51" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><rect x="134" y="79" width="28" height="7" rx="3" style="fill:var(--icon-accent)"/><path d="M56 64 H94 L86 71" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><circle cx="35" cy="69" r="21" style="fill:var(--icon-gap)"/><circle cx="35" cy="69" r="17.5" style="fill:var(--icon-main)"/><circle cx="35" cy="69" r="10" style="fill:var(--icon-gap)"/><circle cx="35" cy="69" r="5" style="fill:var(--icon-accent)"/><circle cx="122" cy="69" r="21" style="fill:var(--icon-gap)"/><circle cx="122" cy="69" r="17.5" style="fill:var(--icon-main)"/><circle cx="122" cy="69" r="10" style="fill:var(--icon-gap)"/><circle cx="122" cy="69" r="5" style="fill:var(--icon-accent)"/></symbol>
+    </defs>
+  </svg>
+
   <!-- [LOCKED FEATURE: MAIN BAR: along the bottom on phones, down the side at md and wider] -->
   <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
@@ -1385,7 +1465,7 @@
         <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
         <svg viewBox="10.7 4.7 125 125" class="dock-icon" aria-hidden="true">
           <g class="wiley-thinking">
-            <g transform="translate(72.5,59.5) scale(1.27)">
+            <g id="wiley-thinking-face" transform="translate(72.5,59.5) scale(1.27)">
               <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
               <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
               <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
@@ -1583,7 +1663,7 @@
     class="coach-only md:hidden fixed right-4 z-[45] inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.8)] border-2 border-amber-200 cursor-pointer active:scale-95 transition"
     style="bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));"
   >
-    <span aria-hidden="true">⏱</span>
+    <svg class="drawn-icon is-plain" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
     <span>Timer</span>
   </button>
   <dialog id="mobile-timer-dialog" aria-labelledby="mobile-timer-dialog-title">
@@ -1636,31 +1716,31 @@
 
       <div class="space-y-1">
         <button id="tab-btn-quicklook" type="button" onclick="switchTab('quicklook')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>🐾</span>
+          <svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-paw"/></svg>
           <span>Home</span>
         </button>
         <button id="tab-btn-whywerun" type="button" onclick="switchTab('whywerun')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>🏃</span>
+          <svg viewBox="10.7 4.7 125 125" class="drawn-icon text-base" aria-hidden="true"><use href="#wiley-thinking-face"/></svg>
           <span>Why We Run</span>
         </button>
         <button id="tab-btn-badges" type="button" onclick="switchTab('badges')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>🏅</span>
+          <svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-badge"/></svg>
           <span>Badges &amp; Milestones</span>
         </button>
         <button id="tab-btn-trends" type="button" onclick="switchTab('trends')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>📈</span>
+          <svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-trends"/></svg>
           <span>Trends &amp; Progress</span>
         </button>
         <button id="tab-btn-formats" type="button" onclick="switchTab('formats')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span>🎮</span>
+          <svg class="drawn-icon text-base" style="--icon-accent:var(--icon-gap)" aria-hidden="true"><use href="#icon-controller"/></svg>
           <span>Round Formats</span>
         </button>
         <button type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span aria-hidden="true">❔</span>
+          <svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-question"/></svg>
           <span>Walkthrough</span>
         </button>
         <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="hidden md:flex w-full h-10 px-3.5 rounded-xl text-sm font-extrabold items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <span aria-hidden="true">↔️</span>
+          <svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-sides"/></svg>
           <span>Switch side</span>
         </button>
       </div>
@@ -1672,7 +1752,7 @@
 
       <div id="menu-classes-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-slate-200 flex items-center justify-between cursor-pointer transition">
-          <span>🏫 Classroom Profiles</span>
+          <span class="flex items-center gap-2"><svg class="drawn-icon is-mint text-base" aria-hidden="true"><use href="#icon-classes"/></svg>Classroom Profiles</span>
           <span id="classprofile-menu-chevron" class="transition-transform duration-200">⌄</span>
         </button>
         <div id="classprofile-dropdown-list" class="hidden space-y-1 pl-1 max-h-44 overflow-y-auto"></div>
@@ -1708,7 +1788,7 @@
 
       <div class="flex items-center gap-2 shrink-0 ml-auto">
         <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white border border-emerald-400/45 text-xs font-extrabold uppercase tracking-wide items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-          <span aria-hidden="true">⏱</span>
+          <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
           <span id="header-live-round-label">Live Round</span>
         </button>
         <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-emerald-500/35" role="group" aria-label="Display Mode Toggle">
@@ -1764,7 +1844,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openCurrentRoundWithTimer()" class="px-3.5 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/40 transition cursor-pointer">
-              ⏱ Launch Run Timer
+              <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-stopwatch"/></svg> Launch Run Timer
             </button>
           </div>
         </div>
@@ -1773,7 +1853,7 @@
 
       <div class="glass-card rounded-2xl p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
-          <h3 class="font-broadcast text-xl text-white uppercase">📋 CLASSROOM CHECK-IN STATUS</h3>
+          <h3 class="font-broadcast text-xl text-white uppercase"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-clipboard"/></svg> CLASSROOM CHECK-IN STATUS</h3>
           <span class="text-xs text-slate-400 font-semibold">Tap any class to open its profile</span>
         </div>
         <div id="ql-checkin-summary" class="ql-checkin-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -1794,7 +1874,7 @@
 
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-broadcast text-xl text-white">🔥 ACTIVE HOT STREAKS</h3>
+            <h3 class="font-broadcast text-xl text-white"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-flame"/></svg> ACTIVE HOT STREAKS</h3>
             <span class="text-xs font-bold text-slate-400">All-Time Best</span>
           </div>
           <div id="ql-streaks-list" class="space-y-2"></div>
@@ -1837,38 +1917,68 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <button type="button" data-why-card="physical" onclick="openWhyWeRunModal('physical')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-emerald-400">💪 Physical Health</div>
-            <div class="font-broadcast text-2xl text-white">STRONGER HEART &amp; BODY</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-physical"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-emerald-400">Physical Health</div>
+                <div class="font-broadcast text-2xl text-white">STRONGER HEART &amp; BODY</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Builds heart stamina, leg strength, and healthy bones toward 60 active minutes a day.</p>
             <div class="text-[11px] font-extrabold text-emerald-300 pt-0.5">Tap to explore →</div>
           </button>
           <button type="button" data-why-card="mind" onclick="openWhyWeRunModal('mind')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-sky-400">🧠 How We Think</div>
-            <div class="font-broadcast text-2xl text-white">BETTER FOCUS &amp; MEMORY</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mind"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-sky-400">How We Think</div>
+                <div class="font-broadcast text-2xl text-white">BETTER FOCUS &amp; MEMORY</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Boosts blood flow and brain alertness so your mind feels fresh and ready.</p>
             <div class="text-[11px] font-extrabold text-sky-300 pt-0.5">Tap to explore →</div>
           </button>
           <button type="button" data-why-card="mood" onclick="openWhyWeRunModal('mood')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-amber-300">💛 How We Feel</div>
-            <div class="font-broadcast text-2xl text-white">STEADIER MOOD &amp; CALM</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mood"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-amber-300">How We Feel</div>
+                <div class="font-broadcast text-2xl text-white">STEADIER MOOD &amp; CALM</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Gives extra energy and stress a healthy outlet for a calmer, steadier mood.</p>
             <div class="text-[11px] font-extrabold text-amber-300 pt-0.5">Tap to explore →</div>
           </button>
           <button type="button" data-why-card="academics" onclick="openWhyWeRunModal('academics')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-purple-300">📚 Academics</div>
-            <div class="font-broadcast text-2xl text-white">READY FOR CLASSWORK</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-academics"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-purple-300">Academics</div>
+                <div class="font-broadcast text-2xl text-white">READY FOR CLASSWORK</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Supports steady concentration in reading, math, and group learning back in class.</p>
             <div class="text-[11px] font-extrabold text-purple-300 pt-0.5">Tap to explore →</div>
           </button>
           <button type="button" data-why-card="self" onclick="openWhyWeRunModal('self')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-lime-300">🌟 Treating Yourself Well</div>
-            <div class="font-broadcast text-2xl text-white">EFFORT OVER SPEED</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-self"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-lime-300">Treating Yourself Well</div>
+                <div class="font-broadcast text-2xl text-white">EFFORT OVER SPEED</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Honest personal pacing and perseverance matter more than racing others.</p>
             <div class="text-[11px] font-extrabold text-lime-300 pt-0.5">Tap to explore →</div>
           </button>
           <button type="button" data-why-card="others" onclick="openWhyWeRunModal('others')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="text-xs font-black uppercase tracking-wider text-rose-300">🤝 Treating Others Well</div>
-            <div class="font-broadcast text-2xl text-white">INCLUSIVE PRIDE SPIRIT</div>
+            <div class="flex items-center gap-3.5 pb-1">
+              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-others"/></svg>
+              <div class="min-w-0">
+                <div class="text-xs font-black uppercase tracking-wider text-rose-300">Treating Others Well</div>
+                <div class="font-broadcast text-2xl text-white">INCLUSIVE PRIDE SPIRIT</div>
+              </div>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">Cheering classmates on and sharing space builds a welcoming track for everyone.</p>
             <div class="text-[11px] font-extrabold text-rose-300 pt-0.5">Tap to explore →</div>
           </button>
@@ -1881,7 +1991,7 @@
       <div onclick="event.stopPropagation()" class="glass-card border-2 border-emerald-400/55 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-1 min-w-0">
-            <div id="why-modal-category" class="text-xs font-black uppercase tracking-wider text-emerald-400">💪 Physical Health</div>
+            <div id="why-modal-category" class="text-xs font-black uppercase tracking-wider text-emerald-400"><svg class="drawn-icon text-2xl" aria-hidden="true"><use href="#icon-why-physical"/></svg> Physical Health</div>
             <h3 id="why-modal-title" class="font-broadcast text-2xl sm:text-4xl text-white leading-tight uppercase break-words">STRONGER HEART &amp; BODY</h3>
           </div>
           <button type="button" onclick="closeWhyWeRunModal()" aria-label="Close modal" class="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-black flex items-center justify-center shrink-0 cursor-pointer transition">
@@ -1903,7 +2013,7 @@
       <div onclick="event.stopPropagation()" class="glass-card border-2 border-emerald-400/55 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-1 min-w-0">
-            <div id="student-format-modal-badge" class="text-xs font-black uppercase tracking-wider text-emerald-400">🐅 Duo Squads</div>
+            <div id="student-format-modal-badge" class="text-xs font-black uppercase tracking-wider text-emerald-400"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-paws"/></svg> Duo Squads</div>
             <h3 id="student-format-modal-title" class="font-broadcast text-2xl sm:text-4xl text-white leading-tight uppercase break-words">BIG CAT TEAMS</h3>
           </div>
           <button type="button" onclick="closeStudentFormatModal()" aria-label="Close format info modal" class="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-black flex items-center justify-center shrink-0 cursor-pointer transition">
@@ -1928,7 +2038,7 @@
             SEASON ’26–’27
           </span>
           <button type="button" id="spotlight-back-btn" onclick="returnToSpotlightFromRound()" class="hidden px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition cursor-pointer">
-            🔦 Back to Spotlight
+            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-flashlight"/></svg> Back to Spotlight
           </button>
         </div>
         <div class="space-y-1 w-full">
@@ -1942,27 +2052,27 @@
 
         <div class="coach-only flex flex-wrap items-center gap-1.5 pt-1">
           <button id="show-timer-btn" type="button" aria-controls="timer-card-section" aria-pressed="false" onclick="toggleTimerPanel()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 transition cursor-pointer">
-            ⏱️ Show Timer
+            <svg class="drawn-icon" aria-hidden="true"><use href="#icon-stopwatch"/></svg> Show Timer
           </button>
           <button id="toggle-complete-round-btn" type="button" onclick="toggleRoundCompleted()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition cursor-pointer">
-            🏁 Complete Round
+            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-flag"/></svg> Complete Round
           </button>
           <button id="delete-round-btn" type="button" onclick="deleteCurrentRound()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition cursor-pointer">
-            🗑️ Delete Round
+            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-trash"/></svg> Delete Round
           </button>
         </div>
       </div>
 
       <div id="round-completed-banner" class="hidden glass-card border-2 border-amber-400/50 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/25">
         <div class="flex items-center gap-2.5">
-          <span class="text-2xl">🏁</span>
+          <svg class="drawn-icon text-3xl" aria-hidden="true"><use href="#icon-flag"/></svg>
           <div>
             <div id="round-completed-title" class="font-broadcast text-lg sm:text-xl text-amber-300 uppercase leading-tight">ROUND COMPLETED • SCORES LOCKED</div>
             <div id="round-completed-meta" class="text-xs text-slate-300 font-semibold">Historical points and streaks remain saved for Trends &amp; All-Time Totals.</div>
           </div>
         </div>
         <button type="button" onclick="toggleRoundCompleted()" class="coach-only px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider cursor-pointer transition">
-          🔓 Reopen Round
+          <svg class="drawn-icon on-amber" aria-hidden="true"><use href="#icon-unlock"/></svg> Reopen Round
         </button>
       </div>
 
@@ -2019,11 +2129,11 @@
           <div class="timer-controls flex flex-col items-center justify-center gap-2.5 w-full">
             <div class="timer-control-row flex flex-wrap items-center justify-center gap-2.5 w-full">
               <button type="button" id="fs-timer-play-btn" onclick="toggleTimerPlayPause()" class="px-5 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
-                <span>▶</span>
+                <svg class="drawn-icon is-plain" aria-hidden="true"><use href="#icon-play"/></svg>
                 <span>Start</span>
               </button>
               <button type="button" id="fs-timer-stop-btn" onclick="stopTimer()" class="px-4 h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/50 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-1 cursor-pointer">
-                <span>⏹</span>
+                <svg class="drawn-icon on-red" aria-hidden="true"><use href="#icon-stop"/></svg>
                 <span>Stop</span>
               </button>
             </div>
@@ -2041,7 +2151,7 @@
         <section id="combined-podium-standings-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-6">
           <div id="podium-section" class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="font-broadcast text-2xl sm:text-3xl text-white uppercase">🏆 TOP 3 PODIUM</h3>
+              <h3 class="font-broadcast text-2xl sm:text-3xl text-white uppercase"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trophy"/></svg> TOP 3 PODIUM</h3>
             </div>
             <div id="completed-finish-cards-wrap" class="hidden"></div>
             <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-end"></div>
@@ -2080,10 +2190,10 @@
             </button>
           </div>
           <button type="button" onclick="exportCSV()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
-            📥 Export CSV
+            <svg class="drawn-icon" aria-hidden="true"><use href="#icon-download"/></svg> Export CSV
           </button>
           <button type="button" onclick="resetAllDemoData()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 cursor-pointer">
-            🔄 Reset Sample Data
+            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-reset"/></svg> Reset Sample Data
           </button>
         </div>
       </div>
@@ -2134,7 +2244,7 @@
 
       <div id="badges-class-jump-bar" class="glass-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2 min-w-0">
-          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider text-emerald-300 whitespace-nowrap shrink-0">🏆 Classroom Trophy Case</span>
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider text-emerald-300 whitespace-nowrap shrink-0"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trophy"/></svg> Classroom Trophy Case</span>
           <span class="text-[10px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap truncate">Pick a class to view its badges</span>
         </div>
         <div id="badges-class-buttons"></div>
@@ -2198,7 +2308,7 @@
   <div id="madlab-reveal-modal" class="hidden fixed inset-0 z-50 bg-[#030912]/96 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-8 overflow-y-auto select-none">
     <div class="w-full max-w-4xl flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="text-2xl">🧪</span>
+        <svg class="drawn-icon text-3xl" aria-hidden="true"><use href="#icon-flask"/></svg>
         <span class="font-broadcast text-lg sm:text-2xl text-lime-300 tracking-wider uppercase">Woodland Periodic Table Breakthrough</span>
       </div>
       <button type="button" onclick="closeMadLabReveal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-extrabold text-white cursor-pointer">
@@ -2236,11 +2346,11 @@
           <div>
             <label for="modal-landmark-select" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Choose Landmark Expedition Destination</label>
             <select id="modal-landmark-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
-            <option value="marathon">🏅 Run a Full Marathon (26.2 Miles)</option>
-            <option value="across-usa">🇺🇸 Run Across the Country (Coast-to-Coast • 2,800 Miles)</option>
-            <option value="willis-tower">🏙️ Climb Willis Tower Skydeck (110 Floors)</option>
-            <option value="empire-state">🗽 Climb Empire State Building (102 Floors)</option>
-            <option value="gurnee-chicago">🚆 Gurnee to Downtown Chicago (40 Miles)</option>
+            <option value="marathon">Run a Full Marathon (26.2 Miles)</option>
+            <option value="across-usa">Run Across the Country (Coast-to-Coast • 2,800 Miles)</option>
+            <option value="willis-tower">Climb Willis Tower Skydeck (110 Floors)</option>
+            <option value="empire-state">Climb Empire State Building (102 Floors)</option>
+            <option value="gurnee-chicago">Gurnee to Downtown Chicago (40 Miles)</option>
             </select>
           </div>
           <div>
@@ -2269,19 +2379,19 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Who Is Under the Ice Bucket?</label>
             <select id="modal-bucket-victim" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
               <optgroup label="Individual Dunk Targets">
-                <option value="mr-sheldon">👔 Principal Mr. Sheldon</option>
-                <option value="mr-brierton">👟 Mr. Brierton</option>
-                <option value="mr-dovichi">👟 Mr. Dovichi</option>
-                <option value="mrs-reardon">👟 Mrs. Reardon</option>
+                <option value="mr-sheldon">Principal Mr. Sheldon</option>
+                <option value="mr-brierton">Mr. Brierton</option>
+                <option value="mr-dovichi">Mr. Dovichi</option>
+                <option value="mrs-reardon">Mrs. Reardon</option>
               </optgroup>
               <optgroup label="Combined PE Teacher Combos">
-                <option value="brierton-dovichi">👟👟 Mr. Brierton &amp; Mr. Dovichi</option>
-                <option value="brierton-reardon">👟👟 Mr. Brierton &amp; Mrs. Reardon</option>
-                <option value="dovichi-reardon">👟👟 Mr. Dovichi &amp; Mrs. Reardon</option>
-                <option value="all-three-pe">👟👟👟 All 3 PE Teachers (Brierton, Dovichi &amp; Reardon)</option>
+                <option value="brierton-dovichi">Mr. Brierton &amp; Mr. Dovichi</option>
+                <option value="brierton-reardon">Mr. Brierton &amp; Mrs. Reardon</option>
+                <option value="dovichi-reardon">Mr. Dovichi &amp; Mrs. Reardon</option>
+                <option value="all-three-pe">All 3 PE Teachers (Brierton, Dovichi &amp; Reardon)</option>
               </optgroup>
               <optgroup label="Ultimate School-Wide Dunk">
-                <option value="sheldon-and-all-pe">🏆 Principal Mr. Sheldon + All 3 PE Teachers!</option>
+                <option value="sheldon-and-all-pe">Principal Mr. Sheldon + All 3 PE Teachers!</option>
               </optgroup>
             </select>
           </div>
@@ -2295,15 +2405,18 @@
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-fuchsia-300 mb-1">Secret Element Being Created</label>
             <select id="modal-lab-element" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-fuchsia-500/40 text-white text-sm font-semibold focus:outline-none">
-              <option value="Zoomium-26">⚡ Zoomium-26 (Element #119 • Pure Hyper-Speed)</option>
-              <option value="Wildcatonium">🐾 Wildcatonium (Element #120 • Unstoppable Roar)</option>
-              <option value="Giggle-Gas">🤪 Giggle-Gas-X (Element #121 • Maximum Silliness)</option>
-              <option value="Turbo-Sneakerite">👟 Turbo-Sneakerite (Element #122 • Bouncy Feet)</option>
+              <option value="Zoomium-26">Zoomium-26 (Element #119 • Pure Hyper-Speed)</option>
+              <option value="Wildcatonium">Wildcatonium (Element #120 • Unstoppable Roar)</option>
+              <option value="Giggle-Gas">Giggle-Gas-X (Element #121 • Maximum Silliness)</option>
+              <option value="Turbo-Sneakerite">Turbo-Sneakerite (Element #122 • Bouncy Feet)</option>
             </select>
           </div>
         </div>
 
-        <div id="modal-remi-picker" class="hidden space-y-2.5">
+        <div id="modal-remi-picker" class="hidden">
+          <div class="flex items-center gap-4">
+          <svg class="drawn-icon remi-sitting" aria-hidden="true"><use href="#icon-remi-sitting"/></svg>
+          <div class="flex-1 min-w-0 space-y-2.5">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-purple-300 mb-1">Finish Line Distance (Points)</label>
             <input id="modal-remi-target" type="number" value="25" min="5" max="200" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-purple-500/40 text-white text-sm font-semibold" />
@@ -2312,14 +2425,16 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Remi's Starting Head Start (Optional)</label>
             <input id="modal-remi-start" type="number" value="2" min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold" />
           </div>
+          </div>
+          </div>
         </div>
 
         <div id="modal-olympics-picker" class="hidden space-y-2.5">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Country Team Format</label>
             <select id="modal-olympics-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
-              <option value="12-individual">🌍 12 Individual Countries (1 Country per Class)</option>
-              <option value="6-paired">🤝 6 Paired Country Squads (2 Classes per Country)</option>
+              <option value="12-individual">12 Individual Countries (1 Country per Class)</option>
+              <option value="6-paired">6 Paired Country Squads (2 Classes per Country)</option>
             </select>
           </div>
           <div>
@@ -2340,8 +2455,8 @@
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1">Regular Season Length (Before Playoffs)</label>
             <select id="modal-nfl-weeks" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-white text-sm font-semibold focus:outline-none">
-              <option value="1">📅 1-Week Regular Season (Quick Sprint to Playoffs)</option>
-              <option value="2" selected>📅 2-Week Regular Season (Full Playoff Race)</option>
+              <option value="1">1-Week Regular Season (Quick Sprint to Playoffs)</option>
+              <option value="2" selected>2-Week Regular Season (Full Playoff Race)</option>
             </select>
           </div>
           <p class="text-[11px] text-slate-400">Classes earn points during the Regular Season to determine AFC (4th) &amp; NFC (5th) seeds—top 2 in each conference earn a 1st-Round Bye!</p>
@@ -2353,7 +2468,7 @@
           Cancel
         </button>
         <button type="button" onclick="confirmLaunchRound()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#0E6B38] hover:bg-emerald-600 text-white border border-emerald-400/40 shadow-lg cursor-pointer">
-          🚀 Launch Round Now
+          <svg class="drawn-icon on-green" aria-hidden="true"><use href="#icon-rocket"/></svg> Launch Round Now
         </button>
       </div>
     </div>
@@ -2408,133 +2523,133 @@
         id: 'classic-12',
         title: 'Classic 12 Showdown',
         badge: 'Individual Classes',
-        icon: '🏃',
+        icon: 'runner',
         desc: 'All 12 Woodland classrooms compete head-to-head for points and streaks.'
       },
       {
         id: 'big-cat-duos',
         title: 'Big Cat Teams',
         badge: 'Duo Squads',
-        icon: '🐅',
+        icon: 'paws',
         desc: 'Each Big Cat squad pairs two class periods together for combined points.'
       },
       {
         id: 'grade-war',
         title: 'Grade Level Showdown',
         badge: '4th vs 5th',
-        icon: '⚔️',
+        icon: 'grade-showdown',
         desc: 'Friendly 4th vs. 5th check-ins that still roll up into a shared Woodland total.'
       },
       {
         id: 'rookie-vet-draft',
         title: 'Rookie & Vet Draft',
         badge: 'Paired Squads',
-        icon: '🤝',
+        icon: 'helping-hand',
         desc: 'Mixed squad pairings keep every round fresh and collaborative.'
       },
       {
         id: 'relay-marathon',
         title: 'Relay Marathon',
         badge: 'Distance Relay',
-        icon: '🏅',
+        icon: 'relay',
         desc: 'Classes stack laps and check-ins toward long-distance relay goals.'
       },
       {
         id: 'landmark-expedition',
         title: 'Landmark Expedition',
         badge: 'Destination Trek',
-        icon: '🗺️',
+        icon: 'map',
         desc: 'All classes work together toward a landmark, with each classroom seeing its contribution.'
       },
       {
         id: 'school-coop',
         title: 'School-Wide Co-Op',
         badge: 'Team Goal',
-        icon: '🏫',
+        icon: 'school',
         desc: 'All classrooms unite toward a shared school-wide point target.'
       },
       {
         id: 'ice-breaker',
         title: 'Ice Breaker',
         badge: 'Freeze Challenge',
-        icon: '🧊',
+        icon: 'ice-cube',
         desc: 'Earn points to chip away and crack open the ice block challenge.'
       },
       {
         id: 'ice-bucket',
         title: 'Ice Bucket Challenge',
         badge: 'School Dunk',
-        icon: '🪣',
+        icon: 'bucket',
         desc: 'Hit the school-wide point goal to tip the ice bucket!'
       },
       {
         id: 'mad-lab',
         title: 'Mad Science Lab',
         badge: 'Element Discovery',
-        icon: '🧪',
+        icon: 'flask',
         desc: 'Synthesize secret Wildcat elements as classes rack up points.'
       },
       {
         id: 'race-remi',
         title: 'Race Against Remi',
         badge: 'Beat the Clock/Target',
-        icon: '🏁',
+        icon: 'remi',
         desc: 'Race past Remi to the finish line target before time runs out.'
       },
       {
         id: 'wildcat-olympics',
         title: 'Wildcat Olympics',
         badge: 'Medal Games',
-        icon: '🌍',
+        icon: 'rings',
         desc: 'Represent countries or squads to light the rings and claim medals.'
       },
       {
         id: 'grand-prix',
         title: 'Wildcat Grand Prix',
         badge: 'Stage Racing',
-        icon: '🏎️',
+        icon: 'race-car',
         desc: 'Multi-stage racing format awarding championship points each stage.'
       },
       {
         id: 'nfl-playoffs',
         title: 'Playoff Bracket',
         badge: 'Postseason Push',
-        icon: '🏈',
+        icon: 'football',
         desc: 'Seed teams by points and streaks for a postseason championship push.'
       },
       {
         id: 'nhl-playoffs',
         title: 'NHL Playoffs',
         badge: 'Series Bracket',
-        icon: '🏒',
+        icon: 'hockey',
         desc: 'Best-of series matchups and postseason momentum with the same bracket scoring.'
       },
       {
         id: 'streak-survivor',
         title: 'Streak Survivor',
         badge: 'Consistency',
-        icon: '🔥',
+        icon: 'big-flame',
         desc: 'Reward steady daily check-ins and unbroken running streaks.'
       },
       {
         id: 'mystery-multiplier',
         title: 'Mystery Multiplier',
         badge: 'Bonus Rounds',
-        icon: '✨',
+        icon: 'sparkle',
         desc: 'Keep check-ins rolling with bonus excitement and surprise boosts.'
       },
       {
         id: 'pass-the-torch',
         title: 'Pass the Torch',
         badge: 'Momentum',
-        icon: '🔥',
+        icon: 'torch',
         desc: 'Carry momentum from session to session across the whole school.'
       },
       {
         id: 'wildcat-sprint',
         title: 'Wildcat Sprint',
         badge: 'Fast Pace',
-        icon: '⚡',
+        icon: 'bolt',
         desc: 'High-energy sprint format celebrating quick, focused effort.'
       }
     ];
@@ -2548,6 +2663,9 @@
       'nhl-playoffs',
       'wildcat-olympics'
     ]);
+    // Not offered as choices, but kept in the list above so past rounds that used them still show.
+    const HIDDEN_FORMAT_IDS = new Set(['ice-breaker', 'ice-bucket', 'mystery-multiplier', 'wildcat-sprint']);
+    const getOfferedFormats = () => CONTEST_FORMATS.filter(f => !HIDDEN_FORMAT_IDS.has(f.id));
     let wrcShowAllFormats = false;
     function toggleShowAllFormats() {
       wrcShowAllFormats = !wrcShowAllFormats;
@@ -2756,11 +2874,26 @@
       `;
     }
 
+    // The drawings live in the hidden <svg> near the top of the page. A few are wider than they are tall.
+    const WIDE_ICONS = { 'grade-4': 1.47, 'grade-5': 1.47, 'rings': 1.37, 'grade-showdown': 1.38, 'relay': 1.68, 'torch': 1.17, 'helping-hand': 1.04, 'race-car': 1.57 };
+    function drawnIcon(name, className = '', label = '') {
+      const width = WIDE_ICONS[name] ? ` style="width:${(WIDE_ICONS[name] * 1.35).toFixed(2)}em"` : '';
+      const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+      return `<svg class="drawn-icon ${className}"${width} ${a11y}><use href="#icon-${name}"/></svg>`;
+    }
+
+    // Rounds saved before the drawings existed hold a keycap emoji for the grade, so only its number is read.
+    function getEntryGrade(entry) {
+      const number = String((entry && entry.icon) || '').charAt(0);
+      return number === '4' || number === '5' ? number : '';
+    }
+
     function renderEntryLogo(entry, size = 32) {
       const catKey = resolveBigCatKey(entry);
       if (catKey) return renderBigCatLogoSVG(catKey, size);
       const textSize = size >= 36 ? 'text-2xl' : 'text-lg';
-      return `<span class="${textSize} leading-none shrink-0">${(entry && entry.icon) || '🐾'}</span>`;
+      const grade = getEntryGrade(entry);
+      return grade ? drawnIcon(`grade-${grade}`, textSize, `${grade}th grade`) : drawnIcon('paw', textSize);
     }
 
     function isBigCatRound(round, fmt) {
@@ -3151,7 +3284,7 @@
         entries: ALL_CLASSES.map((cls, i) => ({
           id: `r1-cls-${i}`,
           teamName: cls.name,
-          icon: cls.grade === '4th' ? '4️⃣' : '5️⃣',
+          icon: cls.grade,
           classes: [{
             classId: cls.id,
             points: round1Scores[cls.id].points,
@@ -3164,27 +3297,27 @@
       };
 
       const round2Teams = [
-        { id: 'r2-tigers',   name: 'Tigers',   logoKey: 'tigers',   icon: '🐅', classes: [
+        { id: 'r2-tigers',   name: 'Tigers',   logoKey: 'tigers',   classes: [
           { classId: 'butera-threewitt', points: 12, status: 'No',  streak: 0, missedDays: 0 },
           { classId: 'andrada',          points: 12, status: 'Yes', streak: 0, missedDays: 0 }
         ]},
-        { id: 'r2-pumas',    name: 'Pumas',    logoKey: 'pumas',    icon: '🐾', classes: [
+        { id: 'r2-pumas',    name: 'Pumas',    logoKey: 'pumas',    classes: [
           { classId: 'staats-dombele',   points: 12, status: 'Yes', streak: 0, missedDays: 0 },
           { classId: 'campanella-saiz',  points: 11, status: 'No',  streak: 0, missedDays: 0 }
         ]},
-        { id: 'r2-jaguars',  name: 'Jaguars',  logoKey: 'jaguars',  icon: '🐆', classes: [
+        { id: 'r2-jaguars',  name: 'Jaguars',  logoKey: 'jaguars',  classes: [
           { classId: 'figueroa-meinke',  points: 11, status: 'No',  streak: 0, missedDays: 0 },
           { classId: 'santner-kohler',   points: 11, status: 'No',  streak: 0, missedDays: 0 }
         ]},
-        { id: 'r2-cheetahs', name: 'Cheetahs', logoKey: 'cheetahs', icon: '⚡', classes: [
+        { id: 'r2-cheetahs', name: 'Cheetahs', logoKey: 'cheetahs', classes: [
           { classId: 'quinn-cooksey',    points: 10, status: 'Yes', streak: 1, missedDays: 0 },
           { classId: 'gomez-wojdyla',    points: 10, status: 'Yes', streak: 1, missedDays: 0 }
         ]},
-        { id: 'r2-leopards', name: 'Leopards', logoKey: 'leopards', icon: '🌟', classes: [
+        { id: 'r2-leopards', name: 'Leopards', logoKey: 'leopards', classes: [
           { classId: 'ulloa-barshak',    points: 10, status: 'Yes', streak: 0, missedDays: 0 },
           { classId: 'herren',           points: 10, status: 'No',  streak: 0, missedDays: 0 }
         ]},
-        { id: 'r2-panthers', name: 'Panthers', logoKey: 'panthers', icon: '🖤', classes: [
+        { id: 'r2-panthers', name: 'Panthers', logoKey: 'panthers', classes: [
           { classId: 'odden',            points: 9,  status: 'Yes', streak: 0, missedDays: 0 },
           { classId: 'klein-werner',     points: 9,  status: 'No',  streak: 0, missedDays: 0 }
         ]}
@@ -3202,7 +3335,6 @@
           id: t.id,
           teamName: t.name,
           logoKey: t.logoKey,
-          icon: t.icon,
           classes: t.classes
         })),
         meta: {}
@@ -3425,7 +3557,7 @@
         const ordinal = ['1ST', '2ND', '3RD'][rank - 1];
         return {
           entry, rank, placeIndex,
-          medal: ['🥇', '🥈', '🥉'][rank - 1],
+          medal: ['gold', 'silver', 'bronze'][rank - 1],
           placeLabel: `${tied ? 'TIED ' : ''}${ordinal} PLACE`,
           styleCls: `podium-${rank}`
         };
@@ -3624,7 +3756,7 @@
       return `<section class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35 space-y-4" aria-labelledby="landmark-expedition-title">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div class="text-xs font-black uppercase tracking-wider text-amber-300">🗺️ Landmark Expedition</div>
+            <div class="text-xs font-black uppercase tracking-wider text-amber-300">${drawnIcon('map', 'text-xl')} Landmark Expedition</div>
             <h3 id="landmark-expedition-title" class="font-broadcast text-2xl sm:text-3xl text-white mt-1">${escapeHTML(destination.name)}</h3>
             <p class="text-xs sm:text-sm text-slate-300 mt-1">Every classroom adds to the school’s shared journey.</p>
           </div>
@@ -3637,7 +3769,7 @@
         <div>
           <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
             <span>${totalPoints.toLocaleString('en-US')} / ${goal} school points</span>
-            <span>${reached ? '🏁 Destination reached!' : `${Math.floor(percent)}% there`}</span>
+            <span>${reached ? `${drawnIcon('flag')} Destination reached!` : `${Math.floor(percent)}% there`}</span>
           </div>
           <div class="h-4 rounded-full bg-slate-950 border border-amber-500/20 overflow-hidden" role="progressbar" aria-label="School-wide landmark expedition progress" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(totalPoints, goal)}">
             <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-300 transition-all duration-500" style="width:${percent}%"></div>
@@ -3878,7 +4010,7 @@
                     <button type="button" onclick="openClassroomProfile('${clsInfo.id}')" class="p-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-500/30 text-left flex items-center justify-between gap-2 cursor-pointer transition">
                       <div>
                         <div class="text-sm font-extrabold text-white">${clsInfo.name}</div>
-                        <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • 🔥 ${Number(c.streak) || 0}d streak</div>
+                        <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • ${drawnIcon('flame')} ${Number(c.streak) || 0}d streak</div>
                       </div>
                       <div class="font-broadcast text-2xl text-emerald-300">${Number(c.points) || 0} PTS</div>
                     </button>
@@ -3915,11 +4047,11 @@
             </div>
             <div class="glass-card rounded-2xl p-4">
               <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Best Streak</div>
-              <div class="font-broadcast text-3xl text-emerald-300 mt-1">🔥 ${bestStreak} Days</div>
+              <div class="font-broadcast text-3xl text-emerald-300 mt-1">${drawnIcon('flame')} ${bestStreak} Days</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
               <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Badges Earned</div>
-              <div class="font-broadcast text-3xl text-sky-300 mt-1">🏅 ${earnedBadges.length} / ${BADGE_CATALOG.length}</div>
+              <div class="font-broadcast text-3xl text-sky-300 mt-1">${drawnIcon('badge')} ${earnedBadges.length} / ${BADGE_CATALOG.length}</div>
             </div>
           </div>
           <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -3956,7 +4088,7 @@
       if (earnedBadgeCount !== 0) return '';
       return `<div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35" role="status">
         <div class="flex items-start gap-3">
-          <span class="text-2xl" aria-hidden="true">🐾</span>
+          <svg class="drawn-icon text-2xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <div>
             <h3 class="font-broadcast text-xl sm:text-2xl text-amber-300 uppercase">No badges earned yet</h3>
             <p class="text-sm text-slate-200 mt-1">Every classroom starts fresh. Badges will unlock as new points, check-ins, and round milestones are earned from here on.</p>
@@ -4030,7 +4162,7 @@
         gridEl.innerHTML =
           renderBadgeEmptyState(earnedBadgeCount) +
           renderSection('R.O.A.R. Character & Mastery Badges', 'Earned through character leadership and completing all four R.O.A.R. letters.', roarBadges, roarStatusBadge) +
-          renderSection('⚡ Running & Milestone Badges', 'Unlocked by new points, check-ins, and completed rounds from the start of the badge season.', milestoneBadges);
+          renderSection(`${drawnIcon('bolt')} Running & Milestone Badges`, 'Unlocked by new points, check-ins, and completed rounds from the start of the badge season.', milestoneBadges);
       }
 
       const sortedClasses = getAlphabeticalClasses();
@@ -4145,7 +4277,7 @@
         highlightsEl.innerHTML = [
           { label: isCurrentScope ? 'Round Points' : 'Season Points', value: `${totalPts} PTS`, sub: isCurrentScope && activeRound ? activeRound.name : `${(state.rounds || []).length} Rounds Tracked`, accent: 'text-emerald-300' },
           { label: pointsLeaders.length > 1 ? 'Points Leaders' : 'Points Leader', value: pointsLeaders.length ? pointsLeaders.map(row => row.cls.name).join(', ') : '—', sub: topClass ? `${topClass.pts} PTS${pointsLeaders.length === 1 ? ` (${topClass.cls.grade} Gr)` : ''}` : '', accent: 'text-amber-300' },
-          { label: 'Longest Streak', value: topStreakRow ? `🔥 ${topStreakRow.bestStreak}d` : '0d', sub: topStreakRow ? topStreakRow.cls.name : '', accent: 'text-sky-300' },
+          { label: 'Longest Streak', value: topStreakRow ? `${drawnIcon('flame')} ${topStreakRow.bestStreak}d` : '0d', sub: topStreakRow ? topStreakRow.cls.name : '', accent: 'text-sky-300' },
           { label: 'Badges Earned', value: `${totalBadgesEarned}`, sub: 'Across 12 Classrooms', accent: 'text-purple-300' }
         ].map(card => `
           <div class="glass-card rounded-2xl p-4 space-y-1">
@@ -4235,7 +4367,7 @@
       change();
       saveState(change);
       renderAll();
-      showToast(round.completed ? `🏁 ${round.name} marked completed!` : `🔓 ${round.name} reopened!`, 'emerald');
+      showToast(round.completed ? `${round.name} marked completed!` : `${round.name} reopened!`, 'emerald', { icon: round.completed ? 'flag' : 'unlock' });
     }
     function deleteCurrentRound() {
       if (state.projectorMode || state.rounds.length <= 1) return;
@@ -4255,7 +4387,7 @@
         return true;
       });
       renderAll();
-      showToast(`🗑️ Deleted ${removed.name}`, 'amber');
+      showToast(`Deleted ${removed.name}`, 'amber', { icon: 'trash' });
     }
     function toggleTimerFullscreen() {
       const dialog = document.getElementById('mobile-timer-dialog');
@@ -4566,8 +4698,8 @@
 
       if (playBtn) {
         playBtn.innerHTML = timerRunning
-          ? '<span>⏸</span><span>Pause</span>'
-          : '<span>▶</span><span>Start</span>';
+          ? `${drawnIcon('pause', 'is-plain')}<span>Pause</span>`
+          : `${drawnIcon('play', 'is-plain')}<span>Start</span>`;
       }
 
       if (ringCircle) {
@@ -4827,7 +4959,7 @@
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast('📥 Exported CSV!', 'emerald');
+      showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
     function resetAllDemoData() {
       localStorage.removeItem(STORAGE_KEY);
@@ -4837,7 +4969,7 @@
         return true;
       });
       renderAll();
-      showToast('🔄 Reset sample data!', 'emerald');
+      showToast('Reset sample data!', 'emerald', { icon: 'reset' });
     }
     function closeMadLabReveal() {
       const modal = document.getElementById('madlab-reveal-modal');
@@ -5129,7 +5261,7 @@
     function openWhyWeRunModal(pillarKey) {
       const pillars = {
         physical: {
-          category: '💪 Physical Health',
+          category: 'Physical Health',
           title: 'STRONGER HEART & BODY',
           summary: 'Steady running trains your heart muscle to pump smoothly, strengthens your legs and core, and supports growing bones as part of getting 60 active minutes each day.',
           outside: [
@@ -5139,7 +5271,7 @@
           ]
         },
         mind: {
-          category: '🧠 How We Think',
+          category: 'How We Think',
           title: 'BETTER FOCUS & MEMORY',
           summary: 'Moving at a steady run pace increases blood flow and oxygen to your brain, helping clear mental fog and sharpen attention.',
           outside: [
@@ -5149,7 +5281,7 @@
           ]
         },
         mood: {
-          category: '💛 How We Feel',
+          category: 'How We Feel',
           title: 'STEADIER MOOD & CALM',
           summary: 'A consistent run gives bottled-up energy and everyday stress a healthy release, helping you feel calmer, more confident, and more balanced.',
           outside: [
@@ -5159,7 +5291,7 @@
           ]
         },
         academics: {
-          category: '📚 Academics',
+          category: 'Academics',
           title: 'READY FOR CLASSWORK',
           summary: 'When your body gets a healthy movement reset and your focus is steady, it is easier to sit, read, write, and collaborate back in the classroom.',
           outside: [
@@ -5169,7 +5301,7 @@
           ]
         },
         self: {
-          category: '🌟 Treating Yourself Well',
+          category: 'Treating Yourself Well',
           title: 'EFFORT OVER SPEED',
           summary: 'Wildcat Run Club is about honest effort and finding a sustainable pace—not comparing yourself to the fastest runner around you.',
           outside: [
@@ -5179,7 +5311,7 @@
           ]
         },
         others: {
-          category: '🤝 Treating Others Well',
+          category: 'Treating Others Well',
           title: 'INCLUSIVE PRIDE SPIRIT',
           summary: 'Sharing the track, giving space to pass, and encouraging every classmate turns individual laps into a positive team atmosphere.',
           outside: [
@@ -5197,7 +5329,7 @@
       const summaryEl = document.getElementById('why-modal-summary');
       const listEl = document.getElementById('why-modal-outside-list');
 
-      if (catEl) catEl.textContent = item.category;
+      if (catEl) catEl.innerHTML = `${drawnIcon(`why-${pillars[pillarKey] ? pillarKey : 'physical'}`, 'text-2xl')} ${item.category}`;
       if (titleEl) titleEl.textContent = item.title;
       if (summaryEl) summaryEl.textContent = item.summary;
       if (listEl) {
@@ -5247,7 +5379,7 @@
       </svg>
     `;
 
-    function showToast(message, tone = 'emerald', { check = false } = {}) {
+    function showToast(message, tone = 'emerald', { check = false, icon = '' } = {}) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toneMap = {
@@ -5262,6 +5394,10 @@
       if (check) {
         el.classList.add('flex', 'items-center', 'gap-2');
         el.insertAdjacentHTML('afterbegin', TOAST_CHECK_SVG);
+      }
+      if (icon) {
+        el.classList.add('flex', 'items-center', 'gap-2');
+        el.insertAdjacentHTML('afterbegin', drawnIcon(icon, 'text-base'));
       }
       container.appendChild(el);
       setTimeout(() => {
@@ -6130,7 +6266,7 @@
             ));
             const gradeSubLabel = gradesList.length > 0
               ? `${gradesList.join(' & ')} Grade`
-              : (entry.icon === '4️⃣' ? '4th Grade' : entry.icon === '5️⃣' ? '5th Grade' : 'Wildcat Squad');
+              : (getEntryGrade(entry) ? `${getEntryGrade(entry)}th Grade` : 'Wildcat Squad');
             const depthCls = isFront
               ? 'is-prominent'
               : `is-peeking ${isLeft ? 'is-peeking-left' : ''} ${isRight ? 'is-peeking-right' : ''}`;
@@ -6153,7 +6289,7 @@
                   <span class="px-2.5 py-0.5 rounded-md bg-black/50 border border-white/15 text-[10px] font-black uppercase text-amber-200 whitespace-nowrap">
                     ${placeLabel}
                   </span>
-                  <span class="text-xl leading-none shrink-0">${medal}</span>
+                  ${drawnIcon(medal, 'text-2xl')}
                 </div>
 
                 <div class="flex flex-col items-center justify-center text-center my-auto py-1 space-y-2">
@@ -6235,9 +6371,9 @@
         const hasSpotlightReturn = Boolean(state.spotlightReturnClassId);
         spotlightBackBtn.classList.toggle('hidden', !hasSpotlightReturn);
         if (hasSpotlightReturn && CLASS_MAP[state.spotlightReturnClassId]) {
-          spotlightBackBtn.textContent = `🔦 Back to ${CLASS_MAP[state.spotlightReturnClassId].name} Spotlight`;
+          spotlightBackBtn.innerHTML = `${drawnIcon('flashlight', 'is-text')} Back to ${escapeHTML(CLASS_MAP[state.spotlightReturnClassId].name)} Spotlight`;
         } else {
-          spotlightBackBtn.textContent = '🔦 Back to Spotlight';
+          spotlightBackBtn.innerHTML = `${drawnIcon('flashlight', 'is-text')} Back to Spotlight`;
         }
       }
 
@@ -6255,7 +6391,9 @@
 
       const completeBtn = document.getElementById('toggle-complete-round-btn');
       if (completeBtn) {
-        completeBtn.textContent = round.completed ? '🔓 Reopen Round' : '🏁 Complete Round';
+        completeBtn.innerHTML = round.completed
+          ? `${drawnIcon('unlock', 'is-text')} Reopen Round`
+          : `${drawnIcon('flag', 'is-text')} Complete Round`;
       }
 
       const deleteBtn = document.getElementById('delete-round-btn');
@@ -6276,7 +6414,7 @@
       const showTimerButton = document.getElementById('show-timer-btn');
       if (showTimerButton) {
         showTimerButton.classList.toggle('hidden', Boolean(round.completed));
-        showTimerButton.textContent = state.showTimer ? '⏱️ Hide Timer' : '⏱️ Show Timer';
+        showTimerButton.innerHTML = `${drawnIcon('stopwatch')} ${state.showTimer ? 'Hide' : 'Show'} Timer`;
         showTimerButton.setAttribute('aria-pressed', String(Boolean(state.showTimer)));
       }
       updateMobileFloatingTimerButton();
@@ -6322,14 +6460,14 @@
 
           podiumContainer.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-end';
           const orderedPodium = rankedEntries.slice(0, 3).map(({ entry, rank }, index) => ({
-            entry, place: rank, medal: ['🥇', '🥈', '🥉'][rank - 1],
+            entry, place: rank, medal: ['gold', 'silver', 'bronze'][rank - 1],
             cardCls: `podium-${rank} ${['md:order-2 md:-translate-y-2', 'md:order-1', 'md:order-3'][index]}`
           }));
 
           podiumContainer.innerHTML = orderedPodium.map(item => `
             <div onclick="openTeamProfile('${round.id}', '${item.entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${round.id}','${item.entry.id}');}" class="rounded-2xl p-4 ${item.cardCls} flex items-center justify-between gap-3 cursor-pointer transition">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="text-2xl shrink-0">${item.medal}</span>
+                ${drawnIcon(item.medal, 'text-3xl')}
                 ${renderEntryLogo(item.entry, 36)}
                 <div class="min-w-0">
                   <div class="text-[10px] font-black uppercase tracking-wider text-amber-200/90">#${item.place} Place</div>
@@ -6448,7 +6586,7 @@
                   <button type="button" onclick="event.stopPropagation(); openClassroomProfile('${clsInfo.id}')" class="text-sm sm:text-xs font-extrabold text-white hover:text-emerald-300 truncate cursor-pointer text-left">
                     ${clsInfo.name}
                   </button>
-                  <span class="text-[10px] font-bold text-amber-300 shrink-0">🔥${Number(c.streak) || 0}d</span>
+                  <span class="text-[10px] font-bold text-amber-300 shrink-0">${drawnIcon('flame')}${Number(c.streak) || 0}d</span>
                   <span class="standings-class-pills hidden sm:inline-flex items-center gap-0.5 shrink-0">${desktopCoinsHTML}</span>
                 </div>
                 ${rightControls}
@@ -6478,7 +6616,7 @@
 
     function openLaunchModal(formatId) {
       if (state.projectorMode) {
-        showToast('👀 Student view can only view format descriptions.', 'amber');
+        showToast('Student view can only view format descriptions.', 'amber', { icon: 'eye' });
         return;
       }
       const fmt = CONTEST_FORMATS.find(f => f.id === formatId) || CONTEST_FORMATS[0];
@@ -6491,7 +6629,7 @@
       const descEl = document.getElementById('modal-format-desc');
       const nameInput = document.getElementById('modal-round-name');
 
-      if (badgeEl) badgeEl.textContent = `${fmt.icon} ${fmt.badge}`;
+      if (badgeEl) badgeEl.innerHTML = `${drawnIcon(fmt.icon, 'text-2xl')} ${fmt.badge}`;
       if (titleEl) titleEl.textContent = `Launch ${fmt.title}`;
       if (descEl) descEl.textContent = fmt.desc;
       if (nameInput) {
@@ -6530,18 +6668,17 @@
     function buildEntriesForFormat(formatId) {
       if (formatId === 'big-cat-duos') {
         const squads = [
-          { name: 'Tigers',   logoKey: 'tigers',   icon: '🐅', ids: ['butera-threewitt', 'andrada'] },
-          { name: 'Jaguars',  logoKey: 'jaguars',  icon: '🐆', ids: ['figueroa-meinke', 'santner-kohler'] },
-          { name: 'Pumas',    logoKey: 'pumas',    icon: '🐾', ids: ['staats-dombele', 'campanella-saiz'] },
-          { name: 'Leopards', logoKey: 'leopards', icon: '🌟', ids: ['ulloa-barshak', 'herren'] },
-          { name: 'Cheetahs', logoKey: 'cheetahs', icon: '⚡', ids: ['quinn-cooksey', 'gomez-wojdyla'] },
-          { name: 'Panthers', logoKey: 'panthers', icon: '🖤', ids: ['odden', 'klein-werner'] }
+          { name: 'Tigers',   logoKey: 'tigers',   ids: ['butera-threewitt', 'andrada'] },
+          { name: 'Jaguars',  logoKey: 'jaguars',  ids: ['figueroa-meinke', 'santner-kohler'] },
+          { name: 'Pumas',    logoKey: 'pumas',    ids: ['staats-dombele', 'campanella-saiz'] },
+          { name: 'Leopards', logoKey: 'leopards', ids: ['ulloa-barshak', 'herren'] },
+          { name: 'Cheetahs', logoKey: 'cheetahs', ids: ['quinn-cooksey', 'gomez-wojdyla'] },
+          { name: 'Panthers', logoKey: 'panthers', ids: ['odden', 'klein-werner'] }
         ];
         return squads.map((sq, idx) => ({
           id: `entry-${Date.now()}-${idx}`,
           teamName: sq.name,
           logoKey: sq.logoKey,
-          icon: sq.icon,
           classes: sq.ids.map(classId => ({
             classId,
             points: 0,
@@ -6557,7 +6694,7 @@
           {
             id: `entry-grade-4-${Date.now()}`,
             teamName: '4th Grade Squad',
-            icon: '4️⃣',
+            icon: '4th',
             classes: ALL_CLASSES.filter(c => c.grade === '4th').map(c => ({
               classId: c.id,
               points: 0,
@@ -6569,7 +6706,7 @@
           {
             id: `entry-grade-5-${Date.now()}`,
             teamName: '5th Grade Squad',
-            icon: '5️⃣',
+            icon: '5th',
             classes: ALL_CLASSES.filter(c => c.grade === '5th').map(c => ({
               classId: c.id,
               points: 0,
@@ -6584,7 +6721,7 @@
       return ALL_CLASSES.map((cls, idx) => ({
         id: `entry-${Date.now()}-${idx}`,
         teamName: cls.name,
-        icon: cls.grade === '4th' ? '4️⃣' : '5️⃣',
+        icon: cls.grade,
         classes: [{
           classId: cls.id,
           points: 0,
@@ -6636,7 +6773,7 @@
         return true;
       });
       renderAll();
-      showToast(`🚀 Launched ${newRound.name}!`, 'emerald');
+      showToast(`Launched ${newRound.name}!`, 'emerald', { icon: 'rocket' });
     }
 
     // Starts a new day in `state`. Returns true if yesterday's check-ins were cleared.
@@ -6836,7 +6973,7 @@
           <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
           <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
             <span class="text-amber-200">${getClassAllTimePoints(cls.id)} pts</span>
-            <span class="text-emerald-200">🔥 ${getClassBestStreak(cls.id)} day best</span>
+            <span class="text-emerald-200">${drawnIcon('flame')} ${getClassBestStreak(cls.id)} day best</span>
           </span>
         </button>`;
       document.getElementById('view-classes').innerHTML = `
@@ -6903,12 +7040,12 @@
       const top3El = document.getElementById('ql-top3-cards');
       if (top3El) {
         const ranked = getStandingsRanks(liveRound.entries || []);
-        const medals = ['🥇', '🥈', '🥉'];
+        const medals = ['gold', 'silver', 'bronze'];
         const cardStyles = ['podium-1', 'podium-2', 'podium-3'];
         top3El.innerHTML = ranked.slice(0, 3).map(({ entry, rank }) => `
           <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl p-4 ${cardStyles[rank - 1]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="text-2xl shrink-0">${medals[rank - 1]}</span>
+              ${drawnIcon(medals[rank - 1], 'text-3xl', `${['1st', '2nd', '3rd'][rank - 1]} place`)}
               ${renderEntryLogo(entry, 34)}
               <div class="min-w-0">
                 <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${entry.teamName}</div>
@@ -7006,7 +7143,7 @@
         streaksEl.innerHTML = topStreaks.map(item => `
           <div onclick="openClassroomProfile('${item.cls.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClassroomProfile('${item.cls.id}');}" class="px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-amber-400/40 flex items-center justify-between gap-2 cursor-pointer transition">
             <span class="text-xs font-extrabold text-white truncate">${item.cls.name}</span>
-            <span class="text-xs font-black text-amber-300 shrink-0">🔥 ${item.best}d</span>
+            <span class="text-xs font-black text-amber-300 shrink-0">${drawnIcon('flame')} ${item.best}d</span>
           </div>
         `).join('');
       }
@@ -7026,17 +7163,17 @@
         if (toggleBtn) {
           toggleBtn.textContent = wrcShowAllFormats
             ? 'Show 7 Launch Formats'
-            : `Show All ${CONTEST_FORMATS.length} Formats`;
+            : `Show All ${getOfferedFormats().length} Formats`;
         }
         const grid = document.getElementById('formats-grid');
         if (grid) {
           const visibleFormats = wrcShowAllFormats
-            ? CONTEST_FORMATS
+            ? getOfferedFormats()
             : CONTEST_FORMATS.filter(f => LAUNCH_FORMAT_IDS.has(f.id));
           grid.innerHTML = visibleFormats.map(fmt => `
             <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3">
               <div class="space-y-1">
-                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">${fmt.icon} ${fmt.badge}</div>
+                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-2">${drawnIcon(fmt.icon, 'text-3xl')}<span>${fmt.badge}</span></div>
                 <h3 class="font-broadcast text-2xl text-white">${fmt.title}</h3>
                 <p class="text-xs text-slate-300 leading-relaxed">${fmt.desc}</p>
               </div>
