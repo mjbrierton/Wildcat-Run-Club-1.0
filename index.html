@@ -675,6 +675,19 @@
       #mobile-bottom-dock .dock-label {
         font-size: clamp(0.6875rem, 2.1vh, 0.875rem);
       }
+      /* Very short screens (a phone on its side): tighten the spacing so labels fit. */
+      @media (max-height: 520px) {
+        #mobile-bottom-dock button {
+          gap: 0.0625rem;
+        }
+        #mobile-bottom-dock .dock-label {
+          line-height: 1.1;
+        }
+        #mobile-bottom-dock #live-round-paw-svg {
+          width: 8.4vh;
+          height: 8.4vh;
+        }
+      }
       body.bar-right #mobile-bottom-dock:not(.hidden) {
         left: auto;
         right: max(0.75rem, env(safe-area-inset-right, 0px));
@@ -1268,7 +1281,7 @@
         <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
         <svg viewBox="10.7 4.7 125 125" class="dock-icon" aria-hidden="true">
           <g class="wiley-thinking">
-            <g transform="translate(72.5,59) scale(1.06)">
+            <g transform="translate(72.5,59.5) scale(1.27)">
               <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
               <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
               <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
@@ -1276,19 +1289,19 @@
               <path d="M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round"/>
               <path d="M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              <ellipse cx="1" cy="18" rx="21" ry="14" fill="#d1fae5"/>
-              <circle cx="-14" cy="-5" r="9" fill="#fff"/>
-              <circle cx="-12" cy="-7" r="5.2" fill="#04211a"/>
-              <circle cx="-10.4" cy="-9" r="1.7" fill="#fff"/>
-              <circle cx="15" cy="-5" r="9" fill="#fff"/>
-              <circle cx="17" cy="-7" r="5.2" fill="#04211a"/>
-              <circle cx="18.6" cy="-9" r="1.7" fill="#fff"/>
-              <path d="M-25 -16 Q-15 -20 -6 -15" fill="none" stroke="#04211a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M6 -20 Q15 -29 25 -21" fill="none" stroke="#04211a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M-6 7 H8 L1 13.5 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
-              <path d="M-7 22 Q3 17 14 19" fill="none" stroke="#04211a" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="1" cy="18" rx="21" ry="14" fill="#a7f3d0"/>
+              <circle cx="-14" cy="-5" r="9" fill="#d9fbea"/>
+              <circle cx="-12" cy="-7" r="5.2" fill="#0a4a36"/>
+              <circle cx="-10.4" cy="-9" r="1.7" fill="#d9fbea"/>
+              <circle cx="15" cy="-5" r="9" fill="#d9fbea"/>
+              <circle cx="17" cy="-7" r="5.2" fill="#0a4a36"/>
+              <circle cx="18.6" cy="-9" r="1.7" fill="#d9fbea"/>
+              <path d="M-25 -16 Q-15 -20 -6 -15" fill="none" stroke="#0a4a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 -20 Q15 -29 25 -21" fill="none" stroke="#0a4a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-6 7 H8 L1 13.5 Z" fill="#0a4a36" stroke="#0a4a36" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M-7 22 Q3 17 14 19" fill="none" stroke="#0a4a36" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
               <g transform="rotate(-12 -14 41) translate(0,17) scale(.72)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M-30 26 L-27 14 M-24 32 L8 29 M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#04211a" stroke-width="18"/>
+                <path d="M-30 26 L-27 14 M-24 32 L8 29 M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#0a4a36" stroke-width="18"/>
                 <path d="M-30 26 L-27 14 M-24 32 L8 29" stroke="#6ee7b7" stroke-width="10"/>
                 <path d="M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#6ee7b7" stroke-width="10"/>
               </g>
@@ -1296,7 +1309,7 @@
           </g>
           <g class="wiley-aha">
             <g transform="translate(145,0) scale(-1,1)">
-              <g transform="translate(51,76) scale(0.9)">
+              <g transform="translate(54,79) scale(1.14)">
                 <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
                 <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
                 <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
@@ -1306,18 +1319,18 @@
                 <g transform="scale(-1,1)">
                   <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
-                <ellipse cx="0" cy="19" rx="23" ry="16" fill="#d1fae5"/>
-                <circle cx="-15" cy="-6" r="10" fill="#fff"/>
-                <circle cx="-14" cy="-7" r="6" fill="#04211a"/>
-                <circle cx="-12" cy="-9.5" r="2.1" fill="#fff"/>
-                <circle cx="15" cy="-6" r="10" fill="#fff"/>
-                <circle cx="16" cy="-7" r="6" fill="#04211a"/>
-                <circle cx="18" cy="-9.5" r="2.1" fill="#fff"/>
-                <path d="M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20" fill="none" stroke="#04211a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="0" cy="19" rx="23" ry="16" fill="#a7f3d0"/>
+                <circle cx="-15" cy="-6" r="10" fill="#d9fbea"/>
+                <circle cx="-14" cy="-7" r="6" fill="#0a4a36"/>
+                <circle cx="-12" cy="-9.5" r="2.1" fill="#d9fbea"/>
+                <circle cx="15" cy="-6" r="10" fill="#d9fbea"/>
+                <circle cx="16" cy="-7" r="6" fill="#0a4a36"/>
+                <circle cx="18" cy="-9.5" r="2.1" fill="#d9fbea"/>
+                <path d="M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20" fill="none" stroke="#0a4a36" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M-6 5 H6 L0 11 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M-13 19 Q0 32 13 19" fill="none" stroke="#04211a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-13 19 Q0 32 13 19" fill="none" stroke="#0a4a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
-              <g transform="translate(114,94) scale(0.92)">
+              <g transform="translate(123,99) scale(0.95)">
                 <g fill="none" stroke="#04211a" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M-7 8 V-19" stroke-width="17"/>
                   <path d="M1.5 3 V12 M9 5 V13" stroke-width="15.5"/>
@@ -1332,7 +1345,7 @@
                 <path d="M-8 13 Q-1 10 5 14" fill="none" stroke="#04211a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
               <g class="lit-part">
-                <g transform="translate(109,35) scale(0.86)">
+                <g transform="translate(118,26) scale(0.92)">
                   <path d="M-6 12 C-6 7 -13 4 -13 -5 A13 13 0 0 1 13 -5 C13 4 6 7 6 12 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
                   <path d="M-5 17 H5 M-3 21.5 H3" fill="none" stroke="#d1fae5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
                   <path d="M-21 -5 H-25 M21 -5 H25 M-15 -20 L-18 -23 M15 -20 L18 -23 M0 -25 V-28" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
