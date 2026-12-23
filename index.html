@@ -4451,14 +4451,6 @@
       return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
-    function getActiveTimerRoundAndFormat() {
-      const round = getRoundById(state.activeRoundId) || getCurrentLiveRound() || (state.rounds || [])[0] || null;
-      const fmt = round
-        ? (CONTEST_FORMATS.find(f => f.id === round.formatId) || CONTEST_FORMATS[0])
-        : CONTEST_FORMATS[0];
-      return { round, fmt };
-    }
-
     // The Woodland W from the app logo.
     const WOODLAND_W_SVG = `
       <svg viewBox="4 10 112 82" class="w-9 h-7 sm:w-11 sm:h-8 shrink-0" aria-hidden="true">
@@ -4499,8 +4491,7 @@
 
       if (contestSvgEl) {
         if (!hasStarted && !timerIsSquadSpots) {
-          const { round, fmt } = getActiveTimerRoundAndFormat();
-          contestSvgEl.innerHTML = isBigCatRound(round, fmt) ? WOODLAND_W_SVG : renderRoundContestFormatSVG(round, fmt);
+          contestSvgEl.innerHTML = WOODLAND_W_SVG;
         } else {
           contestSvgEl.innerHTML = '';
         }
