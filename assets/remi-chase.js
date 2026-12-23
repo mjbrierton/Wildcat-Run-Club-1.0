@@ -270,17 +270,37 @@ function confetti(){
   const c=ctx,s=S;for(let i=0;i<70;i++){const t=s.done*(.35+.3*rnd(i+7))+rnd(i)*.25-.1;if(t<0||t>1.2)continue;c.save();c.translate(W*rnd(i+300)+H*.05*sin(s.done*3+i),H*(t*1.1-.1));c.rotate(s.done*4*(rnd(i+40)-.5)+i);c.fillStyle=['#fcd34d','#6ee7b7','#a56fe3','#fb7185','#8fb0ff'][i%5];c.fillRect(-H*.009,-H*.005,H*.018,H*.01);c.restore()}
 }
 
-// Each kind of tree is drawn once and then stamped, which is much lighter than drawing every leaf again.
-const TREES=[];
-function tree(i){
-  if(TREES[i])return TREES[i];
-  const t=document.createElement('canvas'),k=360;t.width=k*.9;t.height=k*1.14;const c=t.getContext('2d'),x=k*.45,y=k*1.08,g=i?['#0f5a43','#177055']:['#12654d','#1b7a5c'];
-  oval(c,x,y,k*.4,k*.05,'rgba(2,18,12,.3)');c.fillStyle='#0b3d2e';c.fillRect(x-k*.035,y-k*.45,k*.07,k*.45);
-  oval(c,x-k*.17,y-k*.5,k*.24,k*.23,g[0]);oval(c,x+k*.17,y-k*.48,k*.24,k*.23,g[0]);oval(c,x,y-k*.7,k*.32,k*.35,g[0]);oval(c,x-k*.07,y-k*.78,k*.17,k*.17,g[1]);
-  return TREES[i]=t;
+// Each plant, rock and post is drawn once and then stamped, which is much lighter than drawing every leaf again.
+// A stamp is k wide, and its feet are at (0, 0).
+const STAMPS={};
+const PLANTS={
+  oak0:[360,430,c=>oak(c,'#12654d','#1b7a5c')],
+  oak1:[360,430,c=>oak(c,'#2a6b3a','#3b8247')],
+  pine:[300,470,c=>{oval(c,0,0,120,13,SHADE);fill(c,'M-13 0 L-9 -110 H9 L13 0 Z','#4d3827');
+    for(const[y,w,h,a,b]of[[-60,140,150,'#0d4a3a','#146049'],[-150,115,140,'#0f5341','#176b52'],[-240,88,130,'#115c48','#1b785b'],[-325,58,125,'#146650','#208766']]){
+      fill(c,`M0 ${y-h} L${w} ${y} Q${w*.72} ${y-14} ${w*.5} ${y+8} Q${w*.25} ${y-10} 0 ${y+10} Q${-w*.25} ${y-10} ${-w*.5} ${y+8} Q${-w*.72} ${y-14} ${-w} ${y} Z`,a);
+      fill(c,`M0 ${y-h} L${-w} ${y} Q${-w*.72} ${y-14} ${-w*.5} ${y+8} Q${-w*.3} ${y-40} 0 ${y-h} Z`,b)}}],
+  bush:[200,130,c=>{oval(c,0,0,88,11,SHADE);oval(c,-48,-34,40,36,'#1f7a4c');oval(c,48,-32,42,34,'#1f7a4c');oval(c,0,-54,56,52,'#27895a');oval(c,-14,-72,28,22,'#3aa76c');oval(c,0,-16,74,18,'#1f7a4c');for(const[x,y]of[[-52,-38],[-22,-34],[10,-52],[34,-76],[30,-26],[62,-38]])oval(c,x,y,6,6,'#fb7185')}],
+  grass:[130,80,c=>{for(const[x,a,l,g]of[[-34,-26,52,0],[-18,-10,70,1],[0,4,58,0],[16,12,74,1],[34,28,50,0]]){c.save();c.translate(x,0);c.rotate(a*RAD);fill(c,`M-9 2 Q-5 ${-l*.6} 0 ${-l} Q7 ${-l*.6} 9 2 Z`,g?'#3aa76c':'#2b8f5c');c.restore()}}],
+  bloom:[150,110,c=>{for(const[x,h,p]of[[-42,62,'#fcd34d'],[-6,88,'#c9a2f5'],[36,66,'#fcd34d']]){line(c,`M${x*.6} 0 Q${x} ${-h*.5} ${x} ${-h}`,'#2b8f5c',6);for(let i=0;i<5;i++){const a=i*TAU/5;oval(c,x+11*cos(a),-h+11*sin(a),9,9,p)}oval(c,x,-h,7,7,'#7a4a1f')}}],
+  rock:[200,120,c=>{oval(c,0,0,92,12,SHADE);fill(c,'M-84 2 C-92 -40 -62 -84 -18 -90 C34 -98 82 -58 84 0 Z','#6f7f7c');fill(c,'M-66 -34 C-54 -68 -24 -82 6 -80 C-10 -62 -34 -46 -66 -34 Z','#93a5a0');fill(c,'M10 2 C22 -30 52 -44 78 -30 C84 -18 84 -8 84 2 Z','#2f8f5b')}],
+  log:[340,130,c=>{oval(c,0,2,160,13,SHADE);fill(c,'M-140 0 V-78 H118 V0 Z','#6a4a30');line(c,'M-120 -56 H70','#83603f',7);line(c,'M-90 -28 H96','#543a25',7);oval(c,118,-39,27,40,'#c99a63');oval(c,118,-39,17,27,'#a87643');oval(c,118,-39,7,12,'#c99a63');fill(c,'M-146 -74 C-120 -100 -60 -92 -30 -84 C0 -92 20 -84 26 -74 C-20 -62 -100 -58 -146 -74 Z','#37995f')}],
+  post:[150,250,c=>{oval(c,0,0,46,8,SHADE);fill(c,'M-17 0 V-222 L0 -238 L17 -222 V0 Z','#6a4a30');line(c,'M-8 -8 V-205','#83603f',5);fill(c,'M-66 -204 H44 L70 -170 L44 -136 H-66 Z','#c08a52');line(c,'M-58 -196 H40','#dbab74',5);
+    oval(c,-10,-160,15,12,'#4a2f1a');for(const[x,y]of[[-29,-172],[-17,-184],[-2,-184],[10,-172]])oval(c,x,y,6,7.5,'#4a2f1a')}]
+};
+const SHADE='rgba(2,18,12,.3)';
+function oak(c,g,hi){
+  oval(c,0,0,140,15,SHADE);fill(c,'M-26 0 C-14 -40 -14 -120 -16 -190 H16 C14 -120 14 -40 26 0 Z','#4d3827');line(c,'M-6 -20 V-150','#65492f',6);
+  oval(c,-62,-205,88,80,g);oval(c,62,-198,88,80,g);oval(c,0,-285,112,118,g);oval(c,-26,-318,60,56,hi);oval(c,-84,-222,34,28,hi);
+}
+// Far-away plants use a small copy, which is quicker to draw.
+function stamp(c,name,x,y,k,flip=1){
+  const[w,h,draw]=PLANTS[name],size=k<.14?.14:k<.4?.4:1,id=name+size;let t=STAMPS[id];
+  if(!t){t=STAMPS[id]=document.createElement('canvas');t.width=Math.ceil(w*size);t.height=Math.ceil((h+20)*size);const d=t.getContext('2d');d.scale(size,size);d.translate(w/2,h);draw(d)}
+  c.save();c.translate(x,y);if(flip<0)c.scale(-1,1);c.drawImage(t,-w/2*k,-h*k,t.width/size*k,t.height/size*k);c.restore();
 }
 /* ---------- Chase cam: we are the runner ---------- */
-// A gently winding path. Things are placed by how far down the path they are, then seen in perspective.
+// A dirt trail winding through the woods. Things are placed by how far down the path they are, then seen in perspective.
 function drawScene(){
   const c=ctx,s=S,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,0,0);
   const step=s.kid[0]*2,D=s.dist;
@@ -297,17 +317,25 @@ function drawScene(){
   const strip=(a,b,z0,z1,part)=>{const L=Zs.filter(z=>z>z0&&z<z1);L.unshift(Math.max(z0,near));L.push(Math.min(z1,FAR));if(!part)c.beginPath();L.forEach((z,i)=>{const q=P(a,z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});for(let i=L.length-1;i>=0;i--){const q=P(b,L[i]);c.lineTo(q[0],q[1])}c.closePath();if(!part)c.fill()};
   // Things every `gap` along the path. i stays with the same thing as we pass it.
   const along=(gap,f,far=FAR)=>{const a=Math.ceil((D+near*.8)/gap),n=Math.floor((D+far)/gap);for(let i=n;i>=a;i--)f(i*gap-D,i)};
-  c.fillStyle='#218a65';c.beginPath();along(1500,z=>strip(-14000,14000,z,Math.min(z+750,FAR),1));{const z=Math.ceil((D+near*.8)/1500)*1500-1500-D;if(z+750>near)strip(-14000,14000,near,z+750,1)}c.fill();
-  c.fillStyle='#0b4434';strip(-820,820,near,FAR);c.fillStyle='#e8f5ef';strip(-850,-815,near,FAR);strip(815,850,near,FAR);
-  c.fillStyle='rgba(255,255,255,.42)';c.beginPath();for(const x of[-275,275]){along(1200,z=>strip(x-13,x+13,z,z+560,1),9000);const z=Math.ceil((D+near*.8)/1200)*1200-1200-D;if(z+560>near)strip(x-13,x+13,near,z+560,1)}c.fill();
-  // Trees, flags and cheering classmates, far to near, with Remi in her place among them.
-  const list=[];
-  along(980,(z,i)=>{const m=i%2?1:-1,x=m*(1750+1700*rnd(i));list.push([z,()=>{const q=P(x,z),k=q[2]*(1500+900*rnd(i+5));c.globalAlpha=clamp((13000-z)/3000);c.drawImage(tree(rnd(i+9)>.5?1:0),q[0]-k*.45,q[1]-k*1.08,k*.9,k*1.14);c.globalAlpha=1}])},13000);
-  along(1500,(z,i)=>{for(const m of[-1,1])list.push([z,()=>{const q=P(m*1080,z),k=q[2];if(z>9000)return;c.fillStyle='#e8f5ef';c.fillRect(q[0]-9*k,q[1]-620*k,18*k,620*k);c.fillStyle=['#fcd34d','#a56fe3','#6ee7b7','#fb7185'][(i+(m>0?1:0))%4];const w=40*sin(s.t*7+i);c.beginPath();c.moveTo(q[0],q[1]-620*k);c.quadraticCurveTo(q[0]+m*150*k,q[1]-(600+w)*k,q[0]+m*290*k,q[1]-(515-w)*k);c.lineTo(q[0],q[1]-420*k);c.fill()}])});
-  along(6400,(z,i)=>{const m=i%2?-1:1;for(const j of[0,1])list.push([z+j*330,()=>{const q=P(m*(1290+j*330),z+j*330),k=q[2]*.92,hop=Math.max(0,sin(TAU*(s.t*1.4+j*.4)))*90;if(z>9500||z<near)return;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.35)');c.save();c.translate(q[0],q[1]);c.scale(-m*k,k);drawKid(c,.2,KIDS[(i*2+j+4)%4],{cheer:1,hop});c.restore()}])},9500);
+  // The trail: worn dirt with uneven edges. Edge points stay on the same spot of ground, so they pass by instead of wobbling.
+  const edge=(g,m)=>m*(700+55*sin(g/610+m)+34*sin(g/237+m*2)),spots=[near];
+  for(let g=Math.ceil((D+near+1)/130)*130;g<D+FAR;g+=g-D<3500?130:g-D<8000?390:1170){if(g-D>=3500)g=Math.ceil(g/390)*390;spots.push(g-D)}
+  const dirt=(k,col)=>{c.fillStyle=col;c.beginPath();for(const m of[-1,1]){const n=spots.length;for(let i=0;i<n;i++){const z=spots[m<0?i:n-1-i],q=P(edge(z+D,m)*k,z);i||m>0?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}}c.closePath();c.fill()};
+  // Soft patches of moss on the forest floor.
+  along(900,(z,i)=>{const m=i%2?1:-1,q=P(m*(1300+2600*rnd(i+3)),z),k=q[2];oval(c,q[0],q[1],(420+380*rnd(i))*k,(420+380*rnd(i))*k*cam.h/z*.8,i%3?'#218a65':'#176f51')},11000);
+  dirt(1,'#5b432c');dirt(.86,'#755739');dirt(.5,'#84643f');
+  // Pebbles and fallen leaves lie flat on the dirt.
+  along(230,(z,i)=>{const q=P((rnd(i+11)-.5)*1240,z),k=q[2],f=cam.h/z,r=(14+20*rnd(i+2))*k,leaf=i%3===0;if(z<near)return;oval(c,q[0],q[1],leaf?r*1.35:r,(leaf?r:r*1.25)*Math.max(.3,f),leaf?['#c9803a','#d8a53d','#5f9a4a'][Math.abs(i/3)%3]:i%2?'#a08560':'#4e3925',leaf?rnd(i)*.8-.4:0)},4200);
+  // Woods, plants, trail posts and cheering classmates, far to near, with Remi in her place among them.
+  const list=[],put=(name,X,z,size,flip)=>{const q=P(X,z);if(q[0]<-size*q[2]||q[0]>W+size*q[2])return;const k=size/PLANTS[name][0]*q[2];if(z>9500){c.globalAlpha=clamp((13000-z)/2500);stamp(c,name,q[0],q[1],k,flip);c.globalAlpha=1}else stamp(c,name,q[0],q[1],k,flip)};
+  along(680,(z,i)=>{const m=i%2?1:-1,r=rnd(i+9),x=m*(1500+1900*rnd(i));list.push([z,()=>put(r<.42?'pine':r<.72?'oak0':'oak1',x,z,1250+650*rnd(i+5),rnd(i+4)>.5?1:-1)])},12000);
+  along(380,(z,i)=>{const m=i%2?1:-1,r=rnd(i+21),far=60+200*rnd(i+8);list.push([z,()=>put(r<.55?'grass':r<.82?'bush':'bloom',edge(z+D,m)*1.04+m*far,z,r<.55?230:r<.82?380:250,rnd(i)>.5?1:-1)])},6500);
+  along(2300,(z,i)=>{const m=i%2?-1:1;list.push([z,()=>put(i%3?'rock':'log',m*(i%3?940:1130),z,i%3?300+140*rnd(i):700,m)])},11000);
+  along(6400,(z,i)=>{const m=i%2?1:-1;list.push([z+3300,()=>put('post',m*900,z+3300,400)])},9500);
+  along(6400,(z,i)=>{const m=i%2?-1:1;for(const j of[0,1])list.push([z+j*330,()=>{const q=P(m*(1080+j*330),z+j*330),k=q[2]*.92,hop=Math.max(0,sin(TAU*(s.t*1.4+j*.4)))*90;if(z>9500||z<near)return;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.35)');c.save();c.translate(q[0],q[1]);c.scale(-m*k,k);drawKid(c,.2,KIDS[(i*2+j+4)%4],{cheer:1,hop});c.restore()}])},9500);
   const RX=done?0:s.weave;
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);oval(c,q[0],q[1],(done?230:190)*k,40*k,'rgba(2,18,12,.45)');
-    s.puffs.forEach(p=>{c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,'#cfeee0')});c.globalAlpha=1;
+    s.puffs.forEach(p=>{c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,'#cdb08a')});c.globalAlpha=1;
     if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);if(SIT.complete&&SIT.naturalWidth)c.drawImage(SIT,-h*62/106/2,-h*.945,h*62/106,h);c.restore()}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z},{walk:s.walk,turn:s.turn})}]);
   list.sort((a,b)=>b[0]-a[0]).forEach(q=>q[1]());
