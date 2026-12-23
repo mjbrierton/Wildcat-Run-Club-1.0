@@ -548,6 +548,10 @@
       filter: none;
       animation: homeHeartbeat 1.8s ease-in-out infinite;
     }
+    /* The whole paw leans a little, like a real paw print. */
+    #mobile-bottom-dock #live-round-paw-svg {
+      rotate: 10deg;
+    }
     /* Selected paw, back to front: the yellow glow, a dark center that fades out evenly
        so the space between the toes stays clean, then the paw itself. */
     .paw-glow,
@@ -713,6 +717,10 @@
           width: 5.8vh;
           height: 5.8vh;
         }
+      }
+      /* With the bar on the right, the paw leans the other way, so it still points into the page. */
+      body.bar-right #mobile-bottom-dock #live-round-paw-svg {
+        rotate: -10deg;
       }
       body.bar-right #mobile-bottom-dock:not(.hidden) {
         left: auto;
