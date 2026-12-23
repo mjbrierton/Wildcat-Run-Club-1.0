@@ -525,11 +525,16 @@
     .dock-btn:active {
       transform: scale(0.95);
     }
-    /* Selected: a quiet box, with one part of the icon lit up (.lit-part). */
+    /* Icons are all mint until selected. Selected: a mint glow around the box,
+       and one part of the icon turns yellow (.lit-part, plus .lit-line for strokes). */
     #mobile-bottom-dock .is-active {
-      background: rgba(110, 231, 183, 0.09) !important;
-      border-color: rgba(110, 231, 183, 0.6) !important;
-      box-shadow: none !important;
+      background: rgba(110, 231, 183, 0.15) !important;
+      border-color: #6ee7b7 !important;
+      box-shadow:
+        0 0 0 1px rgba(110, 231, 183, 0.55),
+        0 0 14px 1px rgba(110, 231, 183, 0.5),
+        0 0 30px 2px rgba(52, 211, 153, 0.3),
+        inset 0 0 14px rgba(110, 231, 183, 0.18) !important;
       filter: none;
     }
     /* Home is the special one: a bright box with a glow that runs from yellow to mint. */
@@ -553,6 +558,9 @@
     .is-active .lit-part {
       fill: #ffd84d;
       filter: drop-shadow(0 0 3px #fbbf24) drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+    }
+    .is-active .lit-line {
+      stroke: #ffd84d;
     }
     .wiley-aha,
     .is-active .wiley-thinking {
@@ -1324,7 +1332,7 @@
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <path fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linejoin="round" d="M27 62 L13 88 L27 86 L35 97 L47 73 M73 62 L87 88 L73 86 L65 97 L53 73"/>
           <circle cx="50" cy="37" r="32" fill="none" stroke="#6ee7b7" stroke-width="8"/>
-          <polygon class="lit-part" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
+          <polygon class="lit-part lit-line" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
         </svg>
         <span class="dock-label">Badges</span>
       </button>
@@ -1349,9 +1357,9 @@
       <button id="bottom-nav-trends" type="button" onclick="switchTab('trends')" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <path fill="#6ee7b7" d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z"/>
-          <g class="lit-part" fill="#fbbf24">
-            <path fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
-            <path stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+          <g class="lit-part" fill="#6ee7b7">
+            <path class="lit-line" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
+            <path class="lit-line" stroke="#6ee7b7" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
           </g>
         </svg>
         <span class="dock-label">Trends</span>
@@ -1360,7 +1368,7 @@
       <button id="bottom-nav-more" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <g fill="#6ee7b7"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/></g>
-          <circle class="lit-part" fill="#fbbf24" cx="85" cy="50" r="12"/>
+          <circle class="lit-part" fill="#6ee7b7" cx="85" cy="50" r="12"/>
         </svg>
         <span class="dock-label">More</span>
       </button>
@@ -1385,7 +1393,7 @@
             <path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#6ee7b7" stroke-width="6"/>
             <circle cx="93" cy="27" r="12.5" fill="#6ee7b7" stroke="none"/>
           </g>
-          <path d="M22 60.5 H52 M10 67 H50 M18 73.5 H44" stroke="#fbbf24" stroke-width="3.6"/>
+          <path class="lit-part lit-line" d="M22 60.5 H52 M10 67 H50 M18 73.5 H44" stroke="#6ee7b7" stroke-width="3.6"/>
         </svg>
         <span class="dock-label">Rounds</span>
       </button>
