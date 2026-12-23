@@ -535,6 +535,15 @@
       height: 2rem;
       flex-shrink: 0;
     }
+    .rounds-ring {
+      stroke: #2f7d5f;
+      transition: stroke 0.25s;
+    }
+    .dock-btn.is-active .rounds-ring {
+      stroke: #6ee7b7;
+      stroke-width: 5;
+      filter: drop-shadow(0 0 5px #6ee7b7) drop-shadow(0 0 10px rgba(110, 231, 183, 0.7));
+    }
     .dock-label {
       max-width: 100%;
       color: #a7f3d0;
@@ -1261,10 +1270,14 @@
       </button>
 
       <button id="bottom-nav-rounds" type="button" onclick="switchTab('rounds')" class="dock-btn bar-wide-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
-          <path fill="none" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round" d="M16 8 V94"/>
-          <path fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linejoin="round" d="M16 14 H90 V62 H16"/>
-          <path fill="#fbbf24" d="M22 20 H42 V38 H22 Z M64 20 H84 V38 H64 Z M42 38 H64 V56 H42 Z"/>
+        <svg viewBox="7 5 123 115" class="dock-icon overflow-visible" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="rounds-ring" d="M25.4 40.5 A52 52 0 1 1 27.5 88.5" stroke-width="4"/>
+          <g transform="translate(21.5 14.8) scale(.74)" stroke="#6ee7b7" stroke-width="11">
+            <path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90"/>
+            <path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#6ee7b7" stroke-width="6"/>
+            <circle cx="93" cy="27" r="12.5" fill="#6ee7b7" stroke="none"/>
+          </g>
+          <path d="M22 60.5 H52 M10 67 H50 M18 73.5 H44" stroke="#fbbf24" stroke-width="3.6"/>
         </svg>
         <span class="dock-label">Rounds</span>
       </button>
