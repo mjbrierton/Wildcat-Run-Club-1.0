@@ -525,24 +525,56 @@
     .dock-btn:active {
       transform: scale(0.95);
     }
-    .dock-btn.is-active {
-      background: #0f6040;
-      border-color: #a7f3d0;
-      box-shadow: 0 0 0 0.5px #a7f3d0, 0 0 16px 1px rgba(74, 222, 128, 0.7);
+    /* Selected: a quiet box, with one part of the icon lit up (.lit-part). */
+    #mobile-bottom-dock .is-active {
+      background: rgba(110, 231, 183, 0.09) !important;
+      border-color: rgba(110, 231, 183, 0.6) !important;
+      box-shadow: none !important;
+      filter: none;
+    }
+    /* Home is the special one: a bright box with a glow that runs from yellow to mint. */
+    #mobile-bottom-dock .paw-lit-active {
+      border-color: transparent !important;
+      background:
+        linear-gradient(135deg, #064e3b 0%, #0E6B38 55%, #065f46 100%) padding-box,
+        linear-gradient(135deg, #fcd34d 5%, #a7f3d0 55%, #6ee7b7 100%) border-box !important;
+      box-shadow:
+        -5px -5px 20px 0 rgba(251, 191, 36, 0.7),
+        5px 5px 20px 0 rgba(74, 222, 128, 0.7),
+        -8px -8px 36px 2px rgba(251, 191, 36, 0.3),
+        8px 8px 36px 2px rgba(52, 211, 153, 0.4),
+        inset 0 0 12px rgba(167, 243, 208, 0.3) !important;
+      filter: none;
+    }
+    #mobile-bottom-dock #bottom-nav-quicklook:not(.paw-lit-active) {
+      border-color: rgba(52, 211, 153, 0.32);
+      box-shadow: none;
+    }
+    .is-active .lit-part {
+      fill: #ffd84d;
+      filter: drop-shadow(0 0 3px #fbbf24) drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+    }
+    .wiley-aha,
+    .is-active .wiley-thinking {
+      display: none;
+    }
+    .is-active .wiley-aha {
+      display: inline;
+    }
+    .is-active .rounds-ring {
+      stroke: #6ee7b7;
+      stroke-width: 5;
+      filter: drop-shadow(0 0 3px #6ee7b7) drop-shadow(0 0 8px rgba(110, 231, 183, 0.8));
     }
     .dock-icon {
       width: 2rem;
       height: 2rem;
       flex-shrink: 0;
+      overflow: visible;
     }
     .rounds-ring {
       stroke: #2f7d5f;
       transition: stroke 0.25s;
-    }
-    .dock-btn.is-active .rounds-ring {
-      stroke: #6ee7b7;
-      stroke-width: 5;
-      filter: drop-shadow(0 0 5px #6ee7b7) drop-shadow(0 0 10px rgba(110, 231, 183, 0.7));
     }
     .dock-label {
       max-width: 100%;
@@ -554,9 +586,6 @@
       letter-spacing: 0.01em;
       text-transform: uppercase;
       white-space: nowrap;
-    }
-    [aria-current="page"] > .dock-label {
-      color: #fff;
     }
     /* Laptops, Chromebooks and tablets: the phone's bottom bar stands up as a side bar.
        body.bar-right moves it to the right edge (More > Switch side). */
@@ -1211,19 +1240,91 @@
   <!-- [LOCKED FEATURE: MAIN BAR: along the bottom on phones, down the side at md and wider] -->
   <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
-      <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" class="dock-btn">
-        <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
-          <path fill="#6ee7b7" fill-rule="evenodd" d="M35.5 96.3C35.1 95.9 35.0 95.6 34.9 94.8C34.9 94.2 34.8 92.7 34.8 91.5L34.7 89.1L28.9 89.0C23.8 88.9 22.9 88.8 21.8 88.5C16.7 86.8 14.1 83.3 14.3 78.1C14.3 75.9 14.3 75.9 13.5 74.4C12.6 72.8 12.6 72.8 12.6 70.1C12.6 66.8 12.6 66.9 10.5 66.7C7.0 66.3 5.1 64.2 5.1 61.0C5.1 59.3 6.5 56.1 9.2 51.9C9.6 51.4 10.8 49.3 11.9 47.4L13.9 44.0L13.9 38.4C14.0 20.2 25.6 6.9 44.5 3.5C65.9 -0.3 83.5 8.2 90.9 26.1C93.5 32.2 93.5 41.7 90.9 48.9C89.5 53.0 81.4 66.0 80.8 65.2C79.9 63.9 79.5 63.6 78.4 63.0C77.7 62.7 76.9 62.4 76.5 62.4C75.6 62.4 75.6 62.2 76.8 60.5C77.3 59.7 78.7 57.6 79.8 55.8C87.7 43.6 88.8 34.8 83.5 24.5C71.8 1.8 30.9 4.2 22.1 28.1C20.5 32.5 20.2 35.9 20.6 41.9C20.8 45.1 21.1 44.4 15.5 53.7C11.3 60.6 11.3 60.9 15.4 61.4C17.5 61.6 17.7 61.7 18.4 62.9C18.8 63.7 18.9 63.9 18.9 67.3C19.0 70.8 19.0 70.8 19.9 72.5C20.7 74.2 20.7 74.2 20.7 76.6C20.7 81.8 21.5 82.2 30.9 82.2C40.0 82.1 41.2 83.2 41.3 92.5C41.3 93.3 41.4 94.4 41.4 94.9L41.6 95.8L56.4 95.8C64.6 95.7 71.3 95.6 71.4 95.6C71.5 95.5 71.4 94.6 71.2 93.7C70.9 92.4 70.9 91.9 71.1 91.6C71.2 91.4 71.3 91.1 71.3 90.9C71.3 90.4 74.5 87.0 74.9 87.0C75.2 87.0 75.3 87.3 75.6 89.1C75.7 89.9 76.0 91.4 76.2 92.5C76.8 95.4 76.7 95.8 75.2 96.6C74.0 97.2 36.2 97.0 35.5 96.3Z"/>
-          <path fill="#fbbf24" fill-rule="evenodd" d="M66.8 88.2C64.6 86.9 57.0 78.6 55.6 76.0C51.7 68.2 63.0 60.7 67.3 68.3C67.9 69.3 68.4 69.3 68.9 68.4C71.2 63.5 79.0 64.3 80.6 69.6C81.9 74.0 80.5 77.0 74.3 83.3C68.6 88.9 68.5 89.1 66.8 88.2ZM64.9 61.2C64.7 61.1 63.2 59.5 61.7 57.6C60.2 55.7 58.2 53.3 57.3 52.2C56.3 51.1 55.3 49.9 55.0 49.5C54.4 48.7 53.9 48.6 52.7 49.1C48.4 50.6 42.7 49.7 40.2 47.0C35.5 42.0 39.7 35.5 48.4 34.1C49.2 34.0 50.5 33.6 51.2 33.3C52.6 32.7 55.7 31.9 57.9 31.5C62.8 30.6 66.1 28.4 62.4 28.4C60.8 28.4 60.7 28.2 60.6 25.7C60.5 23.0 60.8 22.3 63.1 20.8C65.4 19.4 65.5 19.1 63.9 18.6C61.2 17.7 58.4 21.5 58.4 26.1C58.4 29.3 58.6 29.1 56.0 29.7C55.0 29.9 53.4 30.4 52.4 30.7C50.2 31.4 49.8 31.2 48.9 28.9C47.6 25.5 46.2 25.8 47.0 29.3C47.6 32.0 47.7 31.7 44.7 32.5C42.9 33.0 42.1 33.4 40.2 34.3C38.5 35.3 37.9 35.2 35.1 33.1C33.2 31.6 33.0 31.5 32.8 32.1C32.4 33.5 33.8 35.2 36.3 36.5C37.8 37.2 37.8 37.1 37.1 38.5C36.8 39.1 36.6 40.0 36.5 40.6C36.3 42.1 35.9 42.5 34.4 42.5C29.5 42.5 24.9 36.2 26.5 31.8C26.6 31.3 26.9 30.4 27.1 29.8C28.4 25.9 31.4 23.9 35.4 24.7C36.4 24.8 36.4 24.8 36.3 23.9L36.3 22.9L34.4 22.9C32.9 23.0 32.6 23.0 32.5 22.7C32.1 21.7 35.3 19.9 35.9 20.7C36.2 21.2 36.6 20.9 37.1 19.8C38.9 16.0 44.4 13.9 48.9 15.3C50.2 15.7 50.3 16.0 49.5 17.2C48.2 19.1 48.0 22.2 49.3 22.2C50.0 22.2 50.6 21.1 51.0 19.1C52.3 12.5 65.4 10.5 66.6 16.7C66.8 17.9 67.1 18.0 68.9 17.7C73.1 17.1 78.4 21.7 78.6 26.0C78.7 27.6 78.7 27.6 77.1 28.5C75.4 29.5 75.5 29.7 77.6 29.8C80.5 29.8 81.0 30.2 82.6 33.5C85.2 39.1 81.4 45.8 75.7 45.8C73.8 45.8 73.6 45.7 70.2 44.1C69.2 43.6 69.3 43.6 67.3 44.8C66.5 45.3 65.5 45.7 63.2 46.2C59.0 47.3 58.9 47.3 60.6 49.3C61.6 50.5 62.7 51.8 64.6 54.3C66.2 56.3 67.8 60.4 67.3 61.1C67.0 61.4 65.6 61.5 64.9 61.2ZM68.3 54.0C66.5 53.6 66.2 53.3 64.7 51.1C63.4 49.3 63.4 49.3 69.4 49.3C74.0 49.3 74.6 49.3 75.2 48.9C77.4 47.8 76.9 51.1 74.7 52.8C73.0 54.1 70.6 54.5 68.3 54.0ZM50.1 43.2C51.2 42.8 52.6 42.3 53.3 42.1C55.9 41.1 58.0 40.5 60.7 40.0C63.1 39.5 63.6 38.9 62.2 38.1C60.9 37.4 58.7 37.8 51.6 40.2C49.6 40.9 47.6 41.5 47.1 41.6C46.0 41.8 45.5 42.2 45.6 42.9C45.9 44.1 47.2 44.2 50.1 43.2ZM77.5 39.8C78.4 39.1 78.3 37.7 77.3 36.7C76.1 35.5 74.6 35.8 75.4 37.1C75.6 37.4 75.9 38.1 76.0 38.5C76.5 40.1 76.8 40.3 77.5 39.8ZM70.0 37.0C72.7 34.9 73.5 28.9 71.3 27.8C70.3 27.4 70.1 27.8 70.1 30.2C70.1 32.8 69.7 34.2 68.4 35.5C66.7 37.1 68.1 38.5 70.0 37.0ZM42.7 25.1C43.0 24.7 44.3 22.4 44.6 21.7C45.1 20.2 42.4 20.2 41.5 21.7C40.6 23.1 41.7 26.2 42.7 25.1Z"/>
+      <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" aria-label="Why We Run" class="dock-btn">
+        <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
+        <svg viewBox="5 2 135 121" class="dock-icon" aria-hidden="true">
+          <g class="wiley-thinking">
+            <g transform="translate(72.5,59) scale(1.06)">
+              <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
+              <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
+              <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
+              <circle cx="33" cy="-28" r="7.5" fill="#2f9e74"/>
+              <path d="M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="1" cy="18" rx="21" ry="14" fill="#d1fae5"/>
+              <circle cx="-14" cy="-5" r="9" fill="#fff"/>
+              <circle cx="-12" cy="-7" r="5.2" fill="#04211a"/>
+              <circle cx="-10.4" cy="-9" r="1.7" fill="#fff"/>
+              <circle cx="15" cy="-5" r="9" fill="#fff"/>
+              <circle cx="17" cy="-7" r="5.2" fill="#04211a"/>
+              <circle cx="18.6" cy="-9" r="1.7" fill="#fff"/>
+              <path d="M-25 -16 Q-15 -20 -6 -15" fill="none" stroke="#04211a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 -20 Q15 -29 25 -21" fill="none" stroke="#04211a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-6 7 H8 L1 13.5 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M-7 22 Q3 17 14 19" fill="none" stroke="#04211a" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="rotate(-12 -14 41) translate(0,17) scale(.72)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-30 26 L-27 14 M-24 32 L8 29 M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#04211a" stroke-width="18"/>
+                <path d="M-30 26 L-27 14 M-24 32 L8 29" stroke="#6ee7b7" stroke-width="10"/>
+                <path d="M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#6ee7b7" stroke-width="10"/>
+              </g>
+            </g>
+          </g>
+          <g class="wiley-aha">
+            <g transform="translate(145,0) scale(-1,1)">
+              <g transform="translate(51,76) scale(0.9)">
+                <circle cx="-33" cy="-28" r="14" fill="#6ee7b7"/>
+                <circle cx="-33" cy="-28" r="7.5" fill="#2f9e74"/>
+                <circle cx="33" cy="-28" r="14" fill="#6ee7b7"/>
+                <circle cx="33" cy="-28" r="7.5" fill="#2f9e74"/>
+                <path d="M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <g transform="scale(-1,1)">
+                  <path d="M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4" fill="none" stroke="#2f9e74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <ellipse cx="0" cy="19" rx="23" ry="16" fill="#d1fae5"/>
+                <circle cx="-15" cy="-6" r="10" fill="#fff"/>
+                <circle cx="-14" cy="-7" r="6" fill="#04211a"/>
+                <circle cx="-12" cy="-9.5" r="2.1" fill="#fff"/>
+                <circle cx="15" cy="-6" r="10" fill="#fff"/>
+                <circle cx="16" cy="-7" r="6" fill="#04211a"/>
+                <circle cx="18" cy="-9.5" r="2.1" fill="#fff"/>
+                <path d="M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20" fill="none" stroke="#04211a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-6 5 H6 L0 11 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-13 19 Q0 32 13 19" fill="none" stroke="#04211a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g transform="translate(114,94) scale(0.92)">
+                <g fill="none" stroke="#04211a" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-7 8 V-19" stroke-width="17"/>
+                  <path d="M1.5 3 V12 M9 5 V13" stroke-width="15.5"/>
+                  <path d="M-5 14 H7 M-3 22 H6" stroke-width="21"/>
+                </g>
+                <g fill="none" stroke="#6ee7b7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-7 8 V-19" stroke-width="10"/>
+                  <path d="M1.5 3 V12 M9 5 V13" stroke-width="8.5"/>
+                  <path d="M-5 14 H7 M-3 22 H6" stroke-width="14"/>
+                </g>
+                <path d="M-2.5 1 V8 M5.2 2 V9" fill="none" stroke="#04211a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-8 13 Q-1 10 5 14" fill="none" stroke="#04211a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g class="lit-part">
+                <g transform="translate(109,35) scale(0.86)">
+                  <path d="M-6 12 C-6 7 -13 4 -13 -5 A13 13 0 0 1 13 -5 C13 4 6 7 6 12 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-5 17 H5 M-3 21.5 H3" fill="none" stroke="#d1fae5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-21 -5 H-25 M21 -5 H25 M-15 -20 L-18 -23 M15 -20 L18 -23 M0 -25 V-28" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
         </svg>
-        <span class="dock-label">Why We Run</span>
+        <span class="dock-label"><span class="wiley-thinking">Why?</span><span class="wiley-aha">Aha!</span></span>
       </button>
 
       <button id="bottom-nav-badges" type="button" onclick="switchTab('badges')" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <path fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linejoin="round" d="M27 62 L13 88 L27 86 L35 97 L47 73 M73 62 L87 88 L73 86 L65 97 L53 73"/>
           <circle cx="50" cy="37" r="32" fill="none" stroke="#6ee7b7" stroke-width="8"/>
-          <polygon fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
+          <polygon class="lit-part" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" points="50.0,20.0 54.4,30.9 66.2,31.7 57.1,39.3 60.0,50.8 50.0,44.5 40.0,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>
         </svg>
         <span class="dock-label">Badges</span>
       </button>
@@ -1248,15 +1349,17 @@
       <button id="bottom-nav-trends" type="button" onclick="switchTab('trends')" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <path fill="#6ee7b7" d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z"/>
-          <path fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
-          <path fill="#fbbf24" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+          <g class="lit-part" fill="#fbbf24">
+            <path fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
+            <path stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+          </g>
         </svg>
         <span class="dock-label">Trends</span>
       </button>
 
       <button id="bottom-nav-more" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="dock-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
-          <g fill="#fbbf24"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/><circle cx="85" cy="50" r="12"/></g>
+          <g class="lit-part" fill="#fbbf24"><circle cx="15" cy="50" r="12"/><circle cx="50" cy="50" r="12"/><circle cx="85" cy="50" r="12"/></g>
         </svg>
         <span class="dock-label">More</span>
       </button>
@@ -1264,13 +1367,13 @@
       <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn bar-wide-btn">
         <svg viewBox="0 0 100 100" class="dock-icon" aria-hidden="true">
           <g fill="#6ee7b7"><circle cx="20" cy="36" r="12"/><circle cx="80" cy="36" r="12"/><path d="M2 80 V70 a18 18 0 0 1 25-16.500 C20 61 18 68 18 80 Z M98 80 V70 a18 18 0 0 0-25-16.500 C80 61 82 68 82 80 Z"/></g>
-          <g fill="#fbbf24"><circle cx="50" cy="28" r="16"/><path d="M25 88 V74 a25 24 0 0 1 50 0 V88 Z"/></g>
+          <g class="lit-part" fill="#fbbf24"><circle cx="50" cy="28" r="16"/><path d="M25 88 V74 a25 24 0 0 1 50 0 V88 Z"/></g>
         </svg>
         <span class="dock-label">Classes</span>
       </button>
 
       <button id="bottom-nav-rounds" type="button" onclick="switchTab('rounds')" class="dock-btn bar-wide-btn">
-        <svg viewBox="7 5 123 115" class="dock-icon overflow-visible" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="7 5 123 115" class="dock-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path class="rounds-ring" d="M25.4 40.5 A52 52 0 1 1 27.5 88.5" stroke-width="4"/>
           <g transform="translate(21.5 14.8) scale(.74)" stroke="#6ee7b7" stroke-width="11">
             <path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90"/>
@@ -5043,7 +5146,7 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Why We Run · Badges · Home · Trends · More' : 'Side of the screen: Home · Classes · Rounds · Badges · Trends · Why We Run · More',
+        location: mobile => mobile ? 'Bottom of the screen: Why? · Badges · Home · Trends · More' : 'Side of the screen: Home · Classes · Rounds · Badges · Trends · Why? · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
           : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch side, which moves the bar to your other hand.'
@@ -5304,6 +5407,10 @@
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
+
+      // Round Formats opens from More, so More lights up there.
+      const moreButton = document.getElementById('bottom-nav-more');
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats');
 
       const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
       if (homeLiveRoundBtn) homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
