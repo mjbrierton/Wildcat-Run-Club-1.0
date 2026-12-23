@@ -271,6 +271,18 @@
     .feedback-toast-enter {
       animation: feedbackPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    /* The check mark on a "complete" message draws itself, like a pen stroke. */
+    @keyframes toastCheckDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    .toast-check path {
+      stroke-dasharray: 1;
+      animation: toastCheckDraw 0.45s ease-out 0.25s both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast-check path { animation: none; }
+    }
     #mobile-timer-dialog {
       border: 0;
       padding: 0.5rem;
@@ -4447,6 +4459,20 @@
       return { round, fmt };
     }
 
+    // The Woodland W from the app logo.
+    const WOODLAND_W_SVG = `
+      <svg viewBox="4 10 112 82" class="w-9 h-7 sm:w-11 sm:h-8 shrink-0" aria-hidden="true">
+        <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
+        <g transform="translate(76, 56) scale(0.9)">
+          <ellipse cx="20" cy="24" rx="11" ry="9" fill="#0E6B38" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="8" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="16" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="25" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="33" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+        </g>
+      </svg>
+    `;
+
     function getCurrentTimerPhase(hasStarted) {
       if (timerIsSquadSpots) return TIMER_PHASE_STYLES.squadSpots;
       if (!hasStarted) return TIMER_PHASE_STYLES.ready;
@@ -4474,7 +4500,7 @@
       if (contestSvgEl) {
         if (!hasStarted && !timerIsSquadSpots) {
           const { round, fmt } = getActiveTimerRoundAndFormat();
-          contestSvgEl.innerHTML = renderRoundContestFormatSVG(round, fmt);
+          contestSvgEl.innerHTML = isBigCatRound(round, fmt) ? WOODLAND_W_SVG : renderRoundContestFormatSVG(round, fmt);
         } else {
           contestSvgEl.innerHTML = '';
         }
@@ -4593,7 +4619,7 @@
         clearTimerInterval();
       }
       if (finished && !state.projectorMode) {
-        showToast('🐾 Squad Spots complete! Timer reset to 02:15.', 'amber');
+        showToast('Squad Spots complete! Timer reset to 02:15.', 'amber', { check: true });
       }
     }
 
@@ -5161,7 +5187,13 @@
     // =========================================================================
     // TOAST & CELEBRATION HELPERS
     // =========================================================================
-    function showToast(message, tone = 'emerald') {
+    const TOAST_CHECK_SVG = `
+      <svg viewBox="0 0 24 24" class="toast-check w-5 h-5 shrink-0 text-emerald-300" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 13.5 C6 15 7.6 17 9 19.5 C11.5 13.5 15 8.5 20.5 4.5" pathLength="1"/>
+      </svg>
+    `;
+
+    function showToast(message, tone = 'emerald', { check = false } = {}) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toneMap = {
@@ -5173,6 +5205,10 @@
       const el = document.createElement('div');
       el.className = `feedback-toast-enter px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold ${cls}`;
       el.textContent = message;
+      if (check) {
+        el.classList.add('flex', 'items-center', 'gap-2');
+        el.insertAdjacentHTML('afterbegin', TOAST_CHECK_SVG);
+      }
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
