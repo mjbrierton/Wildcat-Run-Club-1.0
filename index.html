@@ -10,6 +10,20 @@
   <link rel="icon" type="image/svg+xml" href="./assets/wildcat-icon.svg" />
   <link rel="alternate icon" type="image/png" href="./assets/apple-touch-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <!-- Very dark logo iPhones show while the home screen app opens; the splash then lights it up.
+       Made by tools/startup-images.cjs. Rerun it if the splash logo moves or changes. -->
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./assets/startup/iphone-750x1334.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./assets/startup/iphone-828x1792.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1125x2436.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1170x2532.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1179x2556.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1206x2622.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1242x2208.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1242x2688.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1260x2736.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1284x2778.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1290x2796.png" />
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./assets/startup/iphone-1320x2868.png" />
   <title>Wildcat Run Club • Woodland Intermediate</title>
   
   <!-- Utility scripts -->
@@ -1050,10 +1064,19 @@
       padding: 0 16px 4vh;
       box-sizing: border-box;
       font: clamp(8.5px, 2.75vw, 10px)/1.2 system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 42%, #0d3a24 0%, #06160f 55%, #040906 100%);
+      background: #040906; /* same as the iPhone startup pictures */
       overflow: hidden;
     }
+    /* Green room light that fades up as the logo lights */
+    .wrc-splash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, #0d3a24 0%, #06160f 55%, #040906 100%);
+      animation: wrcRoomLight 0.9s ease-out 0.1s both;
+    }
     .wrc-splash-core {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1065,7 +1088,23 @@
       height: 6.8em;
       margin-bottom: 1.15em;
       flex: none;
-      animation: wrcSlideDown 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      position: relative;
+    }
+    /* Starts exactly like the iPhone startup picture (20% logo), then lights up in place */
+    .wrc-splash-logo svg {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      animation: wrcLogoLight 0.75s cubic-bezier(0.3, 0, 0.3, 1) 0.1s both;
+    }
+    .wrc-splash-halo {
+      position: absolute;
+      inset: -85%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(110, 231, 183, 0.6) 0%, rgba(52, 211, 153, 0.26) 38%, rgba(52, 211, 153, 0) 70%);
+      opacity: 0.45;
+      animation: wrcHaloLight 1.3s ease-out 0.1s both;
     }
     .wrc-start-line {
       width: min(22em, 80vw);
@@ -1111,7 +1150,9 @@
       white-space: nowrap;
       animation: wrcGlideUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both, wrcTextShine 2.3s cubic-bezier(0.37, 0, 0.63, 1) 0.38s infinite;
     }
-    @keyframes wrcSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes wrcRoomLight { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes wrcLogoLight { from { opacity: 0.2; } to { opacity: 1; } }
+    @keyframes wrcHaloLight { 0% { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0.45; transform: scale(1); } }
     @keyframes wrcLineOpen { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
     @keyframes wrcGlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     /* Note: background-position is scoped only to this clipped subtitle text so there is zero box artifact */
@@ -1128,7 +1169,7 @@
        To restrict to mobile only (<768px) later, replace the rule below with:
        @media (min-width: 768px) { #mobile-opening-splash { display: none !important; } } */
     @media (min-width: 768px) { .wrc-splash { font-size: clamp(15px, 1.32vw, 22px); } }
-    @media (prefers-reduced-motion: reduce) { .wrc-splash * { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .wrc-splash::before, .wrc-splash * { animation: none !important; } }
     /* === SPLASH CSS END === */
     #welcome-tour {
       width: min(30rem, calc(100% - 2rem));
@@ -1219,16 +1260,19 @@
   <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash">
     <div class="wrc-splash">
       <div class="wrc-splash-core">
-        <svg class="wrc-splash-logo" viewBox="0 0 60 60">
-          <rect x="1" y="1" width="58" height="58" rx="15" fill="#0b5a2f" stroke="#6ee7b7" stroke-width="2" />
-          <g transform="translate(6.6 10.5) scale(.39)">
-            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
-            <g transform="translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
-              <ellipse cx="20" cy="24" rx="11" ry="9" />
-              <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
+        <div class="wrc-splash-logo">
+          <div class="wrc-splash-halo"></div>
+          <svg viewBox="0 0 60 60">
+            <rect x="1" y="1" width="58" height="58" rx="15" fill="#0b5a2f" stroke="#6ee7b7" stroke-width="2" />
+            <g transform="translate(6.6 10.5) scale(.39)">
+              <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
+              <g transform="translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
+                <ellipse cx="20" cy="24" rx="11" ry="9" />
+                <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
+              </g>
             </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
         <div class="wrc-start-line"></div>
         <div class="wrc-splash-title">WILDCAT RUN CLUB</div>
         <div class="wrc-splash-sub">WOODLAND INTERMEDIATE</div>
