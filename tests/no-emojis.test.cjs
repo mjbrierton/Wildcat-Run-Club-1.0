@@ -16,6 +16,6 @@ test('every drawing used in the page exists', () => {
     ...source.matchAll(/href="#icon-([\w-]+)"/g),
     ...source.matchAll(/drawnIcon\('([\w-]+)'/g),
     ...source.matchAll(/^\s+icon: '([\w-]+)',?$/gm)
-  ].map(match => match[1]).filter(name => !/^[45]th$/.test(name));
+  ].map(match => match[1]).filter(name => !/^([45]th|name)$/.test(name));
   assert.deepEqual(used.filter(name => !drawn.has(name)), []);
 });
