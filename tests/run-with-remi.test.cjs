@@ -64,3 +64,14 @@ test('her bark is a file in the site, with its credit beside it', () => {
   assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 1000);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'assets', 'CREDITS.txt'), 'utf8'), /remi-bark\.mp3[\s\S]+Massachusetts Institute of Technology[\s\S]+by-sa/);
 });
+
+test('one button mutes all her barks, on this device only, and nothing is spelled out', () => {
+  assert.doesNotMatch(chase, /WOOF|YUM/);
+  assert.equal(chase.match(/sound\.play\(\)/g).length, 1);
+  assert.match(chase, /!options\.getMuted\(\)\)\{sound\.currentTime=0;sound\.play\(\)/);
+  assert.match(source, /getMuted: \(\) => remiBarksMuted/);
+  assert.match(source, /let remiBarksMuted = readDeviceSetting\(REMI_BARKS_KEY\) === 'off';/, 'sound starts on');
+  const toggle = source.match(/function toggleRemiBarks\(\) \{[\s\S]*?\n    \}/)[0];
+  assert.match(toggle, /writeDeviceSetting\(REMI_BARKS_KEY/);
+  assert.doesNotMatch(toggle, /saveState|sendTimerTap/);
+});

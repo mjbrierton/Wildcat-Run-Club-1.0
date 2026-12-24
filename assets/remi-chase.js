@@ -954,8 +954,7 @@ function drawScene(){
     if(done)return;
     const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
     if(s.fly){const b=at(s.fly.X,s.fly.Y);(FLYERS[T.flyer]||butterfly)(c,b[0],b[1],k*1.7,s.fly.t)}
-    if(s.shake)for(let i=0;i<9;i++){const u=wrap(s.t*1.9+i*.37),a=(i/9*200-190)*RAD,b=at(cos(a)*(190+330*u),520-sin(a)*(230+260*u)-260*u*u);c.globalAlpha=s.shake*(1-u);oval(c,b[0],b[1],11*k,11*k,'#cdb08a');c.globalAlpha=1}
-    if(s.bark>.05){const m=s.turn<0?-1:1,b=at(m*470,980);bubble(c,'WOOF!',b[0],b[1],k*(.75+.25*s.bark),m,clamp(s.bark*2))}},'hall']);
+    if(s.shake)for(let i=0;i<9;i++){const u=wrap(s.t*1.9+i*.37),a=(i/9*200-190)*RAD,b=at(cos(a)*(190+330*u),520-sin(a)*(230+260*u)-260*u*u);c.globalAlpha=s.shake*(1-u);oval(c,b[0],b[1],11*k,11*k,'#cdb08a');c.globalAlpha=1}},'hall']);
   list.sort((a,b)=>b[0]-a[0]);
   // A school stands across the trail: first what shows beyond it, then the building, then whatever is in the hallway or in front.
   const school=schoolAhead(v),draw=keep=>list.forEach(q=>{if(keep(q))q[1]()});
@@ -1073,12 +1072,12 @@ function create(canvas,opts){
   let rested=false;
   const waiting=()=>!options.getTimer().started;
   const choose=()=>{const next=SETTINGS[options.getSetting()]||SETTINGS.trail;if(next!==setting){setting=next;S=fresh()}};
-  // Her bark, heard once when the Squad Spots timer finishes. A browser only allows sound on a page that has been tapped or
-  // clicked since it loaded; until then she barks without it.
+  // Her bark: heard when she barks on the run, and once when the Squad Spots timer finishes. The mute button turns off both.
+  // A browser only allows sound on a page that has been tapped or clicked since it loaded; until then she barks without it.
   const sound=new Audio('./assets/remi-bark.mp3');sound.preload='auto';
   const paint=dt=>{
-    if(!W)return;floor=options.getFloor();choose();const was=S.finished;follow(options.getTimer(),dt);
-    if(S.finished&&!was&&onScreen){sound.currentTime=0;sound.play().catch(()=>{})}
+    if(!W)return;floor=options.getFloor();choose();const was=S.finished,quiet=!(S.bark>.05);follow(options.getTimer(),dt);
+    if((S.finished&&!was||quiet&&S.bark>.05)&&onScreen&&!options.getMuted()){sound.currentTime=0;sound.play().catch(()=>{})}
     drawScene();
   };
   const shouldMove=()=>W>0&&onScreen&&!calm&&(options.getTimer().running||waiting());
