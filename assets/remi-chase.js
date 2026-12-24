@@ -934,7 +934,8 @@ function drawScene(){
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
-    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,calm?{}:sitting(s.done,s.ready));c.restore()}
+    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready):s.ready?{}:{treat:TREAT.caught+.4});c.restore();
+      const yum=s.ready||calm?0:hold(s.done-TREAT.at-TREAT.chew-.3,2.2,.25);if(yum>0)bubble(c,'YUM!',q[0]+470*k,q[1]-900*k,k*(.75+.25*yum),1,yum)}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
     if(done)return;
     const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
@@ -972,10 +973,17 @@ function bubble(c,text,x,y,k,m,show){
 
 /* ---------- Sitting ---------- */
 // What she does while she sits, from how long she has been sitting. Before the run she tilts her head, blinks and offers
-// a paw now and then. In Squad Spots she starts with a high five.
+// a paw now and then. In Squad Spots she starts with a high five, and then we toss her a treat.
+// Seconds: when the toss starts, and then how long after it she catches the treat, chews, licks her lips and is done.
+const TREAT={at:4.6,caught:.8,chew:1.5,lick:4.5,done:5.4};
 function sitting(t,waiting){
   const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):hold(u-1.1,3.4,.35);
   const tilt=waiting?hold(u-5,2.4,.4)-.5*five:hold(u-5.6,1.9,.4)-hold(u-8.1,1.9,.4)-.45*five;
+  if(!waiting&&t>TREAT.at&&t<11){
+    const b=t-TREAT.at;
+    if(b<TREAT.done)return{tilt:.5*sin(b*5)*hold(b-TREAT.chew,TREAT.lick-TREAT.chew),five:0,blink:0,tap:0,t,treat:b};
+    return{tilt:0,five:0,blink:hold(b-TREAT.done-.3,.26,.1),tap:0,t};
+  }
   const b=t%3.7,blink=Math.max(hold(b-3.1,.26,.1),t%7.4>3.7?hold(b-3.4,.26,.1):0);
   return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t};
 }
@@ -996,9 +1004,36 @@ function drawSitting(c,h,o){
     if(o.tap>.05)for(let i=0;i<7;i++){const a=(-160+i*23)*RAD,r=88+26*o.tap;c.globalAlpha=o.tap;c.strokeStyle='#fcd34d';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(r*cos(a),r*sin(a));c.lineTo((r+26)*cos(a),(r+26)*sin(a));c.stroke()}
     c.restore();
   }
-  c.translate(0,330);c.rotate((o.tilt||0)*11*RAD);c.translate(0,-330);layer(SIT.head);
+  c.translate(0,330);c.rotate((o.tilt||0)*11*RAD);c.translate(0,-330);
+  if(o.treat!==undefined){drawTreat(c,o.treat,layer);return}
+  layer(SIT.head);
   if(o.blink){c.rotate(-2*RAD);for(const x of[-70,70]){c.save();c.translate(x+10,70);c.beginPath();c.ellipse(0,0,29,27,0,0,TAU);c.clip();c.fillStyle='#26343c';c.fillRect(-30,-29,60,58*o.blink);c.restore();if(o.blink>.7)line(c,`M${x-14} 82 Q${x+10} 96 ${x+34} 82`,INK,6)}}
 }
+
+const BISCUIT='M-52 -17 C-60 -48 -104 -46 -102 -14 C-124 -4 -116 34 -90 30 C-80 48 -54 38 -52 17 H52 C54 38 80 48 90 30 C116 34 124 -4 102 -14 C104 -46 60 -48 52 -17 Z';
+function biscuit(c,x,y,k,a){c.save();c.translate(x,y);c.scale(k,k);c.rotate(a);line(c,BISCUIT,INK,16);fill(c,BISCUIT,'#e9b565');line(c,'M-78 -20 C-70 -26 -62 -22 -58 -8 H46','#f8dca4',8);for(const q of[-30,0,30])oval(c,q,8,5,5,'#a86f2c');c.restore()}
+// She watches the treat come, catches it, munches it with her eyes shut and licks her lips. t is seconds since the toss.
+function drawTreat(c,t,layer){
+  const T=TREAT,fly=clamp(t/T.caught),caught=t>=T.caught,chewing=t>=T.chew&&t<T.lick,licking=t>=T.lick,u=(t-T.chew)*2.3;
+  const snap=hold(t-T.caught+.08,.3,.12),chew=chewing?Math.abs(sin(u*Math.PI)):0,open=chewing?.42*chew*(1-.6*clamp((t-T.lick+.6)/.6)):licking?.25:caught?.5:lerp(.6,1.05,ease(fly));
+  c.translate(0,(caught?0:-16*ease(fly))+20*snap+9*chew);
+  layer(SIT.plain);c.rotate(-2*RAD);
+  // Her mouth, as open as it needs to be.
+  if(open>.04){c.save();c.beginPath();c.rect(-140,196,280,140);c.clip();c.translate(0,204);c.scale(1,open);c.translate(0,-204);fill(c,SMILE+' C100 198 107 204 104 216 C95 264 56 295 0 295 C-56 295 -95 264 -104 216 C-107 204 -100 198 -92 204 Z','#2b1116');c.restore();
+    if(!chewing)for(const m of[-1,1]){c.save();c.scale(m,1);fill(c,'M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z','#fff');c.restore()}}
+  line(c,SMILE,'#2b1116',7);
+  // Full cheeks, one side and then the other.
+  if(chewing){const m=Math.floor(u)%2?1:-1,f=chew*(1-clamp((t-T.lick+.8)/.8));oval(c,m*82,218,(18+14*f),(18+12*f),'#d98a48')}
+  if(caught&&!chewing&&!licking)biscuit(c,0,240,.92,.04*sin(t*30)*snap);
+  // Happy, shut eyes while she munches.
+  if(chewing||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((t-T.chew)/.15));
+    if(shut>.5)for(const x of[-70,70]){oval(c,x,70,29,27,'#26343c');line(c,x<0?'M-92 78 Q-70 52 -48 78':'M48 78 Q70 52 92 78','#e7f0f2',8)}}
+  if(chewing)for(let i=0;i<8;i++){const v=wrap(u*.5+i*.37),m=i%2?1:-1;c.globalAlpha=(1-v)*.95;oval(c,m*(30+90*v+12*(i%3)),262-60*v+240*v*v,12-4*v,10-3*v,i%3?'#f8dca4':'#e9b565')}
+  c.globalAlpha=1;
+  if(licking){const v=clamp((t-T.lick)/(T.done-T.lick)),x=lerp(-74,74,ease(v)),up=sin(v*Math.PI);const pts=[[x*.2,232,24],[x*.7,238-14*up,25],[x,216-34*up,19]];limb(c,pts,'#2b1116',6);limb(c,pts,'#f08ea6')}
+  if(!caught){const e=1-(1-fly)*(1-fly);biscuit(c,lerp(330,0,e),lerp(1050,236,e)-330*sin(fly*Math.PI)*.8,lerp(2,.92,e),fly*TAU)}
+}
+const SMILE='M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204';
 
 /* ---------- Keeping it light ---------- */
 // Slow computers get a slightly softer picture instead of a jumpy one. It never changes the timer.
@@ -1041,9 +1076,9 @@ function create(canvas,opts){
   return{refresh,sharpness:()=>SHARP[level]};
 }
 // Her sitting picture is the approved drawing that is already in index.html, split so her head and one paw can move.
-const SIT={body:new Image(),lifted:new Image(),head:new Image(),face:new Image()};
+const SIT={body:new Image(),lifted:new Image(),head:new Image(),face:new Image(),plain:new Image()};
 const LIFTED_LEG=['M36 650','M112 640','M44 752','M84 806','M42 918','M74 918'];
-const TONGUE=['M-50 252','M0 234','M-34 250'];
+const TONGUE=['M-50 252','M0 234','M-34 250'],LIPS=['M-92 204','M52 215'];
 function loadSitting(ready){
   const symbol=document.getElementById('icon-remi-sitting');if(!symbol)return;
   const picture=(image,edit)=>{
@@ -1058,7 +1093,9 @@ function loadSitting(ready){
   picture(SIT.lifted,(all,head)=>{head.remove();[...all.children].forEach(n=>{if(LIFTED_LEG.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})});
   const only=(all,head)=>{[...all.children].forEach(n=>{if(n!==head)n.remove()})};
   picture(SIT.head,only);
-  picture(SIT.face,(all,head)=>{only(all,head);[...head.children].forEach(n=>{if(TONGUE.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})});
+  const without=parts=>(all,head)=>{only(all,head);head.querySelectorAll('path').forEach(n=>{if(parts.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})};
+  picture(SIT.face,without(TONGUE));
+  picture(SIT.plain,without([...TONGUE,...LIPS]));
 }
 window.RemiChase={create,settings:Object.keys(SETTINGS)};
 })();

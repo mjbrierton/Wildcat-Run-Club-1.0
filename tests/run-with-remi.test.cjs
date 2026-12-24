@@ -39,6 +39,10 @@ test('the sitting drawing still has the parts that move', () => {
   const tongue = chase.match(/const TONGUE=\[(.*?)\]/)[1].match(/M[-\d ]+/g);
   assert.equal(tongue.length, 3);
   tongue.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `tongue part ${start}`));
+  // Eating her treat, she uses it without the mouth too.
+  const lips = chase.match(/LIPS=\[(.*?)\]/)[1].match(/M[-\d ]+/g);
+  assert.equal(lips.length, 2);
+  lips.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `mouth part ${start}`));
 });
 
 test('the launch box offers every setting, starts on the trail and saves the choice', () => {
