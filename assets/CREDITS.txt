@@ -1,0 +1,5 @@
+remi-bark.mp3
+Remi's bark is "Dog1" from the Scratch 1.4 sound library, (c) 2011 Massachusetts Institute of Technology.
+Scratch: https://scratch.mit.edu
+License: Creative Commons Attribution-ShareAlike 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+Changes: made a little deeper and louder, with a short echo. This version is under the same license.

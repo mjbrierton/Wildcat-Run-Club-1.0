@@ -39,6 +39,10 @@ test('the sitting drawing still has the parts that move', () => {
   const tongue = chase.match(/const TONGUE=\[(.*?)\]/)[1].match(/M[-\d ]+/g);
   assert.equal(tongue.length, 3);
   tongue.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `tongue part ${start}`));
+  // Eating her treat, she uses it without the mouth too.
+  const lips = chase.match(/LIPS=\[(.*?)\]/)[1].match(/M[-\d ]+/g);
+  assert.equal(lips.length, 2);
+  lips.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `mouth part ${start}`));
 });
 
 test('the launch box offers every setting, starts on the trail and saves the choice', () => {
@@ -53,4 +57,21 @@ test('the launch box offers every setting, starts on the trail and saves the cho
 
 test('a round with no setting, or one we do not know, runs on the trail', () => {
   assert.match(chase, /SETTINGS\[options\.getSetting\(\)\]\|\|SETTINGS\.trail/);
+});
+
+test('her bark is a file in the site, with its credit beside it', () => {
+  const file = chase.match(/new Audio\('\.\/(assets\/[\w-]+\.mp3)'\)/)[1];
+  assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 1000);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'assets', 'CREDITS.txt'), 'utf8'), /remi-bark\.mp3[\s\S]+Massachusetts Institute of Technology[\s\S]+by-sa/);
+});
+
+test('one button mutes all her barks, on this device only, and nothing is spelled out', () => {
+  assert.doesNotMatch(chase, /WOOF|YUM/);
+  assert.equal(chase.match(/sound\.play\(\)/g).length, 1);
+  assert.match(chase, /!options\.getMuted\(\)\)\{sound\.currentTime=0;sound\.play\(\)/);
+  assert.match(source, /getMuted: \(\) => remiBarksMuted/);
+  assert.match(source, /let remiBarksMuted = readDeviceSetting\(REMI_BARKS_KEY\) === 'off';/, 'sound starts on');
+  const toggle = source.match(/function toggleRemiBarks\(\) \{[\s\S]*?\n    \}/)[0];
+  assert.match(toggle, /writeDeviceSetting\(REMI_BARKS_KEY/);
+  assert.doesNotMatch(toggle, /saveState|sendTimerTap/);
 });

@@ -456,7 +456,8 @@
     }
     /* Run with Remi: the chase fills the timer card, with the countdown on top of it. */
     #remi-chase-view,
-    #remi-fact {
+    #remi-fact,
+    #remi-bark-btn {
       display: none;
     }
     #timer-card-section.remi-chase-on:not(.hidden) {
@@ -561,6 +562,9 @@
     #timer-card-section.remi-chase-on .timer-control-row {
       width: auto;
       flex-wrap: nowrap;
+    }
+    #timer-card-section.remi-chase-on #remi-bark-btn {
+      display: inline-flex;
     }
     @keyframes feedbackPopIn {
       0% { opacity: 0; transform: translateY(14px) scale(0.95); }
@@ -1729,6 +1733,8 @@
       <symbol id="icon-grade-4" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">4</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
       <symbol id="icon-grade-5" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">5</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
       <symbol id="icon-stop" viewBox="-3 -3 106 106" overflow="visible"><rect x="6" y="6" width="88" height="88" rx="22" style="fill:var(--icon-main)"/><rect x="17" y="17" width="66" height="66" rx="13" style="fill:var(--icon-gap)"/><rect x="28" y="28" width="44" height="44" rx="8" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-sound-on" viewBox="-3 -3 106 106" overflow="visible"><path d="M8 36 H26 L52 14 V86 L26 64 H8 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M66 36 C73 44 73 56 66 64 M79 23 C94 39 94 61 79 77" fill="none" stroke-width="9" stroke-linecap="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-sound-off" viewBox="-3 -3 106 106" overflow="visible"><path d="M8 36 H26 L52 14 V86 L26 64 H8 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M67 38 L92 63 M92 38 L67 63" fill="none" stroke-width="9" stroke-linecap="round" style="stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-flag" viewBox="-3 -3 106 106" overflow="visible"><g transform="translate(0 6) scale(0.9)"><g transform="rotate(8 20 95)"><path d="M18 6 V97" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M24 12L26.3 13.8L28.7 15.5L31 17.1L33.3 18.4L35.7 19.5L38 20.2L40.3 20.5L42.7 20.4L45 20L47.3 19.1L49.7 18L52 16.5L54.3 14.8L56.7 12.9L59 11L61.3 9.1L63.7 7.2L66 5.5L68.3 4L70.7 2.9L73 2L75.3 1.6L77.7 1.5L80 1.8L82.3 2.5L84.7 3.6L87 4.9L89.3 6.5L91.7 8.2L94 10L94 60L91.7 58.2L89.3 56.5L87 54.9L84.7 53.6L82.3 52.5L80 51.8L77.7 51.5L75.3 51.6L73 52L70.7 52.9L68.3 54L66 55.5L63.7 57.2L61.3 59.1L59 61L56.7 62.9L54.3 64.8L52 66.5L49.7 68L47.3 69.1L45 70L42.7 70.4L40.3 70.5L38 70.2L35.7 69.5L33.3 68.4L31 67.1L28.7 65.5L26.3 63.8L24 62Z" stroke-width="7" stroke-linejoin="round" style="fill:var(--icon-gap);stroke:var(--icon-main)"/><path d="M24 12L26.3 13.8L28.7 15.5L31 17.1L33.3 18.4L35.7 19.5L38 20.2L38 32.7L35.7 32L33.3 30.9L31 29.6L28.7 28L26.3 26.3L24 24.5Z" style="fill:var(--icon-main)"/><path d="M24 37L26.3 38.8L28.7 40.5L31 42.1L33.3 43.4L35.7 44.5L38 45.2L38 57.7L35.7 57L33.3 55.9L31 54.6L28.7 53L26.3 51.3L24 49.5Z" style="fill:var(--icon-main)"/><path d="M38 32.7L40.3 33L42.7 32.9L45 32.5L47.3 31.6L49.7 30.5L52 29L52 41.5L49.7 43L47.3 44.1L45 45L42.7 45.4L40.3 45.5L38 45.2Z" style="fill:var(--icon-main)"/><path d="M38 57.7L40.3 58L42.7 57.9L45 57.5L47.3 56.6L49.7 55.5L52 54L52 66.5L49.7 68L47.3 69.1L45 70L42.7 70.4L40.3 70.5L38 70.2Z" style="fill:var(--icon-main)"/><path d="M52 16.5L54.3 14.8L56.7 12.9L59 11L61.3 9.1L63.7 7.2L66 5.5L66 18L63.7 19.7L61.3 21.6L59 23.5L56.7 25.4L54.3 27.3L52 29Z" style="fill:var(--icon-main)"/><path d="M52 41.5L54.3 39.8L56.7 37.9L59 36L61.3 34.1L63.7 32.2L66 30.5L66 43L63.7 44.7L61.3 46.6L59 48.5L56.7 50.4L54.3 52.3L52 54Z" style="fill:var(--icon-main)"/><path d="M66 18L68.3 16.5L70.7 15.4L73 14.5L75.3 14.1L77.7 14L80 14.3L80 26.8L77.7 26.5L75.3 26.6L73 27L70.7 27.9L68.3 29L66 30.5Z" style="fill:var(--icon-main)"/><path d="M66 43L68.3 41.5L70.7 40.4L73 39.5L75.3 39.1L77.7 39L80 39.3L80 51.8L77.7 51.5L75.3 51.6L73 52L70.7 52.9L68.3 54L66 55.5Z" style="fill:var(--icon-main)"/><path d="M80 1.8L82.3 2.5L84.7 3.6L87 4.9L89.3 6.5L91.7 8.2L94 10L94 22.5L91.7 20.7L89.3 19L87 17.4L84.7 16.1L82.3 15L80 14.3Z" style="fill:var(--icon-main)"/><path d="M80 26.8L82.3 27.5L84.7 28.6L87 29.9L89.3 31.5L91.7 33.2L94 35L94 47.5L91.7 45.7L89.3 44L87 42.4L84.7 41.1L82.3 40L80 39.3Z" style="fill:var(--icon-main)"/></g></g></symbol>
       <symbol id="icon-rings" viewBox="-3 -3 145 106" overflow="visible"><g transform="translate(-3 -18) scale(1.42)"><circle cx="33.5" cy="57" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="33.5" cy="57" r="13.5" fill="none" stroke="#d9fbea" stroke-width="5"/><circle cx="66.5" cy="57" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="66.5" cy="57" r="13.5" fill="none" stroke="#34a57d" stroke-width="5"/><circle cx="17" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="17" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-main)"/><circle cx="50" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="50" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-accent)"/><circle cx="83" cy="40" r="13.5" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><circle cx="83" cy="40" r="13.5" fill="none" stroke-width="5" style="stroke:var(--icon-main)"/><path d="M20 56.76 A13.5 13.5 0 0 1 22.18 49.65" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M20 56.76 A13.5 13.5 0 0 1 22.18 49.65" fill="none" stroke="#d9fbea" stroke-width="5"/><path d="M44.82 49.65 A13.5 13.5 0 0 1 47 56.76" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M44.82 49.65 A13.5 13.5 0 0 1 47 56.76" fill="none" stroke="#d9fbea" stroke-width="5"/><path d="M53 56.76 A13.5 13.5 0 0 1 55.18 49.65" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M53 56.76 A13.5 13.5 0 0 1 55.18 49.65" fill="none" stroke="#34a57d" stroke-width="5"/><path d="M77.82 49.65 A13.5 13.5 0 0 1 80 56.76" fill="none" stroke-width="8.4" style="stroke:var(--icon-gap)"/><path d="M77.82 49.65 A13.5 13.5 0 0 1 80 56.76" fill="none" stroke="#34a57d" stroke-width="5"/></g></symbol>
       <symbol id="icon-football" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-28 50 50)"><path d="M-3 50 C14 14 86 14 103 50 C86 86 14 86 -3 50 Z" style="fill:var(--icon-main)"/><path d="M20 24 C28 40 28 60 20 76 M80 24 C72 40 72 60 80 76" fill="none" stroke-width="14" stroke-linejoin="round" stroke-linecap="butt" style="stroke:var(--icon-gap)"/><path d="M20 26 C28 40 28 60 20 74 M80 26 C72 40 72 60 80 74" fill="none" stroke="#d9fbea" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/><path d="M34 50 H66 M41 40 V60 M50 40 V60 M59 40 V60" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M34 50 H66 M41 40 V60 M50 40 V60 M59 40 V60" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
@@ -2441,6 +2447,7 @@
               </button>
               <button type="button" onclick="adjustTimerSeconds(5)" class="px-3.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs sm:text-sm font-black cursor-pointer" title="Add 5 seconds">+5s</button>
             </div>
+            <button type="button" id="remi-bark-btn" onclick="toggleRemiBarks()" class="px-3.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs sm:text-sm font-black uppercase tracking-wider items-center gap-1.5 whitespace-nowrap cursor-pointer"></button>
           </div>
         </section>
 
@@ -5090,7 +5097,7 @@
         if (remiChaseLoading) return;
         remiChaseLoading = true;
         const script = document.createElement('script');
-        script.src = './assets/remi-chase.js';
+        script.src = './assets/remi-chase.js?v=2'; // raise v when that file changes, or browsers can keep the old one for an hour
         script.onload = updateRemiChase;
         script.onerror = () => { script.remove(); remiChaseLoading = false; };
         document.head.appendChild(script);
@@ -5107,8 +5114,10 @@
             const timer = resolveLiveTimer(liveTimer, getServerNow());
             return { ...timer, started: timer.running || timer.squad || timer.remaining < timer.total };
           },
-          getFloor: () => controls.offsetHeight
+          getFloor: () => controls.offsetHeight,
+          getMuted: () => remiBarksMuted
         });
+        showRemiBarksButton();
       }
       remiChase = wanted ? remiChaseView : null;
       remiFactPhase = null;
@@ -7334,6 +7343,22 @@
       } catch (error) {
         console.warn('Unable to save this device\'s setting:', error);
       }
+    }
+
+    // The mute button for Remi's barks in Run with Remi.
+    const REMI_BARKS_KEY = 'wildcat_run_club_remi_barks_v1';
+    let remiBarksMuted = readDeviceSetting(REMI_BARKS_KEY) === 'off';
+
+    function toggleRemiBarks() {
+      remiBarksMuted = !remiBarksMuted;
+      writeDeviceSetting(REMI_BARKS_KEY, remiBarksMuted ? 'off' : 'on');
+      showRemiBarksButton();
+    }
+
+    function showRemiBarksButton() {
+      const button = document.getElementById('remi-bark-btn');
+      button.innerHTML = `${drawnIcon(remiBarksMuted ? 'sound-off' : 'sound-on')}<span>${remiBarksMuted ? 'Barks off' : 'Barks on'}</span>`;
+      button.title = remiBarksMuted ? 'Turn Remi\'s barks on' : 'Mute Remi\'s barks';
     }
 
     function switchBarSide() {
