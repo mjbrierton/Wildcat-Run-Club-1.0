@@ -93,7 +93,7 @@ test('Undo puts everything back', () => {
   const c = club();
   const before = JSON.stringify(c.state.classBadges);
   c.removeBadge('tiger', 'streak-3');
-  assert.equal(c.toasts.at(-1).message, 'Badge removed');
+  assert.equal(c.toasts.at(-1).message, 'Badge Removed');
   c.toasts.at(-1).undo();
   assert.deepEqual(JSON.parse(JSON.stringify(c.state.classBadges)), JSON.parse(before));
   assert.ok(!c.isBadgeRemoved('tiger', 'streak-3'));
@@ -122,7 +122,7 @@ test('students can look but never give or remove', () => {
   c.state.projectorMode = true;
   c.openBadge('tiger', 'pts-25');
   assert.match(c.html, /25-Point Milestone[\s\S]*Tiger &amp; Co earned it!/);
-  assert.doesNotMatch(c.html, /Remove badge|Give badge/);
+  assert.doesNotMatch(c.html, /Remove Badge|Give Badge/);
   c.askToRemoveBadge('tiger', 'pts-25');
   assert.doesNotMatch(c.html, /Are you sure/);
   c.removeBadge('tiger', 'pts-25');
@@ -135,5 +135,5 @@ test('the round 1 and 2 keepsakes open big with nothing to remove', () => {
   const c = club();
   c.openBadge('tiger', 'joined-club');
   assert.match(c.html, /You ran in Round 1\./);
-  assert.doesNotMatch(c.html, /Remove badge|Give badge/);
+  assert.doesNotMatch(c.html, /Remove Badge|Give Badge/);
 });
