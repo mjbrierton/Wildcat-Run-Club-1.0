@@ -343,18 +343,21 @@ const PLANTS={
   snowfallen:[900,130,c=>{oval(c,0,2,430,14,'rgba(30,60,90,.25)');fill(c,'M-420 0 C-432 -30 -428 -66 -414 -84 L398 -92 V0 Z','#6a4a30');line(c,'M-300 -30 H120 M210 -30 H360','#543a25',7);oval(c,398,-46,26,46,'#c99a63');oval(c,398,-46,16,30,'#a87643');fill(c,'M-428 -70 C-420 -112 -300 -104 -180 -100 C-20 -118 180 -112 330 -110 C400 -112 412 -92 398 -74 C330 -56 260 -78 180 -64 C80 -48 -40 -76 -140 -60 C-240 -46 -340 -72 -428 -70 Z','#fff')}],
   oak2:[360,430,c=>oak(c,'#2f7d43','#46a05a')],
   oak3:[360,430,c=>oak(c,'#3a8a4a','#55b06a')],
-  playset:[620,430,c=>{oval(c,0,4,300,22,'rgba(2,18,12,.22)');
-    line(c,'M-200 0 V-250 M-90 0 V-250 M90 0 V-210 M190 0 V-210','#f2b632',15);
-    fill(c,'M-215 -150 H-75 V-168 H-215 Z M75 -120 H205 V-138 H75 Z','#8a5a34');line(c,'M-82 -152 Q0 -108 82 -124','#8a5a34',14);line(c,'M-82 -206 Q0 -164 82 -182','#5aa7e8',7);line(c,'M-50 -196 V-142 M-15 -184 V-128 M20 -178 V-124 M52 -180 V-124','#5aa7e8',5);
-    fill(c,'M-228 -246 L-145 -335 L-62 -246 Z','#e0445c');fill(c,'M66 -206 L140 -282 L214 -206 Z','#a56fe3');
-    fill(c,'M-208 -166 C-262 -150 -248 -50 -306 -26 V0 C-226 -8 -226 -110 -196 -128 Z','#3f9bea');line(c,'M-210 -170 C-266 -152 -252 -54 -308 -30','#a5d4ff',7);
-    line(c,'M190 -30 H262 M190 -66 H254 M190 -102 H246','#34d399',9);line(c,'M200 -132 L272 0','#34d399',10)}],
+  posts:[620,400,c=>{oval(c,0,4,300,20,'rgba(2,18,12,.22)');
+    // A playground built from tall wooden posts: two decks, a slide, a net and a bridge.
+    for(const[x,h]of[[-215,250],[-95,300],[35,250],[150,330]])line(c,`M${x} -6 V${-h}`,'#b98d52',15);
+    line(c,'M-300 -12 L-215 -150 M-268 -12 L-215 -100 M-300 -12 H-215 M-286 -40 H-215 M-262 -78 H-215','#e9dcc0',6);
+    fill(c,'M-228 -168 H-82 V-146 H-228 Z M22 -188 H163 V-166 H22 Z','#2f7d5b');line(c,'M-215 -212 H-95 M35 -232 H150','#2f7d5b',9);line(c,'M-95 -160 Q-30 -136 35 -172','#8a6235',11);line(c,'M-95 -206 Q-30 -186 35 -222','#5b6a72',5);
+    fill(c,'M163 -184 C215 -170 218 -56 292 -30 V-6 C190 -20 182 -120 150 -150 Z','#4a90d9');line(c,'M163 -184 C215 -170 218 -56 292 -30','#a9d2f5',8);
+    for(const[x,h]of[[-265,170],[-155,215],[-30,180],[95,205]])line(c,`M${x} -6 V${-h}`,'#d0a468',13);for(const[x,h]of[[-215,250],[-95,300],[35,250],[150,330]])oval(c,x,-h,8,5,'#d9b27c')}],
+  climb:[300,240,c=>{oval(c,0,4,140,13,'rgba(2,18,12,.22)');fill(c,'M-118 0 V-196 H118 V0 Z','#7b5a45');fill(c,'M-108 -8 V-186 H108 V-8 Z','#94705a');line(c,'M-118 0 V-206 M118 0 V-206','#b98d52',14);
+    for(const[x,y,col]of[[-76,-40,'#fcd34d'],[-28,-70,'#e0445c'],[36,-38,'#5aa7e8'],[78,-78,'#34d399'],[-66,-108,'#5aa7e8'],[6,-118,'#fcd34d'],[62,-140,'#e0445c'],[-34,-156,'#34d399'],[-86,-160,'#e0445c'],[20,-164,'#5aa7e8']])oval(c,x,y,11,8,col,.4)}],
+  spruce:[300,470,c=>{oval(c,0,0,120,13,SHADE);fill(c,'M-13 0 V-80 H13 V0 Z','#4d3827');for(const[y,w,h]of[[-46,138,130],[-118,118,130],[-196,92,130],[-272,66,120],[-342,40,112]]){fill(c,`M0 ${y-h} L${w} ${y} Q0 ${y+26} ${-w} ${y} Z`,'#3f7f76');fill(c,`M0 ${y-h} L${-w} ${y} Q${-w*.5} ${y+20} ${-w*.1} ${y+14} Z`,'#57998c')}}],
   swings:[420,300,c=>{oval(c,0,4,190,16,'rgba(2,18,12,.22)');line(c,'M-180 0 L-140 -260 L-100 0 M180 0 L140 -260 L100 0 M-140 -258 H140','#5aa7e8',13);line(c,'M-78 -254 L-90 -70 M-40 -254 L-52 -70 M40 -254 L66 -78 M78 -254 L104 -84','#5b6b74',5);line(c,'M-96 -68 H-46 M60 -74 L110 -84','#e0445c',13)}],
-  dome:[360,240,c=>{oval(c,0,4,160,14,'rgba(2,18,12,.22)');line(c,'M-150 0 Q-140 -190 0 -200 Q140 -190 150 0 M-75 0 Q-80 -150 0 -200 Q80 -150 75 0 M0 0 V-200 M-138 -70 Q0 -40 138 -70 M-108 -130 Q0 -104 108 -130','#e0445c',10);for(const[x,y]of[[-138,-70],[138,-70],[-108,-130],[108,-130],[0,-55],[0,-118],[0,-200],[-76,-58],[76,-58]])oval(c,x,y,11,11,'#fcd34d')}],
   goal:[420,230,c=>{let d='';for(let x=-170;x<=170;x+=34)d+=`M${x} -180 V0 `;for(let y=-160;y<0;y+=32)d+=`M-180 ${y} H180 `;line(c,d,'rgba(255,255,255,.4)',3);line(c,'M-184 0 V-188 H184 V0','#ffffff',13)}],
   bench:[340,130,c=>{oval(c,0,2,130,10,'rgba(2,18,12,.22)');line(c,'M-90 0 V-44 M90 0 V-44','#4b5a62',10);fill(c,'M-120 -40 H120 V-54 H-120 Z M-120 -62 H120 V-80 H-120 Z M-120 -88 H120 V-104 H-120 Z','#b07a48')}],
   ball:[200,120,c=>{oval(c,0,0,46,7,'rgba(2,18,12,.22)');oval(c,0,-40,40,40,'#fff');oval(c,0,-40,13,13,'#1c262c');for(let i=0;i<5;i++){const a=i*TAU/5-1.57;oval(c,31*cos(a),-40+31*sin(a),8,8,'#1c262c')}}],
-  northSign:[300,300,c=>{oval(c,0,0,95,11,'rgba(2,18,12,.22)');fill(c,'M-100 0 V-250 H-84 V0 Z M84 0 V-250 H100 V0 Z','#5b6a72');fill(c,'M-146 -110 V-280 H146 V-110 Z','#ffffff');fill(c,'M-138 -118 V-272 H138 V-118 Z','#0e6b38');words(c,'MAIN',0,-238,44,'#ffffff');words(c,'ENTRANCE',0,-196,44,'#ffffff',250);fill(c,'M-62 -148 L-30 -172 V-157 H62 V-139 H-30 V-124 Z','#fcd34d')}],
+  northSign:[300,300,c=>{oval(c,0,0,95,11,'rgba(2,18,12,.22)');fill(c,'M-100 0 V-250 H-84 V0 Z M84 0 V-250 H100 V0 Z','#5b6a72');fill(c,'M-146 -110 V-280 H146 V-110 Z','#ffffff');fill(c,'M-138 -118 V-272 H138 V-118 Z','#0e6b38');words(c,'WOODLAND',0,-240,42,'#ffffff',250);words(c,'INTERMEDIATE',0,-198,42,'#ffffff',256);fill(c,'M-62 -148 L-30 -172 V-157 H62 V-139 H-30 V-124 Z','#fcd34d')}],
   hurdle:[900,150,c=>{oval(c,0,2,400,12,'rgba(2,18,12,.22)');line(c,'M-370 0 V-112 M370 0 V-112','#5b6b74',16);line(c,'M-420 0 H-320 M320 0 H420','#5b6b74',14);fill(c,'M-390 -130 H390 V-86 H-390 Z','#f4fbf8');for(const x of[-300,-100,100,300])fill(c,`M${x-50} -130 h100 v44 h-100 Z`,'#0e6b38')}],
   poplar:[200,520,c=>{oval(c,0,0,60,9,SHADE);line(c,'M0 0 V-420','#e6e9e4',11);line(c,'M-3 -60 h6 M-3 -120 h6 M-3 -200 h6','#4b5a52',4);for(const[x,y,a,b,g]of[[0,-250,48,90,'#6fae4e'],[-18,-330,42,80,'#7fc05a'],[18,-340,40,82,'#6fae4e'],[0,-430,34,74,'#93cf68']])oval(c,x,y,a,b,g)}],
   prairie:[200,130,c=>{for(let i=0;i<11;i++){c.save();c.translate(-70+i*14,0);c.rotate((-26+i*5.2)*RAD);const l=70+34*((i*7)%5)/4;fill(c,`M-5 2 Q-3 ${-l*.6} 0 ${-l} Q4 ${-l*.6} 5 2 Z`,['#8fb04e','#c2a552','#6f9f4a'][i%3]);if(i%3===1)oval(c,0,-l,5,14,'#d9b96a');c.restore()}}],
@@ -408,7 +411,7 @@ const SETTINGS={
     sky:['#1b5f9e','#5fb0de','#d6f0f7'],hills:[[.115,.035,5,'#7fb98a',.6],[.055,.022,11,'#5fa374',1]],
     ground:'#4aa561',mown:'#53b06b',path:[[1,'#8f7346'],[.86,'#c6a36a'],[.5,'#d3b27a']],
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
-    trees:{gap:1500,pick:r=>r<.6?'oak2':'oak3',from:3600,spread:5200,size:1250,more:650,side:-1},
+    trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
     skyline:woods,below:grounds,between:playground,clear:onLoop,building:{first:30000,every:76000,long:30000}
   },
@@ -470,9 +473,11 @@ function grounds({c,P,D,W,near,FAR,strip}){
       if(mid>near+300&&mid<FAR){const q=P(5000,mid);c.strokeStyle='#eef8ee';c.lineWidth=Math.max(1,90*q[2]);c.beginPath();for(let i=0;i<=24;i++){const e=P(5000+1100*cos(i/24*TAU),Math.max(near,mid+1100*sin(i/24*TAU)));i?c.lineTo(e[0],e[1]):c.moveTo(e[0],e[1])}c.stroke()}
     }
     for(const[a,b]of[[front-9600,front-700],[back+700,back+9600]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
-    if(back>near&&front-400<FAR){c.fillStyle='#cfd4d2';strip(-9100,-8000,front-400,back+400)}
+    // Out front, on the north side: parking with yellow lines, and the school road.
+    if(back+9000>near&&front-9000<FAR){const a=front-9000,b=back+9000;c.fillStyle='#d8d2c4';strip(-12600,-12000,a,b);c.fillStyle='#4a5054';strip(-15200,-12600,a,b);c.fillStyle='#a5a6a2';strip(-19000,-15200,a,b);
+      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000)strip(-15200,-12700,g,g+70)}
     // The loop is a big rounded rectangle around the building.
-    const z0=front-LOOPS,z1=back+LOOPS,x1=9900,x0=-11800;if(z1<near||z0>FAR)return;
+    const z0=front-LOOPS,z1=back+LOOPS,x1=9900,x0=-10300;if(z1<near||z0>FAR)return;
     for(const[w,col]of[[560,'#8f7346'],[480,'#c6a36a'],[280,'#d3b27a']]){c.fillStyle=col;c.beginPath();
       for(const d of[w,-w]){const pts=[];for(const[cx,cz,t0]of[[x1-3000,z0+3000,-.25],[x1-3000,z1-3000,0],[x0+3000,z1-3000,.25],[x0+3000,z0+3000,.5]])for(let i=0;i<=8;i++){const t=(t0+i/32)*TAU;pts.push([cx+(3000+d)*cos(t),cz+(3000+d)*sin(t)])}
         // Extra points down the long sides, so they follow the bend.
@@ -485,10 +490,11 @@ function playground({D,near,list,put}){
   const add=(name,x,z,size)=>{if(z>near&&z<13000)list.push([z,()=>put(name,x,z,size)])};
   schools(D,(front,back)=>{
     add('goal',5000,front-LOOPS-1500,2700);add('goal',5000,front-LOOPS-10800,2700);
-    add('dome',2700,front-8300,1900);add('swings',3000,front-6300,2400);add('playset',3000,front-3900,3100);
-    add('playset',3000,back+3000,3100);add('swings',3000,back+5400,2400);add('dome',2700,back+7600,1900);
+    for(let g=front-8000;g<back+9000;g+=4200)add('light',-11700,g,1500);
+    add('climb',2500,front-8300,1500);add('swings',3000,front-6300,2400);add('posts',3050,front-3900,3300);
+    add('posts',3050,back+3000,3300);add('swings',3000,back+5400,2400);add('climb',2500,back+7600,1500);
     add('goal',5000,back+LOOPS+1500,2700);add('goal',5000,back+LOOPS+10800,2700);
-add('northSign',-1650,front-3000,1150);
+add('northSign',-2500,front-5600,1150);
   });
 }
 // The app's W with the paw. It is 120 by 100.
@@ -611,25 +617,32 @@ function hallway({c,P,D,W,near},school){
   for(const{name,m,z}of gyms){const g=z-250;if(g<a+100||g>14000)continue;const p=P(m*half,g,-2250),k=p[2],w=880*k;
     c.fillStyle='#5b6a72';c.fillRect(m>0?p[0]-w:p[0],p[1]-60*k,w,60*k);c.drawImage(sign(name.replace(' ','|'),440,330,150),m>0?p[0]-w:p[0],p[1],w,660*k)}
 }
-// The west end of the building, ten times smaller than life. The school is one big rectangle, with the gym behind the wall
-// on the left and side doors to the main hallway in the middle.
-const DOORWAY='M-105 0 V-250 H105 V0 Z',WEST_END=`M-740 0 V-430 H600 V0 Z ${DOORWAY}`;
+// The west end of the building, ten times smaller than life. The gym is behind the dark brick on the left, blue side doors
+// to the main hallway are in the middle, and classrooms run off to the right. The east end is the mirror image.
+const DOORWAY='M-105 0 V-250 H105 V0 Z',GLASS_ENTRY=`M-180 0 V-345 H190 V0 Z ${DOORWAY}`;
 function schoolFront(v,school,drawInside){
   const{c,P,t}=v,o=P(0,school.front),k=o[2];
   c.save();c.globalAlpha=clamp((40000-school.front)/8000);
   if(school.front<20000){c.save();c.beginPath();c.rect(o[0]-1050*k,o[1]-2500*k,2100*k,2500*k);c.clip();hallway(v,school);drawInside();c.restore()}
-  // Around the corner on the north side: the main entrance's roof, and the W flag out front.
-  {const z=school.front+2600,a=P(-7300,z),b=P(-9300,z),r=a[2];if(a[0]>0){c.fillStyle='#f0e3cf';c.fillRect(b[0],a[1]-3100*r,a[0]-b[0],400*r);c.fillStyle='#0e6b38';c.fillRect(b[0],a[1]-2700*r,a[0]-b[0],110*r);c.fillStyle='#d9ccb6';c.fillRect(b[0]+130*r,a[1]-2600*r,190*r,2600*r)}}
-  flag(c,P(-9900,school.front+900),t);
+  // Around the corner on the north side: the brick tower by the main entrance, and the W flag out front.
+  {const q=P(-9700,school.front+2500),r=q[2],box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(q[0]+x*r,q[1]+y*r,w*r,h*r)};
+    box(-650,-5200,1300,5200,'#5d3f38');box(-690,-5340,1380,160,'#3d3532');for(const y of[-4800,-4100,-3400])box(-330,y,360,360,'#cfe3ee')}
+  flag(c,P(-11300,school.front+900),t);
   c.translate(o[0],o[1]);c.scale(k*10,k*10);
   if(school.front>=20000)fill(c,DOORWAY,'#f3e3bd');
-  c.fillStyle='#b5523c';c.fill(path(WEST_END),'evenodd');fill(c,'M-750 -430 H610 V-460 H-750 Z','#f0e3cf');
-  fill(c,'M-740 -70 H-190 V-100 H-740 Z M190 -70 H600 V-100 H190 Z','#0e6b38');fill(c,'M-740 -106 H-190 V-114 H-740 Z M190 -106 H600 V-114 H190 Z','#fcd34d');
-  c.save();c.translate(-715,-385);c.scale(1.75,2.1);bigW(c);c.restore();words(c,'WOODLAND',-352,-315,54,'#ffffff',285);words(c,'WILDCATS',-352,-245,54,'#fcd34d',285);
-  // The side doors, open, under a small roof.
-  line(c,'M-105 0 V-250 H105 V0','#f0e3cf',16);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#0e6b38');fill(c,'M-160 -120 L-122 -118 V-226 L-160 -236 Z M160 -120 L122 -118 V-226 L160 -236 Z','#cfeefa');
-  fill(c,'M-184 -262 H184 V-335 H-184 Z','#ffffff');fill(c,'M-179 -267 H179 V-330 H-179 Z','#0e6b38');words(c,'WOODLAND INTERMEDIATE',0,-297,30,'#ffffff',335);
-  for(const x of[270,395,520])for(const y of[-385,-245]){c.fillStyle='#f0e3cf';c.fillRect(x-44,y-6,88,102);c.fillStyle='#bfe6f5';c.fillRect(x-36,y+2,72,84);c.fillStyle='#f0e3cf';c.fillRect(x-3,y,6,88)}
+  // The gym's low peaked roof, showing over the front part.
+  fill(c,'M-738 -390 L-430 -505 L-115 -390 V-300 H-738 Z','#b5634d');line(c,'M-765 -386 L-430 -508 L-95 -386','#3d3532',16);
+  // Classrooms: red brick, narrow windows in pairs, solar panels on the roof.
+  fill(c,'M170 -298 L205 -378 H585 L625 -298 Z','#6b5f58');for(const x of[232,322,412,502])fill(c,`M${x} -312 L${x+8} -366 H${x+72} L${x+80} -312 Z`,'#35568c');
+  fill(c,'M185 0 V-300 H600 V0 Z','#b5573f');fill(c,'M175 -290 H612 V-306 H175 Z','#3d3532');fill(c,'M185 0 V-22 H600 V0 Z','#d9c7a8');
+  for(const x of[222,318,414,510]){fill(c,`M${x-7} -40 h72 v-226 h-72 Z`,'#6a453c');for(const l of[x,x+34])for(const y of[-256,-128]){c.fillStyle='#e9e2d4';c.fillRect(l-3,y-3,30,82);c.fillStyle='#bfe0ef';c.fillRect(l,y,24,76)}}
+  // The dark brick front of the gym, with its white stripes. The letters are on the front of the school, not here.
+  fill(c,'M-740 0 V-372 L-170 -345 V0 Z','#5d3f38');fill(c,'M-758 -368 L-160 -340 V-362 L-758 -392 Z','#3d3532');
+  for(const y of[-300,-250,-200,-150,-100]){c.fillStyle='#e4ddd0';c.fillRect(-350,y,130,10)}
+  // Blue glass entry with the doors open.
+  c.fillStyle='#2458a8';c.fill(path(GLASS_ENTRY),'evenodd');c.fillStyle='#bfe0ef';for(let x=-168;x<170;x+=57)c.fillRect(x,-334,48,66);
+  fill(c,'M-190 -340 H200 V-358 H-190 Z','#3d3532');
+  line(c,'M-105 0 V-250 H105 V0','#1b478c',12);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#2f6bc4');fill(c,'M-160 -40 L-122 -42 V-226 L-160 -236 Z M160 -40 L122 -42 V-226 L160 -236 Z','#cfeefa');
   c.restore();
 }
 
