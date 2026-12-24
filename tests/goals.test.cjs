@@ -11,7 +11,7 @@ const context = vm.createContext({});
 vm.runInContext([
   'let totals, progress, store;',
   'const setUp = (points, streak, earned, baseline = 0) => { totals = points; progress = { pointBaselines: { a: baseline }, streaks: { a: streak } }; store = Object.fromEntries(earned.map(id => [id, {}])); };',
-  'const ensureBadgeProgress = () => progress; const ensureClassBadgeStore = () => store; const getClassAllTimePoints = () => totals;',
+  'const ensureBadgeProgress = () => progress; const ensureClassBadgeStore = () => store; const isBadgeRemoved = () => false; const getClassAllTimePoints = () => totals;',
   slice('    const ROAR_LETTER_BADGES', '    function getCoinColors('),
   goalsCode
 ].join('\n'), context);
