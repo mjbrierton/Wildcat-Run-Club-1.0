@@ -6197,7 +6197,7 @@
       showBadgeUndo(badgeId, 'Badge Removed', () => saveBadgeChange(classId, badgeId, award));
     }
 
-    // Says what just changed, with a big Undo button, for 8 seconds.
+    // Says what just changed, with a big Undo button. Phones show it about as long as a notification.
     function showBadgeUndo(badgeId, message, undo) {
       const container = document.getElementById('toast-container');
       container.querySelectorAll('.badge-undo').forEach(old => old.remove());
@@ -6216,7 +6216,7 @@
         undo();
       };
       container.appendChild(el);
-      setTimeout(() => el.remove(), 8000);
+      setTimeout(() => el.remove(), isMobileViewportForProfileConfirm() ? 5000 : 8000);
     }
 
     // =========================================================================
