@@ -1095,6 +1095,42 @@
       border: 1px solid #fbbf24;
       background: rgba(251, 191, 36, 0.12);
     }
+    /* Goals page */
+    .goal-next {
+      border: 2px solid #ffd84d;
+      box-shadow: 0 0 26px -4px rgba(251, 191, 36, 0.4);
+    }
+    .goal-next-badge svg {
+      width: clamp(4.25rem, 8.5vw, 7.25rem);
+      height: auto;
+    }
+    .goal-row-badges svg {
+      width: min(2.6rem, 10.5vw);
+      height: auto;
+    }
+    .goal-chasing {
+      border-radius: 9999px;
+      box-shadow: 0 0 0 3px #ffd84d;
+    }
+    .goal-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid transparent;
+      color: #a7f3d0;
+      font-size: 0.9375rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .goal-tab.is-active {
+      background: rgba(110, 231, 183, 0.15);
+      border-color: #6ee7b7;
+      color: #fff;
+    }
     .ql-live-round-pill {
       background: linear-gradient(135deg, #071910 0%, #092919 55%, #06150e 100%);
       color: #a7f3d0;
@@ -2552,6 +2588,7 @@
 
     <!-- VIEW 3B: BADGES & MILESTONES COLLECTION -->
     <div id="view-badges" class="hidden space-y-6">
+      <div id="badges-goal-tabs"></div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Wildcat Trophy Case</span>
@@ -2573,6 +2610,9 @@
         <div id="badges-selected-trophy-case"></div>
       </div>
     </div>
+
+    <!-- VIEW: GOALS (what one class needs for its next badge) -->
+    <div id="view-goals" class="hidden space-y-2.5 lg:space-y-4"></div>
 
     <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
@@ -6219,6 +6259,9 @@
       if (prev === 'quicklook') {
         return { tab: 'quicklook', label: '← Home' };
       }
+      if (prev === 'goals') {
+        return { tab: 'goals', label: '← Goals' };
+      }
       if (prev === 'trends') {
         return { tab: 'trends', label: '← Trends' };
       }
@@ -6316,6 +6359,7 @@
         whywerun: 'view-whywerun',
         trends: 'view-trends',
         badges: 'view-badges',
+        goals: 'view-goals',
         classprofile: 'view-classprofile',
         teamprofile: 'view-classprofile',
         formats: 'view-formats',
@@ -6325,7 +6369,7 @@
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
@@ -6333,6 +6377,7 @@
       // A class profile lights up Classes, and a round or its teams light up Rounds.
       const barTab = state.activeTab === 'classprofile' ? 'classes'
         : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
+        : state.activeTab === 'goals' ? 'badges'
         : state.activeTab;
       ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
@@ -6567,7 +6612,7 @@
       // Round Formats opens from More, so it sits just past the last page.
       const curIdx = state.activeTab === 'formats'
         ? pages.length
-        : pages.indexOf(state.activeTab);
+        : pages.indexOf(state.activeTab === 'goals' ? 'badges' : state.activeTab);
       if (curIdx === -1) return;
       const nextIdx = curIdx + direction;
       if (nextIdx < 0) return;
@@ -7485,8 +7530,9 @@
       myClassId = CLASS_MAP[classId] ? classId : '';
       writeDeviceSetting(MY_CLASS_KEY, myClassId);
       renderMyClass();
+      if (state.activeTab === 'goals') renderGoalsPage();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      const firstButton = document.querySelector('#ql-my-class button');
+      const firstButton = document.querySelector(state.activeTab === 'goals' ? '#goals-class button' : '#ql-my-class button');
       if (firstButton) firstButton.focus({ preventScroll: true });
     }
 
@@ -7605,6 +7651,165 @@
       container.classList.toggle('md:block', show);
       snapshot.classList.toggle('md:hidden', picked);
       container.innerHTML = !show ? '' : picked ? renderMyClassCards(round, myClassId) : renderClassPicker();
+    }
+
+    // =========================================================================
+    // GOALS PAGE: reads the same numbers that award badges, and never changes them
+    // =========================================================================
+    const POINT_GOALS = [['first-pawprint', 1], ['pts-25', 25], ['pts-50', 50], ['pts-75', 75], ['pts-100', 100]];
+    const STREAK_GOALS = [['streak-3', 3], ['streak-5', 5], ['streak-10', 10]];
+    // The runner from the Rounds button. extra makes a thicker copy to sit behind as an outline.
+    const renderGoalRunner = extra => `
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="${11 + extra}">
+        <path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90"/>
+        <path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="currentColor" stroke-width="${6 + extra}"/>
+        <circle cx="93" cy="27" r="12.5" fill="currentColor" stroke-width="${extra}"/>
+      </g>`;
+    function getClassGoals(classId) {
+      const progress = ensureBadgeProgress();
+      const store = ensureClassBadgeStore(classId);
+      const points = Math.max(0, getClassAllTimePoints(classId) - (Number(progress.pointBaselines[classId]) || 0));
+      const streak = Number(progress.streaks[classId]) || 0;
+      const path = (list, have, kind) => list.map(([id, target]) => ({
+        badge: BADGE_MAP[id], kind, target, have, left: Math.max(0, target - have), earned: Boolean(store[id])
+      }));
+      const pointGoals = path(POINT_GOALS, points, 'points');
+      const streakGoals = path(STREAK_GOALS, streak, 'streak');
+      const nextPoints = pointGoals.find(goal => !goal.earned);
+      const nextStreak = streakGoals.find(goal => !goal.earned);
+      // One run adds a point and a streak day, so the smaller number is the closer badge.
+      const next = [nextStreak, nextPoints].filter(Boolean).sort((a, b) => a.left - b.left)[0] || null;
+      return { store, pointGoals, streakGoals, next };
+    }
+
+    function getGoalLeftText(goal) {
+      const one = goal.left === 1;
+      return goal.kind === 'points'
+        ? `${goal.left} more point${one ? '' : 's'}`
+        : `${goal.left} more ${one ? 'day' : 'days'} in a row`;
+    }
+
+    function renderGoalTabs() {
+      const onGoals = state.activeTab === 'goals';
+      const tab = (name, label, active, icon) => `
+        <button type="button" onclick="switchTab('${name}')" class="goal-tab ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}>
+          <svg viewBox="0 0 100 100" class="w-6 h-6 shrink-0 overflow-visible" fill="none" stroke="#6ee7b7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+          ${label}
+        </button>`;
+      return `
+        <div class="inline-flex gap-1 p-1 rounded-2xl bg-slate-950/70 border border-emerald-500/30">
+          ${tab('goals', 'Goals', onGoals, '<path d="M22 94 V10"/><path class="lit-part lit-line" d="M22 12 C40 2 54 24 84 12 V52 C54 64 40 42 22 52 Z" fill="#6ee7b7"/>')}
+          ${tab('badges', 'All badges', !onGoals, '<path d="M30 62 L18 90 L31 87 L39 97 L48 74 M70 62 L82 90 L69 87 L61 97 L52 74" stroke-width="7"/><circle cx="50" cy="37" r="31"/><polygon class="lit-part lit-line" fill="#6ee7b7" stroke-width="3" points="50,20 54.4,30.9 66.2,31.7 57.1,39.3 60,50.8 50,44.5 40,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>')}
+        </div>`;
+    }
+
+    // Where the runner is after covering part of the lap: [x, y, facing (1 right, -1 left)].
+    // Laps go counterclockwise, like a real track. The finish line is at the end of the front straight.
+    const GOAL_TRACK = { left: 92, middle: 100, straight: 236, radius: 72 };
+    function getGoalTrackSpot(done) {
+      const { left, middle, straight, radius } = GOAL_TRACK;
+      const right = left + straight;
+      const bend = Math.PI * radius;
+      let distance = Math.min(1, Math.max(0, done)) * 2 * (straight + bend);
+      if (distance <= bend) {
+        const angle = Math.PI / 2 - distance / radius;
+        return [right + radius * Math.cos(angle), middle + radius * Math.sin(angle), distance < bend / 2 ? 1 : -1];
+      }
+      distance -= bend;
+      if (distance <= straight) return [right - distance, middle - radius, -1];
+      distance -= straight;
+      if (distance <= bend) {
+        const angle = -Math.PI / 2 - distance / radius;
+        return [left + radius * Math.cos(angle), middle + radius * Math.sin(angle), distance < bend / 2 ? -1 : 1];
+      }
+      return [left + distance - bend, middle + radius, 1];
+    }
+
+    function renderGoalTrack(goal) {
+      const { left, middle, straight, radius } = GOAL_TRACK;
+      const right = left + straight;
+      const done = Math.min(1, goal.have / goal.target);
+      const oval = r => `M${right} ${middle + r} A${r} ${r} 0 0 0 ${right} ${middle - r} H${left} A${r} ${r} 0 0 0 ${left} ${middle + r} H${right}`;
+      const [x, y, facing] = getGoalTrackSpot(done);
+      // A big number with two short lines beside it, centered together on the grass.
+      const [topLine, bottomLine] = goal.kind === 'points'
+        ? ['more', goal.left === 1 ? 'point' : 'points']
+        : [goal.left === 1 ? 'more day' : 'more days', 'in a row'];
+      const numberWidth = 40 * String(goal.left).length;
+      const textLeft = 210 - (numberWidth + 12 + (goal.kind === 'points' ? 80 : 124)) / 2;
+      const finishLine = Array.from({ length: 10 }, (_, i) => {
+        const row = Math.floor(i / 2);
+        return `<rect x="${right - 5 + (i % 2) * 5}" y="${middle + radius - 14 + row * 5.6}" width="5" height="5.6" fill="${(i + row) % 2 ? '#04160e' : '#fff'}"/>`;
+      }).join('');
+      return `
+        <svg viewBox="4 4 412 184" class="w-full max-w-[30rem] lg:w-1/2 mx-auto lg:mx-0 shrink-0 overflow-visible" role="img" aria-label="${getGoalLeftText(goal)}">
+          <path d="${oval(radius)}" fill="#0a2a1d" stroke="#12402e" stroke-width="28"/>
+          <path d="${oval(radius)}" fill="none" stroke="#17935a" stroke-width="28" pathLength="100" stroke-dasharray="${done * 100} 100"/>
+          <path d="${oval(radius + 4.7)} ${oval(radius - 4.7)}" fill="none" stroke="#d1fae5" stroke-opacity="0.4" stroke-width="1.3"/>
+          <path d="${oval(radius + 14)} ${oval(radius - 14)}" fill="none" stroke="#6ee7b7" stroke-opacity="0.7" stroke-width="1.6"/>
+          ${finishLine}
+          <text x="${textLeft}" y="129" fill="#fff" font-family="Oswald, sans-serif" font-weight="700" font-size="80">${goal.left}</text>
+          <text fill="#fff" font-family="Inter, sans-serif" font-weight="800" font-size="25">
+            <tspan x="${textLeft + numberWidth + 12}" y="94">${topLine}</tspan>
+            <tspan x="${textLeft + numberWidth + 12}" y="124">${bottomLine}</tspan>
+          </text>
+          <g transform="translate(${x} ${y - 9}) scale(${0.5 * facing} 0.5) translate(-70 -66)">
+            <g color="#04160e">${renderGoalRunner(13)}</g>
+            <g color="#fff">${renderGoalRunner(0)}</g>
+          </g>
+        </svg>`;
+    }
+
+    // The one thing to spot first: the badge, its name, and how much is left.
+    function renderNextBadge(next) {
+      if (!next) {
+        return '<h2 class="font-broadcast text-3xl lg:text-5xl text-amber-300 uppercase">You earned every running badge!</h2>';
+      }
+      const name = next.kind === 'streak' ? `${next.target}-Day Streak`
+        : next.target === 1 ? next.badge.name : `${next.target} Points`;
+      return `
+        <div class="flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
+          <div class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5">
+            ${renderBadgeCoinSVG(next.badge, 116)}
+            <div class="min-w-0">
+              <p class="text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your next badge</p>
+              <h2 class="font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</h2>
+            </div>
+          </div>
+          ${renderGoalTrack(next)}
+        </div>`;
+    }
+
+    function renderGoalsPage() {
+      const view = document.getElementById('view-goals');
+      const cls = CLASS_MAP[myClassId];
+      if (!cls) {
+        view.innerHTML = `${renderGoalTabs()}<div id="goals-class">${renderClassPicker()}</div>`;
+        return;
+      }
+      const { store, pointGoals, streakGoals, next } = getClassGoals(cls.id);
+      const row = (title, badges) => `
+        <div class="flex items-center justify-between gap-3 py-2.5 lg:py-3">
+          <h3 class="text-sm lg:text-lg font-extrabold text-emerald-100 leading-tight">${title}</h3>
+          <div class="goal-row-badges flex gap-2 lg:gap-3 shrink-0">${badges.map(badge => `
+            <span class="${next && badge === next.badge ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(badge, 42, !store[badge.id])}</span>`).join('')}
+          </div>
+        </div>`;
+      view.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          ${renderGoalTabs()}
+          <div id="goals-class" class="flex items-center gap-3 text-sm lg:text-base font-extrabold">
+            <span class="text-white">${escapeHTML(cls.name)}</span>
+            <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change class</button>
+          </div>
+        </div>
+        <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-8 lg:py-6">${renderNextBadge(next)}</section>
+        <section class="glass-card rounded-2xl px-4 py-1.5 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
+          ${row('Points', pointGoals.map(goal => goal.badge))}
+          ${row('Days in a row', streakGoals.map(goal => goal.badge))}
+          ${row('ROAR letters', ROAR_LETTER_BADGES)}
+          ${row('Round badges', [BADGE_MAP['squad-sync'], BADGE_MAP['perfect-round']])}
+        </section>`;
     }
 
     function renderClassesPage() {
@@ -7796,6 +8001,8 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
+      document.getElementById('badges-goal-tabs').innerHTML = renderGoalTabs();
+      if (state.activeTab === 'goals') renderGoalsPage();
       if (state.activeTab === 'classes') renderClassesPage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
