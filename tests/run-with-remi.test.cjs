@@ -36,3 +36,17 @@ test('the sitting drawing still has the parts that move', () => {
   assert.equal(leg.length, 6);
   leg.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `leg part ${start}`));
 });
+
+test('the launch box offers every setting, starts on the trail and saves the choice', () => {
+  const context = vm.createContext({ window: {}, Image: class {}, Path2D: class {} });
+  vm.runInContext(chase, context);
+  const offered = [...source.matchAll(/name="remi-setting" value="(\w+)"/g)].map((match) => match[1]);
+  assert.deepEqual(offered, [...context.window.RemiChase.settings]);
+  assert.match(source, /name="remi-setting" value="trail" checked/);
+  assert.match(source, /meta\.remiSetting = document\.querySelector\('input\[name="remi-setting"\]:checked'\)/);
+  assert.match(source, /getSetting: \(\) => getRoundById\(state\.activeRoundId\)\?\.meta\?\.remiSetting/);
+});
+
+test('a round with no setting, or one we do not know, runs on the trail', () => {
+  assert.match(chase, /SETTINGS\[options\.getSetting\(\)\]\|\|SETTINGS\.trail/);
+});

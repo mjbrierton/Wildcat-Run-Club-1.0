@@ -757,6 +757,15 @@
       overflow: visible;
     }
     .drawn-icon.why-icon { width: 3.25rem; height: 3.25rem; margin-left: 0.125rem; }
+    .remi-settings-box { margin-bottom: 14px; }
+    .remi-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .remi-setting { position: relative; cursor: pointer; text-align: center; font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    .remi-setting input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .remi-setting svg { display: block; width: 100%; height: auto; margin-bottom: 3px; border-radius: 10px; border: 3px solid #334155; }
+    .remi-setting input:checked ~ svg { border-color: #6ee7b7; }
+    .remi-setting input:checked ~ span { color: #6ee7b7; }
+    .remi-setting input:focus-visible ~ svg { outline: 3px solid #fcd34d; outline-offset: 2px; }
+    @media (min-width: 480px) { .remi-settings { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
     .drawn-icon.remi-sitting { width: 5rem; height: 8.5rem; }
     .drawn-icon.is-mint { --icon-accent: var(--icon-main); }
     .drawn-icon.is-text { --icon-main: currentColor; }
@@ -2525,6 +2534,36 @@
         </div>
 
         <div id="modal-remi-picker" class="hidden">
+          <fieldset class="remi-settings-box">
+            <legend class="block text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">Where are we running?</legend>
+            <div class="remi-settings">
+              <label class="remi-setting">
+                <input type="radio" name="remi-setting" value="trail" checked />
+                <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#4fc297" d="M0 0h64v40H0z"/><path fill="#1c7f5c" d="M0 20h64v20H0z"/><path fill="#84643f" d="M30 20h4l12 20H18z"/><path fill="#0f5a47" d="M12 6l9 19H3zM52 4l10 22H42z"/></svg>
+                <span>Trail</span>
+              </label>
+              <label class="remi-setting">
+                <input type="radio" name="remi-setting" value="winter" />
+                <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#6fa9cf" d="M0 0h64v40H0z"/><path fill="#e9f4fa" d="M0 20h64v20H0z"/><path fill="#a9c6d8" d="M30 20h4l12 20H18z"/><path fill="#1f6d5c" d="M12 6l9 19H3zM52 4l10 22H42z"/><path fill="#fff" d="M12 6l5 10-5-2-5 2zM52 4l6 12-6-3-6 3z"/></svg>
+                <span>Winter trail</span>
+              </label>
+              <label class="remi-setting">
+                <input type="radio" name="remi-setting" value="school" />
+                <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#5fb0de" d="M0 0h64v40H0z"/><path fill="#4aa561" d="M0 26h64v14H0z"/><path fill="#b5523c" d="M4 13h56v14H4z"/><path fill="#c8614a" d="M22 10l10-6 10 6v17H22z"/><path fill="#fbd64a" d="M27 15h10v12H27z"/><path fill="#d6f0f7" d="M8 16h4v6H8zM15 16h4v6h-4zM45 16h4v6h-4zM52 16h4v6h-4z"/><path fill="#d3b27a" d="M27 27h10l9 13H18z"/></svg>
+                <span>School</span>
+              </label>
+              <label class="remi-setting">
+                <input type="radio" name="remi-setting" value="city" />
+                <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#74bde6" d="M0 0h64v40H0z"/><path fill="#6c98bb" d="M24 7h5v15h-5zM31 11h4v11h-4zM37 5h5v17h-5z"/><path fill="#8fb25c" d="M0 22h64v18H0z"/><path fill="#2f78c4" d="M29 22h6l15 18H14z"/><path fill="#d6d9d5" d="M30 22h4l12 18H18z"/><path fill="none" stroke="#96583f" stroke-width="3" d="M2 24Q12-6 22 23M42 23Q52-6 62 24"/></svg>
+                <span>The 606</span>
+              </label>
+              <label class="remi-setting">
+                <input type="radio" name="remi-setting" value="moon" />
+                <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#17123f" d="M0 0h64v40H0z"/><circle cx="16" cy="11" r="6" fill="#3b8fe0"/><path fill="#fff" d="M34 6h2v2h-2zM46 12h2v2h-2zM56 5h2v2h-2zM5 4h2v2H5z"/><path fill="#7b76a6" d="M0 24q32-7 64 0v16H0z"/><path fill="#b5b0d8" d="M30 21h4l12 19H18z"/><path fill="#a56fe3" d="M50 12l5 5-1 11h-8l-1-9z"/></svg>
+                <span>Moon</span>
+              </label>
+            </div>
+          </fieldset>
           <div class="flex items-center gap-4">
           <svg class="drawn-icon remi-sitting" aria-hidden="true"><use href="#icon-remi-sitting"/></svg>
           <div class="flex-1 min-w-0 space-y-2.5">
@@ -4885,6 +4924,7 @@
         const canvas = document.getElementById('remi-chase-view');
         const controls = section.querySelector('.timer-controls');
         remiChaseView = window.RemiChase.create(canvas, {
+          getSetting: () => getRoundById(state.activeRoundId)?.meta?.remiSetting,
           getTimer: () => {
             const timer = resolveLiveTimer(liveTimer, getServerNow());
             return { ...timer, started: timer.running || timer.squad || timer.remaining < timer.total };
@@ -6848,6 +6888,9 @@
         const activePicker = document.getElementById(pickerMap[fmt.id]);
         if (activePicker) activePicker.classList.remove('hidden');
       }
+      if (fmt.id === 'race-remi') {
+        document.querySelector('input[name="remi-setting"][value="trail"]').checked = true;
+      }
 
       modal.classList.remove('hidden');
     }
@@ -6941,6 +6984,13 @@
         landmarkExpedition = { destinationId, pointGoal };
       }
 
+      const meta = {};
+      if (landmarkExpedition) meta.landmarkExpedition = landmarkExpedition;
+      if (fmt.id === 'race-remi') {
+        // Where Run with Remi happens. Rounds without one use the trail.
+        meta.remiSetting = document.querySelector('input[name="remi-setting"]:checked')?.value || 'trail';
+      }
+
       const newRound = {
         id: `round-${Date.now()}`,
         name: customName,
@@ -6950,7 +7000,7 @@
         lastCheckInDate: getGurneeDateKey(),
         completed: false,
         entries: buildEntriesForFormat(fmt.id),
-        meta: landmarkExpedition ? { landmarkExpedition } : {}
+        meta
       };
 
       recordStandings(newRound);
