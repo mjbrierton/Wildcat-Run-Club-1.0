@@ -1488,7 +1488,8 @@
     @media (min-width: 768px) { .wrc-splash { font-size: clamp(15px, 1.32vw, 22px); } }
     @media (prefers-reduced-motion: reduce) { .wrc-splash::before, .wrc-splash * { animation: none !important; } }
     /* === SPLASH CSS END === */
-    #welcome-tour {
+    #welcome-tour,
+    #danger-confirm {
       width: min(30rem, calc(100% - 2rem));
       max-height: calc(100dvh - 2rem);
       margin: auto;
@@ -1500,7 +1501,8 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
       overflow-y: auto;
     }
-    #welcome-tour::backdrop {
+    #welcome-tour::backdrop,
+    #danger-confirm::backdrop {
       background: rgba(0, 0, 0, 0.8);
     }
   </style>
@@ -1965,6 +1967,22 @@
     <svg class="drawn-icon is-plain" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
     <span>Timer</span>
   </button>
+  <!-- ASKS BEFORE SOMETHING THAT CANNOT BE UNDONE -->
+  <dialog id="danger-confirm" aria-labelledby="danger-confirm-title" aria-describedby="danger-confirm-text" onclose="pendingDangerAction = null">
+    <form method="dialog" class="p-5 sm:p-7 space-y-4" onsubmit="runDangerAction()">
+      <h2 id="danger-confirm-title" class="font-broadcast text-2xl sm:text-3xl uppercase text-white"></h2>
+      <p id="danger-confirm-text" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+      <label id="danger-confirm-typing" class="block space-y-1.5 text-sm font-bold text-amber-200">
+        <span>Type RESET to turn on the red button.</span>
+        <input id="danger-confirm-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="updateDangerButton()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-white text-base" />
+      </label>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="danger-confirm-cancel" type="button" onclick="document.getElementById('danger-confirm').close()" class="px-4 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer">Keep everything</button>
+        <button id="danger-confirm-go" type="submit" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-sm font-extrabold text-rose-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"></button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="mobile-timer-dialog" aria-labelledby="mobile-timer-dialog-title">
     <div id="mobile-timer-dialog-content" class="w-full h-full">
       <h2 id="mobile-timer-dialog-title" class="sr-only">PE Run Timer</h2>
@@ -2496,7 +2514,7 @@
           <button type="button" onclick="exportCSV()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
             <svg class="drawn-icon" aria-hidden="true"><use href="#icon-download"/></svg> Export CSV
           </button>
-          <button type="button" onclick="resetAllDemoData()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 cursor-pointer">
+          <button type="button" onclick="askToResetAllData()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 cursor-pointer">
             <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-reset"/></svg> Reset Sample Data
           </button>
         </div>
@@ -3748,7 +3766,7 @@
         return remoteState;
       }
       if (viewingRound) remoteState.activeTab = 'quicklook'; // that round was deleted
-      const liveRound = remoteState.rounds.find(round => !round.completed);
+      const liveRound = [...remoteState.rounds].reverse().find(round => !round.completed); // the newest open round
       if (liveRound) remoteState.activeRoundId = liveRound.id;
       return remoteState;
     }
@@ -4703,9 +4721,47 @@
       renderAll();
       showToast(round.completed ? `${shownRoundName(round)} marked completed!` : `${shownRoundName(round)} reopened!`, 'emerald', { icon: round.completed ? 'flag' : 'unlock' });
     }
+    // Opens the "are you sure?" box. Nothing happens unless the coach taps its red button.
+    let pendingDangerAction = null;
+
+    function askBeforeDanger({ title, text, button, mustType = false, action }) {
+      pendingDangerAction = action;
+      document.getElementById('danger-confirm-title').textContent = title;
+      document.getElementById('danger-confirm-text').textContent = text;
+      document.getElementById('danger-confirm-go').textContent = button;
+      document.getElementById('danger-confirm-typing').classList.toggle('hidden', !mustType);
+      document.getElementById('danger-confirm-input').value = '';
+      updateDangerButton();
+      document.getElementById('danger-confirm').showModal();
+      document.getElementById('danger-confirm-cancel').focus();
+    }
+
+    function updateDangerButton() {
+      const mustType = !document.getElementById('danger-confirm-typing').classList.contains('hidden');
+      const typed = document.getElementById('danger-confirm-input').value.trim().toUpperCase();
+      document.getElementById('danger-confirm-go').disabled = mustType && typed !== 'RESET';
+    }
+
+    function runDangerAction() {
+      const action = pendingDangerAction;
+      pendingDangerAction = null;
+      if (action && !state.projectorMode) action();
+    }
+
     function deleteCurrentRound() {
+      const round = getRoundById(state.activeRoundId);
+      if (!round || state.projectorMode || state.rounds.length <= 1) return;
+      askBeforeDanger({
+        title: 'Delete this round?',
+        text: `${shownRoundName(round)} and all of its points will be gone from every device. This cannot be undone.`,
+        button: 'Delete round',
+        action: () => deleteRound(round.id)
+      });
+    }
+
+    function deleteRound(roundId) {
       if (state.projectorMode || state.rounds.length <= 1) return;
-      const idx = state.rounds.findIndex(r => r.id === state.activeRoundId);
+      const idx = state.rounds.findIndex(r => r.id === roundId);
       if (idx === -1) return;
       const removed = state.rounds.splice(idx, 1)[0];
       const nextRound = state.rounds[Math.max(0, idx - 1)] || state.rounds[0];
@@ -5394,10 +5450,45 @@
       const clsObj = entry && (entry.classes || []).find(c => c.classId === classId);
       return clsObj ? { round, entry, clsObj } : null;
     }
+    // Remembers how a class stood before today's Yes or No, so a mistaken tap can be taken back.
+    function rememberBeforeCheckIn(clsObj, classId) {
+      const progress = ensureBadgeProgress();
+      clsObj.beforeCheckIn = {
+        date: getGurneeDateKey(),
+        points: Number(clsObj.points) || 0,
+        streak: Number(clsObj.streak) || 0,
+        missedDays: Number(clsObj.missedDays) || 0,
+        badgeStreak: Number(progress.streaks[classId]) || 0,
+        badgeStreakDate: progress.streakDates[classId] || ''
+      };
+    }
+
+    // Takes back today's Yes or No: its one point, its streak day, and its missed day.
+    // Extra points a coach added stay. Answers saved before this existed are left alone.
+    function takeBackCheckIn(round, clsObj, classId) {
+      const before = clsObj.beforeCheckIn;
+      delete clsObj.beforeCheckIn;
+      if (!before || before.date !== getGurneeDateKey()) return;
+      const points = Number(clsObj.points) || 0;
+      if (clsObj.status === 'Yes' && points > before.points) {
+        recordStandings(round);
+        clsObj.points = points - 1;
+        recordStandings(round, true);
+      }
+      clsObj.streak = before.streak;
+      clsObj.missedDays = before.missedDays;
+      const progress = ensureBadgeProgress();
+      progress.streaks[classId] = before.badgeStreak;
+      progress.streakDates[classId] = before.badgeStreakDate;
+      if (progress.checkInsByRound[round.id]) progress.checkInsByRound[round.id][classId] = '';
+    }
+
     function applyClassResultStatus(roundId, entryId, classId, status) {
       const found = findOpenClassResult(roundId, entryId, classId);
       if (!found || found.clsObj.status === status) return false;
       const { round, entry, clsObj } = found;
+      takeBackCheckIn(round, clsObj, classId);
+      if (status === 'Yes' || status === 'No') rememberBeforeCheckIn(clsObj, classId);
       clsObj.status = status;
       if (status === 'Yes') {
         recordStandings(round);
@@ -5419,10 +5510,15 @@
       const prevPts = Number(clsObj.points) || 0;
       const nextPts = Math.max(0, prevPts + (Number(delta) || 0));
       if (nextPts === prevPts) return false;
+      const checksIn = nextPts > prevPts && clsObj.status !== 'Yes';
+      if (checksIn) {
+        takeBackCheckIn(round, clsObj, classId); // a No becomes a Yes
+        rememberBeforeCheckIn(clsObj, classId);
+      }
       recordStandings(round);
       clsObj.points = nextPts;
       recordStandings(round, true);
-      if (nextPts > prevPts && clsObj.status !== 'Yes') {
+      if (checksIn) {
         clsObj.status = 'Yes';
         clsObj.streak = (Number(clsObj.streak) || 0) + 1;
         recordBadgeCheckIn(round, entry, classId, 'Yes');
@@ -5459,7 +5555,19 @@
       URL.revokeObjectURL(url);
       showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
+    function askToResetAllData() {
+      if (state.projectorMode) return;
+      askBeforeDanger({
+        title: 'Erase all real scores?',
+        text: 'Every round, point, streak and badge will be replaced with made-up sample scores on every device. This cannot be undone.',
+        button: 'Erase and reset',
+        mustType: true,
+        action: resetAllDemoData
+      });
+    }
+
     function resetAllDemoData() {
+      if (state.projectorMode) return;
       localStorage.removeItem(STORAGE_KEY);
       state = createDefaultState();
       saveState(() => {
@@ -5747,8 +5855,9 @@
       return String((round && round.name) || '').replace(/Race Against Remi/gi, 'Run with Remi');
     }
 
+    // If an older round was left open, the round launched last is the live one.
     function getUnfinishedRound() {
-      return (state.rounds || []).find(round => !round.completed) || null;
+      return [...(state.rounds || [])].reverse().find(round => !round.completed) || null;
     }
 
     function getCurrentLiveRound() {
@@ -6476,7 +6585,7 @@
 
     function shouldIgnorePageSwipe(target) {
       if (!target || typeof target.closest !== 'function') return false;
-      if (target.closest('#welcome-tour, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
+      if (target.closest('#welcome-tour, #danger-confirm, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
       if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .ql-checkin-scroll, .overflow-x-auto')) {

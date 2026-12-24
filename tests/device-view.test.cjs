@@ -33,3 +33,14 @@ test('a device goes to Quick Look if the round it was viewing is deleted', () =>
   assert.equal(merged.activeTab, 'quicklook');
   assert.equal(merged.activeRoundId, 'round-2');
 });
+
+test('when an older round was left open, the newest open round is the live one', () => {
+  const merged = context.keepDeviceView(
+    { activeTab: 'quicklook', activeRoundId: 'round-2', rounds: [...rounds(), { id: 'round-3', completed: false }] },
+    { activeTab: 'quicklook', activeRoundId: 'round-2' }
+  );
+  assert.equal(merged.activeRoundId, 'round-3');
+  const live = vm.createContext({ state: { rounds: [...rounds(), { id: 'round-3', completed: false }] } });
+  vm.runInContext(source.slice(source.indexOf('    function getUnfinishedRound('), source.indexOf('    function getCurrentLiveRound(')), live);
+  assert.equal(live.getUnfinishedRound().id, 'round-3');
+});

@@ -131,6 +131,7 @@ test('the actual score controls record changes without altering result behavior'
     state: { projectorMode: false },
     getRoundById: () => round,
     recordBadgeCheckIn() {},
+    ensureBadgeProgress: () => ({ streaks: {}, streakDates: {}, checkInsByRound: {} }),
     triggerPointCelebration() {},
     saveState() {},
     renderAll() {}
