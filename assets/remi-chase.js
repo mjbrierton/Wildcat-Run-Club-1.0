@@ -79,15 +79,16 @@ const DOG={
     fore:{duty:.62,on:105,off:-105.8,x:[[0,105],[.62,-106],[.72,-90],[.84,25],[.94,112]],y:[[0,0],[.62,0],[.72,55],[.84,72],[.94,30]],a:[[0,8],[.3,0],[.62,-34],[.75,-80],[.88,-24]]},
     at:{nh:0,nf:.25,fh:.5,ff:.75}}
 };
-function dogPose(p,w=0){
-  const flex=cos(TAU*(p-.88))*(1-w),pitch=(-6.5*cos(TAU*(p-.17)))*(1-w)*RAD;
-  const lift=(26+34*cos(2*TAU*(p-.37)))*(1-w)+5*cos(2*TAU*p)*w;
+// w blends a gallop into a walk. still blends either one into standing on all four feet.
+function dogPose(p,w=0,still=0){
+  const go=1-still,flex=cos(TAU*(p-.88))*(1-w)*go,pitch=(-6.5*cos(TAU*(p-.17)))*(1-w)*RAD*go;
+  const lift=((26+34*cos(2*TAU*(p-.37)))*(1-w)+5*cos(2*TAU*p)*w)*go;
   const y=-424-lift,mid=[-10,y];
   const S=rot([178-16*flex,0],pitch,mid),H=rot([-182+44*flex,8*flex],pitch,mid);
   const ca=pitch+7*flex*RAD,pa=pitch-23*flex*RAD;
   const leg=(k,hind)=>{
     const g=DOG.gallop,s=DOG.walk,n=hind?'hind':'fore',q=p-g.at[k],r=p-s.at[k],home=hind?-190:178;
-    const f=mixP(foot(g[n],q),foot(s[n],r),w),a=lerp(loopKeys(g[n].a,q),loopKeys(s[n].a,r),w)*RAD;
+    const f=mixP(mixP(foot(g[n],q),foot(s[n],r),w),[hind?-16:-6,0],still),a=lerp(lerp(loopKeys(g[n].a,q),loopKeys(s[n].a,r),w),hind?9:3,still)*RAD;
     const F=[home+f[0],f[1]-22],L=hind?118:74,A=[F[0]-L*sin(a),F[1]-L*cos(a)],J=hind?H:S;
     const[K,A2]=bend(J,A,hind?190:166,hind?198:206,hind?-1:1);
     const F2=[A2[0]+L*sin(a),A2[1]+L*cos(a)];
@@ -118,17 +119,19 @@ function sideHead(c,p,run,look=0){
 }
 // Remi from behind, for the first-person chase. The same skeleton as the side view, seen in perspective.
 // cam: {f, hz, cx, h, x} and at: {X, Z, Y}, where Y is how high she has jumped. turn is -1..1: which shoulder she
-// looks back over. lean tips her into a swerve, shake is the shake-off after a run, wag and bark move tail and head.
+// looks back over. yaw turns all of her around: 0 is running away from us and half a turn is facing us. lean tips her into a swerve, shake is the shake-off after a run, wag and bark move tail and head.
 function drawRemiBehind(c,phase,cam,at,o={}){
-  const w=o.walk||0,p=wrap(phase),d=dogPose(p,w),run=1-w,turn=o.turn||0;
-  const shake=o.shake||0,fast=sin((o.t||0)*36),up=at.Y||0,sway=(10*sin(TAU*p))*run+16*sin(TAU*p)*w+(o.lean||0)+60*shake*fast;
-  const P=(X,q,r=0)=>{const s=cam.f/Math.max(300,at.Z+q[0]*.6);return[cam.cx+(at.X+X+sway*(q[1]/-500)-cam.x)*s,cam.hz+(cam.h-up+q[1])*s,r*s]};
+  const still=o.still||0,w=o.walk||0,p=wrap(phase),d=dogPose(p,w,still),run=(1-w)*(1-still),turn=o.turn||0;
+  const yaw=o.yaw||0,co=cos(yaw),si=sin(yaw)*(o.way||1);
+  const shake=o.shake||0,fast=sin((o.t||0)*36),up=at.Y||0,sway=(10*sin(TAU*p))*run+16*sin(TAU*p)*w*(1-still)+(o.lean||0)+60*shake*fast;
+  const deep=(X,q)=>q[0]*co-X*si; // how much farther from us than her middle
+  const P=(X,q,r=0)=>{const s=cam.f/Math.max(300,at.Z+deep(X,q)*.6);return[cam.cx+(at.X+X*co+q[0]*si+sway*(q[1]/-500)-cam.x)*s,cam.hz+(cam.h-up+q[1])*s,r*s]};
   const s0=cam.f/at.Z,G=17*s0,top=P(0,[0,-760])[1],bot=P(0,[0,0])[1];
   const coat=c.createLinearGradient(0,top,0,bot);coat.addColorStop(0,'#3a4e59');coat.addColorStop(.5,'#212e35');coat.addColorStop(1,'#151d22');
   const rust=c.createLinearGradient(0,lerp(top,bot,.6),0,bot);rust.addColorStop(0,'#da8745');rust.addColorStop(1,'#bf6c32');
   const leg=(l,X,cut)=>l.hind?{pts:[P(X*.86,l.J,72),P(X*1.2,mixP(l.J,l.K,.6),60),P(X*1.2,l.K,42),P(X*1.04,mixP(l.K,l.A,.6),30),P(X,l.A,24),P(X*.98,l.F,23)],F:l.F,X:X*.98,l,cut}
     :{pts:[P(X,l.J,58),P(X*1.12,l.K,40),P(X,l.A,24),P(X*.96,l.F,22)],F:l.F,X:X*.96,l,cut};
-  const paw=(g,grow,col)=>{const q=P(g.X,[g.F[0],g.F[1]+2]),s=q[2]=cam.f/(at.Z+g.F[0]*.6),kick=clamp((g.l.toe-.45)/1);
+  const paw=(g,grow,col)=>{const q=P(g.X,[g.F[0],g.F[1]+2]),s=q[2]=cam.f/(at.Z+deep(g.X,g.F)*.6),kick=yaw?0:clamp((g.l.toe-.45)/1);
     oval(c,q[0],q[1],35*s+grow,lerp(23,33,kick)*s+grow,col);
     // Paw pads show when a foot kicks back toward us.
     if(!grow&&kick>.15){c.globalAlpha=clamp(kick*1.6);oval(c,q[0],q[1]+6*s,15*s,11*s,'#2a1a14');[-20,-7,7,20].forEach((x,i)=>oval(c,q[0]+x*s,q[1]-(i%3?17:9)*s,6*s,7*s,'#2a1a14'));c.globalAlpha=1}};
@@ -137,10 +140,11 @@ function drawRemiBehind(c,phase,cam,at,o={}){
   const ch=q=>rot(q,d.ca,d.S),pe=q=>rot(q,d.pa,d.H),mid=mixP(d.S,d.H,.5);
   const spine=[P(0,ch([10,-6]),120),P(0,ch([-70,-14]),117),P(0,[mid[0],mid[1]-12-16*d.flex],104),P(0,pe([30,-20]),98),P(0,pe([-24,-16]),94)];
   const hp=[lerp(400,360,w),lerp(-690,-715,w)-16*cos(TAU*(p-.17))*run-6*cos(2*TAU*p)*w];
-  const side=turn<0?-1:1,k=Math.abs(turn),H=P(side*k*34,hp),hs=cam.f/(at.Z+hp[0]*.6);
+  const side=turn<0?-1:1,k=Math.abs(turn),H=P(side*k*34,hp),hs=cam.f/(at.Z+deep(0,hp)*.6);
   const neck=[P(0,ch([20,-40]),86),P(0,mixP(ch([30,-50]),hp,.55),70),P(0,[hp[0],hp[1]+20],66)];
   const tb=pe([-66,-84]),wag=26*sin(2*TAU*p)*(run*.7+.6*w)+34*(o.wag||0)*sin((o.t||0)*21),tail=[P(0,[tb[0],tb[1]+18],24),P(wag*.7,[tb[0]-24,tb[1]-14],20),P(wag*1.7,[tb[0]-40,tb[1]-42],13)];
   const flap=lerp(run*cos(TAU*(p-.47)),1.5*fast,shake),flap2=lerp(run*cos(TAU*(p-.56)),1.5*sin((o.t||0)*36-.7),shake);
+  if(yaw){drawRemiTurned();return}
   // Back of the head for a straight look ahead, her side face when she looks back.
   const back=k<.5,sq=back?lerp(1,.62,k*2):lerp(.55,1,(k-.5)*2);
   const inHead=f=>{c.save();c.translate(H[0],H[1]);c.scale(hs*(back?1:side)*sq,hs);c.rotate(((back?0:-2+3*sin(TAU*(p-.2))-13*(o.bark||0))+(back?14*shake*fast:0))*RAD);f();c.restore()};
@@ -171,6 +175,62 @@ function drawRemiBehind(c,phase,cam,at,o={}){
   const rp=P(0,pe([-44,-20]),1);oval(c,rp[0],rp[1],88*rp[2],84*rp[2],coat);
   [-1,1].forEach(m=>{const l=m<0?d.fh:d.nh;curve(c,[z(m*70,pe([-50,-66])),z(m*100,mixP(l.J,l.K,.12)),z(m*108,mixP(l.J,l.K,.6))],SHINE,9*s0)});
   limb(c,tail,'#0f161a',5*s0);limb(c,tail,'#3a4e59');
+
+  // Any other way around. The far legs go behind her body and the near ones in front of it.
+  function drawRemiTurned(){
+    const legs=[F1,F2,B1,B2].map(g=>[deep(g.X,g.F),g]).sort((a,b)=>b[0]-a[0]),far=legs.filter(q=>q[0]>=0),close=legs.filter(q=>q[0]<0);
+    const facing=co<-.45,away=co>.55,G2=G/hs,bob=6*sin((o.t||0)*13)*still;
+    // Her front uses the approved sitting drawing's units: x = 0 is the middle of her face and y = 0 is the top of it.
+    const front=(f,dy=0,a=0)=>{const q=P(0,[lerp(178,hp[0],.6),-858]);c.save();c.translate(q[0],q[1]);c.scale(hs*.93*(facing?lerp(.62,1,clamp((-co-.45)/.4)):1),hs*.93);c.translate(0,dy+300);c.rotate(a);c.translate(0,-300);f();c.restore()};
+    const sideFace=f=>{c.save();c.translate(H[0],H[1]);c.scale(hs*(si<0?-1:1)*lerp(.6,1,clamp(Math.abs(si)*1.3-.3)),hs);c.rotate(-3*RAD);f();c.restore()};
+    const skull=f=>{c.save();c.translate(H[0],H[1]);c.scale(hs*lerp(.62,1,clamp((co-.55)/.45)),hs);f();c.restore()};
+    const ear=[[-34,-76,30],[-62,-48,43],[-92,-28,50],[-128,34,34]],earBack=m=>[[m*78,-66,32],[m*108,-44,44],[m*138,-20,51],[m*170,48,35]];
+    const BACK='M0 -118 C62 -118 112 -84 116 -18 C118 40 92 92 54 108 C24 118 -24 118 -54 108 C-92 92 -118 40 -116 -18 C-112 -84 -62 -118 0 -118 Z';
+    const tilt=(o.tilt||0)*9*RAD;
+    legs.forEach(([,g])=>{limb(c,g.pts,MINT,G);paw(g,G,MINT)});limb(c,neck,MINT,G);limb(c,spine,MINT,G);limb(c,tail,MINT,G);
+    if(facing)front(()=>{c.rotate(-2*RAD);line(c,FACE,MINT,2*G2);for(const m of[-1,1]){c.save();c.scale(m,1);line(c,FACE_EAR,MINT,2*G2);c.restore()}sideTongue(c,o.t||0,G2+4,MINT)},bob,tilt);
+    else if(away)skull(()=>{line(c,BACK,MINT,2*G2);for(const m of[-1,1])limb(c,earBack(m),MINT,G2)});
+    else sideFace(()=>{line(c,HEAD,MINT,2*G2);line(c,JAW,MINT,2*G2);oval(c,234,-24,32+G2,27+G2,MINT);limb(c,ear,MINT,G2)});
+    const collar=()=>{const m=mixP(neck[0],neck[2],.5),n=neck[1][2]/70,an=Math.atan2(neck[2][1]-neck[0][1],neck[2][0]-neck[0][0])+Math.PI/2;
+      c.save();c.translate(m[0],m[1]);c.rotate(an);c.scale(n,n);line(c,BAND,INK,13);fill(c,BAND,'#a56fe3');c.restore()};
+    const head=()=>{
+      if(facing)front(()=>{c.drawImage(SIT.face,-285,-60,620,1060);c.rotate(-2*RAD);sideTongue(c,o.t||0)},bob,tilt);
+      else if(away)skull(()=>{for(const m of[-1,1])limb(c,earBack(m),'#26343c');fill(c,BACK,'#25333b')});
+      else sideFace(()=>{sideHead(c,p,1,0);limb(c,ear,INK,5);limb(c,ear,'#26343c');curve(c,[[-28,-88],[-60,-60],[-88,-38],[-126,32]],SHINE,10)});
+    };
+    const tb=()=>{limb(c,tail,'#0f161a',5*s0);limb(c,tail,'#3a4e59')},tailFar=co<.2;
+    if(tailFar)tb();
+    far.forEach(([,g])=>drawL(g,'#141c21','#a55f2e'));
+    if(co>0){head();limb(c,neck,coat);collar()}
+    limb(c,spine,coat);
+    if(co<=0&&!facing)limb(c,neck,coat);
+    close.forEach(([,g])=>drawL(g,coat,rust));
+    if(!tailFar)tb();
+    if(co<=0){
+      if(facing)limb(c,neck,coat);
+      if(co<-.93){
+        // Her chest: the two rust patches, then the collar with its star.
+        front(()=>{c.save();c.translate(0,96);c.scale(.72,.74);for(const m of[-1,1]){c.save();c.scale(m,1);fill(c,CHEST,'#cf7a3a');line(c,'M74 546 C92 544 108 538 122 546','#e79b5c',9);c.restore()}c.restore();
+          line(c,COLLAR,INK,14);fill(c,COLLAR,'#a56fe3');line(c,'M-30 369 Q0 372 26 368','#cba6f6',7);fill(c,'M-101 338 Q-80 349 -60 353 C-46 356 -42 366 -43 377 C-44 390 -50 398 -62 396 Q-88 391 -111 378 Z','#8fb0ff');
+          line(c,STAR,INK,22);fill(c,STAR,'#c37bff');line(c,STAR,'#f6e2ff',5.5)});
+        for(const[,g]of close)for(const x of[-11,11]){const a=P(g.X,g.F);oval(c,a[0]+x*a2(g),a[1]+13*a2(g),3*a2(g),10*a2(g),'#7d4420')}
+      }else collar();
+      head();
+    }
+    function a2(g){return cam.f/(at.Z+deep(g.X,g.F)*.6)}
+  }
+}
+// Her front view, from the approved sitting drawing in index.html. Her face picture comes from there too, without its tongue.
+const FACE='M0 0 C42 0 74 4 95 22 C113 38 118 64 117 96 C116 130 121 158 118 194 C111 234 90 276 62 304 C44 322 26 327 0 327 C-26 327 -44 322 -62 304 C-90 276 -111 234 -118 194 C-121 158 -116 130 -117 96 C-118 64 -113 38 -95 22 C-74 4 -42 0 0 0 Z';
+const FACE_EAR='M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 198 186 215 C172 229 150 220 136 203 C117 180 114 150 108 112 Z';
+const CHEST='M20 552 C36 534 52 540 68 528 C88 532 108 518 132 530 C146 562 138 604 116 634 C106 628 100 640 90 628 C78 632 70 612 58 610 C40 596 24 574 20 552 Z';
+const COLLAR='M-101 338 Q0 384 101 338 L111 378 Q0 428 -111 378 Z',BAND='M-82 -26 Q0 -2 82 -26 L85 16 Q0 42 -85 16 Z';
+const STAR='M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z';
+// Her tongue hangs out of one side of her mouth and bounces as she pants.
+function sideTongue(c,t,grow=0,col){
+  const b=7*sin(t*13),pts=[[2,238,27],[34,256,34],[66,288+b*.4,36],[88,330+b,34],[92,362+b*1.5,25]];
+  if(col){limb(c,pts,col,grow);return}
+  limb(c,pts,'#2b1116',6);limb(c,pts,'#f08ea6');curve(c,[[14,240],[42,262],[68,294+b*.4],[86,340+b]],'#d2688a',6);
 }
 
 /* ---------- Kids ---------- */
@@ -238,17 +298,20 @@ const RUN_SPEED=2700,WALK_SPEED=430;
 // The timer says Final Push at 45 seconds and Walking at 30, so we close in from a minute out and catch her at 30.
 const CATCH_AT=30,PUSH_FROM=62;
 let cv,ctx,W=0,H=0,floor=0,S,options,calm=false;
-const fresh=()=>({t:0,dist:0,dog:.1,step:.2,speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false,move:null,rest:1.2,count:0,walked:0,log:null,Y:0,lean:0,bark:0,shake:0,wag:0,hop:0,air:0,fly:null});
+const fresh=()=>({t:0,dist:0,dog:.1,step:.2,speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false,move:null,rest:1.2,count:0,walked:0,log:null,Y:0,lean:0,bark:0,shake:0,wag:0,hop:0,air:0,fly:null,base:null,ahead:0,own:0,pace:1,yaw:0,still:0,tilt:0,trail:[]});
 
 // What she does, in turn. Every move takes her straight back to running or walking, so a pause or a phase change can land anywhere.
-const RUN_MOVES=['look','jump','woof','butterfly','jump','zigzag'],WALK_MOVES=['shake','look','woof','look'];
-const LASTS={look:2.3,woof:2.4,butterfly:5,zigzag:3.4,shake:1.5,jump:9};
+const RUN_MOVES=['look','dash','jump','woof','butterfly','jump','zigzag'],WALK_MOVES=['shake','look','woof','look'];
+const LASTS={look:2.3,woof:2.4,butterfly:5,zigzag:3.4,shake:1.5,jump:9,dash:9};
+// The dash: she sprints far ahead, skids to a stop, turns around and stands there panting for a moment, then takes off again.
+// Seconds into the move when each part ends. We keep running, so we gain on her while she waits.
+const DASH={speed:7600,sprint:.9,stop:1.2,turned:1.6,wait:3,back:3.35,off:3.95};
 // Rises over the first part of a move and settles over the last part.
 const hold=(t,long,edge=.3)=>ease(clamp(Math.min(t,long-t)/edge));
 function startMove(q,walking,left){
   const list=walking?WALK_MOVES:RUN_MOVES;let name=list[(walking?q.walked++:q.count++)%list.length];
   // A log needs about six seconds to reach her, so none is laid just before the walk.
-  if(name==='jump'&&left-CATCH_AT<8)name='look';
+  if((name==='jump'||name==='dash')&&left-CATCH_AT<8)name='look';
   q.move={name,t:0,side:(q.side=-(q.side||-1))};
   if(name==='jump')q.log={at:q.dist+q.Z+14500,step:null};
 }
@@ -268,9 +331,27 @@ function playMove(q,dt,walking){
       turn=m.side*hold(m.t-.7,3.7);
       q.hop=Math.max(0,...[1.7,2.8].map(at=>{const u=(m.t-at)/.62;return u>0&&u<1?4*u*(1-u):0}));
     }else q.hop=0;
-    if(m.t>=long||(m.name==='jump'&&!q.log)){q.move=null;q.rest=walking?1.1:1.5}
+    if(m.name==='dash')aim=0;
+    if(m.t>=long||(m.name==='jump'&&!q.log)||(m.name==='dash'&&m.t>DASH.off&&q.ahead<60)){q.move=null;q.rest=walking?1.1:1.5}
   }else q.hop=0;
   q.turn=turn;return aim;
+}
+// Moves her ahead of us and turns her around. v is how fast we run. Returns how fast she covers the ground.
+function playDash(q,dt,v){
+  const m=q.move&&q.move.name==='dash'?q.move:null,part=(a,b)=>ease(clamp((m.t-a)/(b-a)));
+  if(!m||m.t>=DASH.off){
+    // Back to her usual place, from wherever she is.
+    const was=q.ahead;q.ahead*=Math.exp(-dt*1.6);if(q.ahead<2)q.ahead=0;
+    q.still=Math.max(0,q.still-dt*4);q.tilt=Math.max(0,q.tilt-dt*4);
+    if(q.yaw){q.yaw+=(q.yaw>=Math.PI?1:-1)*dt*9;if(q.yaw<=0||q.yaw>=TAU)q.yaw=0}
+    return dt?Math.max(0,v+(q.ahead-was)/dt):v;
+  }
+  const own=m.t<DASH.sprint?lerp(v,DASH.speed,part(0,.45)):m.t<DASH.back?DASH.speed*(1-part(DASH.sprint,DASH.stop)):v*1.25*part(DASH.back,DASH.back+.35);
+  q.ahead=Math.max(0,q.ahead+(own-v)*dt);
+  q.still=part(DASH.sprint+.1,DASH.stop)*(1-part(DASH.back-.05,DASH.back+.2));
+  q.yaw=Math.PI*(part(DASH.stop-.1,DASH.turned)+part(DASH.wait,DASH.back));if(q.yaw>=TAU-.001)q.yaw=0;
+  q.wag=part(DASH.stop,DASH.turned)*(1-part(DASH.wait,DASH.back));q.tilt=part(DASH.turned+.15,DASH.turned+.45)*(1-part(DASH.wait-.3,DASH.wait));
+  return own;
 }
 function follow(timer,dt){
   const s=S;
@@ -281,20 +362,23 @@ function follow(timer,dt){
   else if(timer.squad&&!s.sit){s.sit=true;s.done=0}
   else if(!timer.squad&&!ready&&s.sit)S=fresh();
   const q=S;
-  if(q.sit){q.done+=dt;q.speed=0;q.walk=1;q.puffs=[];q.log=null;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
+  if(q.sit){q.done+=dt;q.speed=0;q.walk=1;q.puffs=[];q.trail=[];q.log=null;q.base=null;q.ahead=q.yaw=q.still=q.tilt=0;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
   q.t+=dt;
   const target=walking?0:1;if(calm)q.speed=target;else q.speed+=(target-q.speed)*Math.min(1,dt*2.2);
   q.walk=ease(clamp((1-q.speed)*1.25));
   const span=Math.max(1,timer.total-CATCH_AT),k=clamp((timer.total-left)/span),push=ease(clamp((PUSH_FROM-left)/(PUSH_FROM-CATCH_AT)));
   const Z=lerp(2550,1980,.3*k+.7*push)+(calm?0:130*sin(q.t*.5)*(1-push))-(walking?160:0);
-  q.Z=q.Z===null||calm?Z:lerp(q.Z,Z,1-Math.exp(-dt*1.4));
-  if(calm){q.dog=.3;q.turn=walking?1:0;return}
-  const v=lerp(RUN_SPEED,WALK_SPEED,1-q.speed),w=q.walk,before=q.dog;
+  if(q.base===null)q.base=q.Z;
+  q.base=q.base===null||calm?Z:lerp(q.base,Z,1-Math.exp(-dt*1.4));q.Z=q.base+q.ahead;
+  if(calm){q.Z=Z;q.ahead=q.yaw=q.still=q.tilt=0;q.trail=[];q.dog=.3;q.turn=walking?1:0;return}
+  // While she stands and waits, we ease off a little too, so she gets her moment.
+  const waits=q.move&&q.move.name==='dash'&&q.move.t>DASH.sprint&&q.move.t<DASH.back;q.pace=lerp(q.pace,waits?.62:1,1-Math.exp(-dt*5));
+  const v=lerp(RUN_SPEED,WALK_SPEED,1-q.speed)*q.pace,w=q.walk,before=q.dog;
   q.dist+=v*dt;
   // The walk starts with a shake-off, whatever she was doing.
   if(walking!==q.walking){q.walking=walking;q.move=null;if(!q.air)q.log=null;q.rest=walking?1.4:1.2}
   if(!q.move&&(q.rest-=dt)<=0&&dt)startMove(q,walking,left);
-  const aim=playMove(q,dt,walking);
+  const aim=playMove(q,dt,walking),own=playDash(q,dt,v);q.Z=q.base+q.ahead;
   // Steps a second follow the ground speed, so paws keep their grip as everyone slows down.
   const J=setting.jump||JUMP,reach=J.reach,runup=reach+4100; // she takes off `reach` before a log and times her steps from `runup`
   const stride=lerp(DOG.stride,DOG.step,w),gap=q.log?q.log.at-q.dist-q.Z:Infinity;
@@ -302,12 +386,15 @@ function follow(timer,dt){
     // Time the last strides so her back feet push off right at the log, and her front feet touch down after it.
     const l=q.log;if(l.step===null){l.from=q.dog;l.gap=gap;l.step=Math.max(1,Math.round(q.dog+(gap-reach)/stride-.2))+.2;if(l.step<=q.dog)l.step+=1}
     q.dog=gap>reach?lerp(l.from,l.step,clamp((l.gap-gap)/(l.gap-reach))):l.step+.25*(reach-gap)/(2*reach);
-  }else q.dog+=dt*v/stride;
+  }else q.dog+=dt*Math.min(4.2,own/stride);
   q.step+=dt*v/lerp(KID.stride,KID.step,w)*2;
   const air=Math.abs(gap)<reach?1-(gap/reach)**2:0;q.Y=J.high*air+J.hop*q.hop;
   if(q.air>0&&!air)for(let i=0;i<3;i++)q.puffs.push({a:-.12*i,r:44+10*i});
   q.air=air;if(gap<-q.Z)q.log=null;
-  if(w<.4&&q.Y<20)for(const at of[.2,.29,.68,.76])if(Math.floor(before-at)<Math.floor(q.dog-at))q.puffs.push({a:0,r:26+18*((at*37)%1)});
+  if(w<.4&&q.Y<20&&!q.still)for(const at of[.2,.29,.68,.76])if(Math.floor(before-at)<Math.floor(q.dog-at))q.puffs.push({a:0,r:26+18*((at*37)%1)});
+  // Dust hangs over the ground she tore across, on the sprint, the skid and the takeoff.
+  if(q.move&&q.move.name==='dash'&&(own>v*1.4||(q.still>.02&&q.still<.98))&&(q.kick=(q.kick||0)+dt)>.045){q.kick=0;const i=q.trail.length+q.t*50;q.trail.push({g:q.dist+q.Z,x:q.weave+150*(rnd(Math.floor(i))-.5),r:70+60*rnd(Math.floor(i)+7),a:0})}
+  q.trail.forEach(p=>{p.a+=dt*1.1});q.trail=q.trail.filter(p=>p.a<1);
   q.puffs.forEach(p=>{p.a+=dt*2.2});q.puffs=q.puffs.filter(p=>p.a<1);
   const was=q.weave,home=q.log&&gap<runup?0:(170*sin(q.t*.8)+60*sin(q.t*1.9))*(1-w)*(setting.swerve||1);
   q.weave=lerp(q.weave,aim===null?home:aim,1-Math.exp(-dt*(aim===null?3:9)));
@@ -844,10 +931,11 @@ function drawScene(){
   along(6400,(z,i)=>{if(T.cheer&&i%T.cheer)return;const m=i%2?-1:1;for(const j of[0,1])list.push([z+j*330,()=>{const q=P(m*(1080+j*330),z+j*330),k=q[2]*.92,hop=Math.max(0,sin(TAU*(s.t*1.4+j*.4)))*90;if(z>9500||z<near)return;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.35)');c.save();c.translate(q[0],q[1]);c.scale(-m*k,k);drawKid(c,.2,KIDS[(i*2+j+4)%4],{cheer:1,hop});c.restore()},'hall'])},9500);
   if(s.log&&!done){const z=s.log.at-D;if(z>near&&z<FAR)list.push([z,()=>{const q=P(0,z);c.globalAlpha=clamp((14500-z)/3000);stamp(c,T.hurdle,q[0],q[1],1.75*q[2]);c.globalAlpha=1},'hall'])}
   const RX=done?0:s.weave;
+  s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
     if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,calm?{}:sitting(s.done,s.ready));c.restore()}
-    else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark});
+    else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
     if(done)return;
     const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
     if(s.fly){const b=at(s.fly.X,s.fly.Y);(FLYERS[T.flyer]||butterfly)(c,b[0],b[1],k*1.7,s.fly.t)}
@@ -953,8 +1041,9 @@ function create(canvas,opts){
   return{refresh,sharpness:()=>SHARP[level]};
 }
 // Her sitting picture is the approved drawing that is already in index.html, split so her head and one paw can move.
-const SIT={body:new Image(),lifted:new Image(),head:new Image()};
+const SIT={body:new Image(),lifted:new Image(),head:new Image(),face:new Image()};
 const LIFTED_LEG=['M36 650','M112 640','M44 752','M84 806','M42 918','M74 918'];
+const TONGUE=['M-50 252','M0 234','M-34 250'];
 function loadSitting(ready){
   const symbol=document.getElementById('icon-remi-sitting');if(!symbol)return;
   const picture=(image,edit)=>{
@@ -967,7 +1056,9 @@ function loadSitting(ready){
   };
   picture(SIT.body,(all,head)=>head.remove());
   picture(SIT.lifted,(all,head)=>{head.remove();[...all.children].forEach(n=>{if(LIFTED_LEG.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})});
-  picture(SIT.head,(all,head)=>{[...all.children].forEach(n=>{if(n!==head)n.remove()})});
+  const only=(all,head)=>{[...all.children].forEach(n=>{if(n!==head)n.remove()})};
+  picture(SIT.head,only);
+  picture(SIT.face,(all,head)=>{only(all,head);[...head.children].forEach(n=>{if(TONGUE.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})});
 }
 window.RemiChase={create,settings:Object.keys(SETTINGS)};
 })();
