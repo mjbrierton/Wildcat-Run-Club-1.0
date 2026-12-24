@@ -116,20 +116,21 @@ function sideHead(c,p,run,look=0){
     c.save();c.translate(60,-42);c.scale(1.12,1.12);oval(c,0,0,25,24,'#070b0d');oval(c,2,0,18,18,'#8a4c20');fill(c,'M-13 6 A16.5 16.5 0 0 0 17 6 C10 11 -6 11 -13 6 Z','#cf8a4a');oval(c,4-7*look,0,11,11,'#070b0d');oval(c,10-7*look,-8,6.5,6.5,'#fff');oval(c,-3,7,2.6,2.6,'rgba(255,255,255,.8)');line(c,'M-27 -7 C-18 -28 14 -31 27 -11',SHINE,5.5);c.restore();
 }
 // Remi from behind, for the first-person chase. The same skeleton as the side view, seen in perspective.
-// cam: {f, hz, cx, h, x} and at: {X, Z}. turn is -1..1: which shoulder she looks back over.
+// cam: {f, hz, cx, h, x} and at: {X, Z, Y}, where Y is how high she has jumped. turn is -1..1: which shoulder she
+// looks back over. lean tips her into a swerve, shake is the shake-off after a run, wag and bark move tail and head.
 function drawRemiBehind(c,phase,cam,at,o={}){
   const w=o.walk||0,p=wrap(phase),d=dogPose(p,w),run=1-w,turn=o.turn||0;
-  const sway=(10*sin(TAU*p))*run+16*sin(TAU*p)*w;
-  const P=(X,q,r=0)=>{const s=cam.f/Math.max(300,at.Z+q[0]*.6);return[cam.cx+(at.X+X+sway*(q[1]/-500)-cam.x)*s,cam.hz+(cam.h+q[1])*s,r*s]};
+  const shake=o.shake||0,fast=sin((o.t||0)*36),up=at.Y||0,sway=(10*sin(TAU*p))*run+16*sin(TAU*p)*w+(o.lean||0)+60*shake*fast;
+  const P=(X,q,r=0)=>{const s=cam.f/Math.max(300,at.Z+q[0]*.6);return[cam.cx+(at.X+X+sway*(q[1]/-500)-cam.x)*s,cam.hz+(cam.h-up+q[1])*s,r*s]};
   const s0=cam.f/at.Z,G=17*s0,top=P(0,[0,-760])[1],bot=P(0,[0,0])[1];
   const coat=c.createLinearGradient(0,top,0,bot);coat.addColorStop(0,'#3a4e59');coat.addColorStop(.5,'#212e35');coat.addColorStop(1,'#151d22');
   const rust=c.createLinearGradient(0,lerp(top,bot,.6),0,bot);rust.addColorStop(0,'#da8745');rust.addColorStop(1,'#bf6c32');
   const leg=(l,X,cut)=>l.hind?{pts:[P(X*.86,l.J,72),P(X*1.2,mixP(l.J,l.K,.6),60),P(X*1.2,l.K,42),P(X*1.04,mixP(l.K,l.A,.6),30),P(X,l.A,24),P(X*.98,l.F,23)],F:l.F,X:X*.98,l,cut}
     :{pts:[P(X,l.J,58),P(X*1.12,l.K,40),P(X,l.A,24),P(X*.96,l.F,22)],F:l.F,X:X*.96,l,cut};
-  const paw=(g,grow,col)=>{const q=P(g.X,[g.F[0],g.F[1]+2]),s=q[2]=cam.f/(at.Z+g.F[0]*.6),up=clamp((g.l.toe-.45)/1);
-    oval(c,q[0],q[1],35*s+grow,lerp(23,33,up)*s+grow,col);
+  const paw=(g,grow,col)=>{const q=P(g.X,[g.F[0],g.F[1]+2]),s=q[2]=cam.f/(at.Z+g.F[0]*.6),kick=clamp((g.l.toe-.45)/1);
+    oval(c,q[0],q[1],35*s+grow,lerp(23,33,kick)*s+grow,col);
     // Paw pads show when a foot kicks back toward us.
-    if(!grow&&up>.15){c.globalAlpha=clamp(up*1.6);oval(c,q[0],q[1]+6*s,15*s,11*s,'#2a1a14');[-20,-7,7,20].forEach((x,i)=>oval(c,q[0]+x*s,q[1]-(i%3?17:9)*s,6*s,7*s,'#2a1a14'));c.globalAlpha=1}};
+    if(!grow&&kick>.15){c.globalAlpha=clamp(kick*1.6);oval(c,q[0],q[1]+6*s,15*s,11*s,'#2a1a14');[-20,-7,7,20].forEach((x,i)=>oval(c,q[0]+x*s,q[1]-(i%3?17:9)*s,6*s,7*s,'#2a1a14'));c.globalAlpha=1}};
   const drawL=(g,co,ru)=>{limb(c,g.pts,ru,0,g.cut-.08,1);paw(g,0,ru);limb(c,g.pts,co,.6*s0,0,g.cut)};
   const F1=leg(d.ff,-70,.5),F2=leg(d.nf,70,.5),B1=leg(d.fh,-68,.6),B2=leg(d.nh,68,.6);
   const ch=q=>rot(q,d.ca,d.S),pe=q=>rot(q,d.pa,d.H),mid=mixP(d.S,d.H,.5);
@@ -137,11 +138,11 @@ function drawRemiBehind(c,phase,cam,at,o={}){
   const hp=[lerp(400,360,w),lerp(-690,-715,w)-16*cos(TAU*(p-.17))*run-6*cos(2*TAU*p)*w];
   const side=turn<0?-1:1,k=Math.abs(turn),H=P(side*k*34,hp),hs=cam.f/(at.Z+hp[0]*.6);
   const neck=[P(0,ch([20,-40]),86),P(0,mixP(ch([30,-50]),hp,.55),70),P(0,[hp[0],hp[1]+20],66)];
-  const tb=pe([-66,-84]),wag=26*sin(2*TAU*p)*(run*.7+.6*w),tail=[P(0,[tb[0],tb[1]+18],24),P(wag*.7,[tb[0]-24,tb[1]-14],20),P(wag*1.7,[tb[0]-40,tb[1]-42],13)];
-  const flap=run*cos(TAU*(p-.47)),flap2=run*cos(TAU*(p-.56));
+  const tb=pe([-66,-84]),wag=26*sin(2*TAU*p)*(run*.7+.6*w)+34*(o.wag||0)*sin((o.t||0)*21),tail=[P(0,[tb[0],tb[1]+18],24),P(wag*.7,[tb[0]-24,tb[1]-14],20),P(wag*1.7,[tb[0]-40,tb[1]-42],13)];
+  const flap=lerp(run*cos(TAU*(p-.47)),1.5*fast,shake),flap2=lerp(run*cos(TAU*(p-.56)),1.5*sin((o.t||0)*36-.7),shake);
   // Back of the head for a straight look ahead, her side face when she looks back.
   const back=k<.5,sq=back?lerp(1,.62,k*2):lerp(.55,1,(k-.5)*2);
-  const inHead=f=>{c.save();c.translate(H[0],H[1]);c.scale(hs*(back?1:side)*sq,hs);c.rotate((back?0:-2+3*sin(TAU*(p-.2)))*RAD);f();c.restore()};
+  const inHead=f=>{c.save();c.translate(H[0],H[1]);c.scale(hs*(back?1:side)*sq,hs);c.rotate(((back?0:-2+3*sin(TAU*(p-.2))-13*(o.bark||0))+(back?14*shake*fast:0))*RAD);f();c.restore()};
   const earB=(m,x)=>{const a=(38-34*flap-6*w)*RAD,b=(66-52*flap2)*RAD,A=[m*78,-66],E=[A[0]+m*78*cos(a),A[1]+78*sin(a)],T=[E[0]+m*84*cos(b),E[1]+84*sin(b)];return[[...A,32],[...mixP(A,E,.45),44],[...E,51],[...T,35]]};
   const sEar=()=>{const a=(140+30*flap-30*w)*RAD,b=(146+46*flap2-42*w)*RAD,A=[-34,-76],E=[A[0]+72*cos(a),A[1]+72*sin(a)],T=[E[0]+78*cos(b),E[1]+78*sin(b)];return[[...A,30],[...mixP(A,E,.4),43],[...E,50],[...T,34]]};
   const SK='M0 -118 C62 -118 112 -84 116 -18 C118 40 92 92 54 108 C24 118 -24 118 -54 108 C-92 92 -118 40 -116 -18 C-112 -84 -62 -118 0 -118 Z',CH='M-104 34 C-112 66 -92 104 -60 116 C-24 128 24 128 60 116 C92 104 112 66 104 34 Z';
@@ -236,8 +237,41 @@ const RUN_SPEED=2700,WALK_SPEED=430;
 // The timer says Final Push at 45 seconds and Walking at 30, so we close in from a minute out and catch her at 30.
 const CATCH_AT=30,PUSH_FROM=62;
 let cv,ctx,W=0,H=0,floor=0,S,options,calm=false;
-const fresh=()=>({t:0,dist:0,dog:.1,kid:[.1,.42,.68,.9],speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false});
+const fresh=()=>({t:0,dist:0,dog:.1,step:.2,speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false,move:null,rest:1.2,count:0,walked:0,log:null,Y:0,lean:0,bark:0,shake:0,wag:0,hop:0,air:0,fly:null});
 
+// What she does, in turn. Every move takes her straight back to running or walking, so a pause or a phase change can land anywhere.
+const RUN_MOVES=['look','jump','woof','butterfly','jump','zigzag'],WALK_MOVES=['shake','look','woof','look'];
+const LASTS={look:2.3,woof:2.4,butterfly:5,zigzag:3.4,shake:1.5,jump:9};
+const JUMP=1100,RUNUP=5200;       // how far before a log she takes off, and where she starts timing her steps for it
+// Rises over the first part of a move and settles over the last part.
+const hold=(t,long,edge=.3)=>ease(clamp(Math.min(t,long-t)/edge));
+function startMove(q,walking,left){
+  const list=walking?WALK_MOVES:RUN_MOVES;let name=list[(walking?q.walked++:q.count++)%list.length];
+  // A log needs about six seconds to reach her, so none is laid just before the walk.
+  if(name==='jump'&&left-CATCH_AT<8)name='look';
+  q.move={name,t:0,side:(q.side=-(q.side||-1))};
+  if(name==='jump')q.log={at:q.dist+q.Z+14500,step:null};
+}
+function playMove(q,dt,walking){
+  const m=q.move;let turn=0,aim=null;q.bark=q.shake=0;q.fly=null;
+  q.wag+=((walking?1:0)-q.wag)*Math.min(1,dt*3);
+  if(m){
+    m.t+=dt;const long=LASTS[m.name]*(walking&&m.name==='look'?1.9:1),k=hold(m.t,long);
+    if(m.name==='look')turn=m.side*k;
+    if(m.name==='woof'){turn=m.side*k;for(const at of[.55,1.15])q.bark=Math.max(q.bark,hold(m.t-at,.4,.14))}
+    if(m.name==='shake')q.shake=hold(m.t,long,.35);
+    if(m.name==='zigzag')aim=m.side*330*sin(TAU*m.t/1.7)*hold(m.t,long,.4);
+    if(m.name==='butterfly'){
+      // It drops in beside her, she watches and hops for it twice, and it flutters off.
+      const away=Math.max(0,m.t-3.9),come=ease(clamp(m.t/1.2));
+      q.fly={X:m.side*(lerp(1000,400,come)+45*sin(m.t*3.1)+520*away),Y:lerp(1500,850,come)+60*sin(m.t*4.7)+620*away*away+90*q.hop,t:m.t};
+      turn=m.side*hold(m.t-.7,3.7);
+      q.hop=Math.max(0,...[1.7,2.8].map(at=>{const u=(m.t-at)/.62;return u>0&&u<1?4*u*(1-u):0}));
+    }else q.hop=0;
+    if(m.t>=long||(m.name==='jump'&&!q.log)){q.move=null;q.rest=walking?1.1:1.5}
+  }else q.hop=0;
+  q.turn=turn;return aim;
+}
 function follow(timer,dt){
   const s=S;
   const left=timer.remaining,ready=!timer.started,walking=!timer.squad&&left<=CATCH_AT;
@@ -247,7 +281,7 @@ function follow(timer,dt){
   else if(timer.squad&&!s.sit){s.sit=true;s.done=0}
   else if(!timer.squad&&!ready&&s.sit)S=fresh();
   const q=S;
-  if(q.sit){q.done+=dt;q.speed=0;q.walk=1;q.puffs=[];if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
+  if(q.sit){q.done+=dt;q.speed=0;q.walk=1;q.puffs=[];q.log=null;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
   q.t+=dt;
   const target=walking?0:1;if(calm)q.speed=target;else q.speed+=(target-q.speed)*Math.min(1,dt*2.2);
   q.walk=ease(clamp((1-q.speed)*1.25));
@@ -257,14 +291,26 @@ function follow(timer,dt){
   if(calm){q.dog=.3;q.turn=walking?1:0;return}
   const v=lerp(RUN_SPEED,WALK_SPEED,1-q.speed),w=q.walk,before=q.dog;
   q.dist+=v*dt;
+  // The walk starts with a shake-off, whatever she was doing.
+  if(walking!==q.walking){q.walking=walking;q.move=null;if(!q.air)q.log=null;q.rest=walking?1.4:1.2}
+  if(!q.move&&(q.rest-=dt)<=0&&dt)startMove(q,walking,left);
+  const aim=playMove(q,dt,walking);
   // Steps a second follow the ground speed, so paws keep their grip as everyone slows down.
-  q.dog+=dt*v/lerp(DOG.stride,DOG.step,w);q.kid[0]+=dt*v/lerp(KID.stride,KID.step,w);
-  if(w<.4)for(const at of[.2,.29,.68,.76])if(Math.floor(before-at)<Math.floor(q.dog-at))q.puffs.push({a:0,r:26+18*((at*37)%1)});
+  const stride=lerp(DOG.stride,DOG.step,w),gap=q.log?q.log.at-q.dist-q.Z:Infinity;
+  if(gap<RUNUP&&gap>-JUMP){
+    // Time the last strides so her back feet push off right at the log, and her front feet touch down after it.
+    const l=q.log;if(l.step===null){l.from=q.dog;l.gap=gap;l.step=Math.max(1,Math.round(q.dog+(gap-JUMP)/stride-.2))+.2;if(l.step<=q.dog)l.step+=1}
+    q.dog=gap>JUMP?lerp(l.from,l.step,clamp((l.gap-gap)/(l.gap-JUMP))):l.step+.25*(JUMP-gap)/(2*JUMP);
+  }else q.dog+=dt*v/stride;
+  q.step+=dt*v/lerp(KID.stride,KID.step,w)*2;
+  const air=Math.abs(gap)<JUMP?1-(gap/JUMP)**2:0;q.Y=360*air+170*q.hop;
+  if(q.air>0&&!air)for(let i=0;i<3;i++)q.puffs.push({a:-.12*i,r:44+10*i});
+  q.air=air;if(gap<-q.Z)q.log=null;
+  if(w<.4&&q.Y<20)for(const at of[.2,.29,.68,.76])if(Math.floor(before-at)<Math.floor(q.dog-at))q.puffs.push({a:0,r:26+18*((at*37)%1)});
   q.puffs.forEach(p=>{p.a+=dt*2.2});q.puffs=q.puffs.filter(p=>p.a<1);
-  q.weave=lerp(q.weave,(170*sin(q.t*.8)+60*sin(q.t*1.9))*(1-w),1-Math.exp(-dt*3));
-  // She looks back at us every few seconds, over one shoulder and then the other. On the walk she looks longer.
-  const every=walking?6:7.5,long=walking?4.4:2.2,at=q.t%every-2.4,side=Math.floor(q.t/every)%2?-1:1;
-  q.turn=side*ease(clamp(Math.min(at,long-at)/.3));
+  const was=q.weave,home=q.log&&gap<RUNUP?0:(170*sin(q.t*.8)+60*sin(q.t*1.9))*(1-w);
+  q.weave=lerp(q.weave,aim===null?home:aim,1-Math.exp(-dt*(aim===null?3:9)));
+  if(dt)q.lean=lerp(q.lean,clamp((q.weave-was)/dt*.055,-70,70),1-Math.exp(-dt*10));
 }
 function confetti(){
   const c=ctx,s=S;for(let i=0;i<70;i++){const t=s.done*(.35+.3*rnd(i+7))+rnd(i)*.25-.1;if(t<0||t>1.2)continue;c.save();c.translate(W*rnd(i+300)+H*.05*sin(s.done*3+i),H*(t*1.1-.1));c.rotate(s.done*4*(rnd(i+40)-.5)+i);c.fillStyle=['#fcd34d','#6ee7b7','#a56fe3','#fb7185','#8fb0ff'][i%5];c.fillRect(-H*.009,-H*.005,H*.018,H*.01);c.restore()}
@@ -285,6 +331,7 @@ const PLANTS={
   bloom:[150,110,c=>{for(const[x,h,p]of[[-42,62,'#fcd34d'],[-6,88,'#c9a2f5'],[36,66,'#fcd34d']]){line(c,`M${x*.6} 0 Q${x} ${-h*.5} ${x} ${-h}`,'#2b8f5c',6);for(let i=0;i<5;i++){const a=i*TAU/5;oval(c,x+11*cos(a),-h+11*sin(a),9,9,p)}oval(c,x,-h,7,7,'#7a4a1f')}}],
   rock:[200,120,c=>{oval(c,0,0,92,12,SHADE);fill(c,'M-84 2 C-92 -40 -62 -84 -18 -90 C34 -98 82 -58 84 0 Z','#6f7f7c');fill(c,'M-66 -34 C-54 -68 -24 -82 6 -80 C-10 -62 -34 -46 -66 -34 Z','#93a5a0');fill(c,'M10 2 C22 -30 52 -44 78 -30 C84 -18 84 -8 84 2 Z','#2f8f5b')}],
   log:[340,130,c=>{oval(c,0,2,160,13,SHADE);fill(c,'M-140 0 V-78 H118 V0 Z','#6a4a30');line(c,'M-120 -56 H70','#83603f',7);line(c,'M-90 -28 H96','#543a25',7);oval(c,118,-39,27,40,'#c99a63');oval(c,118,-39,17,27,'#a87643');oval(c,118,-39,7,12,'#c99a63');fill(c,'M-146 -74 C-120 -100 -60 -92 -30 -84 C0 -92 20 -84 26 -74 C-20 -62 -100 -58 -146 -74 Z','#37995f')}],
+  fallen:[900,120,c=>{oval(c,0,2,430,14,SHADE);fill(c,'M-420 0 C-432 -30 -428 -66 -414 -84 L398 -92 V0 Z','#6a4a30');line(c,'M-380 -62 H-60 M20 -66 H330','#83603f',7);line(c,'M-300 -30 H120 M210 -30 H360','#543a25',7);oval(c,398,-46,26,46,'#c99a63');oval(c,398,-46,16,30,'#a87643');oval(c,398,-46,7,13,'#c99a63');fill(c,'M-330 -78 C-290 -108 -190 -104 -150 -90 C-110 -104 -60 -98 -40 -82 C-120 -66 -260 -62 -330 -78 Z','#37995f')}],
   post:[150,250,c=>{oval(c,0,0,46,8,SHADE);fill(c,'M-17 0 V-222 L0 -238 L17 -222 V0 Z','#6a4a30');line(c,'M-8 -8 V-205','#83603f',5);fill(c,'M-66 -204 H44 L70 -170 L44 -136 H-66 Z','#c08a52');line(c,'M-58 -196 H40','#dbab74',5);
     oval(c,-10,-160,15,12,'#4a2f1a');for(const[x,y]of[[-29,-172],[-17,-184],[-2,-184],[10,-172]])oval(c,x,y,6,7.5,'#4a2f1a')}]
 };
@@ -303,7 +350,7 @@ function stamp(c,name,x,y,k,flip=1){
 // A dirt trail winding through the woods. Things are placed by how far down the path they are, then seen in perspective.
 function drawScene(){
   const c=ctx,s=S,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,0,0);
-  const step=s.kid[0]*2,D=s.dist;
+  const step=s.step,D=s.dist;
   // Small, soft camera movement: about 1% of the picture.
   const B=H-floor,F=Math.min(B,W*.8),bob=done||calm?0:(9*run+4*s.walk)*sin(TAU*step),cam={f:F*1.02,cx:W/2,hz:B*.42+bob*F/1000,h:930,x:(done||calm?0:8)*sin(TAU*step/2)};
   const bend=2.6e-5*(sin(D/9000)+.6*sin(D/5200+1)),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
@@ -333,40 +380,61 @@ function drawScene(){
   along(2300,(z,i)=>{const m=i%2?-1:1;list.push([z,()=>put(i%3?'rock':'log',m*(i%3?940:1130),z,i%3?300+140*rnd(i):700,m)])},11000);
   along(6400,(z,i)=>{const m=i%2?1:-1;list.push([z+3300,()=>put('post',m*900,z+3300,400)])},9500);
   along(6400,(z,i)=>{const m=i%2?-1:1;for(const j of[0,1])list.push([z+j*330,()=>{const q=P(m*(1080+j*330),z+j*330),k=q[2]*.92,hop=Math.max(0,sin(TAU*(s.t*1.4+j*.4)))*90;if(z>9500||z<near)return;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.35)');c.save();c.translate(q[0],q[1]);c.scale(-m*k,k);drawKid(c,.2,KIDS[(i*2+j+4)%4],{cheer:1,hop});c.restore()}])},9500);
+  if(s.log&&!done){const z=s.log.at-D;if(z>near&&z<FAR)list.push([z,()=>{const q=P(0,z);c.globalAlpha=clamp((14500-z)/3000);stamp(c,'fallen',q[0],q[1],1.75*q[2]);c.globalAlpha=1}])}
   const RX=done?0:s.weave;
-  list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);oval(c,q[0],q[1],(done?230:190)*k,40*k,'rgba(2,18,12,.45)');
-    s.puffs.forEach(p=>{c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,'#cdb08a')});c.globalAlpha=1;
-    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);if(SIT.complete&&SIT.naturalWidth)c.drawImage(SIT,-h*62/106/2,-h*.945,h*62/106,h);c.restore()}
-    else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z},{walk:s.walk,turn:s.turn})}]);
+  list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/360);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
+    s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,'#cdb08a')});c.globalAlpha=1;
+    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,calm?{}:sitting(s.done,s.ready));c.restore()}
+    else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark});
+    if(done)return;
+    const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
+    if(s.fly){const b=at(s.fly.X,s.fly.Y);butterfly(c,b[0],b[1],k*1.7,s.fly.t)}
+    if(s.shake)for(let i=0;i<9;i++){const u=wrap(s.t*1.9+i*.37),a=(i/9*200-190)*RAD,b=at(cos(a)*(190+330*u),520-sin(a)*(230+260*u)-260*u*u);c.globalAlpha=s.shake*(1-u);oval(c,b[0],b[1],11*k,11*k,'#cdb08a');c.globalAlpha=1}
+    if(s.bark>.05){const m=s.turn<0?-1:1,b=at(m*470,980);bubble(c,'WOOF!',b[0],b[1],k*(.75+.25*s.bark),m,clamp(s.bark*2))}}]);
   list.sort((a,b)=>b[0]-a[0]).forEach(q=>q[1]());
-  hands(F/1000,B);
   if(done&&!s.ready&&!calm&&s.done<6)confetti();
 }
 
-// Our own hands, with good running form: loose fists, palms in, thumbs resting on top. Elbows stay bent and the arms
-// swing forward and back from the shoulder, opposite each other and in time with the steps, never across the middle.
-// Seen from the runner's eyes: the back of the hand is on the outside, curled fingers on the inside.
-const PALM='M-30 60 C-42 40 -40 -30 -22 -52 C-6 -70 34 -68 50 -48 C66 -26 62 34 44 60 Z';
-const CURLS=[[-40,-34,-6],[-46,-4,-10],[-42,25,-4]];
-const THUMB=[[24,50,21],[20,16,20],[4,-22,18],[-14,-50,16]];
-function hands(u,B){
-  const s=S;if(s.ready)return;
-  const c=ctx,cheer=s.sit?clamp(s.done*3)*(1-clamp(s.done-5)):0;if(s.sit&&!cheer)return;
-  for(const m of[-1,1]){
-    const a=m*sin(TAU*s.kid[0]),fwd=s.sit?.8:clamp(.5+.56*a),up=fwd*lerp(1,.45,s.walk);
-    // Forward: higher, a little farther away and slightly in. Back: low, close and out of sight.
-    const x=W/2+m*(Math.min(W*.46,480*u*1.55)-120*u*up),y=B+lerp(170,-185,up)*u-cheer*(50+40*sin(TAU*s.done*1.6+m))*u+(s.sit?(1-cheer)*320*u:0),z=lerp(1.14,.92,fwd);
-    const el=[x+m*150*u,y+400*u],wr=[x+m*20*u,y+52*u*z],arm=[[...el,82*u],[...mixP(el,wr,.55),64*u],[...mixP(el,wr,.86),50*u]],hand=[[...mixP(el,wr,.7),44*u],[...wr,41*u]];
-    limb(c,arm,INK,7*u);limb(c,hand,INK,7*u);limb(c,hand,'#fcd34d');limb(c,arm,'#a56fe3');
-    c.save();c.translate(x,y);c.scale(m*u*z*1.12,u*z*1.12);c.rotate(-.12);
-    // Three curled fingers peek out on the inside, and the thumb lies on top.
-    CURLS.forEach(q=>{c.save();c.translate(q[0]+18,q[1]);c.rotate(q[2]*RAD);oval(c,0,0,41,25,INK);c.restore()});line(c,PALM,INK,14);fill(c,PALM,'#fcd34d');
-    CURLS.forEach(q=>{c.save();c.translate(q[0]+18,q[1]);c.rotate(q[2]*RAD);oval(c,0,0,34,18,'#fcd34d');c.restore()});
-    line(c,'M-46 -18 C-32 -24 -18 -22 -8 -17','#b98a14',6);line(c,'M-48 13 C-34 7 -20 9 -10 14','#b98a14',6);
-    line(c,'M46 -34 C52 -14 50 14 44 34','#fff1b8',8);
-    limb(c,THUMB,'#b98a14',6);limb(c,THUMB,'#ffdc62');oval(c,-14,-54,9,8,'#fff4cc',.3);
+function butterfly(c,x,y,k,t){
+  const open=.25+.75*Math.abs(cos(t*11));c.save();c.translate(x,y);c.scale(k,k);c.rotate(.25*sin(t*2.3));
+  for(const m of[-1,1]){c.save();c.scale(m*open,1);oval(c,42,-26,42,34,INK,-.5);oval(c,42,-26,35,27,'#fcd34d',-.5);oval(c,32,26,30,25,INK,.5);oval(c,32,26,23,18,'#c9a2f5',.5);oval(c,50,-32,9,8,'#fff4cc');c.restore()}
+  oval(c,0,0,8,34,INK);line(c,'M-2 -30 Q-8 -52 -20 -58 M2 -30 Q8 -52 20 -58',INK,5);c.restore();
+}
+function bubble(c,text,x,y,k,m,show){
+  c.save();c.globalAlpha=show;c.translate(x,y);c.scale(k,k);c.rotate(m*.07);
+  c.save();c.scale(m,1);fill(c,'M-160 40 L-215 150 L-70 78 Z','#f4fbf8');c.restore();
+  fill(c,'M-190 -85 H190 Q225 -85 225 -50 V50 Q225 85 190 85 H-190 Q-225 85 -225 50 V-50 Q-225 -85 -190 -85 Z','#f4fbf8');
+  c.fillStyle='#0b3d2e';c.font='800 122px Inter, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,7);c.restore();
+}
+
+/* ---------- Sitting ---------- */
+// What she does while she sits, from how long she has been sitting. Before the run she tilts her head, blinks and offers
+// a paw now and then. In Squad Spots she starts with a high five.
+function sitting(t,waiting){
+  const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):hold(u-1.1,3.4,.35);
+  const tilt=waiting?hold(u-5,2.4,.4)-.5*five:hold(u-5.6,1.9,.4)-hold(u-8.1,1.9,.4)-.45*five;
+  const b=t%3.7,blink=Math.max(hold(b-3.1,.26,.1),t%7.4>3.7?hold(b-3.4,.26,.1):0);
+  return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t};
+}
+// Drawn in the picture's own units, where x = 0 is the middle of her head and y = 0 is the top of it.
+function drawSitting(c,h,o){
+  if(!SIT.body.naturalWidth||!SIT.head.naturalWidth||!SIT.lifted.naturalWidth)return;
+  const u=h/1060,five=o.five||0,layer=i=>c.drawImage(i,-285,-60,620,1060);
+  c.translate(-310*u,-h*.945);c.scale(u,u);c.translate(285,60);
+  layer(five?SIT.lifted:SIT.body);
+  if(five){
+    // Her front leg comes up and shows us the pads.
+    const wave=o.tap*16,F=[lerp(62,196,five),lerp(890,548-wave,five)],K=[lerp(84,168,five),lerp(770,752,five)];
+    limb(c,[[84,640,50],[...K,44],[...F,40]],'#0d1418',7);limb(c,[[84,640,50],[...K,44],[...mixP(K,F,.3),41]],'#1c262c');limb(c,[[...mixP(K,F,.28),41],[...mixP(K,F,.6),39],[...F,42]],'#cf7a3a');
+    c.save();c.translate(F[0],F[1]);const g=lerp(.72,1.4+.14*o.tap,five);c.scale(g,g);
+    for(const[x,y]of[[-37,-28],[-14,-48],[14,-48],[37,-28]])oval(c,x,y,21,23,'#0d1418');oval(c,0,0,57,49,'#0d1418');
+    for(const[x,y]of[[-37,-28],[-14,-48],[14,-48],[37,-28]])oval(c,x,y,17,19,'#da8745');oval(c,0,0,52,44,'#da8745');
+    c.globalAlpha=clamp(five*2-1);oval(c,0,8,25,20,'#3a231a');for(const[x,y]of[[-34,-27],[-13,-45],[13,-45],[34,-27]])oval(c,x,y,9,11,'#3a231a');
+    if(o.tap>.05)for(let i=0;i<7;i++){const a=(-160+i*23)*RAD,r=88+26*o.tap;c.globalAlpha=o.tap;c.strokeStyle='#fcd34d';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(r*cos(a),r*sin(a));c.lineTo((r+26)*cos(a),(r+26)*sin(a));c.stroke()}
     c.restore();
   }
+  c.translate(0,330);c.rotate((o.tilt||0)*11*RAD);c.translate(0,-330);layer(SIT.head);
+  if(o.blink){c.rotate(-2*RAD);for(const x of[-70,70]){c.save();c.translate(x+10,70);c.beginPath();c.ellipse(0,0,29,27,0,0,TAU);c.clip();c.fillStyle='#26343c';c.fillRect(-30,-29,60,58*o.blink);c.restore();if(o.blink>.7)line(c,`M${x-14} 82 Q${x+10} 96 ${x+34} 82`,INK,6)}}
 }
 
 /* ---------- Keeping it light ---------- */
@@ -375,39 +443,55 @@ const SHARP=[1.5,1,.8,.65];
 function create(canvas,opts){
   cv=canvas;ctx=cv.getContext('2d');options=opts;S=fresh();
   const calmQuery=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0,last=0,level=0,slow=0,onScreen=true;
+  let frame=0,last=0,late=0,level=0,slow=0,onScreen=true;
   const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,SHARP[level]);
     if(!w||!h){W=0;return}
     W=w;H=h;const pw=Math.round(w*d),ph=Math.round(h*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}};
+  // While she sits and waits, only her head tilts, blinks and paw lifts are drawn. In between, the picture rests.
+  let rested=false;
+  const waiting=()=>!options.getTimer().started;
   const paint=dt=>{if(!W)return;floor=options.getFloor();follow(options.getTimer(),dt);drawScene()};
-  const shouldMove=()=>W>0&&onScreen&&!calm&&options.getTimer().running;
+  const shouldMove=()=>W>0&&onScreen&&!calm&&(options.getTimer().running||waiting());
   const loop=now=>{
     frame=0;if(!shouldMove()){last=0;return}
-    const gap=last?now-last:16;last=now;
+    let gap=last?now-last:16;last=now;
     // About a second of slow frames in a row lowers the sharpness one step.
     slow=gap>30&&gap<400?slow+1:Math.max(0,slow-2);
     if(slow>30&&level<SHARP.length-1){level++;slow=0;size()}
-    paint(Math.min(.1,gap/1000));frame=requestAnimationFrame(loop);
+    // Waiting needs only about 25 pictures a second.
+    if(waiting()){late+=gap;if(late<38){frame=requestAnimationFrame(loop);return}gap=late}
+    late=0;
+    if(S.ready&&waiting()&&sitting(S.done+gap/1000,true).still&&rested)S.done+=Math.min(.1,gap/1000);
+    else{paint(Math.min(.1,gap/1000));rested=S.ready&&sitting(S.done,true).still}
+    frame=requestAnimationFrame(loop);
   };
   const refresh=()=>{
     calm=calmQuery.matches;if(!W)size();
-    if(shouldMove()){if(!frame){last=0;frame=requestAnimationFrame(loop)}}
+    if(shouldMove()){if(!frame||waiting())rested=false;if(!frame){last=0;frame=requestAnimationFrame(loop)}}
     else paint(0);
   };
   new ResizeObserver(()=>{size();if(W){paint(0);refresh()}}).observe(cv);
   if(window.IntersectionObserver)new IntersectionObserver(e=>{onScreen=e[e.length-1].isIntersecting;refresh()}).observe(cv);
   calmQuery.addEventListener('change',refresh);
-  SIT.onload=refresh;loadSitting();
+  loadSitting(()=>{rested=false;refresh()});
   return{refresh,sharpness:()=>SHARP[level]};
 }
-// Her sitting picture is the approved drawing that is already in index.html.
-const SIT=new Image();
-function loadSitting(){
+// Her sitting picture is the approved drawing that is already in index.html, split so her head and one paw can move.
+const SIT={body:new Image(),lifted:new Image(),head:new Image()};
+const LIFTED_LEG=['M36 650','M112 640','M44 752','M84 806','M42 918','M74 918'];
+function loadSitting(ready){
   const symbol=document.getElementById('icon-remi-sitting');if(!symbol)return;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox',symbol.getAttribute('viewBox'));svg.setAttribute('width','496');svg.setAttribute('height','848');
-  [...symbol.childNodes].forEach(n=>svg.appendChild(n.cloneNode(true)));
-  SIT.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  const picture=(image,edit)=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',symbol.getAttribute('viewBox'));svg.setAttribute('width','496');svg.setAttribute('height','848');
+    [...symbol.childNodes].forEach(n=>svg.appendChild(n.cloneNode(true)));
+    // Inside the scaled group: the outline first, then her body and legs, and her head last.
+    const parts=svg.querySelector('g[transform*="scale(.1)"]');parts.firstElementChild.remove();edit(parts,parts.lastElementChild);
+    image.onload=ready;image.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  };
+  picture(SIT.body,(all,head)=>head.remove());
+  picture(SIT.lifted,(all,head)=>{head.remove();[...all.children].forEach(n=>{if(LIFTED_LEG.some(d=>(n.getAttribute('d')||'').startsWith(d)))n.remove()})});
+  picture(SIT.head,(all,head)=>{[...all.children].forEach(n=>{if(n!==head)n.remove()})});
 }
 window.RemiChase={create};
 })();

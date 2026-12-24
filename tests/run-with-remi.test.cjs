@@ -27,3 +27,12 @@ test('the chase stays off phones and other formats', () => {
   assert.match(body.slice(0, 900), /round\.formatId === 'race-remi'/);
   assert.match(body.slice(0, 900), /!window\.matchMedia\(PHONE_SCREEN_QUERY\)\.matches/);
 });
+
+test('the sitting drawing still has the parts that move', () => {
+  const drawing = source.split('\n').find((line) => line.includes('id="icon-remi-sitting"'));
+  assert.match(drawing, /scale\(\.1\)"><g stroke-width="44"/, 'the outline comes first');
+  assert.match(drawing, /<g transform="rotate\(-2 0 300\)">(?!.*<g transform="rotate\(-2 0 300\)">)/, 'the head comes last');
+  const leg = chase.match(/const LIFTED_LEG=\[(.*?)\]/)[1].match(/M[\d ]+/g);
+  assert.equal(leg.length, 6);
+  leg.forEach((start) => assert.ok(drawing.includes(`<path d="${start} `), `leg part ${start}`));
+});
