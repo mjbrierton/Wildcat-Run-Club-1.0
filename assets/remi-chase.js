@@ -354,7 +354,7 @@ const PLANTS={
   goal:[420,230,c=>{let d='';for(let x=-170;x<=170;x+=34)d+=`M${x} -180 V0 `;for(let y=-160;y<0;y+=32)d+=`M-180 ${y} H180 `;line(c,d,'rgba(255,255,255,.4)',3);line(c,'M-184 0 V-188 H184 V0','#ffffff',13)}],
   bench:[340,130,c=>{oval(c,0,2,130,10,'rgba(2,18,12,.22)');line(c,'M-90 0 V-44 M90 0 V-44','#4b5a62',10);fill(c,'M-120 -40 H120 V-54 H-120 Z M-120 -62 H120 V-80 H-120 Z M-120 -88 H120 V-104 H-120 Z','#b07a48')}],
   ball:[200,120,c=>{oval(c,0,0,46,7,'rgba(2,18,12,.22)');oval(c,0,-40,40,40,'#fff');oval(c,0,-40,13,13,'#1c262c');for(let i=0;i<5;i++){const a=i*TAU/5-1.57;oval(c,31*cos(a),-40+31*sin(a),8,8,'#1c262c')}}],
-  hurdle:[900,150,c=>{oval(c,0,2,400,12,'rgba(2,18,12,.22)');line(c,'M-370 0 V-112 M370 0 V-112','#5b6b74',16);line(c,'M-420 0 H-320 M320 0 H420','#5b6b74',14);fill(c,'M-390 -130 H390 V-86 H-390 Z','#f4fbf8');for(const x of[-300,-100,100,300])fill(c,`M${x-50} -130 h100 v44 h-100 Z`,'#a56fe3')}],
+  hurdle:[900,150,c=>{oval(c,0,2,400,12,'rgba(2,18,12,.22)');line(c,'M-370 0 V-112 M370 0 V-112','#5b6b74',16);line(c,'M-420 0 H-320 M320 0 H420','#5b6b74',14);fill(c,'M-390 -130 H390 V-86 H-390 Z','#f4fbf8');for(const x of[-300,-100,100,300])fill(c,`M${x-50} -130 h100 v44 h-100 Z`,'#0e6b38')}],
   poplar:[200,520,c=>{oval(c,0,0,60,9,SHADE);line(c,'M0 0 V-420','#e6e9e4',11);line(c,'M-3 -60 h6 M-3 -120 h6 M-3 -200 h6','#4b5a52',4);for(const[x,y,a,b,g]of[[0,-250,48,90,'#6fae4e'],[-18,-330,42,80,'#7fc05a'],[18,-340,40,82,'#6fae4e'],[0,-430,34,74,'#93cf68']])oval(c,x,y,a,b,g)}],
   prairie:[200,130,c=>{for(let i=0;i<11;i++){c.save();c.translate(-70+i*14,0);c.rotate((-26+i*5.2)*RAD);const l=70+34*((i*7)%5)/4;fill(c,`M-5 2 Q-3 ${-l*.6} 0 ${-l} Q4 ${-l*.6} 5 2 Z`,['#8fb04e','#c2a552','#6f9f4a'][i%3]);if(i%3===1)oval(c,0,-l,5,14,'#d9b96a');c.restore()}}],
   cone:[150,110,c=>{for(const[x,h]of[[-40,66],[-8,92],[26,72],[48,56]]){line(c,`M${x*.6} 0 Q${x} ${-h*.5} ${x} ${-h}`,'#5f8f45',5);fill(c,`M${x-20} ${-h+10} Q${x} ${-h-14} ${x+20} ${-h+10} Q${x} ${-h+2} ${x-20} ${-h+10} Z`,'#c97be0');oval(c,x,-h-3,9,8,'#a5522a')}}],
@@ -407,9 +407,9 @@ const SETTINGS={
     sky:['#1b5f9e','#5fb0de','#d6f0f7'],hills:[[.115,.035,5,'#7fb98a',.6],[.055,.022,11,'#5fa374',1]],
     ground:'#4aa561',mown:'#53b06b',path:[[1,'#8f7346'],[.86,'#c6a36a'],[.5,'#d3b27a']],
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
-    trees:{gap:1500,pick:r=>r<.6?'oak2':'oak3',from:5200,spread:3800,size:1250,more:650},
+    trees:{gap:1500,pick:r=>r<.6?'oak2':'oak3',from:4800,spread:4200,size:1250,more:650},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
-    between:playground,building:{first:36000,every:78000,long:15000}
+    between:playground,building:{first:30000,every:76000,long:30000}
   },
   city:{ // the 606 in Chicago: an old rail line about 20 feet above the street, now a path with soft blue running strips
     sky:['#1f6db3','#74bde6','#e4f4f8'],hills:[[.012,.006,25,'#8fb59a',.6],[.006,.004,31,'#7ea688',1]],
@@ -437,60 +437,138 @@ function space({c,W,F,hz}){
   oval(c,W*.3,hz*.62,F*.1,F*.1,'#3b8fe0');oval(c,W*.28,hz*.58,F*.045,F*.035,'#4fc27e',.4);oval(c,W*.33,hz*.7,F*.035,F*.025,'#4fc27e',-.3);oval(c,W*.31,hz*.5,F*.04,F*.01,'#eaf6ff',.1);
 }
 
-/* School: a playground and big field, with the trail going in one side of the school and out the other. */
+/* School: Woodland Intermediate. One long main hallway with a playground outside each end. We go in past East PE and out
+   past West PE. */
+// The playground is on the right as we run. The big field is on the left.
 function playground({along,list,put}){
-  along(5200,(z,i)=>{for(const m of[-1,1]){
-    const[name,x,size]=[['playset',2500,3000],['swings',2500,2300],['dome',2500,1800],['goal',3300,2600]][(((i*2+(m>0?1:0))%4)+4)%4];
-    list.push([z+1500,()=>put(name,m*x,z+1500,size,m)]);
-  }},12000);
+  along(2600,(z,i)=>{const[name,x,size]=[['playset',2500,3000],['swings',2600,2300],['dome',2500,1800]][((i%3)+3)%3];list.push([z+1500,()=>put(name,x,z+1500,size)])},12000);
+  along(6400,z=>list.push([z+800,()=>put('goal',-3300,z+800,2600,-1)]),12000);
+}
+// The app's W with the paw. It is 120 by 100.
+function bigW(c,edge='#052e16'){
+  fill(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z','#fff');line(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z',edge,4);
+  c.save();c.translate(76,56);c.scale(.9,.9);for(const[x,y,a,b]of[[20,24,11,9],[8,11,4.5,4.5],[16,6,4.5,4.5],[25,6,4.5,4.5],[33,11,4.5,4.5]]){oval(c,x,y,a+1.2,b+1.2,'#fff');oval(c,x,y,a-1,b-1,'#0e6b38')}c.restore();
+}
+// Wiley's happy face, the same drawing as the Why We Run button. It is about 92 wide, centered on 0,0.
+function wiley(c){
+  for(const m of[-1,1]){oval(c,m*33,-28,14,14,'#6ee7b7');oval(c,m*33,-28,7.5,7.5,'#2f9e74')}
+  fill(c,'M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z','#6ee7b7');
+  line(c,'M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29 M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4 M-39 15 L-31 12','#2f9e74',4);oval(c,0,19,23,16,'#a7f3d0');
+  for(const m of[-1,1]){oval(c,m*15,-6,10,10,'#d9fbea');oval(c,m*15+1,-7,6,6,'#0a4a36');oval(c,m*15+3,-9.5,2.1,2.1,'#d9fbea')}
+  line(c,'M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20 M-13 19 Q0 32 13 19','#0a4a36',4.2);fill(c,'M-6 5 H6 L0 11 Z','#fbbf24');
+}
+const words=(c,text,x,y,size,col,room)=>{c.fillStyle=col;c.font=`900 ${size}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y,room)};
+// Woodland pride painted along the hallway: 900 by 420 each, with the wall color behind it.
+const MURALS=[
+  ['#0e6b38',c=>{c.save();c.translate(20,65);c.scale(2.5,2.9);bigW(c);c.restore();words(c,'WOODLAND',605,150,100,'#ffffff',540);words(c,'WILDCATS',605,275,100,'#fcd34d',540)}],
+  ['#fcd34d',c=>{for(const[i,l,w]of[[0,'R','RESPECTFUL'],[1,'O','OWNERSHIP'],[2,'A','ACCEPTING'],[3,'R','READY']]){const x=120+i*220;fill(c,`M${x-98} 45 h196 v330 h-196 Z`,'#0e6b38');words(c,l,x,175,210,'#ffffff');words(c,w,x,325,34,'#fcd34d',176)}}],
+  ['#09522b',c=>{c.save();c.translate(190,215);c.scale(3.5,3.9);wiley(c);c.restore();words(c,'#LifeintheW',620,210,104,'#ffffff',500)}],
+  ['#ffffff',c=>{words(c,'GO',250,135,150,'#0e6b38');words(c,'WILDCATS!',450,300,140,'#0e6b38',820);c.fillStyle='#fcd34d';for(const x of[470,610,750]){oval(c,x,155,38,31,'#fcd34d');for(const[a,b]of[[-40,-42],[-14,-60],[14,-60],[40,-42]])oval(c,x+a,155+b,14,16,'#fcd34d')}}]
+];
+function mural(i){
+  const id='mural'+i;let t=STAMPS[id];
+  if(!t){t=STAMPS[id]=document.createElement('canvas');t.width=900;t.height=420;MURALS[i][1](t.getContext('2d'))}
+  return t;
+}
+// Words are slow to draw, so each sign is drawn once and copied: white edge, green board.
+function sign(text,w,h,size,col='#ffffff',board=true){
+  const id='sign'+text+w;let t=STAMPS[id];
+  if(!t){t=STAMPS[id]=document.createElement('canvas');t.width=w;t.height=h;const d=t.getContext('2d'),rows=text.split('|');
+    if(board){d.fillStyle='#ffffff';d.fillRect(0,0,w,h);d.fillStyle='#0e6b38';d.fillRect(h*.07,h*.07,w-h*.14,h*.86)}
+    rows.forEach((row,i)=>words(d,row,w/2,h*(i+.5)/rows.length+(rows.length>1?(i?-1:1)*h*.03:0)+size*.04,size,i?'#fcd34d':col,w*.86))}
+  return t;
+}
+// A gym with its big doors open: wood floor, a hoop on the far wall, and its name over the doors and on a hanging sign.
+function gym({c,P,wall,paint,half,a},name,m,z){
+  const z1=z+2900,z0=Math.max(z,a),deep=z1+500,wide=half+5200,tall=-2150;
+  if(z0<z1){
+    const quad=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,g,y],i)=>{const q=P(m*x,g,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+    wall(m,z-90,z1+90,0,tall-90,'#ffffff');
+    c.save();c.beginPath();[[z0,0],[z1,0],[z1,tall],[z0,tall]].forEach(([g,y],i)=>{const q=P(m*half,g,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.clip();
+    quad([[half,deep,0],[wide,deep,0],[wide,deep,-3600],[half,deep,-3600]],'#f3e3bd');quad([[half,deep,0],[wide,deep,0],[wide,deep,-900],[half,deep,-900]],'#0e6b38');quad([[half,deep,-900],[wide,deep,-900],[wide,deep,-960],[half,deep,-960]],'#fcd34d');
+    quad([[half,z0,0],[wide,z0,0],[wide,deep,0],[half,deep,0]],'#dca463');
+    for(let x=half+300;x<wide;x+=600)quad([[x,z0,0],[x+300,z0,0],[x+300,deep,0],[x,deep,0]],'#d59a57');
+    quad([[half+900,z0,0],[half+960,z0,0],[half+960,deep,0],[half+900,deep,0]],'#0e6b38');
+    const o=P(m*(half+1250),deep-60),k=o[2]*10;c.translate(o[0],o[1]);c.scale(k,k);
+    fill(c,'M-62 -240 H62 V-160 H-62 Z','#0d1418');fill(c,'M-58 -236 H58 V-164 H-58 Z','#ffffff');line(c,'M-20 -172 V-206 H20 V-172','#0e6b38',5);line(c,'M-20 -158 L-12 -128 H12 L20 -158 M-7 -158 L-3 -128 M7 -158 L3 -128','#dfe7ea',3);line(c,'M-22 -160 H22','#f97316',6);
+    oval(c,m*-34,-13,13,13,'#f97316');line(c,`M${m*-34-13} -13 H${m*-34+13} M${m*-34} -26 V0`,'#7a3a10',2);oval(c,m*30,-13,13,13,'#fcd34d');
+    c.restore();
+  }
+  wall(m,z-90,z1+90,tall-100,tall-640,'#ffffff');wall(m,z-40,z1+40,tall-145,tall-595,'#0e6b38');paint(sign(name,900,180,170,'#ffffff',false),m,z+200,2500,tall-150,tall-590);
 }
 const HALL={half:1500,top:2950,door:1050,doorTop:2500,tile:520};
 // The next school we have not run all the way through yet.
+// straight is 0..1: the path stops bending by the time we reach the doors, because the main hallway is straight.
 function schoolAhead({D,near}){
   const b=setting.building;if(!b)return null;
   const n=Math.max(0,Math.ceil((D+near*.55-b.long-b.first)/b.every)),front=b.first+n*b.every-D;
-  return front>40000?null:{front,back:front+b.long,inside:front<=near*.55};
+  return front>40000?null:{front,back:front+b.long,long:b.long,inside:front<=near*.55,straight:ease(clamp((12000-front)/9000))*ease(clamp((front+b.long)/6000))};
 }
-function hallway({c,P,D,near},school){
+function hallway({c,P,D,W,near},school){
   const{half,top,door,doorTop,tile}=HALL,a=Math.max(near*.55,school.front),end=school.back,rows=[a];
-  for(let g=Math.ceil((a+D+1)/tile)*tile-D;g<end;g+=tile)rows.push(g);rows.push(end);
+  // Tiles are drawn one by one up to about 9000 away. Past that they are too small to see, so a few long rows do.
+  for(let g=Math.ceil((a+D+1)/tile)*tile-D;g<end;g+=g>9000?tile*8:tile)rows.push(g);rows.push(end);
   const shape=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z,y],i)=>{const q=P(x,z,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
   const flat=(x0,x1,z0,z1,y,col)=>shape([[x0,z0,y],[x1,z0,y],[x1,z1,y],[x0,z1,y]],col),side=(x,z0,z1,y0,y1,col)=>shape([[x,z0,y0],[x,z1,y0],[x,z1,y1],[x,z0,y1]],col);
   // The far wall, with daylight showing through its open doors.
   {const q=P(0,end),k=q[2];c.fillStyle='#e9dcc0';c.beginPath();c.rect(q[0]-half*k,q[1]-top*k,2*half*k,top*k+1);c.rect(q[0]-door*k,q[1]-doorTop*k,2*door*k,doorTop*k+1);c.fill('evenodd')}
   for(let i=rows.length-2;i>=0;i--){
     // Each row reaches a little under the one behind it, so no thin gaps show.
-    const z0=rows[i],z1=rows[i+1],far=Math.min(end,z1+30),n=Math.round((rows[i+1]+D)/tile),w=z1-z0,close=z0<7000;
-    flat(-half,half,z0,far,0,'#fffdf5');
+    const z0=rows[i],z1=rows[i+1],far=Math.min(end,z1+30),n=Math.round((rows[i+1]+D)/tile);
+    const distant=z0>9000;flat(-half,half,z0,far,0,distant?'#fdeaa0':'#fffdf5');
     // White and yellow tiles, like a checkerboard.
-    c.fillStyle='#fbd64a';c.beginPath();for(let t=0;t<6;t++)if((t+n)%2===0){const x=-half+t*500;[[x,z0],[x+500,z0],[x+500,z1],[x,z1]].forEach(([X,z],j)=>{const q=P(X,z);j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}c.fill();
-    flat(-half,half,z0,far,-top,n%2?'#f4efe2':'#ece6d6');if(n%4===0)flat(-420,420,z0,z1,-top,'#ffffff');
+    c.fillStyle='#fbd64a';c.beginPath();if(!distant)for(let t=0;t<6;t++)if((t+n)%2===0){const x=-half+t*500;[[x,z0],[x+500,z0],[x+500,z1],[x,z1]].forEach(([X,z],j)=>{const q=P(X,z);j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}c.fill();
+    flat(-half,half,z0,far,-top,n%2?'#f4efe2':'#ece6d6');if(n%4===0&&!distant)flat(-420,420,z0,z1,-top,'#ffffff');
     for(const m of[-1,1]){
-      const x=m*half;side(x,z0,far,0,-top,m<0?'#f3e3bd':'#eedcb2');
-      if(n%9<6){
-        side(x,z0,z1,-60,-1900,n%2?'#34a27a':'#2f8f6b');side(x,z0+w*.03,z0+w*.08,-60,-1900,'#1d6b4e');
-        if(close){for(const y of[-1500,-1600,-1700])side(x,z0+w*.3,z0+w*.75,y,y-40,'#1d6b4e');side(x,z0+w*.75,z0+w*.84,-900,-1060,'#e8f5ef')}
-      }else if(n%9===7){side(x,z0,z1,0,-2100,'#a8693a');side(x,z0+w*.25,z0+w*.75,-1150,-1850,'#cfeefa')}
-      if(n%3===1)side(x,z0+w*.12,z0+w*.88,-2150,-2650,['#a56fe3','#fb7185','#5aa7e8','#fcd34d'][(n/3|0)%4]);
+      const x=m*half;side(x,z0,far,-930,-top,m<0?'#f3e3bd':'#eedcb2');
+      side(x,z0,far,0,-820,m<0?'#0e6b38':'#0c5f32');side(x,z0,far,-820,-880,'#ffffff');side(x,z0,far,-880,-930,'#fcd34d');
     }
   }
-  // Pennants across the hallway.
-  for(let g=Math.floor((end-400+D)/3600)*3600-D;g>a+300;g-=3600){const k=P(0,g)[2];
-    for(let j=0;j<9;j++){const p=P(-1500+j*333,g,-2900+260*sin((j+.5)/9*Math.PI));c.fillStyle=['#34d399','#fcd34d','#a56fe3'][j%3];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+320*k,p[1]);c.lineTo(p[0]+160*k,p[1]+330*k);c.fill()}}
+  // Classroom doors and Woodland murals, farthest first. Murals are drawn in thin slices so the words lean back with the wall.
+  const wall=(m,z0,z1,y0,y1,col)=>{const p=Math.max(z0,a);if(p<z1)for(let g=p;g<z1;g+=1000)side(m*half,g,Math.min(z1,g+1000),y0,y1,col)};
+  const paint=(t,m,z,long,y0,y1)=>{
+    const cuts=z<2500?26:z<5000?20:12,bands=z<2500?3:z<5000?2:1,w=long/cuts,tw=t.width/cuts,th=t.height/bands;
+    for(let j=cuts-1;j>=0;j--){const z0=z+j*w;if(z0<a)continue;
+      const p=P(m*half,z0),q=P(m*half,z0+w),x=Math.min(p[0],q[0]),dx=Math.abs(q[0]-p[0]);if(x>W||x+dx<0)continue;
+      const[l,r]=m<0?[p,q]:[q,p],u=(m<0?j:cuts-1-j)*tw;
+      for(let b=0;b<bands;b++){const h=(y1-y0)/bands,top=y1-b*h,lt=l[1]+top*l[2],rt=r[1]+top*r[2],hl=-h*l[2],hr=-h*r[2];if(Math.max(lt+hl,rt+hr)<0)continue;
+        const sw=Math.min(tw+3,t.width-u),sh=Math.min(th+3,t.height-b*th),tall=(hl+hr)/2;
+        // Each piece is tilted to follow the wall.
+        if(z>=5000){c.drawImage(t,u,0,sw,sh,l[0],(lt+rt)/2,dx*sw/tw,tall*sh/th);continue}
+        c.save();c.transform(1,((rt+hr/2)-(lt+hl/2))/dx,0,1,l[0],0);c.drawImage(t,u,b*th,sw,sh,0,lt+hl/2-tall/2,dx*sw/tw,tall*sh/th);c.restore()}}
+  };
+  const gyms=[{name:'EAST PE',m:1,z:2600},{name:'WEST PE',m:1,z:school.long-4300}].map(g=>({...g,z:g.z+school.front}));
+  const stops=gyms.map(g=>({...g,gym:1}));
+  for(let n=0;n*4600<school.long;n++)for(const m of[-1,1]){const z=school.front+500+n*4600+(m>0?700:0);
+    if(!gyms.some(g=>g.m===m&&z<g.z+3100&&z+4100>g.z)&&z+4100<end)stops.push({z,m,i:(n*2+(m>0?1:0))%4})}
+  stops.sort((p,q)=>q.z-p.z).forEach(({z,m,i,gym:open,name})=>{
+    if(z>10500||z+4200<a)return;
+    if(open)return gym({c,P,wall,paint,half,a},name,m,z);
+    const door=z+3250;wall(m,door,door+850,0,-2080,'#ffffff');wall(m,door+70,door+780,0,-2010,'#a8693a');wall(m,door+220,door+630,-1150,-1800,'#cfeefa');
+    wall(m,z-60,z+3060,-1010,-2510,'#ffffff');wall(m,z,z+3000,-1070,-2450,MURALS[i][0]);paint(mural(i),m,z,3000,-1070,-2450);
+  });
+  // Green, white and gold pennants, and Woodland banners hanging between them.
+  for(let n=Math.ceil((end-school.front)/1800);n>0;n--){const g=school.front+n*1800;if(g>end-300||g<a+300)continue;const k=P(0,g)[2];
+    if(n%2)for(let j=0;j<9;j++){const p=P(-1500+j*333,g,-2900+200*sin((j+.5)/9*Math.PI));c.fillStyle=['#0e6b38','#ffffff','#fcd34d'][j%3];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+320*k,p[1]);c.lineTo(p[0]+160*k,p[1]+300*k);c.fill()}
+    else if(g<14000){const p=P(0,g,-2880);c.drawImage(sign(['WOODLAND WILDCATS','#LifeintheW','GO WILDCATS!'][(n/2)%3],784,248,96,n%4?'#ffffff':'#fcd34d'),p[0]-980*k,p[1],1960*k,620*k)}}
+  // A sign sticking out from the wall just before each gym, low enough to read on the way in.
+  for(const{name,m,z}of gyms){const g=z-250;if(g<a+100||g>14000)continue;const p=P(m*half,g,-2250),k=p[2],w=880*k;
+    c.fillStyle='#5b6a72';c.fillRect(m>0?p[0]-w:p[0],p[1]-60*k,w,60*k);c.drawImage(sign(name.replace(' ','|'),440,330,150),m>0?p[0]-w:p[0],p[1],w,660*k)}
 }
 const DOORWAY='M-105 0 V-250 H105 V0 Z',WINGS=`M-900 0 V-350 H900 V0 Z ${DOORWAY}`,ENTRY=`M-215 0 V-430 L0 -520 L215 -430 V0 Z ${DOORWAY}`;
 function schoolFront(v,school,drawInside){
   const{c,P}=v,o=P(0,school.front),k=o[2];
   c.save();c.globalAlpha=clamp((40000-school.front)/8000);
-  if(school.front<15000){c.save();c.beginPath();c.rect(o[0]-1050*k,o[1]-2500*k,2100*k,2500*k);c.clip();hallway(v,school);drawInside();c.restore()}
+  if(school.front<20000){c.save();c.beginPath();c.rect(o[0]-1050*k,o[1]-2500*k,2100*k,2500*k);c.clip();hallway(v,school);drawInside();c.restore()}
   c.translate(o[0],o[1]);c.scale(k*10,k*10);
-  if(school.front>=15000)fill(c,DOORWAY,'#f3e3bd');
+  if(school.front>=20000)fill(c,DOORWAY,'#f3e3bd');
   c.fillStyle='#b5523c';c.fill(path(WINGS),'evenodd');fill(c,'M-910 -350 H910 V-376 H-910 Z','#f0e3cf');
   c.fillStyle='#c8614a';c.fill(path(ENTRY),'evenodd');fill(c,'M-236 -424 L0 -524 L236 -424 V-452 L0 -554 L-236 -452 Z','#f0e3cf');
-  line(c,'M-105 0 V-250 H105 V0','#f0e3cf',16);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#2f8f6b');fill(c,'M-160 -120 L-122 -118 V-226 L-160 -236 Z M160 -120 L122 -118 V-226 L160 -236 Z','#cfeefa');
-  fill(c,'M-150 -280 H150 V-340 H-150 Z','#0b3d2e');c.fillStyle='#fcd34d';c.font='800 40px Inter, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('GO WILDCATS',0,-308);
-  oval(c,0,-420,44,44,'#0d1418');oval(c,0,-420,38,38,'#fff');line(c,'M0 -420 V-448 M0 -420 H18','#0d1418',6);
-  for(const m of[-1,1])for(const x of[300,430,560,690,820])for(const y of[-300,-150]){c.fillStyle='#f0e3cf';c.fillRect(m*x-44,y-6,88,112);c.fillStyle='#bfe6f5';c.fillRect(m*x-36,y+2,72,94);c.fillStyle='#f0e3cf';c.fillRect(m*x-3,y,6,98)}
+  line(c,'M-105 0 V-250 H105 V0','#f0e3cf',16);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#0e6b38');fill(c,'M-160 -120 L-122 -118 V-226 L-160 -236 Z M160 -120 L122 -118 V-226 L160 -236 Z','#cfeefa');
+  fill(c,'M-190 -268 H190 V-356 H-190 Z','#ffffff');fill(c,'M-184 -274 H184 V-350 H-184 Z','#0e6b38');words(c,'WOODLAND',0,-325,44,'#ffffff',340);words(c,'INTERMEDIATE',0,-290,26,'#fcd34d',340);
+  for(const m of[-1,1]){c.save();c.translate(m*245,-345);fill(c,'M-27 0 H27 V150 L0 128 L-27 150 Z','#0e6b38');c.translate(-24,22);c.scale(.4,.4);bigW(c);c.restore()}
+  oval(c,0,-425,44,44,'#0d1418');oval(c,0,-425,38,38,'#fff');line(c,'M0 -425 V-453 M0 -425 H18','#0d1418',6);
+  for(const m of[-1,1])for(const x of[345,460,575,690,805])for(const y of[-300,-150]){c.fillStyle='#f0e3cf';c.fillRect(m*x-44,y-6,88,112);c.fillStyle='#bfe6f5';c.fillRect(m*x-36,y+2,72,94);c.fillStyle='#f0e3cf';c.fillRect(m*x-3,y,6,98)}
   c.restore();
 }
 
@@ -635,7 +713,7 @@ function drawScene(){
   const step=s.step,D=s.dist;
   // Small, soft camera movement: about 1% of the picture.
   const B=H-floor,F=Math.min(B,W*.8),bob=done||calm?0:(9*run+4*s.walk)*sin(TAU*step),cam={f:F*1.02,cx:W/2,hz:B*.42+bob*F/1000,h:930,x:(done||calm?0:8)*sin(TAU*step/2)};
-  const bend=2.6e-5*(T.bend||1)*(sin(D/9000)+.6*sin(D/5200+1)),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
+  const ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1)),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
   const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+(X+off(z)-cam.x)*q,cam.hz+(cam.h+y)*q,q]};
   const hz=cam.hz;
   const sky=c.createLinearGradient(0,0,0,hz);T.sky.forEach((col,i)=>sky.addColorStop([0,.6,1][i],col));c.fillStyle=sky;c.fillRect(0,0,W,hz+2);
@@ -665,7 +743,7 @@ function drawScene(){
   // Trees, plants, signs and cheering classmates, far to near, with Remi in her place among them.
   const list=[],put=(name,X,z,size,flip)=>{const q=P(X,z);if(q[0]<-size*q[2]||q[0]>W+size*q[2])return;const k=size/PLANTS[name][0]*q[2];if(z>9500){c.globalAlpha=clamp((13000-z)/2500);stamp(c,name,q[0],q[1],k,flip);c.globalAlpha=1}else stamp(c,name,q[0],q[1],k,flip)};
   Object.assign(v,{list,put});
-  along(T.trees.gap,(z,i)=>{const m=i%2?1:-1,x=m*(T.trees.from+T.trees.spread*rnd(i));list.push([z,()=>put(T.trees.pick(rnd(i+9)),x,z,T.trees.size+T.trees.more*rnd(i+5),rnd(i+4)>.5?1:-1)])},12000);
+  along(T.trees.gap,(z,i)=>{const m=T.trees.side||(i%2?1:-1),x=m*(T.trees.from+T.trees.spread*rnd(i));list.push([z,()=>put(T.trees.pick(rnd(i+9)),x,z,T.trees.size+T.trees.more*rnd(i+5),rnd(i+4)>.5?1:-1)])},12000);
   along(380,(z,i)=>{const m=i%2?1:-1,r=rnd(i+21),far=60+200*rnd(i+8),[name,size]=T.edge[r<.55?0:r<.82?1:2];list.push([z,()=>put(name,edge(z+D,m)*1.04+m*far,z,size,rnd(i)>.5?1:-1)])},6500);
   along(2300,(z,i)=>{const m=i%2?-1:1,[name,x,size]=T.big[i%3?0:1];list.push([z,()=>put(name,m*x,z,i%3&&!T.straight?size+140*rnd(i):size,m)])},11000);
   if(T.sign){const[name,gap,on,size]=T.sign;along(gap,(z,i)=>{const m=i%2?1:-1;list.push([z+on,()=>put(name,m*900,z+on,size)])},9500)}
