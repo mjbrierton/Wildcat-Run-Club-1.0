@@ -949,7 +949,7 @@ function drawScene(){
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
-    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready,s.finished):s.ready?{}:{side:true,treats:true,bark:s.left<=1?1:0});c.restore();
+    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready,s.finished,s.left):s.ready?{}:{side:true,treats:true,bark:s.left<=1?1:0});c.restore();
       const woof=calm?(!s.ready&&s.left<=1?1:0):s.finished?hold(s.done-.06,1.8,.15):0;if(woof>0)bubble(c,'WOOF!',q[0]+455*k,q[1]-740*k,k*(.75+.25*woof),1,woof)}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
     if(done)return;
@@ -988,21 +988,22 @@ function bubble(c,text,x,y,k,m,show){
 
 /* ---------- Sitting ---------- */
 // What she does while she sits, from how long she has been sitting. Before the run she tilts her head, blinks and offers
-// a paw now and then. In Squad Spots she starts with a high five, and then we toss her two
-// small treats. After that her tongue hangs out to the side. When the Squad Spots timer finishes she barks once.
-// Seconds: when the toss starts, and then how long after it the treats are in the air, she licks her lips and she is done.
-const TREAT={at:4.6,fly:.75,lick:2.9,done:3.7},FINISH=2.8;
-function sitting(t,waiting,finished){
+// a paw now and then. In Squad Spots she starts with a high five. In the last few seconds we toss her two small treats, her
+// tongue hangs out to the side, and when the timer finishes she barks once.
+// TREAT.left is how many seconds are left when the toss starts. Then, how long after it the treats are in the air, she licks
+// her lips and she is done. FINISH is how long she keeps her tongue out after the timer finishes.
+const TREAT={left:5.2,fly:.75,lick:2.9,done:3.7},FINISH=2.8;
+function sitting(t,waiting,finished,left=Infinity){
   if(finished&&t<FINISH)return{tilt:0,five:0,blink:0,tap:0,t,side:true,bark:hold(t-.05,.6,.13)};
-  const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):hold(u-1.1,3.4,.35);
+  const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):left-TREAT.left>4.5-u?hold(u-1.1,3.4,.35):0; // no high five that the treats would cut short
   const tilt=waiting?hold(u-5,2.4,.4)-.5*five:hold(u-5.6,1.9,.4)-hold(u-8.1,1.9,.4)-.45*five;
-  if(!waiting&&t>TREAT.at&&t<11){
-    const b=t-TREAT.at;
+  if(!waiting&&left<=TREAT.left){
+    const b=TREAT.left-left;
     if(b<TREAT.done)return{tilt:.45*sin((b-TREAT.fly)*5)*hold(b-TREAT.fly-.2,TREAT.lick-TREAT.fly-.2),five:0,blink:0,tap:0,t,treat:b};
-    return{tilt:.5*hold(b-TREAT.done,11-TREAT.at-TREAT.done,.2),five:0,blink:0,tap:0,t,side:true};
+    return{tilt:0,five:0,blink:0,tap:0,t,side:true};
   }
   const b=t%3.7,blink=Math.max(hold(b-3.1,.26,.1),t%7.4>3.7?hold(b-3.4,.26,.1):0);
-  return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t,side:!waiting&&t>TREAT.at};
+  return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t};
 }
 // Drawn in the picture's own units, where x = 0 is the middle of her head and y = 0 is the top of it.
 function drawSitting(c,h,o){
