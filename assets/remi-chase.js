@@ -413,7 +413,7 @@ const SETTINGS={
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
     trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
-    skyline:woods,below:grounds,between:playground,clear:onLoop,building:{first:30000,every:76000,long:30000}
+    skyline:woods,below:grounds,loop:loopTrail,between:playground,clear:onLoop,building:{first:30000,every:76000,long:30000}
   },
   city:{ // the 606 in Chicago: an old rail line about 20 feet above the street, now a path with soft blue running strips
     sky:['#1f6db3','#74bde6','#e4f4f8'],hills:[[.012,.006,25,'#8fb59a',.6],[.006,.004,31,'#7ea688',1]],
@@ -441,16 +441,16 @@ function space({c,W,F,hz}){
   oval(c,W*.3,hz*.62,F*.1,F*.1,'#3b8fe0');oval(c,W*.28,hz*.58,F*.045,F*.035,'#4fc27e',.4);oval(c,W*.33,hz*.7,F*.035,F*.025,'#4fc27e',-.3);oval(c,W*.31,hz*.5,F*.04,F*.01,'#eaf6ff',.1);
 }
 
-/* School: Woodland Intermediate, laid out the way we run it, from west to east: big field, the loop trail, playground, in
-   through the west side doors, West PE, one long main hallway, East PE, out through the east side doors, playground, the
-   loop trail, big field. North is on our left: the front of the school, with the main entrance and the W flag, and both
+/* School: Woodland Intermediate, laid out the way we run it, from west to east: big field, playground, the loop trail, in
+   through the west side doors, West PE, one long main hallway, East PE, out through the east side doors, the loop
+   trail, playground, big field. North is on our left: the front of the school, with the main entrance and the W flag, and both
    gyms. South is on our right: the back of the school, with
    forest behind it. The playgrounds and fields are at the west and east ends of the building. */
 const GYMS=['WEST PE','EAST PE']; // in the order we pass them
-const LOOPS=10800;                // how far the loop trail stays from the building
+const LOOPS=3000,PLAY=3900,FIELD=13600; // how far from the doors the loop trail, the playground and the big field start
 // Calls f(front, back) for each school near us: how far ahead its first and last doors are.
 function schools(D,f){const b=setting.building,n=Math.floor((D-b.first)/b.every);for(const i of[n+1,n]){const z=b.first+i*b.every-D;if(i>=0)f(z,z+b.long)}}
-function onLoop(D,z){let on=false;schools(D,(front,back)=>{for(const e of[front-LOOPS,back+LOOPS])if(Math.abs(z-e)<750)on=true});return on};
+function onLoop(D,z){let on=false;schools(D,(front,back)=>{for(const e of[front-LOOPS,back+LOOPS])if(Math.abs(z-e)<1500)on=true});return on};
 // The forest behind the school, along the horizon on our right. It gets taller toward the edge, where it is closer.
 function woods({c,W,F,hz,pan}){
   const from=W*.5+pan*.6+F*.12,gap=F*.034;
@@ -467,34 +467,44 @@ function grounds({c,P,D,W,near,FAR,strip}){
     if(q[0]>W+size*k||q[0]<-size*k)continue;c.globalAlpha=clamp((15500-z)/3000);stamp(c,r<.45?'pine':r<.75?'oak2':'oak3',q[0],q[1],size/360*k,r>.6?1:-1);c.globalAlpha=1;
   }
   schools(D,(front,back)=>{
-    for(const[a,b]of[[front-LOOPS-11000,front-LOOPS-1300],[back+LOOPS+1300,back+LOOPS+11000]]){
+    for(const[a,b]of[[front-FIELD-8600,front-FIELD],[back+FIELD,back+FIELD+8600]]){
       if(b<near||a>FAR)continue;c.fillStyle='#eef8ee';const mid=(a+b)/2;
       for(const x of[1700,8200])strip(x,x+110,a,b);for(const z of[a,mid-60,b-120])if(z+120>near&&z<FAR)strip(1700,8310,z,z+120);
       if(mid>near+300&&mid<FAR){const q=P(5000,mid);c.strokeStyle='#eef8ee';c.lineWidth=Math.max(1,90*q[2]);c.beginPath();for(let i=0;i<=24;i++){const e=P(5000+1100*cos(i/24*TAU),Math.max(near,mid+1100*sin(i/24*TAU)));i?c.lineTo(e[0],e[1]):c.moveTo(e[0],e[1])}c.stroke()}
     }
-    for(const[a,b]of[[front-9600,front-700],[back+700,back+9600]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
+    for(const[a,b]of[[front-PLAY-8900,front-PLAY],[back+PLAY,back+PLAY+8900]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
     // Out front, on the north side: parking with yellow lines, and the school road.
     if(back+9000>near&&front-9000<FAR){const a=front-9000,b=back+9000;c.fillStyle='#d8d2c4';strip(-12600,-12000,a,b);c.fillStyle='#4a5054';strip(-15200,-12600,a,b);c.fillStyle='#a5a6a2';strip(-19000,-15200,a,b);
       c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000)strip(-15200,-12700,g,g+70)}
-    // The loop is a big rounded rectangle around the building.
-    const z0=front-LOOPS,z1=back+LOOPS,x1=9900,x0=-10300;if(z1<near||z0>FAR)return;
-    for(const[w,col]of[[560,'#8f7346'],[480,'#c6a36a'],[280,'#d3b27a']]){c.fillStyle=col;c.beginPath();
-      for(const d of[w,-w]){const pts=[];for(const[cx,cz,t0]of[[x1-3000,z0+3000,-.25],[x1-3000,z1-3000,0],[x0+3000,z1-3000,.25],[x0+3000,z0+3000,.5]])for(let i=0;i<=8;i++){const t=(t0+i/32)*TAU;pts.push([cx+(3000+d)*cos(t),cz+(3000+d)*sin(t)])}
-        // Extra points down the long sides, so they follow the bend.
-        const all=[];pts.forEach((q,i)=>{const r=pts[(i+1)%pts.length],n=Math.abs(r[1]-q[1])>4000?14:1;for(let k=0;k<n;k++)all.push([lerp(q[0],r[0],k/n),lerp(q[1],r[1],k/n)])});
-        all.forEach(([x,z],i)=>{const q=P(x,Math.max(near*.9,Math.min(FAR,z)));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}
-      c.fill('evenodd')}
+  });
+}
+// The trail that loops around the school, a big rounded rectangle. It is drawn one color at a time along with our own path,
+// so at each end the two run together into one trail with rounded corners.
+function loopTrail({c,P,D,near,FAR},half,wide,col){
+  const at=(x,z)=>P(x,Math.max(near*.9,Math.min(FAR,z))),trace=pts=>{pts.forEach(([x,z],i)=>{const q=at(x,z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()};
+  schools(D,(front,back)=>{
+    const z0=front-LOOPS,z1=back+LOOPS,x1=7800,x0=-10300;if(z1+2000<near||z0-2000>FAR)return;
+    c.fillStyle=col;c.beginPath();
+    for(const d of[wide,-wide]){const pts=[],all=[];for(const[cx,cz,t0]of[[x1-3000,z0+3000,-.25],[x1-3000,z1-3000,0],[x0+3000,z1-3000,.25],[x0+3000,z0+3000,.5]])for(let i=0;i<=8;i++){const t=(t0+i/32)*TAU;pts.push([cx+(3000+d)*cos(t),cz+(3000+d)*sin(t)])}
+      // Extra points down the long sides, so they follow the bend.
+      pts.forEach((q,i)=>{const r=pts[(i+1)%pts.length],n=Math.abs(r[1]-q[1])>4000||Math.abs(r[0]-q[0])>4000?14:1;for(let k=0;k<n;k++)all.push([lerp(q[0],r[0],k/n),lerp(q[1],r[1],k/n)])});trace(all)}
+    c.fill('evenodd');
+    // The joins: wide curves toward the doors, small ones away from them.
+    for(const[z,to]of[[z0,1],[z1,-1]]){if(z+3000<near||z-3000>FAR)continue;
+      for(const m of[-1,1])for(const[d,r]of[[to,1750],[-to,700]]){const cx=700+r,cz=560+r,pts=[[half-110,wide-60]];
+        for(let i=0;i<=10;i++){const t=i/40*TAU;pts.push([cx-(cx-half)*sin(t),cz-(cz-wide)*cos(t)])}pts.push([half-110,cz]);
+        c.beginPath();trace(pts.map(([x,g])=>[m*x,z+d*g]));c.fill()}}
   });
 }
 function playground({D,near,list,put}){
   const add=(name,x,z,size)=>{if(z>near&&z<13000)list.push([z,()=>put(name,x,z,size)])};
   schools(D,(front,back)=>{
-    add('goal',5000,front-LOOPS-1500,2700);add('goal',5000,front-LOOPS-10800,2700);
+    add('goal',5000,front-FIELD-200,2700);add('goal',5000,front-FIELD-8400,2700);
     for(let g=front-8000;g<back+9000;g+=4200)add('light',-11700,g,1500);
-    add('climb',2500,front-8300,1500);add('swings',3000,front-6300,2400);add('posts',3050,front-3900,3300);
-    add('posts',3050,back+3000,3300);add('swings',3000,back+5400,2400);add('climb',2500,back+7600,1500);
-    add('goal',5000,back+LOOPS+1500,2700);add('goal',5000,back+LOOPS+10800,2700);
-add('northSign',-2500,front-5600,1150);
+    add('climb',2500,front-PLAY-7600,1500);add('swings',3000,front-PLAY-5600,2400);add('posts',3050,front-PLAY-3200,3300);
+    add('posts',3050,back+PLAY+2300,3300);add('swings',3000,back+PLAY+4700,2400);add('climb',2500,back+PLAY+6900,1500);
+    add('goal',5000,back+FIELD+200,2700);add('goal',5000,back+FIELD+8400,2700);
+add('northSign',-2500,front-4300,1150);
   });
 }
 // The app's W with the paw. It is 120 by 100.
@@ -810,7 +820,7 @@ function drawScene(){
   if(T.patches)along(900,(z,i)=>{const m=i%2?1:-1,q=P(m*(1300+2600*rnd(i+3)),z),k=q[2];oval(c,q[0],q[1],(420+380*rnd(i))*k,(420+380*rnd(i))*k*cam.h/z*.8,T.patches[i%3?0:1])},11000);
   if(T.mown){c.fillStyle=T.mown;c.beginPath();for(let g=Math.floor((D+near)/2400)*2400-D;g<FAR;g+=2400)if(g+1200>near)strip(-16000,16000,g,Math.min(g+1200,FAR),1);c.fill()}
   if(T.below)T.below(v);
-  T.path.forEach(([k,col])=>dirt(k,col));
+  T.path.forEach(([k,col],i)=>{dirt(k,col);if(T.loop)T.loop(v,700*k,[560,480,280][i],col)});
   // Pebbles and fallen leaves lie flat on the path.
   along(230,(z,i)=>{const q=P((rnd(i+11)-.5)*1240,z),k=q[2],f=cam.h/z,r=(14+20*rnd(i+2))*k,leaf=i%3===0;if(z<near)return;oval(c,q[0],q[1],leaf?r*1.35:r,(leaf?r:r*1.25)*Math.max(.3,f),leaf?T.leaves[Math.abs(i/3)%3]:T.pebbles[i%2?0:1],leaf?rnd(i)*.8-.4:0)},4200);
   if(T.beside)T.beside(v);
