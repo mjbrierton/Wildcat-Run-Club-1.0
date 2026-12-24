@@ -22,7 +22,6 @@ function club({ points = 30, streak = 3, badges = {} } = {}) {
     saveState: change => context.saves.push(change),
     renderAll() {}, persistBadgeMigrationIfAllowed() {},
     escapeHTML: value => String(value).replace(/&/g, '&amp;'),
-    showToast: (message, tone, { undo }) => context.toasts.push({ message, undo }),
     renderBadgeCoinSVG: badge => `<coin ${badge.id}>`,
     document: { getElementById: () => ({
       classList: { toggle() {} }, close() { context.open = false; }, showModal() { context.open = true; },
@@ -37,6 +36,7 @@ function club({ points = 30, streak = 3, badges = {} } = {}) {
     between('    function getClassGoals(', '    function getGoalLeftText('),
     between('    // Shows one badge up close.', '    // =====')
   ].join('\n'), context);
+  context.showBadgeUndo = (badgeId, message, undo) => context.toasts.push({ message, undo });
   context.evaluateAllBadges();
   context.has = id => Boolean(context.state.classBadges.tiger[id]);
   return context;
@@ -93,6 +93,7 @@ test('Undo puts everything back', () => {
   const c = club();
   const before = JSON.stringify(c.state.classBadges);
   c.removeBadge('tiger', 'streak-3');
+  assert.equal(c.toasts.at(-1).message, 'Badge removed');
   c.toasts.at(-1).undo();
   assert.deepEqual(JSON.parse(JSON.stringify(c.state.classBadges)), JSON.parse(before));
   assert.ok(!c.isBadgeRemoved('tiger', 'streak-3'));

@@ -6187,14 +6187,36 @@
       const wasRemoved = isBadgeRemoved(classId, badgeId);
       closeBadgeDialog();
       if (!saveBadgeChange(classId, badgeId, award)) return;
-      showToast(`${BADGE_MAP[badgeId].name} given`, 'emerald', { undo: () => saveBadgeChange(classId, badgeId, null, wasRemoved) });
+      showBadgeUndo(badgeId, 'Badge added', () => saveBadgeChange(classId, badgeId, null, wasRemoved));
     }
 
     function removeBadge(classId, badgeId) {
       const award = ensureClassBadgeStore(classId)[badgeId];
       closeBadgeDialog();
       if (!award || !saveBadgeChange(classId, badgeId, null)) return;
-      showToast(`${BADGE_MAP[badgeId].name} removed`, 'emerald', { undo: () => saveBadgeChange(classId, badgeId, award) });
+      showBadgeUndo(badgeId, 'Badge removed', () => saveBadgeChange(classId, badgeId, award));
+    }
+
+    // Says what just changed, with a big Undo button, for 8 seconds.
+    function showBadgeUndo(badgeId, message, undo) {
+      const container = document.getElementById('toast-container');
+      container.querySelectorAll('.badge-undo').forEach(old => old.remove());
+      const el = document.createElement('div');
+      el.className = 'badge-undo feedback-toast-enter pointer-events-auto w-[calc(100vw-2rem)] max-w-sm p-4 rounded-2xl border-2 border-emerald-400/60 bg-emerald-950 shadow-xl flex items-center gap-3';
+      el.setAttribute('role', 'status');
+      el.innerHTML = `
+        ${renderBadgeCoinSVG(BADGE_MAP[badgeId], 56, false)}
+        <div class="min-w-0 flex-1">
+          <div class="font-broadcast text-2xl leading-tight text-white">${message}</div>
+          <div class="text-sm font-bold leading-snug text-emerald-200">${BADGE_MAP[badgeId].name}</div>
+        </div>
+        <button type="button" class="shrink-0 min-h-[56px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-lg font-extrabold text-slate-950 cursor-pointer active:scale-95 transition">Undo</button>`;
+      el.querySelector('button').onclick = () => {
+        el.remove();
+        undo();
+      };
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 8000);
     }
 
     // =========================================================================
@@ -6206,7 +6228,7 @@
       </svg>
     `;
 
-    function showToast(message, tone = 'emerald', { check = false, icon = '', undo = null } = {}) {
+    function showToast(message, tone = 'emerald', { check = false, icon = '' } = {}) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toneMap = {
@@ -6226,21 +6248,12 @@
         el.classList.add('flex', 'items-center', 'gap-2');
         el.insertAdjacentHTML('afterbegin', drawnIcon(icon, 'text-base'));
       }
-      if (undo) {
-        el.classList.add('flex', 'items-center', 'justify-between', 'gap-4', 'text-sm', 'pointer-events-auto');
-        el.classList.remove('text-xs');
-        el.insertAdjacentHTML('beforeend', '<button type="button" class="min-h-[40px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">Undo</button>');
-        el.querySelector('button').onclick = () => {
-          el.remove();
-          undo();
-        };
-      }
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, undo ? 8000 : 2400);
+      }, 2400);
     }
 
     let celebrationTimeoutId = null;
