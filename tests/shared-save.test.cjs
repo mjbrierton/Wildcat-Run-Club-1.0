@@ -19,7 +19,9 @@ function scoreboard() {
 function coachDevice() {
   const context = vm.createContext({
     applyDailyRollover: () => false, evaluateAllBadges() {}, saveStateLocally() {},
-    recordStandings() {}, recordBadgeCheckIn() {}, firebaseApplyingRemote: false
+    recordStandings() {}, recordBadgeCheckIn() {}, firebaseApplyingRemote: false,
+    getGurneeDateKey: () => '2027-01-05',
+    ensureBadgeProgress: () => ({ streaks: {}, streakDates: {}, checkInsByRound: {} })
   });
   vm.runInContext([
     between('    function normalizeStateData(', '    function loadState('),
