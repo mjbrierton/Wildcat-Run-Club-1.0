@@ -1023,7 +1023,7 @@ function drawTreat(c,t,layer){
     if(!chewing)for(const m of[-1,1]){c.save();c.scale(m,1);fill(c,'M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z','#fff');c.restore()}}
   line(c,SMILE,'#2b1116',7);
   // Full cheeks, one side and then the other.
-  if(chewing){const m=Math.floor(u)%2?1:-1,f=chew*(1-clamp((t-T.lick+.8)/.8));oval(c,m*82,218,(18+14*f),(18+12*f),'#d98a48')}
+  if(chewing){const m=Math.floor(u)%2?1:-1,f=chew*(1-clamp((t-T.lick+.8)/.8));oval(c,m*70,220,(18+14*f),(18+12*f),'#d98a48')}
   if(caught&&!chewing&&!licking)biscuit(c,0,240,.92,.04*sin(t*30)*snap);
   // Happy, shut eyes while she munches.
   if(chewing||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((t-T.chew)/.15));
