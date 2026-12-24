@@ -83,9 +83,9 @@ test('completed rounds without history show results without inventing swings', (
 test('tied winners share first place and have no winning margin', () => {
   const round = { entries: [entry('A', 16), entry('B', 16), entry('C', 15)] };
   const recap = context.getRoundRecap(round);
-  assert.equal(recap.highlights[0].label, 'Shared first place');
+  assert.equal(recap.highlights[0].label, 'Shared First Place');
   assert.equal(recap.highlights[0].text, 'A, B finished with 16 points.');
-  assert.equal(recap.highlights.some(item => item.label === 'Winning margin'), false);
+  assert.equal(recap.highlights.some(item => item.label === 'Winning Margin'), false);
   assert.deepEqual(Array.from(context.getStandingsRanks(round.entries), item => item.rank), [1, 1, 3]);
   const slots = context.getCompletedPodiumSlots(round.entries);
   assert.deepEqual(Array.from(slots, item => item.rank), [1, 1, 3]);
@@ -109,9 +109,9 @@ test('recorded score changes capture the largest observed climbs and drops', () 
   context.recordStandings(round, true);
   round.completed = true;
   const recap = context.getRoundRecap(round);
-  assert.equal(recap.highlights.find(item => item.label === 'Biggest observed climb').text,
+  assert.equal(recap.highlights.find(item => item.label === 'Biggest Observed Climb').text,
     'C climbed 2 places during recorded updates.');
-  assert.equal(recap.highlights.find(item => item.label === 'Biggest observed drop').text,
+  assert.equal(recap.highlights.find(item => item.label === 'Biggest Observed Drop').text,
     'A, B dropped 1 place during recorded updates.');
   assert.match(recap.historyNote, /corrections can affect it/);
   const saved = JSON.stringify(round.meta);
@@ -166,7 +166,7 @@ test('graph keeps the starting standings and last update on each recorded day', 
   const graph = context.renderStandingsProgress(round);
   assert.match(graph, /<svg/);
   assert.match(graph, /B: #1 on 2026-12-01/);
-  assert.match(graph, /View standings data/);
+  assert.match(graph, /View Standings Data/);
 });
 
 test('graph starts with current standings for existing rounds, and does not invent old history', () => {
@@ -197,9 +197,9 @@ test('landmark expedition aggregates class points and converts progress using th
   assert.match(banner, /19 \/ 200 school points/);
   assert.match(banner, /≈ 2 mi/);
   assert.match(banner, /Tigers/);
-  assert.match(banner, /15 pts · ≈ 2 mi/);
+  assert.match(banner, /15 PTS · ≈ 2 mi/);
   assert.match(banner, /Pumas/);
-  assert.match(banner, /4 pts · ≈ 1 mi/);
+  assert.match(banner, /4 PTS · ≈ 1 mi/);
   assert.match(banner, /aria-valuemax="200"/);
   assert.match(banner, /aria-valuenow="19"/);
 });
@@ -273,7 +273,7 @@ test('new badge season clears old awards and does not backfill old points, strea
   assert.equal(state.badgeProgress.pointBaselines.tiger, 40);
   assert.deepEqual(Array.from(state.badgeProgress.completedRoundIds), ['old-completed']);
   assert.equal(badgeContext.getTotalEarnedBadgeCount(), 0);
-  assert.match(badgeContext.renderBadgeEmptyState(0), /No badges earned yet/);
+  assert.match(badgeContext.renderBadgeEmptyState(0), /No Badges Earned Yet/);
   assert.equal(badgeContext.renderBadgeEmptyState(1), '');
 
   state.rounds[0].entries[0].classes[0].points = 64;
