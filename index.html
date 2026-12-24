@@ -1096,6 +1096,10 @@
       border: 2px solid #ffd84d;
       box-shadow: 0 0 26px -4px rgba(251, 191, 36, 0.4);
     }
+    .goal-next-badge svg {
+      width: clamp(4.25rem, 8.5vw, 7.25rem);
+      height: auto;
+    }
     .goal-row-badges svg {
       width: min(2.6rem, 10.5vw);
       height: auto;
@@ -7591,7 +7595,6 @@
       const { left, middle, straight, radius } = GOAL_TRACK;
       const right = left + straight;
       const done = Math.min(1, goal.have / goal.target);
-      const unit = goal.kind === 'points' ? 'points' : 'days in a row';
       const oval = r => `M${right} ${middle + r} A${r} ${r} 0 0 0 ${right} ${middle - r} H${left} A${r} ${r} 0 0 0 ${left} ${middle + r} H${right}`;
       const [x, y, facing] = getGoalTrackSpot(done);
       const finishLine = Array.from({ length: 10 }, (_, i) => {
@@ -7599,13 +7602,13 @@
         return `<rect x="${right - 5 + (i % 2) * 5}" y="${middle + radius - 14 + row * 5.6}" width="5" height="5.6" fill="${(i + row) % 2 ? '#04160e' : '#fff'}"/>`;
       }).join('');
       return `
-        <svg viewBox="4 4 412 184" class="w-full max-w-[30rem] lg:w-1/2 mx-auto lg:mx-0 shrink-0 overflow-visible" role="img" aria-label="${goal.have} of ${goal.target} ${unit}">
+        <svg viewBox="4 4 412 184" class="w-full max-w-[30rem] lg:w-1/2 mx-auto lg:mx-0 shrink-0 overflow-visible" role="img" aria-label="${getGoalLeftText(goal)}">
           <path d="${oval(radius)}" fill="#0a2a1d" stroke="#12402e" stroke-width="28"/>
           <path d="${oval(radius)}" fill="none" stroke="#17935a" stroke-width="28" pathLength="100" stroke-dasharray="${done * 100} 100"/>
           <path d="${oval(radius + 4.7)} ${oval(radius - 4.7)}" fill="none" stroke="#d1fae5" stroke-opacity="0.4" stroke-width="1.3"/>
           <path d="${oval(radius + 14)} ${oval(radius - 14)}" fill="none" stroke="#6ee7b7" stroke-opacity="0.7" stroke-width="1.6"/>
           ${finishLine}
-          <g transform="translate(167 49)">${renderBadgeCoinSVG(goal.badge, 86)}</g>
+          <text text-anchor="middle" fill="#fff"><tspan x="210" y="98" font-family="Oswald, sans-serif" font-weight="700" font-size="58">${goal.left}</tspan><tspan x="210" y="122" font-family="Inter, sans-serif" font-weight="800" font-size="19">${getGoalLeftText(goal).replace(/^\d+ /, '')}</tspan></text>
           <g transform="translate(${x} ${y - 9}) scale(${0.5 * facing} 0.5) translate(-70 -66)">
             <g color="#04160e">${renderGoalRunner(13)}</g>
             <g color="#fff">${renderGoalRunner(0)}</g>
@@ -7621,14 +7624,15 @@
       const name = next.kind === 'streak' ? `${next.target}-Day Streak`
         : next.target === 1 ? next.badge.name : `${next.target} Points`;
       return `
-        <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-8 text-center lg:text-left">
-          <div class="min-w-0 lg:flex-1">
-            <p class="text-sm lg:text-xl font-extrabold text-emerald-200">Your next badge</p>
-            <h2 class="font-broadcast text-[2.6rem] lg:text-5xl xl:text-7xl leading-tight text-amber-300 uppercase">${name}</h2>
-            <p class="hidden lg:block mt-2 text-2xl xl:text-3xl font-extrabold text-white">${getGoalLeftText(next)}</p>
+        <div class="flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
+          <div class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5">
+            ${renderBadgeCoinSVG(next.badge, 116)}
+            <div class="min-w-0">
+              <p class="text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your next badge</p>
+              <h2 class="font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</h2>
+            </div>
           </div>
           ${renderGoalTrack(next)}
-          <p class="lg:hidden text-xl font-extrabold text-white">${getGoalLeftText(next)}</p>
         </div>`;
     }
 
