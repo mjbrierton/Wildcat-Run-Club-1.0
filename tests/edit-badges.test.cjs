@@ -74,11 +74,11 @@ test('a badge given early by mistake can be removed and still earned later', () 
 test('ROAR Status follows the letters and warns before a letter goes', () => {
   const c = club();
   c.openBadge('tiger', 'roar-status');
-  assert.match(c.html, /Give all four ROAR letters/);
+  assert.match(c.html, /Give all four R\.O\.A\.R\. letters/);
   ['roar-r1', 'roar-o', 'roar-a', 'roar-r2'].forEach(id => c.giveBadge('tiger', id));
   assert.ok(c.has('roar-status'));
   c.askToRemoveBadge('tiger', 'roar-a');
-  assert.match(c.html, /lose ROAR Status too/);
+  assert.match(c.html, /lose R\.O\.A\.R\. Status too/);
   c.removeBadge('tiger', 'roar-a');
   assert.ok(!c.has('roar-status'));
   c.toasts.at(-1).undo();

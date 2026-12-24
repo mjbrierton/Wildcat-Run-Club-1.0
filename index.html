@@ -2012,10 +2012,6 @@
     <form method="dialog" class="p-5 sm:p-7 space-y-4" onsubmit="runDangerAction()">
       <h2 id="danger-confirm-title" class="font-broadcast text-2xl sm:text-3xl uppercase text-white"></h2>
       <p id="danger-confirm-text" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
-      <label id="danger-confirm-typing" class="block space-y-1.5 text-sm font-bold text-amber-200">
-        <span>Type RESET to turn on the red button.</span>
-        <input id="danger-confirm-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="updateDangerButton()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-white text-base" />
-      </label>
       <div class="flex flex-wrap justify-end gap-2">
         <button id="danger-confirm-cancel" type="button" onclick="document.getElementById('danger-confirm').close()" class="px-4 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer">Keep Everything</button>
         <button id="danger-confirm-go" type="submit" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-sm font-extrabold text-rose-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"></button>
@@ -2558,9 +2554,6 @@
           </div>
           <button type="button" onclick="exportCSV()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
             <svg class="drawn-icon" aria-hidden="true"><use href="#icon-download"/></svg> Export CSV
-          </button>
-          <button type="button" onclick="askToResetAllData()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 cursor-pointer">
-            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-reset"/></svg> Reset Sample Data
           </button>
         </div>
       </div>
@@ -3385,7 +3378,7 @@
       {
         id: 'roar-r1',
         letter: 'R',
-        name: 'ROAR • Respectful',
+        name: 'R.O.A.R. • Respectful',
         shortName: 'R • Respect',
         category: 'coach',
         tier: 2,
@@ -3395,7 +3388,7 @@
       {
         id: 'roar-o',
         letter: 'O',
-        name: 'ROAR • Ownership',
+        name: 'R.O.A.R. • Ownership',
         shortName: 'O • Ownership',
         category: 'coach',
         tier: 2,
@@ -3405,7 +3398,7 @@
       {
         id: 'roar-a',
         letter: 'A',
-        name: 'ROAR • Accepting',
+        name: 'R.O.A.R. • Accepting',
         shortName: 'A • Accepting',
         category: 'coach',
         tier: 2,
@@ -3415,7 +3408,7 @@
       {
         id: 'roar-r2',
         letter: 'R',
-        name: 'ROAR • Ready',
+        name: 'R.O.A.R. • Ready',
         shortName: 'R • Ready',
         category: 'coach',
         tier: 2,
@@ -3428,12 +3421,12 @@
       {
         id: 'roar-status',
         letter: 'ROAR',
-        name: 'Full ROAR Status',
-        shortName: 'ROAR Status',
+        name: 'Full R.O.A.R. Status',
+        shortName: 'R.O.A.R. Status',
         category: 'roar-master',
         tier: 5,
         palette: 'gold-emerald',
-        description: 'Earned automatically once a class earns all 4 ROAR letters (R • O • A • R)!'
+        description: 'Earned automatically once a class earns all 4 R.O.A.R. letters!'
       },
       ...ROAR_LETTER_BADGES,
       {
@@ -3632,7 +3625,7 @@
           <polygon points="28,31.8 29.8,31.8 28.9,34.6" fill="${fangFill}"/>
           <polygon points="34.2,31.8 36,31.8 35.1,34.6" fill="${fangFill}"/>
           <ellipse cx="32" cy="37.4" rx="2.7" ry="1.5" fill="${tongueFill}"/>
-          <text x="32" y="53" text-anchor="middle" fill="${c.inner}" font-family="Oswald, sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2">ROAR</text>
+          <text x="32" y="51.8" text-anchor="middle" fill="${c.inner}" font-family="Oswald, sans-serif" font-weight="700" font-size="8" letter-spacing="0">R.O.A.R.</text>
         `;
       } else if (badge.id === 'perfect-round') {
         innerGraphic = `
@@ -4845,22 +4838,13 @@
     // Opens the "are you sure?" box. Nothing happens unless the coach taps its red button.
     let pendingDangerAction = null;
 
-    function askBeforeDanger({ title, text, button, mustType = false, action }) {
+    function askBeforeDanger({ title, text, button, action }) {
       pendingDangerAction = action;
       document.getElementById('danger-confirm-title').textContent = title;
       document.getElementById('danger-confirm-text').textContent = text;
       document.getElementById('danger-confirm-go').textContent = button;
-      document.getElementById('danger-confirm-typing').classList.toggle('hidden', !mustType);
-      document.getElementById('danger-confirm-input').value = '';
-      updateDangerButton();
       document.getElementById('danger-confirm').showModal();
       document.getElementById('danger-confirm-cancel').focus();
-    }
-
-    function updateDangerButton() {
-      const mustType = !document.getElementById('danger-confirm-typing').classList.contains('hidden');
-      const typed = document.getElementById('danger-confirm-input').value.trim().toUpperCase();
-      document.getElementById('danger-confirm-go').disabled = mustType && typed !== 'RESET';
     }
 
     function runDangerAction() {
@@ -5676,28 +5660,6 @@
       URL.revokeObjectURL(url);
       showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
-    function askToResetAllData() {
-      if (state.projectorMode) return;
-      askBeforeDanger({
-        title: 'Erase all real scores?',
-        text: 'Every round, point, streak and badge will be replaced with made-up sample scores on every device. This cannot be undone.',
-        button: 'Erase and Reset',
-        mustType: true,
-        action: resetAllDemoData
-      });
-    }
-
-    function resetAllDemoData() {
-      if (state.projectorMode) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = createDefaultState();
-      saveState(() => {
-        state = createDefaultState();
-        return true;
-      });
-      renderAll();
-      showToast('Reset sample data!', 'emerald', { icon: 'reset' });
-    }
     function closeMadLabReveal() {
       const modal = document.getElementById('madlab-reveal-modal');
       if (modal) modal.classList.add('hidden');
@@ -6092,12 +6054,12 @@
       if (!cls || !badge) return;
       const earned = Boolean(keepsake || ensureClassBadgeStore(classId)[badgeId]);
       const canEdit = !state.projectorMode && !keepsake;
-      // ROAR Status always follows the four letters, so it can't be given without them.
+      // R.O.A.R. Status always follows the four letters, so it can't be given without them.
       const needsLetters = badgeId === 'roar-status' && !earned
         && !ROAR_LETTER_BADGES.every(letter => ensureClassBadgeStore(classId)[letter.id]);
       let coachButton = '';
       if (canEdit && needsLetters) {
-        coachButton = '<p class="text-base font-extrabold text-amber-200">Give all four ROAR letters to unlock it.</p>';
+        coachButton = '<p class="text-base font-extrabold text-amber-200">Give all four R.O.A.R. letters to unlock it.</p>';
       } else if (canEdit && earned) {
         coachButton = `<button type="button" onclick="askToRemoveBadge('${classId}', '${badgeId}')" class="min-h-[48px] w-full rounded-xl border border-rose-500/40 bg-rose-950/80 hover:bg-rose-900 text-base font-extrabold text-rose-200 cursor-pointer">Remove Badge</button>`;
       } else if (canEdit) {
@@ -6123,7 +6085,7 @@
       if (state.projectorMode || !badge) return;
       let note = staysRemoved(classId, badgeId) ? 'It stays off until a coach gives it back.' : 'They can still earn it on their own.';
       if (badge.category === 'coach') {
-        note = ensureClassBadgeStore(classId)['roar-status'] ? 'They will lose ROAR Status too.' : 'You can give it back any time.';
+        note = ensureClassBadgeStore(classId)['roar-status'] ? 'They will lose R.O.A.R. Status too.' : 'You can give it back any time.';
       }
       showBadgeDialog(`
         <div class="p-6 text-center space-y-4">
@@ -6328,7 +6290,7 @@
         location: mobile => mobile ? 'Bottom Dock → Home' : 'Side Bar → Home',
         description: mobile => mobile
           ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
-          : 'Pick your class to see its points, streak, and ROAR letters, plus how every team is doing.'
+          : 'Pick your class to see its points, streak, and R.O.A.R. letters, plus how every team is doing.'
       },
       {
         title: 'Rounds and the timer',
@@ -7853,11 +7815,11 @@
             ` : '<p class="text-base text-slate-200">Your class is not in this round. Check back for the next one!</p>'}
           </section>
           <section class="glass-card rounded-2xl p-5 lg:p-6 min-w-0 flex flex-col" aria-labelledby="my-class-roar-title">
-            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your ROAR letters</h3>
+            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your R.O.A.R. letters</h3>
             <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => renderBadgeCoinSVG(badge, 72, !store[badge.id])).join('')}</div>
             <p class="text-base leading-relaxed text-emerald-100">${nextLetter
-              ? `<strong class="text-white">Next: ${nextLetter.name.replace('ROAR • ', '')}.</strong> ${nextLetter.description}`
-              : '<strong class="text-white">Full ROAR!</strong> Your class earned all four letters.'}</p>
+              ? `<strong class="text-white">Next: ${nextLetter.name.replace('R.O.A.R. • ', '')}.</strong> ${nextLetter.description}`
+              : '<strong class="text-white">Full R.O.A.R.!</strong> Your class earned all four letters.'}</p>
           </section>
         </div>
         <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3" aria-labelledby="my-class-teams-title">
@@ -8044,7 +8006,7 @@
         <section class="glass-card rounded-2xl px-4 py-1.5 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
           ${row('Points', pointGoals.map(goal => goal.badge))}
           ${row('Days in a Row', streakGoals.map(goal => goal.badge))}
-          ${row('ROAR Letters', ROAR_LETTER_BADGES)}
+          ${row('R.O.A.R. Letters', ROAR_LETTER_BADGES)}
           ${row('Round Badges', [BADGE_MAP['squad-sync'], BADGE_MAP['perfect-round']])}
         </section>`;
     }
@@ -8165,7 +8127,7 @@
             <div onclick="openClassroomProfile('${item.cls.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClassroomProfile('${item.cls.id}');}" class="rounded-2xl p-3.5 bg-slate-950/75 border border-emerald-500/30 hover:border-emerald-400/60 flex items-center justify-between gap-3 cursor-pointer transition">
               <div class="min-w-0">
                 <div class="font-bold text-sm text-white truncate">${item.cls.name}</div>
-                <div class="text-[11px] text-emerald-300 font-semibold">${item.roarCount}/4 ROAR Letters</div>
+                <div class="text-[11px] text-emerald-300 font-semibold">${item.roarCount}/4 R.O.A.R. Letters</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">${lettersHTML}</div>
             </div>
