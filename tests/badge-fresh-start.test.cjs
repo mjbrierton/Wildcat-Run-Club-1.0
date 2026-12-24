@@ -65,10 +65,10 @@ test('the champions card names every tied winner', () => {
   const context = makeContext([round1, round2]);
   const [first, second] = round1.entries;
   const tied = context.renderRoundChampions(round1, [{ entry: first, rank: 1 }, { entry: second, rank: 1 }]);
-  assert.match(tied, /Round 1 co-champions/);
+  assert.match(tied, /Round 1 Co-Champions/);
   assert.match(tied, /Class A<br>Class B/);
   const teams = context.renderRoundChampions(round2, [{ entry: round2.entries[0], rank: 1 }]);
-  assert.match(teams, /Round 2 champions/);
+  assert.match(teams, /Round 2 Champions/);
   assert.match(teams, /Class A \+ Class B/);
 });
 

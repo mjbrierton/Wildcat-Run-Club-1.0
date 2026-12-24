@@ -1678,7 +1678,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <!-- TOAST CONTAINER -->
-  <div id="toast-container" class="fixed bottom-24 md:bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-24 md:bottom-4 left-4 right-4 sm:left-auto z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <dialog id="welcome-tour" aria-labelledby="welcome-tour-title" aria-describedby="welcome-tour-description">
     <div class="p-5 sm:p-7 space-y-5">
@@ -1695,7 +1695,7 @@
       </div>
       <p class="text-xs text-slate-400">Replay anytime from More → Walkthrough. Your choice is saved on this browser.</p>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onclick="closeWelcomeTour()" class="px-3 py-2 text-sm font-bold text-slate-300 hover:text-white cursor-pointer">Skip tour</button>
+        <button type="button" onclick="closeWelcomeTour()" class="px-3 py-2 text-sm font-bold text-slate-300 hover:text-white cursor-pointer">Skip Tour</button>
         <div class="flex gap-2">
           <button id="welcome-tour-back" type="button" onclick="changeWelcomeTourStep(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white cursor-pointer">Back</button>
           <button id="welcome-tour-next" type="button" onclick="changeWelcomeTourStep(1)" class="px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer"></button>
@@ -2012,12 +2012,8 @@
     <form method="dialog" class="p-5 sm:p-7 space-y-4" onsubmit="runDangerAction()">
       <h2 id="danger-confirm-title" class="font-broadcast text-2xl sm:text-3xl uppercase text-white"></h2>
       <p id="danger-confirm-text" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
-      <label id="danger-confirm-typing" class="block space-y-1.5 text-sm font-bold text-amber-200">
-        <span>Type RESET to turn on the red button.</span>
-        <input id="danger-confirm-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="updateDangerButton()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-white text-base" />
-      </label>
       <div class="flex flex-wrap justify-end gap-2">
-        <button id="danger-confirm-cancel" type="button" onclick="document.getElementById('danger-confirm').close()" class="px-4 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer">Keep everything</button>
+        <button id="danger-confirm-cancel" type="button" onclick="document.getElementById('danger-confirm').close()" class="px-4 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer">Keep Everything</button>
         <button id="danger-confirm-go" type="submit" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-sm font-extrabold text-rose-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"></button>
       </div>
     </form>
@@ -2101,7 +2097,7 @@
         </button>
         <button id="bar-side-btn" type="button" onclick="switchBarSide()" class="hidden md:flex w-full h-10 px-3.5 rounded-xl text-sm font-extrabold items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-sides"/></svg>
-          <span>Switch side</span>
+          <span>Switch Side</span>
         </button>
       </div>
 
@@ -2119,7 +2115,7 @@
       </div>
 
       <div class="pt-3 pb-1 text-center">
-        <span class="px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/25 text-[11px] font-black uppercase tracking-widest text-emerald-300">#LifeintheW</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/25 text-[11px] font-black tracking-widest text-emerald-300">#LifeintheW</span>
       </div>
     </div>
   </aside>
@@ -2443,7 +2439,7 @@
         <div id="round-recap-highlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <p id="round-recap-history-note" class="text-xs text-slate-400"></p>
         <div id="standings-progress" class="space-y-3 pt-3 border-t border-emerald-500/20">
-          <h4 class="font-broadcast text-xl sm:text-2xl text-white uppercase">Standings over time</h4>
+          <h4 class="font-broadcast text-xl sm:text-2xl text-white uppercase">Standings Over Time</h4>
           <div id="standings-progress-content"></div>
         </div>
       </section>
@@ -2558,9 +2554,6 @@
           </div>
           <button type="button" onclick="exportCSV()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
             <svg class="drawn-icon" aria-hidden="true"><use href="#icon-download"/></svg> Export CSV
-          </button>
-          <button type="button" onclick="askToResetAllData()" class="coach-only px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 cursor-pointer">
-            <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-reset"/></svg> Reset Sample Data
           </button>
         </div>
       </div>
@@ -2796,7 +2789,7 @@
               <label class="remi-setting">
                 <input type="radio" name="remi-setting" value="winter" />
                 <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#6fa9cf" d="M0 0h64v40H0z"/><path fill="#e9f4fa" d="M0 20h64v20H0z"/><path fill="#a9c6d8" d="M30 20h4l12 20H18z"/><path fill="#1f6d5c" d="M12 6l9 19H3zM52 4l10 22H42z"/><path fill="#fff" d="M12 6l5 10-5-2-5 2zM52 4l6 12-6-3-6 3z"/></svg>
-                <span>Winter trail</span>
+                <span>Winter Trail</span>
               </label>
               <label class="remi-setting">
                 <input type="radio" name="remi-setting" value="school" />
@@ -3385,7 +3378,7 @@
       {
         id: 'roar-r1',
         letter: 'R',
-        name: 'ROAR • Respectful',
+        name: 'R.O.A.R. • Respectful',
         shortName: 'R • Respect',
         category: 'coach',
         tier: 2,
@@ -3395,7 +3388,7 @@
       {
         id: 'roar-o',
         letter: 'O',
-        name: 'ROAR • Ownership',
+        name: 'R.O.A.R. • Ownership',
         shortName: 'O • Ownership',
         category: 'coach',
         tier: 2,
@@ -3405,7 +3398,7 @@
       {
         id: 'roar-a',
         letter: 'A',
-        name: 'ROAR • Accepting',
+        name: 'R.O.A.R. • Accepting',
         shortName: 'A • Accepting',
         category: 'coach',
         tier: 2,
@@ -3415,7 +3408,7 @@
       {
         id: 'roar-r2',
         letter: 'R',
-        name: 'ROAR • Ready',
+        name: 'R.O.A.R. • Ready',
         shortName: 'R • Ready',
         category: 'coach',
         tier: 2,
@@ -3428,12 +3421,12 @@
       {
         id: 'roar-status',
         letter: 'ROAR',
-        name: 'Full ROAR Status',
-        shortName: 'ROAR Status',
+        name: 'Full R.O.A.R. Status',
+        shortName: 'R.O.A.R. Status',
         category: 'roar-master',
         tier: 5,
         palette: 'gold-emerald',
-        description: 'Earned automatically once a class earns all 4 ROAR letters (R • O • A • R)!'
+        description: 'Earned automatically once a class earns all 4 R.O.A.R. letters!'
       },
       ...ROAR_LETTER_BADGES,
       {
@@ -3457,7 +3450,7 @@
       {
         id: 'streak-3',
         name: '3-Day Streak Starter',
-        shortName: '3d Streak',
+        shortName: '3-Day Streak',
         category: 'milestone',
         tier: 2,
         palette: 'silver',
@@ -3484,7 +3477,7 @@
       {
         id: 'pts-25',
         name: '25-Point Milestone',
-        shortName: '25 Pts',
+        shortName: '25 Points',
         category: 'milestone',
         tier: 2,
         palette: 'silver',
@@ -3493,7 +3486,7 @@
       {
         id: 'pts-50',
         name: '50-Point Milestone',
-        shortName: '50 Pts',
+        shortName: '50 Points',
         category: 'milestone',
         tier: 3,
         palette: 'gold',
@@ -3502,7 +3495,7 @@
       {
         id: 'pts-75',
         name: '75-Point Milestone',
-        shortName: '75 Pts',
+        shortName: '75 Points',
         category: 'milestone',
         tier: 3,
         palette: 'emerald-gold',
@@ -3511,7 +3504,7 @@
       {
         id: 'pts-100',
         name: '100-Point Centurion',
-        shortName: '100 Pts',
+        shortName: '100 Points',
         category: 'milestone',
         tier: 4,
         palette: 'platinum',
@@ -3520,7 +3513,7 @@
       {
         id: 'perfect-round',
         name: 'Perfect Round',
-        shortName: 'Perfect Rnd',
+        shortName: 'Perfect Round',
         category: 'milestone',
         tier: 4,
         palette: 'emerald-gold',
@@ -3632,7 +3625,7 @@
           <polygon points="28,31.8 29.8,31.8 28.9,34.6" fill="${fangFill}"/>
           <polygon points="34.2,31.8 36,31.8 35.1,34.6" fill="${fangFill}"/>
           <ellipse cx="32" cy="37.4" rx="2.7" ry="1.5" fill="${tongueFill}"/>
-          <text x="32" y="53" text-anchor="middle" fill="${c.inner}" font-family="Oswald, sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2">ROAR</text>
+          <text x="32" y="51.8" text-anchor="middle" fill="${c.inner}" font-family="Oswald, sans-serif" font-weight="700" font-size="8" letter-spacing="0">R.O.A.R.</text>
         `;
       } else if (badge.id === 'perfect-round') {
         innerGraphic = `
@@ -4109,7 +4102,7 @@
           ${grid}${series}${dates}
         </svg></div>
         <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-slate-200 mt-3">${legend}</div>
-        <details class="mt-3 text-xs text-slate-300"><summary class="cursor-pointer">View standings data</summary>
+        <details class="mt-3 text-xs text-slate-300"><summary class="cursor-pointer">View Standings Data</summary>
           <div class="overflow-x-auto mt-2"><table><thead><tr><th class="text-left pr-3">Date</th>${entries.map(entry => `<th scope="col" class="px-2">${escapeHTML(entry.teamName)}</th>`).join('')}</tr></thead><tbody>${tableRows}</tbody></table></div>
         </details>`;
     }
@@ -4123,17 +4116,17 @@
       const runnerUp = ranked.find(item => item.rank > 1);
       const highlights = [
         {
-          label: winners.length > 1 ? 'Shared first place' : 'Round winner',
+          label: winners.length > 1 ? 'Shared First Place' : 'Round Winner',
           text: `${winners.join(', ')} finished with ${topPoints} points.`
         },
         {
-          label: 'Points earned',
+          label: 'Points Earned',
           text: `${entries.reduce((sum, entry) => sum + getEntryTotalPoints(entry), 0)} points across ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}.`
         }
       ];
       if (winners.length === 1 && runnerUp) {
         const gap = topPoints - getEntryTotalPoints(runnerUp.entry);
-        highlights.push({ label: 'Winning margin', text: `${gap} ${gap === 1 ? 'point' : 'points'} ahead of ${runnerUp.entry.teamName}.` });
+        highlights.push({ label: 'Winning Margin', text: `${gap} ${gap === 1 ? 'point' : 'points'} ahead of ${runnerUp.entry.teamName}.` });
       }
       const tracking = round.meta && round.meta.standingsTracking;
       const records = tracking && Array.isArray(tracking.entries) ? tracking.entries : [];
@@ -4145,7 +4138,7 @@
           .map(entry => entry.teamName);
         if (climbers.length) {
           highlights.push({
-            label: 'Biggest observed climb',
+            label: 'Biggest Observed Climb',
             text: `${climbers.join(', ')} climbed ${biggestRise} ${biggestRise === 1 ? 'place' : 'places'} during recorded updates.`
           });
         }
@@ -4158,7 +4151,7 @@
           .map(entry => entry.teamName);
         if (fallers.length) {
           highlights.push({
-            label: 'Biggest observed drop',
+            label: 'Biggest Observed Drop',
             text: `${fallers.join(', ')} dropped ${biggestFall} ${biggestFall === 1 ? 'place' : 'places'} during recorded updates.`
           });
         }
@@ -4211,7 +4204,7 @@
             <p class="text-xs sm:text-sm text-slate-300 mt-1">Every classroom adds to the school’s shared journey.</p>
           </div>
           <div class="rounded-xl bg-slate-950/80 border border-amber-400/30 px-3 py-2 text-right">
-            <div class="text-[10px] font-black uppercase tracking-wide text-amber-200">School progress</div>
+            <div class="text-[10px] font-black uppercase tracking-wide text-amber-200">School Progress</div>
             <div class="font-broadcast text-xl sm:text-2xl text-amber-300">${formatLandmarkDistance(distanceTravelled, destination.unitShort)}</div>
             <div class="text-xs text-slate-300">of ${formatLandmarkDistance(destination.distance, destination.unitShort)}</div>
           </div>
@@ -4227,14 +4220,14 @@
           <p class="text-[11px] text-slate-400 mt-1.5">Each point moves the school ${formatLandmarkDistance(distancePerPoint, destination.unitShort)}. Distance labels are rounded; progress uses the exact conversion.</p>
         </div>
         <div class="pt-3 border-t border-amber-500/20">
-          <h4 class="text-xs font-black uppercase tracking-wide text-emerald-300 mb-2">Class contributions</h4>
+          <h4 class="text-xs font-black uppercase tracking-wide text-emerald-300 mb-2">Class Contributions</h4>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2">
             ${contributions.map(item => {
               const share = Math.min(100, (item.points / goal) * 100);
               return `<li class="min-w-0">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-bold text-slate-100 truncate">${escapeHTML(item.name)}</span>
-                  <span class="text-amber-200 font-extrabold whitespace-nowrap">${item.points} pts · ≈ ${formatLandmarkDistance(item.distance, destination.unitShort)}</span>
+                  <span class="text-amber-200 font-extrabold whitespace-nowrap">${item.points} PTS · ≈ ${formatLandmarkDistance(item.distance, destination.unitShort)}</span>
                 </div>
                 <div class="h-1.5 mt-1 rounded-full bg-slate-950 overflow-hidden" aria-hidden="true">
                   <div class="h-full bg-emerald-400/80 rounded-full" style="width:${share}%"></div>
@@ -4461,7 +4454,7 @@
           ${coin}
           <span class="block min-w-0">
             <span class="block text-xs font-extrabold text-white leading-tight">${name}</span>
-            <span class="block text-[10px] font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? 'Unlocked' : 'Locked'}</span>
+            <span class="block text-[10px] font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-400'}">${unlocked ? 'Unlocked' : 'Locked'}</span>
           </span>
         </button>`;
       return `
@@ -4510,7 +4503,7 @@
                     <button type="button" onclick="openClassroomProfile('${clsInfo.id}')" class="p-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-500/30 text-left flex items-center justify-between gap-2 cursor-pointer transition">
                       <div>
                         <div class="text-sm font-extrabold text-white">${clsInfo.name}</div>
-                        <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • ${drawnIcon('flame')} ${Number(c.streak) || 0}d streak</div>
+                        <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • ${drawnIcon('flame')} ${Number(c.streak) || 0}-Day Streak</div>
                       </div>
                       <div class="font-broadcast text-2xl text-emerald-300">${Number(c.points) || 0} PTS</div>
                     </button>
@@ -4579,7 +4572,7 @@
         <div class="flex items-start gap-3">
           <svg class="drawn-icon text-2xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <div>
-            <h3 class="font-broadcast text-xl sm:text-2xl text-amber-300 uppercase">No badges earned yet</h3>
+            <h3 class="font-broadcast text-xl sm:text-2xl text-amber-300 uppercase">No Badges Earned Yet</h3>
             <p class="text-sm text-slate-200 mt-1">Every classroom starts fresh. Badges will unlock as new points, check-ins, and round milestones are earned from here on.</p>
           </div>
         </div>
@@ -4637,7 +4630,7 @@
                         <div class="text-sm font-extrabold text-white truncate">${badge.name}</div>
                         <p class="text-[11px] text-slate-300 leading-snug mt-0.5">${badge.description}</p>
                         <div class="text-[10px] font-bold text-emerald-300 mt-1 truncate">
-                          ${holders.length ? holders.slice(0, 2).map(h => h.name).join(', ') : 'Not earned yet'}
+                          ${holders.length ? holders.slice(0, 2).map(h => h.name).join(', ') : 'Not Earned Yet'}
                         </div>
                       </div>
                     </div>
@@ -4845,22 +4838,13 @@
     // Opens the "are you sure?" box. Nothing happens unless the coach taps its red button.
     let pendingDangerAction = null;
 
-    function askBeforeDanger({ title, text, button, mustType = false, action }) {
+    function askBeforeDanger({ title, text, button, action }) {
       pendingDangerAction = action;
       document.getElementById('danger-confirm-title').textContent = title;
       document.getElementById('danger-confirm-text').textContent = text;
       document.getElementById('danger-confirm-go').textContent = button;
-      document.getElementById('danger-confirm-typing').classList.toggle('hidden', !mustType);
-      document.getElementById('danger-confirm-input').value = '';
-      updateDangerButton();
       document.getElementById('danger-confirm').showModal();
       document.getElementById('danger-confirm-cancel').focus();
-    }
-
-    function updateDangerButton() {
-      const mustType = !document.getElementById('danger-confirm-typing').classList.contains('hidden');
-      const typed = document.getElementById('danger-confirm-input').value.trim().toUpperCase();
-      document.getElementById('danger-confirm-go').disabled = mustType && typed !== 'RESET';
     }
 
     function runDangerAction() {
@@ -4875,7 +4859,7 @@
       askBeforeDanger({
         title: 'Delete this round?',
         text: `${shownRoundName(round)} and all of its points will be gone from every device. This cannot be undone.`,
-        button: 'Delete round',
+        button: 'Delete Round',
         action: () => deleteRound(round.id)
       });
     }
@@ -5676,28 +5660,6 @@
       URL.revokeObjectURL(url);
       showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
-    function askToResetAllData() {
-      if (state.projectorMode) return;
-      askBeforeDanger({
-        title: 'Erase all real scores?',
-        text: 'Every round, point, streak and badge will be replaced with made-up sample scores on every device. This cannot be undone.',
-        button: 'Erase and reset',
-        mustType: true,
-        action: resetAllDemoData
-      });
-    }
-
-    function resetAllDemoData() {
-      if (state.projectorMode) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = createDefaultState();
-      saveState(() => {
-        state = createDefaultState();
-        return true;
-      });
-      renderAll();
-      showToast('Reset sample data!', 'emerald', { icon: 'reset' });
-    }
     function closeMadLabReveal() {
       const modal = document.getElementById('madlab-reveal-modal');
       if (modal) modal.classList.add('hidden');
@@ -5794,7 +5756,7 @@
       if (!button) return;
       button.disabled = firebaseAuthCheckPending;
       button.textContent = firebaseAuthCheckPending
-        ? 'Checking access…'
+        ? 'Checking Access…'
         : isFirebaseSignedIn() ? 'Sign Out' : 'Coach Mode';
       button.title = firebaseAuthCheckPending
         ? 'Checking this Google account against the Firebase coach allowlist'
@@ -6092,12 +6054,12 @@
       if (!cls || !badge) return;
       const earned = Boolean(keepsake || ensureClassBadgeStore(classId)[badgeId]);
       const canEdit = !state.projectorMode && !keepsake;
-      // ROAR Status always follows the four letters, so it can't be given without them.
+      // R.O.A.R. Status always follows the four letters, so it can't be given without them.
       const needsLetters = badgeId === 'roar-status' && !earned
         && !ROAR_LETTER_BADGES.every(letter => ensureClassBadgeStore(classId)[letter.id]);
       let coachButton = '';
       if (canEdit && needsLetters) {
-        coachButton = '<p class="text-base font-extrabold text-amber-200">Give all four ROAR letters to unlock it.</p>';
+        coachButton = '<p class="text-base font-extrabold text-amber-200">Give all four R.O.A.R. letters to unlock it.</p>';
       } else if (canEdit && earned) {
         coachButton = `<button type="button" onclick="askToRemoveBadge('${classId}', '${badgeId}')" class="min-h-[48px] w-full rounded-xl border border-rose-500/40 bg-rose-950/80 hover:bg-rose-900 text-base font-extrabold text-rose-200 cursor-pointer">Remove Badge</button>`;
       } else if (canEdit) {
@@ -6123,7 +6085,7 @@
       if (state.projectorMode || !badge) return;
       let note = staysRemoved(classId, badgeId) ? 'It stays off until a coach gives it back.' : 'They can still earn it on their own.';
       if (badge.category === 'coach') {
-        note = ensureClassBadgeStore(classId)['roar-status'] ? 'They will lose ROAR Status too.' : 'You can give it back any time.';
+        note = ensureClassBadgeStore(classId)['roar-status'] ? 'They will lose R.O.A.R. Status too.' : 'You can give it back any time.';
       }
       showBadgeDialog(`
         <div class="p-6 text-center space-y-4">
@@ -6280,12 +6242,12 @@
 
       const totalPts = getEntryTotalPoints(entry);
       body.innerHTML = `
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-3 pr-11 sm:pr-10">
           <div class="flex items-center gap-3 min-w-0">
             ${renderEntryLogo(entry, 44)}
             <div class="min-w-0">
-              <div class="text-xs font-black uppercase tracking-widest text-amber-300">+${delta} ${delta === 1 ? 'Point' : 'Points'} Logged • ${escapeHTML(shownRoundName(round))}</div>
-              <div class="font-broadcast text-3xl sm:text-4xl text-white truncate">${escapeHTML(entry.teamName)}</div>
+              <div class="text-xs font-black uppercase tracking-widest text-amber-300">+${delta} ${delta === 1 ? 'Point' : 'Points'} Logged<span class="hidden sm:inline"> • ${escapeHTML(shownRoundName(round))}</span></div>
+              <div class="font-broadcast text-2xl sm:text-4xl text-white leading-tight break-words">${escapeHTML(entry.teamName)}</div>
             </div>
           </div>
           <div class="px-4 py-2 rounded-2xl bg-emerald-950/90 border border-emerald-400/50 text-center shrink-0">
@@ -6318,31 +6280,31 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the screen: Why? · Badges · Home · Trends · More' : 'Side of the screen: Home · Classes · Rounds · Badges · Trends · Why? · More',
+        location: mobile => mobile ? 'Bottom of the Screen: Why? · Badges · Home · Trends · More' : 'Side of the Screen: Home · Classes · Rounds · Badges · Trends · Why? · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
-          : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch side, which moves the bar to your other hand.'
+          : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch Side, which moves the bar to your other hand.'
       },
       {
         title: 'Your club at a glance',
-        location: mobile => mobile ? 'Bottom dock → Home' : 'Side bar → Home',
+        location: mobile => mobile ? 'Bottom Dock → Home' : 'Side Bar → Home',
         description: mobile => mobile
           ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
-          : 'Pick your class to see its points, streak, and ROAR letters, plus how every team is doing.'
+          : 'Pick your class to see its points, streak, and R.O.A.R. letters, plus how every team is doing.'
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Side bar → Rounds; top bar → Live Round',
+        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Side Bar → Rounds; Top Bar → Live Round',
         description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
         title: 'Progress and more',
-        location: mobile => mobile ? 'Bottom dock → Trends or Badges; More → other pages' : 'Side bar → Trends or Badges',
+        location: mobile => mobile ? 'Bottom Dock → Trends or Badges; More → Other Pages' : 'Side Bar → Trends or Badges',
         description: 'Explore standings and achievements. The More menu also has Round Formats.'
       },
       {
         title: 'Coach tools',
-        location: 'Top bar → Coach Mode',
+        location: 'Top Bar → Coach Mode',
         description: 'Authorized coaches can sign in to manage the club and launch rounds from Round Formats. Everyone else can browse in student view.'
       }
     ];
@@ -6357,7 +6319,7 @@
       document.getElementById('welcome-tour-description').textContent = text(step.description);
       document.getElementById('welcome-tour-back').hidden = welcomeTourStep === 0;
       document.getElementById('welcome-tour-next').textContent = welcomeTourStep === 0
-        ? 'Start tour' : welcomeTourStep === WELCOME_TOUR_STEPS.length - 1 ? 'Done' : 'Next';
+        ? 'Start Tour' : welcomeTourStep === WELCOME_TOUR_STEPS.length - 1 ? 'Done' : 'Next';
     }
 
     function openWelcomeTour(fromMenu = true) {
@@ -6544,7 +6506,7 @@
           const safeRoundName = escapeHTML(shownRoundName(r));
           return `
             <button type="button" onclick="switchTab('${r.id}'); toggleSidebar(false);" class="w-full px-3 py-2 rounded-xl text-left text-xs font-extrabold flex items-center justify-between gap-2 transition cursor-pointer ${isCurrent ? 'bg-emerald-950 text-emerald-200 border border-emerald-400/50' : 'bg-slate-900/75 text-slate-300 hover:text-white hover:bg-slate-800/90 border border-transparent'}">
-              <span class="truncate">${safeRoundName}</span>
+              <span class="min-w-0 leading-snug">${safeRoundName}</span>
               <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-black/40 text-amber-300 shrink-0">${r.completed ? 'Done' : 'Live'}</span>
             </button>
           `;
@@ -7151,7 +7113,7 @@
                     ${renderEntryLogo(entry, 42)}
                   </div>
                   <div class="w-full px-1 space-y-0.5">
-                    <div class="font-broadcast text-3xl sm:text-4xl text-white leading-snug line-clamp-2 break-words">${entry.teamName}</div>
+                    <div class="font-broadcast text-2xl sm:text-4xl text-white leading-snug line-clamp-2 break-words">${entry.teamName}</div>
                     <div class="text-xs font-bold text-emerald-300 whitespace-nowrap">
                       ${gradeSubLabel}
                     </div>
@@ -7198,16 +7160,16 @@
       const teammates = !tied && champions[0].classes.length > 1
         ? champions[0].classes.map(c => (CLASS_MAP[c.classId] || { name: c.classId }).name).join(' + ') : '';
       const facts = [
-        [getEntryTotalPoints(champions[0]), 'winning points'],
-        [round.entries.reduce((sum, entry) => sum + getEntryTotalPoints(entry), 0), 'points together'],
-        [classes.length, 'classes ran']
+        [getEntryTotalPoints(champions[0]), 'Winning Points'],
+        [round.entries.reduce((sum, entry) => sum + getEntryTotalPoints(entry), 0), 'Points Together'],
+        [classes.length, 'Classes Ran']
       ];
       return `
         <div class="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
           <div class="flex items-center gap-4 lg:gap-6 min-w-0 lg:flex-1">
             <span class="shrink-0 text-6xl lg:text-7xl leading-none">${drawnIcon('trophy')}</span>
             <div class="min-w-0">
-              <p class="text-sm lg:text-xl font-extrabold text-emerald-200">Round ${round.id.split('-')[1]} ${tied ? 'co-champions' : 'champions'}</p>
+              <p class="text-sm lg:text-xl font-extrabold text-emerald-200">Round ${round.id.split('-')[1]} ${tied ? 'Co-Champions' : 'Champions'}</p>
               <h3 class="font-broadcast ${tied ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-6xl'} leading-tight text-amber-300 uppercase">${champions.map(entry => escapeHTML(entry.teamName)).join('<br>')}</h3>
               ${teammates ? `<p class="text-xs lg:text-base font-bold text-white">${escapeHTML(teammates)}</p>` : ''}
             </div>
@@ -7366,7 +7328,7 @@
                 ${renderEntryLogo(item.entry, 36)}
                 <div class="min-w-0">
                   <div class="text-[10px] font-black uppercase tracking-wider text-amber-200/90">#${item.place} Place</div>
-                  <div class="font-broadcast text-2xl sm:text-3xl text-white truncate">${item.entry.teamName}</div>
+                  <div class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${item.entry.teamName}</div>
                 </div>
               </div>
               <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0">${getEntryTotalPoints(item.entry)} PTS</div>
@@ -7433,7 +7395,7 @@
             const isMenuOpen = !state.projectorMode && !round.completed && openLeaderboardEditKey === editMenuKey;
 
             const rightControls = round.completed
-              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-[11px] font-black text-amber-200">${Number(c.points) || 0} pts</span>`
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-[11px] font-black text-amber-200">${Number(c.points) || 0} PTS</span>`
               : isLockedIn
               ? `
                 <div class="relative flex items-center gap-1.5 shrink-0">
@@ -7496,7 +7458,7 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="font-broadcast text-xl text-emerald-400">#${rank}</span>
                   ${renderEntryLogo(entry, 34)}
-                  <span class="font-broadcast text-2xl sm:text-3xl text-white truncate">${entry.teamName}</span>
+                  <span class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${entry.teamName}</span>
                 </div>
                 <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0">${entryPts} PTS</span>
               </div>
@@ -7748,7 +7710,7 @@
 
     function showRemiBarksButton() {
       const button = document.getElementById('remi-bark-btn');
-      button.innerHTML = `${drawnIcon(remiBarksMuted ? 'sound-off' : 'sound-on')}<span>${remiBarksMuted ? 'Barks off' : 'Barks on'}</span>`;
+      button.innerHTML = `${drawnIcon(remiBarksMuted ? 'sound-off' : 'sound-on')}<span>${remiBarksMuted ? 'Barks Off' : 'Barks On'}</span>`;
       button.title = remiBarksMuted ? 'Turn Remi\'s barks on' : 'Mute Remi\'s barks';
     }
 
@@ -7798,7 +7760,7 @@
     function renderClassPicker() {
       const group = grade => `
         <div class="space-y-2">
-          <h3 class="text-sm font-extrabold text-emerald-300">${grade} grade</h3>
+          <h3 class="text-sm font-extrabold text-emerald-300">${grade} Grade</h3>
           <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
             ${ALL_CLASSES.filter(c => c.grade === grade).map(c => `
               <button type="button" onclick="chooseMyClass('${c.id}')" class="min-h-[3.75rem] px-3 py-2 rounded-2xl bg-slate-950/70 border border-emerald-500/35 hover:border-amber-400 active:scale-95 font-broadcast text-xl leading-tight text-white cursor-pointer transition">${escapeHTML(c.name)}</button>
@@ -7823,7 +7785,7 @@
           <div class="text-xs lg:text-sm font-bold text-emerald-200">${label}</div>
         </div>`;
       const smallBtn = 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold border cursor-pointer active:scale-95 transition whitespace-nowrap';
-      let team = `${cls.grade} grade`;
+      let team = `${cls.grade} Grade`;
       if (standing && standing.entry.classes.length > 1) {
         team = `You run with ${isBigCatRound(round) ? 'the ' : ''}${standing.entry.teamName}`;
       }
@@ -7837,40 +7799,40 @@
                 <p class="text-base font-extrabold text-emerald-200 mt-1">${escapeHTML(team)}</p>
               </div>
               <div class="flex flex-col gap-2 shrink-0 self-start">
-                <button type="button" onclick="chooseMyClass('')" class="${smallBtn} border-amber-400 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20">Change class</button>
-                <button type="button" onclick="openClassroomProfile('${cls.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Class profile</button>
+                <button type="button" onclick="chooseMyClass('')" class="${smallBtn} border-amber-400 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20">Change Class</button>
+                <button type="button" onclick="openClassroomProfile('${cls.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Class Profile</button>
               </div>
             </div>
             ${standing ? `
               <div class="grid grid-cols-3 gap-3">
-                ${stat(Number(standing.result.points) || 0, 'points this round', 'text-white')}
-                ${stat(Number(standing.result.streak) || 0, 'days in a row', 'text-amber-300')}
+                ${stat(Number(standing.result.points) || 0, 'Points This Round', 'text-white')}
+                ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-amber-300')}
                 ${round.completed
-                  ? stat(getClassAllTimePoints(classId), 'points this season', 'text-emerald-300')
-                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not yet', 'ran today', 'text-emerald-300')}
+                  ? stat(getClassAllTimePoints(classId), 'Points This Season', 'text-emerald-300')
+                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not Yet', 'Ran Today', 'text-emerald-300')}
               </div>
               <p class="my-class-goal rounded-2xl px-4 py-3 font-broadcast text-xl lg:text-2xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>
             ` : '<p class="text-base text-slate-200">Your class is not in this round. Check back for the next one!</p>'}
           </section>
           <section class="glass-card rounded-2xl p-5 lg:p-6 min-w-0 flex flex-col" aria-labelledby="my-class-roar-title">
-            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your ROAR letters</h3>
+            <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your R.O.A.R. letters</h3>
             <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => renderBadgeCoinSVG(badge, 72, !store[badge.id])).join('')}</div>
             <p class="text-base leading-relaxed text-emerald-100">${nextLetter
-              ? `<strong class="text-white">Next: ${nextLetter.name.replace('ROAR • ', '')}.</strong> ${nextLetter.description}`
-              : '<strong class="text-white">Full ROAR!</strong> Your class earned all four letters.'}</p>
+              ? `<strong class="text-white">Next: ${nextLetter.name.replace('R.O.A.R. • ', '')}.</strong> ${nextLetter.description}`
+              : '<strong class="text-white">Full R.O.A.R.!</strong> Your class earned all four letters.'}</p>
           </section>
         </div>
         <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3" aria-labelledby="my-class-teams-title">
           <div class="flex items-center justify-between gap-3">
             <h3 id="my-class-teams-title" class="font-broadcast text-xl lg:text-2xl text-white uppercase">${escapeHTML(shownRoundName(round))}</h3>
-            <button type="button" onclick="switchTab('${round.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Open full board →</button>
+            <button type="button" onclick="switchTab('${round.id}')" class="${smallBtn} border-emerald-400/45 bg-[#0E6B38] text-white hover:bg-emerald-600">Open Full Board →</button>
           </div>
           <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
             ${getStandingsRanks(round.entries || []).map(({ entry, rank }) => `
               <button type="button" onclick="openTeamProfile('${round.id}', '${entry.id}')" class="rounded-2xl bg-slate-950/70 px-2 py-3 flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition border-2 ${standing && entry === standing.entry ? 'border-amber-400' : 'border-emerald-500/25 hover:border-emerald-300'}">
                 ${renderEntryLogo(entry, 40)}
                 <span class="font-broadcast text-base leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
-                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
               </button>
             `).join('')}
           </div>
@@ -7936,7 +7898,7 @@
       return `
         <div class="inline-flex gap-1 p-1 rounded-2xl bg-slate-950/70 border border-emerald-500/30">
           ${tab('goals', 'Goals', onGoals, '<path d="M22 94 V10"/><path class="lit-part lit-line" d="M22 12 C40 2 54 24 84 12 V52 C54 64 40 42 22 52 Z" fill="#6ee7b7"/>')}
-          ${tab('badges', 'All badges', !onGoals, '<path d="M30 62 L18 90 L31 87 L39 97 L48 74 M70 62 L82 90 L69 87 L61 97 L52 74" stroke-width="7"/><circle cx="50" cy="37" r="31"/><polygon class="lit-part lit-line" fill="#6ee7b7" stroke-width="3" points="50,20 54.4,30.9 66.2,31.7 57.1,39.3 60,50.8 50,44.5 40,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>')}
+          ${tab('badges', 'All Badges', !onGoals, '<path d="M30 62 L18 90 L31 87 L39 97 L48 74 M70 62 L82 90 L69 87 L61 97 L52 74" stroke-width="7"/><circle cx="50" cy="37" r="31"/><polygon class="lit-part lit-line" fill="#6ee7b7" stroke-width="3" points="50,20 54.4,30.9 66.2,31.7 57.1,39.3 60,50.8 50,44.5 40,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>')}
         </div>`;
     }
 
@@ -8009,7 +7971,7 @@
           <div class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5">
             ${renderBadgeCoinSVG(next.badge, 116)}
             <div class="min-w-0">
-              <p class="text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your next badge</p>
+              <p class="text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your Next Badge</p>
               <h2 class="font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</h2>
             </div>
           </div>
@@ -8037,15 +7999,15 @@
           ${renderGoalTabs()}
           <div id="goals-class" class="flex items-center gap-3 text-sm lg:text-base font-extrabold">
             <span class="text-white">${escapeHTML(cls.name)}</span>
-            <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change class</button>
+            <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change Class</button>
           </div>
         </div>
         <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-8 lg:py-6">${renderNextBadge(next)}</section>
         <section class="glass-card rounded-2xl px-4 py-1.5 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
           ${row('Points', pointGoals.map(goal => goal.badge))}
-          ${row('Days in a row', streakGoals.map(goal => goal.badge))}
-          ${row('ROAR letters', ROAR_LETTER_BADGES)}
-          ${row('Round badges', [BADGE_MAP['squad-sync'], BADGE_MAP['perfect-round']])}
+          ${row('Days in a Row', streakGoals.map(goal => goal.badge))}
+          ${row('R.O.A.R. Letters', ROAR_LETTER_BADGES)}
+          ${row('Round Badges', [BADGE_MAP['squad-sync'], BADGE_MAP['perfect-round']])}
         </section>`;
     }
 
@@ -8054,15 +8016,15 @@
         <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
           <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
           <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
-            <span class="text-amber-200">${getClassAllTimePoints(cls.id)} pts</span>
-            <span class="text-emerald-200">${drawnIcon('flame')} ${getClassBestStreak(cls.id)} day best</span>
+            <span class="text-amber-200">${getClassAllTimePoints(cls.id)} PTS</span>
+            <span class="text-emerald-200">${drawnIcon('flame')} ${getClassBestStreak(cls.id)}-Day Best</span>
           </span>
         </button>`;
       document.getElementById('view-classes').innerHTML = `
         <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
         ${['4th', '5th'].map(grade => `
           <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3">
-            <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} grade</h3>
+            <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} Grade</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${ALL_CLASSES.filter(c => c.grade === grade).map(card).join('')}</div>
           </section>`).join('')}`;
     }
@@ -8077,15 +8039,15 @@
         <button type="button" onclick="switchTab('${round.id}')" class="glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
           <span class="flex items-center justify-between gap-3">
             <span class="font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(shownRoundName(round))}</span>
-            <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live now'}</span>
+            <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live Now'}</span>
           </span>
-          <span class="grid grid-cols-3 gap-3">
+          <span class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             ${getStandingsRanks(round.entries || []).slice(0, 3).map(({ entry, rank }) => `
               <span class="rounded-xl bg-slate-950/70 border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
                 ${renderEntryLogo(entry, 34)}
                 <span class="min-w-0">
                   <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
-                  <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} pts</span>
+                  <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
                 </span>
               </span>`).join('')}
           </span>
@@ -8165,7 +8127,7 @@
             <div onclick="openClassroomProfile('${item.cls.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClassroomProfile('${item.cls.id}');}" class="rounded-2xl p-3.5 bg-slate-950/75 border border-emerald-500/30 hover:border-emerald-400/60 flex items-center justify-between gap-3 cursor-pointer transition">
               <div class="min-w-0">
                 <div class="font-bold text-sm text-white truncate">${item.cls.name}</div>
-                <div class="text-[11px] text-emerald-300 font-semibold">${item.roarCount}/4 ROAR Letters</div>
+                <div class="text-[11px] text-emerald-300 font-semibold">${item.roarCount}/4 R.O.A.R. Letters</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">${lettersHTML}</div>
             </div>

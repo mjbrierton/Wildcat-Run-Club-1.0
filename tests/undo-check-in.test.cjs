@@ -90,8 +90,8 @@ test('answers saved before this update are left alone', () => {
   assert.deepEqual(b.now().slice(0, 2), [6, 3]);
 });
 
-test('the reset and delete buttons only open the "are you sure?" box', () => {
-  assert.doesNotMatch(source, /onclick="(resetAllDemoData|deleteRound)\(/);
-  assert.match(between('    function askToResetAllData(', '    function resetAllDemoData('), /mustType: true/);
+test('the delete button only opens the "are you sure?" box, and nothing resets every score', () => {
+  assert.doesNotMatch(source, /onclick="deleteRound\(/);
+  assert.doesNotMatch(source, /Reset Sample Data|resetAllDemoData|askToResetAllData/);
   assert.match(between('    function deleteCurrentRound(', '    function deleteRound('), /askBeforeDanger\(/);
 });

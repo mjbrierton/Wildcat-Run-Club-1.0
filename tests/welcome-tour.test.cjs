@@ -45,9 +45,9 @@ test('replay starts over, shows device-specific directions, and completion close
     assert.ok(!elements['welcome-tour'].open);
     context.openWelcomeTour();
     context.changeWelcomeTourStep(1);
-    assert.match(elements['welcome-tour-location'].textContent, mobile ? /Bottom of the screen/ : /Side of the screen/);
+    assert.match(elements['welcome-tour-location'].textContent, mobile ? /Bottom of the Screen/ : /Side of the Screen/);
     context.changeWelcomeTourStep(-1);
-    assert.equal(elements['welcome-tour-next'].textContent, 'Start tour');
+    assert.equal(elements['welcome-tour-next'].textContent, 'Start Tour');
     for (let i = 0; i < 6; i++) context.changeWelcomeTourStep(1);
     assert.equal(elements['welcome-tour'].open, false);
     assert.equal(elements['bottom-nav-more'].focused, true);
