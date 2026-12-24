@@ -226,12 +226,26 @@ const FACE_EAR='M54 10 C96 12 126 34 160 47 C200 62 220 98 216 136 C213 168 201 
 const CHEST='M20 552 C36 534 52 540 68 528 C88 532 108 518 132 530 C146 562 138 604 116 634 C106 628 100 640 90 628 C78 632 70 612 58 610 C40 596 24 574 20 552 Z';
 const COLLAR='M-101 338 Q0 384 101 338 L111 378 Q0 428 -111 378 Z',BAND='M-82 -26 Q0 -2 82 -26 L85 16 Q0 42 -85 16 Z';
 const STAR='M0 426L13.1 450L39.9 455L21.2 474.9L24.7 502L0 490.3L-24.7 502L-21.2 474.9L-39.9 455L-13.1 450Z';
-// Her tongue hangs out of one side of her mouth and bounces as she pants.
+// Her tongue lies in her mouth, folds over the lip on one side and hangs down past her chin. It bounces as she pants.
 function sideTongue(c,t,grow=0,col){
-  const b=7*sin(t*13),pts=[[2,238,27],[34,256,34],[66,288+b*.4,36],[88,330+b,34],[92,362+b*1.5,25]];
-  if(col){limb(c,pts,col,grow);return}
-  limb(c,pts,'#2b1116',6);limb(c,pts,'#f08ea6');curve(c,[[14,240],[42,262],[68,294+b*.4],[86,340+b]],'#d2688a',6);
+  const b=6*sin(t*13),x=3*sin(t*13-.8);
+  const hang=()=>{c.beginPath();c.moveTo(24,270);c.bezierCurveTo(32,240,82,232,94,256);
+    c.bezierCurveTo(102,276,107+x*.5,304+b*.4,106+x,344+b);c.bezierCurveTo(106+x,378+b,92+x,394+b,74+x,394+b);c.bezierCurveTo(55+x,394+b,42+x,378+b,42+x,350+b);
+    c.bezierCurveTo(42+x*.5,326+b*.4,40,306,26,292);c.closePath()};
+  const bed=(grow,col)=>oval(c,24,298,88+grow,54+grow,col,-.1);
+  c.lineJoin='round';
+  if(col){hang();c.strokeStyle=col;c.lineWidth=2*grow;c.stroke();return}
+  // The part that lies in her mouth stays behind her lip.
+  const inMouth=f=>{c.save();c.clip(path(FACE_MOUTH));f();c.restore()};
+  inMouth(()=>bed(6,'#4a1a26'));hang();c.strokeStyle='#2b1116';c.lineWidth=13;c.stroke();
+  inMouth(()=>bed(0,'#e27f9a'));hang();c.fillStyle='#f08ea6';c.fill();
+  // The fold over her lip, the crease down the middle and a little shine.
+  c.save();c.clip();c.globalAlpha=.5;oval(c,60,300+b*.2,60,13,'#d2688a',-.2);c.restore();
+  curve(c,[[2,262],[34,256],[62,276+b*.2],[73+x*.6,314+b*.6],[74+x,356+b]],'#d2688a',6);
+  curve(c,[[90,286+b*.3],[95+x*.6,318+b*.6],[94+x,352+b]],'#ffc6d4',7);
 }
+const FACE_MOUTH='M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204 C100 198 107 204 104 216 C95 264 56 295 0 295 C-56 295 -95 264 -104 216 C-107 204 -100 198 -92 204 Z';
+const TOOTH='M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z';
 
 /* ---------- Kids ---------- */
 const KID={stride:1760,step:560,
@@ -934,8 +948,8 @@ function drawScene(){
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
-    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready):s.ready?{}:{treat:TREAT.caught+.4});c.restore();
-      const yum=s.ready||calm?0:hold(s.done-TREAT.at-TREAT.chew-.3,2.2,.25);if(yum>0)bubble(c,'YUM!',q[0]+470*k,q[1]-900*k,k*(.75+.25*yum),1,yum)}
+    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready):s.ready?{}:{side:true,treats:true});c.restore();
+      const yum=s.ready||calm?0:hold(s.done-TREAT.at-LAST,1.7,.25);if(yum>0)bubble(c,'YUM!',q[0]+470*k,q[1]-900*k,k*(.75+.25*yum),1,yum)}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
     if(done)return;
     const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
@@ -973,19 +987,21 @@ function bubble(c,text,x,y,k,m,show){
 
 /* ---------- Sitting ---------- */
 // What she does while she sits, from how long she has been sitting. Before the run she tilts her head, blinks and offers
-// a paw now and then. In Squad Spots she starts with a high five, and then we toss her a treat.
-// Seconds: when the toss starts, and then how long after it she catches the treat, chews, licks her lips and is done.
-const TREAT={at:4.6,caught:.8,chew:1.5,lick:4.5,done:5.4};
+// a paw now and then. In Squad Spots she starts with a high five, and then we toss her a few
+// small treats. After that her tongue hangs out to the side.
+// Seconds: when the first toss starts, the time between tosses, and how long each one is in the air. Then, counted from the
+// first toss, when she has munched the last one, and when she has licked her lips.
+const TREAT={at:4.6,count:4,every:1.15,fly:.5,lick:5.3,done:6.1},LAST=(TREAT.count-1)*TREAT.every+TREAT.fly;
 function sitting(t,waiting){
   const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):hold(u-1.1,3.4,.35);
   const tilt=waiting?hold(u-5,2.4,.4)-.5*five:hold(u-5.6,1.9,.4)-hold(u-8.1,1.9,.4)-.45*five;
   if(!waiting&&t>TREAT.at&&t<11){
     const b=t-TREAT.at;
-    if(b<TREAT.done)return{tilt:.5*sin(b*5)*hold(b-TREAT.chew,TREAT.lick-TREAT.chew),five:0,blink:0,tap:0,t,treat:b};
-    return{tilt:0,five:0,blink:hold(b-TREAT.done-.3,.26,.1),tap:0,t};
+    if(b<TREAT.done)return{tilt:.45*sin((b-LAST)*5)*hold(b-LAST-.2,TREAT.lick-LAST-.2),five:0,blink:0,tap:0,t,treat:b};
+    return{tilt:.5*hold(b-TREAT.done,11-TREAT.at-TREAT.done,.2),five:0,blink:0,tap:0,t,side:true};
   }
   const b=t%3.7,blink=Math.max(hold(b-3.1,.26,.1),t%7.4>3.7?hold(b-3.4,.26,.1):0);
-  return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t};
+  return{tilt,five,blink,still:!tilt&&!five&&!blink,tap:sin(clamp((u-(waiting?8.6:1.5))/.45)*Math.PI),t,side:!waiting&&t>TREAT.at};
 }
 // Drawn in the picture's own units, where x = 0 is the middle of her head and y = 0 is the top of it.
 function drawSitting(c,h,o){
@@ -1004,34 +1020,38 @@ function drawSitting(c,h,o){
     if(o.tap>.05)for(let i=0;i<7;i++){const a=(-160+i*23)*RAD,r=88+26*o.tap;c.globalAlpha=o.tap;c.strokeStyle='#fcd34d';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(r*cos(a),r*sin(a));c.lineTo((r+26)*cos(a),(r+26)*sin(a));c.stroke()}
     c.restore();
   }
+  // In a still picture, two treats wait by her paws.
+  if(o.treats){biscuit(c,-190,985,.5,-.2);biscuit(c,-60,992,.5,.25)}
   c.translate(0,330);c.rotate((o.tilt||0)*11*RAD);c.translate(0,-330);
   if(o.treat!==undefined){drawTreat(c,o.treat,layer);return}
-  layer(SIT.head);
+  if(o.side){layer(SIT.face);c.save();c.rotate(-2*RAD);sideTongue(c,o.t||0);c.restore()}else layer(SIT.head);
   if(o.blink){c.rotate(-2*RAD);for(const x of[-70,70]){c.save();c.translate(x+10,70);c.beginPath();c.ellipse(0,0,29,27,0,0,TAU);c.clip();c.fillStyle='#26343c';c.fillRect(-30,-29,60,58*o.blink);c.restore();if(o.blink>.7)line(c,`M${x-14} 82 Q${x+10} 96 ${x+34} 82`,INK,6)}}
 }
 
 const BISCUIT='M-52 -17 C-60 -48 -104 -46 -102 -14 C-124 -4 -116 34 -90 30 C-80 48 -54 38 -52 17 H52 C54 38 80 48 90 30 C116 34 124 -4 102 -14 C104 -46 60 -48 52 -17 Z';
-function biscuit(c,x,y,k,a){c.save();c.translate(x,y);c.scale(k,k);c.rotate(a);line(c,BISCUIT,INK,16);fill(c,BISCUIT,'#e9b565');line(c,'M-78 -20 C-70 -26 -62 -22 -58 -8 H46','#f8dca4',8);for(const q of[-30,0,30])oval(c,q,8,5,5,'#a86f2c');c.restore()}
-// She watches the treat come, catches it, munches it with her eyes shut and licks her lips. t is seconds since the toss.
+function biscuit(c,x,y,k,a){c.save();c.translate(x,y);c.scale(k,k);c.rotate(a);line(c,BISCUIT,INK,20);fill(c,BISCUIT,'#e9b565');line(c,'M-78 -20 C-70 -26 -62 -22 -58 -8 H46','#f8dca4',9);c.restore()}
+// She watches each treat come, snaps it up and munches, eyes shut for the last one, and then licks her lips.
+// t is seconds since the first toss.
 function drawTreat(c,t,layer){
-  const T=TREAT,fly=clamp(t/T.caught),caught=t>=T.caught,chewing=t>=T.chew&&t<T.lick,licking=t>=T.lick,u=(t-T.chew)*2.3;
-  const snap=hold(t-T.caught+.08,.3,.12),chew=chewing?Math.abs(sin(u*Math.PI)):0,open=chewing?.42*chew*(1-.6*clamp((t-T.lick+.6)/.6)):licking?.25:caught?.5:lerp(.6,1.05,ease(fly));
-  c.translate(0,(caught?0:-16*ease(fly))+20*snap+9*chew);
+  const T=TREAT,n=Math.min(T.count-1,Math.floor(t/T.every)),a=t-n*T.every,fly=clamp(a/T.fly),flying=a<T.fly,licking=t>=T.lick,final=t>=LAST&&!licking;
+  // How long she has been munching: the treat before this one while the next is on its way.
+  const m=flying?n?a+T.every-T.fly:-1:a-T.fly,u=m*2.6,chew=m>.08&&!licking?Math.abs(sin(u*Math.PI)):0,snap=flying?0:hold(a-T.fly,.24,.1);
+  const open=licking?.25:flying?Math.max(.42*chew*(1-fly),1.05*ease(clamp(fly*1.6-.4))):.42*chew;
+  c.translate(0,-14*(flying?ease(fly):0)+20*snap+8*chew);
   layer(SIT.plain);c.rotate(-2*RAD);
   // Her mouth, as open as it needs to be.
-  if(open>.04){c.save();c.beginPath();c.rect(-140,196,280,140);c.clip();c.translate(0,204);c.scale(1,open);c.translate(0,-204);fill(c,SMILE+' C100 198 107 204 104 216 C95 264 56 295 0 295 C-56 295 -95 264 -104 216 C-107 204 -100 198 -92 204 Z','#2b1116');c.restore();
-    if(!chewing)for(const m of[-1,1]){c.save();c.scale(m,1);fill(c,'M52 215 C58 214 66 213 71 211 C71 224 67 233 63 233 C58 233 53 225 52 215 Z','#fff');c.restore()}}
+  if(open>.04){c.save();c.beginPath();c.rect(-140,196,280,140);c.clip();c.translate(0,204);c.scale(1,open);c.translate(0,-204);fill(c,FACE_MOUTH,'#2b1116');c.restore();
+    if(open>.5)for(const side of[-1,1]){c.save();c.scale(side,1);fill(c,TOOTH,'#fff');c.restore()}}
   line(c,SMILE,'#2b1116',7);
   // Full cheeks, one side and then the other.
-  if(chewing){const m=Math.floor(u)%2?1:-1,f=chew*(1-clamp((t-T.lick+.8)/.8));oval(c,m*70,220,(18+14*f),(18+12*f),'#d98a48')}
-  if(caught&&!chewing&&!licking)biscuit(c,0,240,.92,.04*sin(t*30)*snap);
-  // Happy, shut eyes while she munches.
-  if(chewing||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((t-T.chew)/.15));
+  if(chew&&!flying){const side=Math.floor(u)%2?1:-1;c.globalAlpha=.55;oval(c,side*66,226,26+12*chew,22+12*chew,'#e39a5a');c.globalAlpha=1}
+  if(final||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((t-LAST-.15)/.15));
     if(shut>.5)for(const x of[-70,70]){oval(c,x,70,29,27,'#26343c');line(c,x<0?'M-92 78 Q-70 52 -48 78':'M48 78 Q70 52 92 78','#e7f0f2',8)}}
-  if(chewing)for(let i=0;i<8;i++){const v=wrap(u*.5+i*.37),m=i%2?1:-1;c.globalAlpha=(1-v)*.95;oval(c,m*(30+90*v+12*(i%3)),262-60*v+240*v*v,12-4*v,10-3*v,i%3?'#f8dca4':'#e9b565')}
+  if(m>.05&&m<1.6&&!licking)for(let i=0;i<8;i++){const v=wrap(u*.5+i*.37),side=i%2?1:-1;c.globalAlpha=(1-v)*.95;oval(c,side*(30+90*v+12*(i%3)),262-60*v+240*v*v,11-4*v,9-3*v,i%3?'#f8dca4':'#e9b565')}
   c.globalAlpha=1;
   if(licking){const v=clamp((t-T.lick)/(T.done-T.lick)),x=lerp(-74,74,ease(v)),up=sin(v*Math.PI);const pts=[[x*.2,232,24],[x*.7,238-14*up,25],[x,216-34*up,19]];limb(c,pts,'#2b1116',6);limb(c,pts,'#f08ea6')}
-  if(!caught){const e=1-(1-fly)*(1-fly);biscuit(c,lerp(330,0,e),lerp(1050,236,e)-330*sin(fly*Math.PI)*.8,lerp(2,.92,e),fly*TAU)}
+  // The tosses come from one side and then the other.
+  if(flying){const e=1-(1-fly)*(1-fly),side=n%2?-1:1;biscuit(c,side*lerp(330,0,e),lerp(1050,240,e)-330*sin(fly*Math.PI)*.8,lerp(1,.5,e),side*fly*TAU)}
 }
 const SMILE='M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204';
 
