@@ -7597,6 +7597,12 @@
       const done = Math.min(1, goal.have / goal.target);
       const oval = r => `M${right} ${middle + r} A${r} ${r} 0 0 0 ${right} ${middle - r} H${left} A${r} ${r} 0 0 0 ${left} ${middle + r} H${right}`;
       const [x, y, facing] = getGoalTrackSpot(done);
+      // A big number with two short lines beside it, centered together on the grass.
+      const [topLine, bottomLine] = goal.kind === 'points'
+        ? ['more', goal.left === 1 ? 'point' : 'points']
+        : [goal.left === 1 ? 'more day' : 'more days', 'in a row'];
+      const numberWidth = 40 * String(goal.left).length;
+      const textLeft = 210 - (numberWidth + 12 + (goal.kind === 'points' ? 80 : 124)) / 2;
       const finishLine = Array.from({ length: 10 }, (_, i) => {
         const row = Math.floor(i / 2);
         return `<rect x="${right - 5 + (i % 2) * 5}" y="${middle + radius - 14 + row * 5.6}" width="5" height="5.6" fill="${(i + row) % 2 ? '#04160e' : '#fff'}"/>`;
@@ -7608,7 +7614,11 @@
           <path d="${oval(radius + 4.7)} ${oval(radius - 4.7)}" fill="none" stroke="#d1fae5" stroke-opacity="0.4" stroke-width="1.3"/>
           <path d="${oval(radius + 14)} ${oval(radius - 14)}" fill="none" stroke="#6ee7b7" stroke-opacity="0.7" stroke-width="1.6"/>
           ${finishLine}
-          <text text-anchor="middle" fill="#fff"><tspan x="210" y="98" font-family="Oswald, sans-serif" font-weight="700" font-size="58">${goal.left}</tspan><tspan x="210" y="122" font-family="Inter, sans-serif" font-weight="800" font-size="19">${getGoalLeftText(goal).replace(/^\d+ /, '')}</tspan></text>
+          <text x="${textLeft}" y="129" fill="#fff" font-family="Oswald, sans-serif" font-weight="700" font-size="80">${goal.left}</text>
+          <text fill="#fff" font-family="Inter, sans-serif" font-weight="800" font-size="25">
+            <tspan x="${textLeft + numberWidth + 12}" y="94">${topLine}</tspan>
+            <tspan x="${textLeft + numberWidth + 12}" y="124">${bottomLine}</tspan>
+          </text>
           <g transform="translate(${x} ${y - 9}) scale(${0.5 * facing} 0.5) translate(-70 -66)">
             <g color="#04160e">${renderGoalRunner(13)}</g>
             <g color="#fff">${renderGoalRunner(0)}</g>
