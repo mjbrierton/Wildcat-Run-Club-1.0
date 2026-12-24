@@ -58,3 +58,9 @@ test('the launch box offers every setting, starts on the trail and saves the cho
 test('a round with no setting, or one we do not know, runs on the trail', () => {
   assert.match(chase, /SETTINGS\[options\.getSetting\(\)\]\|\|SETTINGS\.trail/);
 });
+
+test('her bark is a file in the site, with its credit beside it', () => {
+  const file = chase.match(/new Audio\('\.\/(assets\/[\w-]+\.mp3)'\)/)[1];
+  assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 1000);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'assets', 'CREDITS.txt'), 'utf8'), /remi-bark\.mp3[\s\S]+Massachusetts Institute of Technology[\s\S]+by-sa/);
+});

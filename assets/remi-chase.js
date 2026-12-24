@@ -1,6 +1,6 @@
 // Run with Remi: the first-person chase behind the PE timer.
-// index.html loads this file only when a Run with Remi round is open on a big screen. It draws a picture and
-// nothing else: it reads the timer, and never touches scores, the shared timer or the database.
+// index.html loads this file only when a Run with Remi round is open on a big screen. It draws a picture,
+// plays one bark (assets/remi-bark.mp3) and does nothing else: it reads the timer, and never touches scores, the shared timer or the database.
 //
 //   const chase = RemiChase.create(canvas, { getTimer, getFloor, getSetting });
 //   chase.refresh();   // after the timer changes: start, pause, reset, or a new second
@@ -312,7 +312,7 @@ const RUN_SPEED=2700,WALK_SPEED=430;
 // The timer says Final Push at 45 seconds and Walking at 30, so we close in from a minute out and catch her at 30.
 const CATCH_AT=30,PUSH_FROM=62;
 let cv,ctx,W=0,H=0,floor=0,S,options,calm=false;
-const fresh=()=>({t:0,dist:0,dog:.1,step:.2,speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false,move:null,rest:1.2,count:0,walked:0,log:null,Y:0,lean:0,bark:0,shake:0,wag:0,hop:0,air:0,fly:null,base:null,ahead:0,own:0,pace:1,yaw:0,still:0,tilt:0,trail:[]});
+const fresh=()=>({t:0,dist:0,dog:.1,step:.2,speed:1,walk:0,puffs:[],turn:0,weave:0,Z:null,done:0,sit:false,ready:false,move:null,rest:1.2,count:0,walked:0,log:null,Y:0,lean:0,bark:0,shake:0,wag:0,hop:0,air:0,fly:null,base:null,ahead:0,own:0,pace:1,yaw:0,still:0,tilt:0,trail:[],left:Infinity,finished:false});
 
 // What she does, in turn. Every move takes her straight back to running or walking, so a pause or a phase change can land anywhere.
 const RUN_MOVES=['look','dash','jump','woof','butterfly','jump','zigzag'],WALK_MOVES=['shake','look','woof','look'];
@@ -371,12 +371,13 @@ function follow(timer,dt){
   const s=S;
   const left=timer.remaining,ready=!timer.started,walking=!timer.squad&&left<=CATCH_AT;
   // Remi sits and waits before the run, and sits again for Squad Spots.
-  if(ready&&!s.ready)S=Object.assign(fresh(),{ready:true,sit:true,Z:1950});
+  // If the Squad Spots timer ran all the way down, she stays right where she is and barks. A reset takes her back to the start.
+  if(ready&&!s.ready){const finished=s.sit&&s.left<=1.1;S=Object.assign(fresh(),{ready:true,sit:true,Z:1950},finished?{finished,Z:s.Z,dist:s.dist,t:s.t+s.done}:{})}
   else if(!ready&&s.ready)S=Object.assign(fresh(),{speed:.25,Z:1950});
   else if(timer.squad&&!s.sit){s.sit=true;s.done=0}
   else if(!timer.squad&&!ready&&s.sit)S=fresh();
   const q=S;
-  if(q.sit){q.done+=dt;q.speed=0;q.walk=1;q.puffs=[];q.trail=[];q.log=null;q.base=null;q.ahead=q.yaw=q.still=q.tilt=0;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
+  if(q.sit){q.done+=dt;if(timer.squad)q.left=timer.remaining;q.speed=0;q.walk=1;q.puffs=[];q.trail=[];q.log=null;q.base=null;q.ahead=q.yaw=q.still=q.tilt=0;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
   q.t+=dt;
   const target=walking?0:1;if(calm)q.speed=target;else q.speed+=(target-q.speed)*Math.min(1,dt*2.2);
   q.walk=ease(clamp((1-q.speed)*1.25));
@@ -948,8 +949,8 @@ function drawScene(){
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
   list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
-    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready):s.ready?{}:{side:true,treats:true});c.restore();
-      const yum=s.ready||calm?0:hold(s.done-TREAT.at-LAST,1.7,.25);if(yum>0)bubble(c,'YUM!',q[0]+470*k,q[1]-900*k,k*(.75+.25*yum),1,yum)}
+    if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready,s.finished):s.ready?{}:{side:true,treats:true,bark:s.left<=1?1:0});c.restore();
+      const woof=calm?(!s.ready&&s.left<=1?1:0):s.finished?hold(s.done-.06,1.8,.15):0;if(woof>0)bubble(c,'WOOF!',q[0]+455*k,q[1]-740*k,k*(.75+.25*woof),1,woof)}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
     if(done)return;
     const at=(X,Y)=>[q[0]+X*k,q[1]-Y*k];
@@ -987,17 +988,17 @@ function bubble(c,text,x,y,k,m,show){
 
 /* ---------- Sitting ---------- */
 // What she does while she sits, from how long she has been sitting. Before the run she tilts her head, blinks and offers
-// a paw now and then. In Squad Spots she starts with a high five, and then we toss her a few
-// small treats. After that her tongue hangs out to the side.
-// Seconds: when the first toss starts, the time between tosses, and how long each one is in the air. Then, counted from the
-// first toss, when she has munched the last one, and when she has licked her lips.
-const TREAT={at:4.6,count:4,every:1.15,fly:.5,lick:5.3,done:6.1},LAST=(TREAT.count-1)*TREAT.every+TREAT.fly;
-function sitting(t,waiting){
+// a paw now and then. In Squad Spots she starts with a high five, and then we toss her two
+// small treats. After that her tongue hangs out to the side. When the Squad Spots timer finishes she barks once.
+// Seconds: when the toss starts, and then how long after it the treats are in the air, she licks her lips and she is done.
+const TREAT={at:4.6,fly:.75,lick:2.9,done:3.7},FINISH=2.8;
+function sitting(t,waiting,finished){
+  if(finished&&t<FINISH)return{tilt:0,five:0,blink:0,tap:0,t,side:true,bark:hold(t-.05,.6,.13)};
   const u=waiting?(t+4)%12:t%11,five=waiting?hold(u-8.2,2.6,.35):hold(u-1.1,3.4,.35);
   const tilt=waiting?hold(u-5,2.4,.4)-.5*five:hold(u-5.6,1.9,.4)-hold(u-8.1,1.9,.4)-.45*five;
   if(!waiting&&t>TREAT.at&&t<11){
     const b=t-TREAT.at;
-    if(b<TREAT.done)return{tilt:.45*sin((b-LAST)*5)*hold(b-LAST-.2,TREAT.lick-LAST-.2),five:0,blink:0,tap:0,t,treat:b};
+    if(b<TREAT.done)return{tilt:.45*sin((b-TREAT.fly)*5)*hold(b-TREAT.fly-.2,TREAT.lick-TREAT.fly-.2),five:0,blink:0,tap:0,t,treat:b};
     return{tilt:.5*hold(b-TREAT.done,11-TREAT.at-TREAT.done,.2),five:0,blink:0,tap:0,t,side:true};
   }
   const b=t%3.7,blink=Math.max(hold(b-3.1,.26,.1),t%7.4>3.7?hold(b-3.4,.26,.1):0);
@@ -1024,19 +1025,23 @@ function drawSitting(c,h,o){
   if(o.treats){biscuit(c,-190,985,.5,-.2);biscuit(c,-60,992,.5,.25)}
   c.translate(0,330);c.rotate((o.tilt||0)*11*RAD);c.translate(0,-330);
   if(o.treat!==undefined){drawTreat(c,o.treat,layer);return}
-  if(o.side){layer(SIT.face);c.save();c.rotate(-2*RAD);sideTongue(c,o.t||0);c.restore()}else layer(SIT.head);
+  if(o.bark>.05){drawBark(c,o.bark,layer)}else if(o.side){layer(SIT.face);c.save();c.rotate(-2*RAD);sideTongue(c,o.t||0);c.restore()}else layer(SIT.head);
   if(o.blink){c.rotate(-2*RAD);for(const x of[-70,70]){c.save();c.translate(x+10,70);c.beginPath();c.ellipse(0,0,29,27,0,0,TAU);c.clip();c.fillStyle='#26343c';c.fillRect(-30,-29,60,58*o.blink);c.restore();if(o.blink>.7)line(c,`M${x-14} 82 Q${x+10} 96 ${x+34} 82`,INK,6)}}
 }
 
 const BISCUIT='M-52 -17 C-60 -48 -104 -46 -102 -14 C-124 -4 -116 34 -90 30 C-80 48 -54 38 -52 17 H52 C54 38 80 48 90 30 C116 34 124 -4 102 -14 C104 -46 60 -48 52 -17 Z';
+// One big bark: her head comes up and her mouth opens wide.
+function drawBark(c,k,layer){
+  c.translate(0,-26*k);layer(SIT.plain);c.rotate(-2*RAD);
+  c.save();c.translate(0,204);c.scale(1,lerp(.8,1.22,k));c.translate(0,-204);fill(c,FACE_MOUTH,'#2b1116');c.clip(path(FACE_MOUTH));oval(c,0,304,62,42,'#e27f9a');c.restore();
+  for(const side of[-1,1]){c.save();c.scale(side,1);fill(c,TOOTH,'#fff');c.restore()}
+}
 function biscuit(c,x,y,k,a){c.save();c.translate(x,y);c.scale(k,k);c.rotate(a);line(c,BISCUIT,INK,20);fill(c,BISCUIT,'#e9b565');line(c,'M-78 -20 C-70 -26 -62 -22 -58 -8 H46','#f8dca4',9);c.restore()}
-// She watches each treat come, snaps it up and munches, eyes shut for the last one, and then licks her lips.
-// t is seconds since the first toss.
+// She watches the two treats come, snaps them up, munches with her eyes shut and licks her lips. t is seconds since the toss.
 function drawTreat(c,t,layer){
-  const T=TREAT,n=Math.min(T.count-1,Math.floor(t/T.every)),a=t-n*T.every,fly=clamp(a/T.fly),flying=a<T.fly,licking=t>=T.lick,final=t>=LAST&&!licking;
-  // How long she has been munching: the treat before this one while the next is on its way.
-  const m=flying?n?a+T.every-T.fly:-1:a-T.fly,u=m*2.6,chew=m>.08&&!licking?Math.abs(sin(u*Math.PI)):0,snap=flying?0:hold(a-T.fly,.24,.1);
-  const open=licking?.25:flying?Math.max(.42*chew*(1-fly),1.05*ease(clamp(fly*1.6-.4))):.42*chew;
+  const T=TREAT,fly=clamp(t/T.fly),flying=t<T.fly,licking=t>=T.lick,munching=!flying&&!licking;
+  const m=t-T.fly,u=m*2.6,chew=munching&&m>.08?Math.abs(sin(u*Math.PI)):0,snap=flying?0:hold(m,.24,.1);
+  const open=licking?.25:flying?1.05*ease(clamp(fly*1.6-.4)):.42*chew;
   c.translate(0,-14*(flying?ease(fly):0)+20*snap+8*chew);
   layer(SIT.plain);c.rotate(-2*RAD);
   // Her mouth, as open as it needs to be.
@@ -1044,14 +1049,13 @@ function drawTreat(c,t,layer){
     if(open>.5)for(const side of[-1,1]){c.save();c.scale(side,1);fill(c,TOOTH,'#fff');c.restore()}}
   line(c,SMILE,'#2b1116',7);
   // Full cheeks, one side and then the other.
-  if(chew&&!flying){const side=Math.floor(u)%2?1:-1;c.globalAlpha=.55;oval(c,side*66,226,26+12*chew,22+12*chew,'#e39a5a');c.globalAlpha=1}
-  if(final||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((t-LAST-.15)/.15));
+  if(chew){const side=Math.floor(u)%2?1:-1;c.globalAlpha=.55;oval(c,side*66,226,26+12*chew,22+12*chew,'#e39a5a');c.globalAlpha=1}
+  if(munching||licking){const shut=licking?1-ease(clamp((t-T.lick-.5)/.3)):ease(clamp((m-.15)/.15));
     if(shut>.5)for(const x of[-70,70]){oval(c,x,70,29,27,'#26343c');line(c,x<0?'M-92 78 Q-70 52 -48 78':'M48 78 Q70 52 92 78','#e7f0f2',8)}}
-  if(m>.05&&m<1.6&&!licking)for(let i=0;i<8;i++){const v=wrap(u*.5+i*.37),side=i%2?1:-1;c.globalAlpha=(1-v)*.95;oval(c,side*(30+90*v+12*(i%3)),262-60*v+240*v*v,11-4*v,9-3*v,i%3?'#f8dca4':'#e9b565')}
+  if(munching&&m>.05)for(let i=0;i<8;i++){const v=wrap(u*.5+i*.37),side=i%2?1:-1;c.globalAlpha=(1-v)*.95;oval(c,side*(30+90*v+12*(i%3)),262-60*v+240*v*v,11-4*v,9-3*v,i%3?'#f8dca4':'#e9b565')}
   c.globalAlpha=1;
   if(licking){const v=clamp((t-T.lick)/(T.done-T.lick)),x=lerp(-74,74,ease(v)),up=sin(v*Math.PI);const pts=[[x*.2,232,24],[x*.7,238-14*up,25],[x,216-34*up,19]];limb(c,pts,'#2b1116',6);limb(c,pts,'#f08ea6')}
-  // The tosses come from one side and then the other.
-  if(flying){const e=1-(1-fly)*(1-fly),side=n%2?-1:1;biscuit(c,side*lerp(330,0,e),lerp(1050,240,e)-330*sin(fly*Math.PI)*.8,lerp(1,.5,e),side*fly*TAU)}
+  if(flying){const e=1-(1-fly)*(1-fly),y=lerp(1050,240,e)-330*sin(fly*Math.PI)*.8,k=lerp(1,.5,e);for(const side of[-1,1])biscuit(c,lerp(330,0,e)+side*lerp(95,34,e),y+side*14,k,side*(.5+fly*TAU))}
 }
 const SMILE='M-92 204 C-68 222 -32 214 -18 196 C-10 182 10 182 18 196 C32 214 68 222 92 204';
 
@@ -1069,7 +1073,14 @@ function create(canvas,opts){
   let rested=false;
   const waiting=()=>!options.getTimer().started;
   const choose=()=>{const next=SETTINGS[options.getSetting()]||SETTINGS.trail;if(next!==setting){setting=next;S=fresh()}};
-  const paint=dt=>{if(!W)return;floor=options.getFloor();choose();follow(options.getTimer(),dt);drawScene()};
+  // Her bark, heard once when the Squad Spots timer finishes. A browser only allows sound on a page that has been tapped or
+  // clicked since it loaded; until then she barks without it.
+  const sound=new Audio('./assets/remi-bark.mp3');sound.preload='auto';
+  const paint=dt=>{
+    if(!W)return;floor=options.getFloor();choose();const was=S.finished;follow(options.getTimer(),dt);
+    if(S.finished&&!was&&onScreen){sound.currentTime=0;sound.play().catch(()=>{})}
+    drawScene();
+  };
   const shouldMove=()=>W>0&&onScreen&&!calm&&(options.getTimer().running||waiting());
   const loop=now=>{
     frame=0;if(!shouldMove()){last=0;return}
@@ -1080,8 +1091,8 @@ function create(canvas,opts){
     // Waiting needs only about 25 pictures a second.
     if(waiting()){late+=gap;if(late<38){frame=requestAnimationFrame(loop);return}gap=late}
     late=0;
-    if(S.ready&&waiting()&&sitting(S.done+gap/1000,true).still&&rested)S.done+=Math.min(.1,gap/1000);
-    else{paint(Math.min(.1,gap/1000));rested=S.ready&&sitting(S.done,true).still}
+    if(S.ready&&waiting()&&sitting(S.done+gap/1000,true,S.finished).still&&rested)S.done+=Math.min(.1,gap/1000);
+    else{paint(Math.min(.1,gap/1000));rested=S.ready&&sitting(S.done,true,S.finished).still}
     frame=requestAnimationFrame(loop);
   };
   const refresh=()=>{

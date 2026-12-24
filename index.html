@@ -5090,7 +5090,7 @@
         if (remiChaseLoading) return;
         remiChaseLoading = true;
         const script = document.createElement('script');
-        script.src = './assets/remi-chase.js';
+        script.src = './assets/remi-chase.js?v=2'; // raise v when that file changes, or browsers can keep the old one for an hour
         script.onload = updateRemiChase;
         script.onerror = () => { script.remove(); remiChaseLoading = false; };
         document.head.appendChild(script);
