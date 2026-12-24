@@ -1526,7 +1526,8 @@
     @media (prefers-reduced-motion: reduce) { .wrc-splash::before, .wrc-splash * { animation: none !important; } }
     /* === SPLASH CSS END === */
     #welcome-tour,
-    #danger-confirm {
+    #danger-confirm,
+    #badge-dialog {
       width: min(30rem, calc(100% - 2rem));
       max-height: calc(100dvh - 2rem);
       margin: auto;
@@ -1539,9 +1540,11 @@
       overflow-y: auto;
     }
     #welcome-tour::backdrop,
-    #danger-confirm::backdrop {
+    #danger-confirm::backdrop,
+    #badge-dialog::backdrop {
       background: rgba(0, 0, 0, 0.8);
     }
+    #badge-dialog.is-asking { border: 2px solid #fbbf24; }
   </style>
 
 <style id="wrc-spotlight-tour-style">
@@ -2019,6 +2022,9 @@
       </div>
     </form>
   </dialog>
+
+  <!-- ONE BADGE UP CLOSE (coaches can also give or remove it here) -->
+  <dialog id="badge-dialog" aria-labelledby="badge-dialog-title" onclick="if (event.target === this) this.close()"></dialog>
 
   <dialog id="mobile-timer-dialog" aria-labelledby="mobile-timer-dialog-title">
     <div id="mobile-timer-dialog-content" class="w-full h-full">
@@ -3883,6 +3889,18 @@
       return state.classBadges[classId];
     }
 
+    // Badges a coach took away. The automatic awards skip these until a coach gives them back.
+    function isBadgeRemoved(classId, badgeId) {
+      return Boolean(state.removedBadges && state.removedBadges[classId] && state.removedBadges[classId][badgeId]);
+    }
+
+    function markBadgeRemoved(classId, badgeId, removed) {
+      if (!state.removedBadges) state.removedBadges = {}; // Firebase leaves out empty lists
+      if (!state.removedBadges[classId]) state.removedBadges[classId] = {};
+      if (removed) state.removedBadges[classId][badgeId] = Date.now();
+      else delete state.removedBadges[classId][badgeId];
+    }
+
     function ensureBadgeProgress() {
       if (state.badgeProgress && state.badgeProgress.version === 1) {
         const progress = state.badgeProgress;
@@ -3958,7 +3976,7 @@
       if (status === 'Yes' && allCheckedInToday) {
         entry.classes.forEach(classEntry => {
           const partnerStore = ensureClassBadgeStore(classEntry.classId);
-          if (!partnerStore['squad-sync']) {
+          if (!partnerStore['squad-sync'] && !isBadgeRemoved(classEntry.classId, 'squad-sync')) {
             partnerStore['squad-sync'] = {
               earnedAt: Date.now(),
               earnedDateKey: todayKey,
@@ -4277,7 +4295,7 @@
         const bestStreak = Number(progress.streaks[cls.id]) || 0;
 
         const award = (badgeId) => {
-          if (!store[badgeId]) {
+          if (!store[badgeId] && !isBadgeRemoved(cls.id, badgeId)) {
             store[badgeId] = { earnedAt: now, earnedDateKey: todayKey, roundId: state.activeRoundId || '' };
           }
         };
@@ -4309,7 +4327,7 @@
               const missed = Number(c.missedDays) || 0;
               if (pts > priorPoints && missed === 0) {
                 const store = ensureClassBadgeStore(c.classId);
-                if (!store['perfect-round']) {
+                if (!store['perfect-round'] && !isBadgeRemoved(c.classId, 'perfect-round')) {
                   store['perfect-round'] = { earnedAt: now, earnedDateKey: todayKey, roundId: r.id };
                 }
               }
@@ -4428,32 +4446,30 @@
         return `
           <div class="flex flex-col lg:flex-row lg:items-stretch gap-4 lg:gap-6">
             ${keepsakes.length ? `<div class="grid grid-cols-2 gap-3 lg:gap-4 lg:w-[46%]">${keepsakes.map(keepsake => `
-              <div class="flex flex-col items-center justify-center gap-2 text-center rounded-2xl bg-slate-950/80 border border-emerald-400/50 px-2 py-4">
+              <button type="button" onclick="openBadge('${classId}', '${keepsake.id}')" class="flex flex-col items-center justify-center gap-2 text-center rounded-2xl bg-slate-950/80 border border-emerald-400/50 hover:border-amber-300/70 px-2 py-4 cursor-pointer active:scale-95 transition">
                 ${renderKeepsakeSVG(keepsake, 104)}
                 <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white uppercase">${keepsake.name}</span>
                 <span class="block text-xs lg:text-sm font-bold text-emerald-200">${keepsake.why}</span>
-              </div>`).join('')}
+              </button>`).join('')}
             </div>` : ''}
             ${renderBadgeHuntCard()}
           </div>`;
       }
       const store = ensureClassBadgeStore(classId);
-      const tile = (coin, name, unlocked, clickAttr = '') => `
-        <div ${clickAttr} class="p-3 rounded-xl bg-slate-950/85 border ${unlocked ? 'border-emerald-400/50' : 'border-slate-800'} flex items-center gap-2.5 ${clickAttr ? 'cursor-pointer hover:border-amber-300/70' : ''}">
+      const tile = (id, coin, name, unlocked) => `
+        <button type="button" onclick="openBadge('${classId}', '${id}')" class="w-full text-left p-3 rounded-xl bg-slate-950/85 border ${unlocked ? 'border-emerald-400/50' : 'border-slate-800'} hover:border-amber-300/70 flex items-center gap-2.5 cursor-pointer active:scale-95 transition">
           ${coin}
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-white ${clickAttr || !unlocked ? 'truncate' : 'leading-tight'}">${name}</div>
-            <div class="text-[10px] font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? 'Unlocked' : 'Locked'}</div>
-          </div>
-        </div>`;
+          <span class="block min-w-0">
+            <span class="block text-xs font-extrabold text-white leading-tight">${name}</span>
+            <span class="block text-[10px] font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? 'Unlocked' : 'Locked'}</span>
+          </span>
+        </button>`;
       return `
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-          ${keepsakes.map(keepsake => tile(renderKeepsakeSVG(keepsake), keepsake.name, true)).join('')}
+          ${keepsakes.map(keepsake => tile(keepsake.id, renderKeepsakeSVG(keepsake), keepsake.name, true)).join('')}
           ${BADGE_CATALOG.map(badge => {
             const unlocked = Boolean(store[badge.id]);
-            const isCoachRoarLetter = !state.projectorMode && badge.category === 'coach';
-            return tile(renderBadgeCoinSVG(badge, 36, !unlocked), badge.shortName, unlocked,
-              isCoachRoarLetter ? `onclick="toggleCoachRoarBadge('${classId}', '${badge.id}')"` : '');
+            return tile(badge.id, renderBadgeCoinSVG(badge, 36, !unlocked), badge.shortName, unlocked);
           }).join('')}
         </div>`;
     }
@@ -4663,7 +4679,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="font-broadcast text-2xl text-white uppercase">${activeCls.name} (${activeCls.grade} Grade)</div>
-                  ${hasBadgeHuntStarted() ? '<div class="text-xs text-slate-300">Tap a R.O.A.R. letter coin in Coach mode to toggle character honors.</div>' : ''}
+                  ${hasBadgeHuntStarted() ? '<div class="text-xs text-slate-300">Tap a badge to see it up close.</div>' : ''}
                 </div>
                 <button type="button" onclick="openClassroomProfile('${activeCls.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
                   Open Profile →
@@ -6068,23 +6084,117 @@
       });
     }
 
-    function toggleCoachRoarBadge(classId, badgeId) {
-      if (state.projectorMode) return;
-      const now = Date.now();
-      const award = ensureClassBadgeStore(classId)[badgeId]
-        ? null
-        : { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: state.activeRoundId };
+    // Shows one badge up close. Students see how to earn it; coaches can also give or remove it.
+    function openBadge(classId, badgeId) {
+      const cls = CLASS_MAP[classId];
+      const keepsake = KEEPSAKES.find(item => item.id === badgeId);
+      const badge = keepsake || BADGE_MAP[badgeId];
+      if (!cls || !badge) return;
+      const earned = Boolean(keepsake || ensureClassBadgeStore(classId)[badgeId]);
+      const canEdit = !state.projectorMode && !keepsake;
+      // ROAR Status always follows the four letters, so it can't be given without them.
+      const needsLetters = badgeId === 'roar-status' && !earned
+        && !ROAR_LETTER_BADGES.every(letter => ensureClassBadgeStore(classId)[letter.id]);
+      let coachButton = '';
+      if (canEdit && needsLetters) {
+        coachButton = '<p class="text-base font-extrabold text-amber-200">Give all four ROAR letters to unlock it.</p>';
+      } else if (canEdit && earned) {
+        coachButton = `<button type="button" onclick="askToRemoveBadge('${classId}', '${badgeId}')" class="min-h-[48px] w-full rounded-xl border border-rose-500/40 bg-rose-950/80 hover:bg-rose-900 text-base font-extrabold text-rose-200 cursor-pointer">Remove badge</button>`;
+      } else if (canEdit) {
+        coachButton = `<button type="button" onclick="giveBadge('${classId}', '${badgeId}')" class="min-h-[48px] w-full rounded-xl border border-emerald-400/50 bg-[#0E6B38] hover:bg-emerald-600 text-base font-extrabold text-white cursor-pointer">Give badge</button>`;
+      }
+      showBadgeDialog(`
+        <div class="relative p-6 text-center space-y-4">
+          <button type="button" onclick="closeBadgeDialog()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 flex items-center justify-center cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+          </button>
+          <div class="flex justify-center pt-4">${keepsake ? renderKeepsakeSVG(keepsake, 168) : renderBadgeCoinSVG(badge, 168, !earned)}</div>
+          <div class="space-y-1.5">
+            <h2 id="badge-dialog-title" class="font-broadcast text-3xl uppercase text-white">${badge.name}</h2>
+            <p class="text-base font-extrabold ${earned ? 'text-emerald-300' : 'text-slate-300'}">${escapeHTML(cls.name)}${earned ? ' earned it!' : ': not yet'}</p>
+            <p class="text-base text-slate-200 leading-relaxed">${keepsake ? `${keepsake.why}.` : badge.description}</p>
+          </div>
+          ${coachButton}
+        </div>`);
+    }
+
+    function askToRemoveBadge(classId, badgeId) {
+      const badge = BADGE_MAP[badgeId];
+      if (state.projectorMode || !badge) return;
+      let note = staysRemoved(classId, badgeId) ? 'It stays off until a coach gives it back.' : 'They can still earn it on their own.';
+      if (badge.category === 'coach') {
+        note = ensureClassBadgeStore(classId)['roar-status'] ? 'They will lose ROAR Status too.' : 'You can give it back any time.';
+      }
+      showBadgeDialog(`
+        <div class="p-6 text-center space-y-4">
+          <h2 id="badge-dialog-title" class="font-broadcast text-4xl sm:text-5xl uppercase text-amber-300">Are you sure?</h2>
+          <div class="flex justify-center">${renderBadgeCoinSVG(badge, 104, false)}</div>
+          <div class="space-y-1.5">
+            <p class="text-lg font-extrabold text-white leading-snug">Remove ${badge.name} from ${escapeHTML(CLASS_MAP[classId].name)}?</p>
+            <p class="text-base text-slate-300 leading-relaxed">${note}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" autofocus onclick="closeBadgeDialog()" class="min-h-[52px] rounded-xl border border-emerald-400/50 bg-[#0E6B38] hover:bg-emerald-600 text-base font-extrabold text-white cursor-pointer">No, keep it</button>
+            <button type="button" onclick="removeBadge('${classId}', '${badgeId}')" class="min-h-[52px] rounded-xl border border-rose-500/40 bg-rose-950/80 hover:bg-rose-900 text-base font-extrabold text-rose-200 cursor-pointer">Yes, remove it</button>
+          </div>
+        </div>`, true);
+    }
+
+    function showBadgeDialog(html, asking = false) {
+      const dialog = document.getElementById('badge-dialog');
+      if (dialog.open) dialog.close();
+      dialog.classList.toggle('is-asking', asking);
+      dialog.innerHTML = html;
+      dialog.showModal();
+    }
+
+    function closeBadgeDialog() {
+      document.getElementById('badge-dialog').close();
+    }
+
+    // An automatic badge would come right back, so its removal is remembered. One that a coach
+    // gave early is not: the class can still earn it.
+    function staysRemoved(classId, badgeId) {
+      if (BADGE_MAP[badgeId].category === 'coach') return false;
+      if (badgeId === 'roar-status') return true; // it follows the letters, even after a coach gives it back
+      const award = ensureClassBadgeStore(classId)[badgeId];
+      if (!award || !award.byCoach) return true;
+      const { pointGoals, streakGoals } = getClassGoals(classId);
+      return [...pointGoals, ...streakGoals].some(goal => goal.badge.id === badgeId && goal.left === 0);
+    }
+
+    // Puts a badge on (award) or takes it off (null), here and in the shared copy.
+    function saveBadgeChange(classId, badgeId, award, keepRemoved = false) {
+      if (state.projectorMode) return false;
       const change = () => {
         const store = ensureClassBadgeStore(classId);
         if (Boolean(store[badgeId]) === Boolean(award)) return false;
+        markBadgeRemoved(classId, badgeId, !award && (keepRemoved || staysRemoved(classId, badgeId)));
         if (award) store[badgeId] = award;
         else delete store[badgeId];
         return true;
       };
-      change();
-      evaluateAllBadges(state.activeRoundId);
+      if (!change()) return false;
+      evaluateAllBadges();
       saveState(change);
       renderAll();
+      return true;
+    }
+
+    function giveBadge(classId, badgeId) {
+      const now = Date.now();
+      const award = { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: state.activeRoundId, byCoach: true };
+      const wasRemoved = isBadgeRemoved(classId, badgeId);
+      closeBadgeDialog();
+      if (!saveBadgeChange(classId, badgeId, award)) return;
+      showToast(`${BADGE_MAP[badgeId].name} given`, 'emerald', { undo: () => saveBadgeChange(classId, badgeId, null, wasRemoved) });
+    }
+
+    function removeBadge(classId, badgeId) {
+      const award = ensureClassBadgeStore(classId)[badgeId];
+      closeBadgeDialog();
+      if (!award || !saveBadgeChange(classId, badgeId, null)) return;
+      showToast(`${BADGE_MAP[badgeId].name} removed`, 'emerald', { undo: () => saveBadgeChange(classId, badgeId, award) });
     }
 
     // =========================================================================
@@ -6096,7 +6206,7 @@
       </svg>
     `;
 
-    function showToast(message, tone = 'emerald', { check = false, icon = '' } = {}) {
+    function showToast(message, tone = 'emerald', { check = false, icon = '', undo = null } = {}) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toneMap = {
@@ -6116,12 +6226,21 @@
         el.classList.add('flex', 'items-center', 'gap-2');
         el.insertAdjacentHTML('afterbegin', drawnIcon(icon, 'text-base'));
       }
+      if (undo) {
+        el.classList.add('flex', 'items-center', 'justify-between', 'gap-4', 'text-sm', 'pointer-events-auto');
+        el.classList.remove('text-xs');
+        el.insertAdjacentHTML('beforeend', '<button type="button" class="min-h-[40px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">Undo</button>');
+        el.querySelector('button').onclick = () => {
+          el.remove();
+          undo();
+        };
+      }
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 2400);
+      }, undo ? 8000 : 2400);
     }
 
     let celebrationTimeoutId = null;
@@ -6695,7 +6814,7 @@
 
     function shouldIgnorePageSwipe(target) {
       if (!target || typeof target.closest !== 'function') return false;
-      if (target.closest('#welcome-tour, #danger-confirm, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
+      if (target.closest('#welcome-tour, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
       if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .ql-checkin-scroll, .overflow-x-auto')) {
@@ -7780,8 +7899,8 @@
       }));
       const pointGoals = path(POINT_GOALS, points, 'points');
       const streakGoals = path(STREAK_GOALS, streak, 'streak');
-      const nextPoints = pointGoals.find(goal => !goal.earned);
-      const nextStreak = streakGoals.find(goal => !goal.earned);
+      const nextPoints = pointGoals.find(goal => !goal.earned && !isBadgeRemoved(classId, goal.badge.id));
+      const nextStreak = streakGoals.find(goal => !goal.earned && !isBadgeRemoved(classId, goal.badge.id));
       // One run adds a point and a streak day, so the smaller number is the closer badge.
       const next = [nextStreak, nextPoints].filter(Boolean).sort((a, b) => a.left - b.left)[0] || null;
       return { store, pointGoals, streakGoals, next };

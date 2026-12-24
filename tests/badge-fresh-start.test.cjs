@@ -53,7 +53,7 @@ test('the trophy case shows the badge hunt message until round 3 is launched', (
   const after = makeContext([round1, round2, round3], { store: { 'first-pawprint': {} } }).renderTrophyCase('a');
   assert.doesNotMatch(after, /Badge hunt/);
   assert.match(after, /Joined the Club/);
-  assert.match(after, /toggleCoachRoarBadge\('a', 'roar-r1'\)/);
+  assert.match(after, /openBadge\('a', 'roar-r1'\)/);
 });
 
 test('the date goes away if January 5 passes before round 3 is launched', () => {
