@@ -3517,7 +3517,7 @@
         category: 'milestone',
         tier: 4,
         palette: 'emerald-gold',
-        description: 'Finished a completed round with points earned (> 0) and zero missed ("No") days.'
+        description: 'Earned by finishing a whole round with points and no missed days.'
       }
     ];
     const BADGE_MAP = Object.fromEntries(BADGE_CATALOG.map(b => [b.id, b]));
@@ -3592,7 +3592,7 @@
         const letterColor = locked ? '#94a3b8' : '#ffffff';
 
         return `
-          <svg viewBox="0 0 64 64" width="${size}" height="${size}" class="shrink-0 drop-shadow-md ${locked ? 'opacity-55' : ''}" aria-label="${badge.name}">
+          <svg viewBox="0 0 64 64" width="${size}" height="${size}" class="shrink-0 drop-shadow-md ${locked ? 'opacity-55' : ''}" data-badge="${badge.id}" aria-label="${badge.name}">
             <ellipse cx="10.5" cy="24" rx="5.8" ry="8" transform="rotate(-24 10.5 24)" fill="${pawFill}" stroke="${pawStroke}" stroke-width="2.4"/>
             <ellipse cx="23.5" cy="12.5" rx="6.2" ry="8.8" transform="rotate(-10 23.5 12.5)" fill="${pawFill}" stroke="${pawStroke}" stroke-width="2.4"/>
             <ellipse cx="40.5" cy="12.5" rx="6.2" ry="8.8" transform="rotate(10 40.5 12.5)" fill="${pawFill}" stroke="${pawStroke}" stroke-width="2.4"/>
@@ -3659,7 +3659,7 @@
       }
 
       return `
-        <svg viewBox="0 0 64 64" width="${size}" height="${size}" class="shrink-0 drop-shadow-md ${locked ? 'opacity-50' : ''}" aria-label="${badge.name}">
+        <svg viewBox="0 0 64 64" width="${size}" height="${size}" class="shrink-0 drop-shadow-md ${locked ? 'opacity-50' : ''}" data-badge="${badge.id}" aria-label="${badge.name}">
           <circle cx="32" cy="32" r="30" fill="${c.rim}" stroke="${c.rimDark}" stroke-width="2"/>
           <circle cx="32" cy="32" r="25" fill="${c.face}" stroke="${c.inner}" stroke-width="1.8" stroke-dasharray="3 2"/>
           ${innerGraphic}
@@ -3885,6 +3885,13 @@
     // Badges a coach took away. The automatic awards skip these until a coach gives them back.
     function isBadgeRemoved(classId, badgeId) {
       return Boolean(state.removedBadges && state.removedBadges[classId] && state.removedBadges[classId][badgeId]);
+    }
+
+    // The round a badge is earned in: the open one, not whichever round this device is looking at.
+    function getBadgeRoundId() {
+      const rounds = state.rounds || [];
+      const round = [...rounds].reverse().find(item => !item.completed) || rounds[rounds.length - 1];
+      return round ? round.id : '';
     }
 
     function markBadgeRemoved(classId, badgeId, removed) {
@@ -4289,7 +4296,7 @@
 
         const award = (badgeId) => {
           if (!store[badgeId] && !isBadgeRemoved(cls.id, badgeId)) {
-            store[badgeId] = { earnedAt: now, earnedDateKey: todayKey, roundId: state.activeRoundId || '' };
+            store[badgeId] = { earnedAt: now, earnedDateKey: todayKey, roundId: getBadgeRoundId() };
           }
         };
 
@@ -4624,16 +4631,17 @@
                 ${(list || []).map(badge => {
                   const holders = ALL_CLASSES.filter(cls => Boolean(ensureClassBadgeStore(cls.id)[badge.id]));
                   return `
-                    <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/25 flex items-center gap-3">
+                    <button type="button" onclick="openBadgeInfo('${badge.id}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/25 hover:border-amber-300/70 flex items-center gap-3 cursor-pointer active:scale-95 transition">
                       ${renderBadgeCoinSVG(badge, 40, holders.length === 0)}
-                      <div class="min-w-0 flex-1">
-                        <div class="text-sm font-extrabold text-white truncate">${badge.name}</div>
-                        <p class="text-[11px] text-slate-300 leading-snug mt-0.5">${badge.description}</p>
-                        <div class="text-[10px] font-bold text-emerald-300 mt-1 truncate">
-                          ${holders.length ? holders.slice(0, 2).map(h => h.name).join(', ') : 'Not Earned Yet'}
-                        </div>
-                      </div>
-                    </div>
+                      <span class="block min-w-0 flex-1">
+                        <span class="block text-sm font-extrabold text-white">${badge.name}</span>
+                        <span class="block text-[11px] text-slate-300 leading-snug mt-0.5">${badge.description}</span>
+                        <span class="block text-xs font-bold mt-1 ${holders.length ? 'text-emerald-300' : 'text-slate-400'}">
+                          ${holders.length ? `Earned by ${holders.length} ${holders.length === 1 ? 'Class' : 'Classes'}` : 'Not Earned Yet'}
+                        </span>
+                      </span>
+                      <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 text-emerald-300" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
+                    </button>
                   `;
                 }).join('')}
               </div>
@@ -6046,6 +6054,13 @@
       });
     }
 
+    const BADGE_CLOSE_BUTTON = `
+          <div class="sticky top-3 z-10 h-0 -mt-3 -mr-3 flex justify-end">
+            <button type="button" onclick="closeBadgeDialog()" aria-label="Close" class="shrink-0 w-11 h-11 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 flex items-center justify-center cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+            </button>
+          </div>`;
+
     // Shows one badge up close. Students see how to earn it; coaches can also give or remove it.
     function openBadge(classId, badgeId) {
       const cls = CLASS_MAP[classId];
@@ -6066,10 +6081,8 @@
         coachButton = `<button type="button" onclick="giveBadge('${classId}', '${badgeId}')" class="min-h-[48px] w-full rounded-xl border border-emerald-400/50 bg-[#0E6B38] hover:bg-emerald-600 text-base font-extrabold text-white cursor-pointer">Give Badge</button>`;
       }
       showBadgeDialog(`
-        <div class="relative p-6 text-center space-y-4">
-          <button type="button" onclick="closeBadgeDialog()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 flex items-center justify-center cursor-pointer">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
-          </button>
+        <div class="p-6 text-center space-y-4">
+          ${BADGE_CLOSE_BUTTON}
           <div class="flex justify-center pt-4">${keepsake ? renderKeepsakeSVG(keepsake, 168) : renderBadgeCoinSVG(badge, 168, !earned)}</div>
           <div class="space-y-1.5">
             <h2 id="badge-dialog-title" class="font-broadcast text-3xl uppercase text-white">${badge.name}</h2>
@@ -6077,6 +6090,40 @@
             <p class="text-base text-slate-200 leading-relaxed">${keepsake ? `${keepsake.why}.` : badge.description}</p>
           </div>
           ${coachButton}
+        </div>`);
+    }
+
+    // "Round 3 • Run with Remi" is just "Round 3" here. Blank if that round was deleted.
+    function getAwardRoundLabel(award) {
+      const round = (state.rounds || []).find(item => item.id === award.roundId);
+      return round ? shownRoundName(round).split(' • ')[0] : '';
+    }
+
+    // Opens a badge from the Badges page: what it is for, and every class that has it.
+    function openBadgeInfo(badgeId) {
+      const badge = BADGE_MAP[badgeId];
+      if (!badge) return;
+      const awards = ALL_CLASSES
+        .map(cls => ({ cls, award: ensureClassBadgeStore(cls.id)[badgeId] }))
+        .filter(item => item.award)
+        .sort((a, b) => (Number(a.award.earnedAt) || 0) - (Number(b.award.earnedAt) || 0) || a.cls.name.localeCompare(b.cls.name));
+      showBadgeDialog(`
+        <div class="p-6 text-center space-y-4">
+          ${BADGE_CLOSE_BUTTON}
+          <div class="flex justify-center pt-4">${renderBadgeCoinSVG(badge, 132, awards.length === 0)}</div>
+          <div class="space-y-1.5">
+            <h2 id="badge-dialog-title" class="font-broadcast text-3xl uppercase text-white">${badge.name}</h2>
+            <p class="text-lg text-slate-200 leading-relaxed">${badge.description}</p>
+          </div>
+          <div class="border-t border-emerald-500/30 pt-4 space-y-1">
+            <h3 class="font-broadcast text-xl uppercase text-amber-300">${awards.length ? 'Awarded To' : 'Not Earned Yet'}</h3>
+            ${awards.length ? `<ul class="text-left divide-y divide-emerald-500/20">${awards.map(({ cls, award }) => `
+              <li class="flex items-center justify-between gap-3 py-2.5">
+                <span class="min-w-0 text-base font-extrabold text-white">${escapeHTML(cls.name)}</span>
+                <span class="shrink-0 text-sm font-bold text-emerald-300">${escapeHTML(getAwardRoundLabel(award))}</span>
+              </li>`).join('')}
+            </ul>` : '<p class="text-base text-slate-200">Your class could be the first!</p>'}
+          </div>
         </div>`);
     }
 
@@ -6114,6 +6161,45 @@
       document.getElementById('badge-dialog').close();
     }
 
+    // A tap on any other badge says its name, even when the badge sits on a card that opens a page.
+    let badgeNameTimer = null;
+    let badgeNameScrollY = 0;
+
+    function showBadgeName(coin) {
+      hideBadgeName();
+      const el = document.createElement('div');
+      el.id = 'badge-name';
+      el.className = 'fixed z-[9999] pointer-events-none px-4 py-2.5 rounded-xl border-2 border-amber-400 bg-emerald-950 shadow-xl font-broadcast text-xl leading-tight text-white whitespace-nowrap';
+      el.setAttribute('role', 'status');
+      el.textContent = BADGE_MAP[coin.dataset.badge].name;
+      document.body.appendChild(el);
+      const spot = coin.getBoundingClientRect();
+      const left = spot.left + spot.width / 2 - el.offsetWidth / 2;
+      const above = spot.top - el.offsetHeight - 8;
+      el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - el.offsetWidth - 8))}px`;
+      el.style.top = `${above >= 8 ? above : spot.bottom + 8}px`;
+      badgeNameScrollY = window.scrollY;
+      badgeNameTimer = setTimeout(hideBadgeName, 2500);
+    }
+
+    function hideBadgeName() {
+      clearTimeout(badgeNameTimer);
+      document.getElementById('badge-name')?.remove();
+    }
+
+    document.addEventListener('click', event => {
+      hideBadgeName();
+      const leaderboardCoin = event.target.closest('.leaderboard-coin-wrap');
+      const coin = event.target.closest('[data-badge]');
+      if (!leaderboardCoin && (!coin || coin.closest('button, dialog, .badge-undo'))) return;
+      event.stopPropagation(); // the card underneath must not open too
+      if (leaderboardCoin) leaderboardCoin.focus(); // shows the name box it already has
+      else showBadgeName(coin);
+    }, true);
+    window.addEventListener('scroll', () => {
+      if (Math.abs(window.scrollY - badgeNameScrollY) > 20) hideBadgeName();
+    }, { passive: true });
+
     // An automatic badge would come right back, so its removal is remembered. One that a coach
     // gave early is not: the class can still earn it.
     function staysRemoved(classId, badgeId) {
@@ -6145,7 +6231,7 @@
 
     function giveBadge(classId, badgeId) {
       const now = Date.now();
-      const award = { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: state.activeRoundId, byCoach: true };
+      const award = { earnedAt: now, earnedDateKey: getGurneeDateKey(now), roundId: getBadgeRoundId(), byCoach: true };
       const wasRemoved = isBadgeRemoved(classId, badgeId);
       closeBadgeDialog();
       if (!saveBadgeChange(classId, badgeId, award)) return;
@@ -7816,7 +7902,7 @@
           </section>
           <section class="glass-card rounded-2xl p-5 lg:p-6 min-w-0 flex flex-col" aria-labelledby="my-class-roar-title">
             <h3 id="my-class-roar-title" class="font-broadcast text-2xl text-white uppercase">Your R.O.A.R. letters</h3>
-            <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => renderBadgeCoinSVG(badge, 72, !store[badge.id])).join('')}</div>
+            <div class="flex justify-around gap-2 my-auto py-4">${ROAR_LETTER_BADGES.map(badge => `<button type="button" onclick="openBadge('${classId}', '${badge.id}')" aria-label="${badge.name}" class="cursor-pointer active:scale-90 transition">${renderBadgeCoinSVG(badge, 72, !store[badge.id])}</button>`).join('')}</div>
             <p class="text-base leading-relaxed text-emerald-100">${nextLetter
               ? `<strong class="text-white">Next: ${nextLetter.name.replace('R.O.A.R. • ', '')}.</strong> ${nextLetter.description}`
               : '<strong class="text-white">Full R.O.A.R.!</strong> Your class earned all four letters.'}</p>
@@ -7960,7 +8046,7 @@
     }
 
     // The one thing to spot first: the badge, its name, and how much is left.
-    function renderNextBadge(next) {
+    function renderNextBadge(next, classId) {
       if (!next) {
         return '<h2 class="font-broadcast text-3xl lg:text-5xl text-amber-300 uppercase">You earned every running badge!</h2>';
       }
@@ -7968,13 +8054,13 @@
         : next.target === 1 ? next.badge.name : `${next.target} Points`;
       return `
         <div class="flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
-          <div class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5">
+          <button type="button" onclick="openBadge('${classId}', '${next.badge.id}')" class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5 text-left cursor-pointer active:scale-95 transition">
             ${renderBadgeCoinSVG(next.badge, 116)}
-            <div class="min-w-0">
-              <p class="text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your Next Badge</p>
-              <h2 class="font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</h2>
-            </div>
-          </div>
+            <span class="block min-w-0">
+              <span class="block text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your Next Badge</span>
+              <span role="heading" aria-level="2" class="block font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</span>
+            </span>
+          </button>
           ${renderGoalTrack(next)}
         </div>`;
     }
@@ -7991,7 +8077,7 @@
         <div class="flex items-center justify-between gap-3 py-2.5 lg:py-3">
           <h3 class="text-sm lg:text-lg font-extrabold text-emerald-100 leading-tight">${title}</h3>
           <div class="goal-row-badges flex gap-2 lg:gap-3 shrink-0">${badges.map(badge => `
-            <span class="${next && badge === next.badge ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(badge, 42, !store[badge.id])}</span>`).join('')}
+            <button type="button" onclick="openBadge('${cls.id}', '${badge.id}')" aria-label="${badge.name}" class="cursor-pointer active:scale-90 transition ${next && badge === next.badge ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(badge, 42, !store[badge.id])}</button>`).join('')}
           </div>
         </div>`;
       view.innerHTML = `
@@ -8002,7 +8088,7 @@
             <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change Class</button>
           </div>
         </div>
-        <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-8 lg:py-6">${renderNextBadge(next)}</section>
+        <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-8 lg:py-6">${renderNextBadge(next, cls.id)}</section>
         <section class="glass-card rounded-2xl px-4 py-1.5 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
           ${row('Points', pointGoals.map(goal => goal.badge))}
           ${row('Days in a Row', streakGoals.map(goal => goal.badge))}
