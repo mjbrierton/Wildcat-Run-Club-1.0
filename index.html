@@ -3290,6 +3290,18 @@
       return grade ? drawnIcon(`grade-${grade}`, textSize, `${grade}th grade`) : drawnIcon('paw', textSize);
     }
 
+    // Beside a medal or place number, a "4th" tile reads like 4th place. There the tile is left out,
+    // and the grade is a quiet label under the points instead.
+    function renderPlacedEntryLogo(entry, size = 32) {
+      return getEntryGrade(entry) && !resolveBigCatKey(entry) ? '' : renderEntryLogo(entry, size);
+    }
+
+    function renderEntryGradeLabel(entry, className = '') {
+      const grade = getEntryGrade(entry);
+      if (!grade || resolveBigCatKey(entry) || /grade/i.test(entry.teamName)) return '';
+      return `<span class="block font-sans text-xs sm:text-sm font-semibold leading-tight text-slate-300 whitespace-nowrap ${className}">${grade}th Grade</span>`;
+    }
+
     function isBigCatRound(round, fmt) {
       const fmtId = String((round && round.formatId) || (fmt && fmt.id) || '').toLowerCase();
       const roundName = String((round && round.name) || '').toLowerCase();
@@ -7070,6 +7082,7 @@
         <div id="completed-podium-track" class="podium-deck-track flex overflow-x-auto md:overflow-x-auto md:grid md:grid-flow-col md:auto-cols-[minmax(15rem,1fr)] gap-4 md:gap-5 px-8 md:px-2 py-3.5 items-center">
           ${podiumSlots.map((slot, idx) => {
             const { entry, placeIndex, medal, placeLabel, styleCls } = slot;
+            const placedLogo = renderPlacedEntryLogo(entry, 42);
             const isFront = idx === completedPodiumCardIndex;
             const isLeft = !isFront && idx < completedPodiumCardIndex;
             const isRight = !isFront && idx > completedPodiumCardIndex;
@@ -7109,9 +7122,9 @@
                 </div>
 
                 <div class="flex flex-col items-center justify-center text-center my-auto py-1 space-y-2">
-                  <div class="w-15 h-15 rounded-2xl bg-slate-950/85 border ${isFront ? 'border-amber-300/45 shadow-lg shadow-amber-500/15' : 'border-white/15'} flex items-center justify-center">
-                    ${renderEntryLogo(entry, 42)}
-                  </div>
+                  ${placedLogo ? `<div class="w-15 h-15 rounded-2xl bg-slate-950/85 border ${isFront ? 'border-amber-300/45 shadow-lg shadow-amber-500/15' : 'border-white/15'} flex items-center justify-center">
+                    ${placedLogo}
+                  </div>` : ''}
                   <div class="w-full px-1 space-y-0.5">
                     <div class="font-broadcast text-2xl sm:text-4xl text-white leading-snug line-clamp-2 break-words">${entry.teamName}</div>
                     <div class="text-xs font-bold text-emerald-300 whitespace-nowrap">
@@ -7325,13 +7338,13 @@
             <div onclick="openTeamProfile('${round.id}', '${item.entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${round.id}','${item.entry.id}');}" class="rounded-2xl p-4 ${item.cardCls} flex items-center justify-between gap-3 cursor-pointer transition">
               <div class="flex items-center gap-3 min-w-0">
                 ${drawnIcon(item.medal, 'text-3xl')}
-                ${renderEntryLogo(item.entry, 36)}
+                ${renderPlacedEntryLogo(item.entry, 36)}
                 <div class="min-w-0">
                   <div class="text-[10px] font-black uppercase tracking-wider text-amber-200/90">#${item.place} Place</div>
                   <div class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${item.entry.teamName}</div>
                 </div>
               </div>
-              <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0">${getEntryTotalPoints(item.entry)} PTS</div>
+              <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0 text-right">${getEntryTotalPoints(item.entry)} PTS${renderEntryGradeLabel(item.entry)}</div>
             </div>
           `).join('');
           const extraPodiumEntries = Math.max(0, rankedEntries.filter(item => item.rank <= 3).length - orderedPodium.length);
@@ -7457,10 +7470,10 @@
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="font-broadcast text-xl text-emerald-400">#${rank}</span>
-                  ${renderEntryLogo(entry, 34)}
+                  ${renderPlacedEntryLogo(entry, 34)}
                   <span class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${entry.teamName}</span>
                 </div>
-                <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0">${entryPts} PTS</span>
+                <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0 text-right">${entryPts} PTS${renderEntryGradeLabel(entry)}</span>
               </div>
               <div class="standings-progress-bar w-full h-2 rounded-full bg-slate-950 overflow-hidden">
                 <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-400" style="width:${pct}%"></div>
@@ -7830,9 +7843,10 @@
           <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
             ${getStandingsRanks(round.entries || []).map(({ entry, rank }) => `
               <button type="button" onclick="openTeamProfile('${round.id}', '${entry.id}')" class="rounded-2xl bg-slate-950/70 px-2 py-3 flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition border-2 ${standing && entry === standing.entry ? 'border-amber-400' : 'border-emerald-500/25 hover:border-emerald-300'}">
-                ${renderEntryLogo(entry, 40)}
+                ${renderPlacedEntryLogo(entry, 40)}
                 <span class="font-broadcast text-base leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
                 <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
+                ${renderEntryGradeLabel(entry)}
               </button>
             `).join('')}
           </div>
@@ -8044,11 +8058,12 @@
           <span class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             ${getStandingsRanks(round.entries || []).slice(0, 3).map(({ entry, rank }) => `
               <span class="rounded-xl bg-slate-950/70 border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
-                ${renderEntryLogo(entry, 34)}
+                ${renderPlacedEntryLogo(entry, 34)}
                 <span class="min-w-0">
                   <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
                   <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
                 </span>
+                ${renderEntryGradeLabel(entry, 'ml-auto shrink-0')}
               </span>`).join('')}
           </span>
         </button>`;
@@ -8090,12 +8105,12 @@
           <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl p-4 ${cardStyles[rank - 1]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
               ${drawnIcon(medals[rank - 1], 'text-3xl', `${['1st', '2nd', '3rd'][rank - 1]} place`)}
-              ${renderEntryLogo(entry, 34)}
+              ${renderPlacedEntryLogo(entry, 34)}
               <div class="min-w-0">
                 <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${entry.teamName}</div>
               </div>
             </div>
-            <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap">${getEntryTotalPoints(entry)} PTS</div>
+            <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap text-right">${getEntryTotalPoints(entry)} PTS${renderEntryGradeLabel(entry)}</div>
           </div>
         `).join('');
         const extraPodiumEntries = Math.max(0, ranked.filter(item => item.rank <= 3).length - 3);
