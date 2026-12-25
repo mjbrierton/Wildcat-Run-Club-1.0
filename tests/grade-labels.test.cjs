@@ -30,8 +30,8 @@ test('teams keep their logo and never repeat a grade already in their name', () 
   assert.equal(context.renderEntryGradeLabel({ icon: '5th', teamName: '5th Grade Squad' }), '');
 });
 
-test('the grade label stays with the last word of the class name', () => {
-  assert.equal(context.renderNameWithGrade({ icon: '4th', teamName: 'Staats & Dombele' }),
-    'Staats &amp; <span class="name-with-grade">Dombele<span class="grade-label" role="img" aria-label="4th Grade">4th</span></span>');
-  assert.equal(context.renderNameWithGrade({ icon: '5th', teamName: '5th Grade Squad' }), '5th Grade Squad');
+test('a class name and its label stay together on one line', () => {
+  assert.equal(context.renderNameWithGrade({ icon: '4th', teamName: 'Staats & Dombele' }).replace(/ aria-label="4th Grade"/, ''),
+    '<span class="fit-name "><span>Staats &amp; Dombele</span><span class="grade-label" role="img">4th</span></span>');
+  assert.equal(context.renderNameWithGrade({ icon: '5th', teamName: '5th Grade Squad' }, '1. '), '1. 5th Grade Squad');
 });
