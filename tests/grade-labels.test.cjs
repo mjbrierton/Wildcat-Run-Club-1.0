@@ -9,6 +9,7 @@ const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to
 const context = vm.createContext({
   resolveBigCatKey: entry => entry.cat || '',
   renderBigCatLogoSVG: key => `cat:${key}`,
+  escapeHTML: text => text.replace(/&/g, '&amp;'),
   drawnIcon: name => `icon:${name}`
 });
 vm.runInContext(slice('    function getEntryGrade(', '    function isBigCatRound('), context);
@@ -27,4 +28,10 @@ test('teams keep their logo and never repeat a grade already in their name', () 
   assert.equal(context.renderPlacedEntryLogo(cats), 'cat:tiger');
   assert.equal(context.renderEntryGradeLabel(cats), '');
   assert.equal(context.renderEntryGradeLabel({ icon: '5th', teamName: '5th Grade Squad' }), '');
+});
+
+test('the grade label stays with the last word of the class name', () => {
+  assert.equal(context.renderNameWithGrade({ icon: '4th', teamName: 'Staats & Dombele' }),
+    'Staats &amp; <span class="name-with-grade">Dombele<span class="grade-label">4th Grade</span></span>');
+  assert.equal(context.renderNameWithGrade({ icon: '5th', teamName: '5th Grade Squad' }), '5th Grade Squad');
 });

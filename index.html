@@ -926,6 +926,26 @@
       filter: drop-shadow(0 0 3px #6ee7b7) drop-shadow(0 0 8px rgba(110, 231, 183, 0.8));
     }
     /* Drawings that replace emojis. Mint with one yellow part, unless the button says otherwise. */
+    .name-with-grade {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.5rem;
+      max-width: 100%;
+    }
+    .grade-label {
+      display: inline-block;
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.4rem;
+      background: linear-gradient(165deg, #c9f7e2 0%, #7fdcb6 30%, #4fb18b 52%, #7fdcb6 72%, #b5f0d6 100%);
+      box-shadow: inset 0 0 0 1px rgba(236, 253, 245, 0.45);
+      color: #04281b;
+      font: 700 0.6875rem/1 Inter, sans-serif;
+      white-space: nowrap;
+    }
+    @media (min-width: 768px) {
+      .grade-label { font-size: 0.8125rem; }
+    }
     .drawn-icon {
       --icon-main: #6ee7b7;
       --icon-accent: #ffd84d;
@@ -3291,15 +3311,24 @@
     }
 
     // Beside a medal or place number, a "4th" tile reads like 4th place. There the tile is left out,
-    // and the grade is a quiet label under the points instead.
+    // and the grade is a small mint metal label just right of the class name instead.
     function renderPlacedEntryLogo(entry, size = 32) {
       return getEntryGrade(entry) && !resolveBigCatKey(entry) ? '' : renderEntryLogo(entry, size);
     }
 
-    function renderEntryGradeLabel(entry, className = '') {
+    function renderEntryGradeLabel(entry) {
       const grade = getEntryGrade(entry);
       if (!grade || resolveBigCatKey(entry) || /grade/i.test(entry.teamName)) return '';
-      return `<span class="block font-sans text-xs sm:text-sm font-semibold leading-tight text-slate-300 whitespace-nowrap ${className}">${grade}th Grade</span>`;
+      return `<span class="grade-label">${grade}th Grade</span>`;
+    }
+
+    // The label stays with the last word of the name, so a name on two lines keeps it on the right.
+    function renderNameWithGrade(entry) {
+      const label = renderEntryGradeLabel(entry);
+      const words = String(entry.teamName).split(' ');
+      const lastWord = escapeHTML(words.pop());
+      const start = words.map(word => `${escapeHTML(word)} `).join('');
+      return label ? `${start}<span class="name-with-grade">${lastWord}${label}</span>` : start + lastWord;
     }
 
     function isBigCatRound(round, fmt) {
@@ -7126,9 +7155,9 @@
                     ${placedLogo}
                   </div>` : ''}
                   <div class="w-full px-1 space-y-0.5">
-                    <div class="font-broadcast text-2xl sm:text-4xl text-white leading-snug line-clamp-2 break-words">${entry.teamName}</div>
-                    <div class="text-xs font-bold text-emerald-300 whitespace-nowrap">
-                      ${gradeSubLabel}
+                    <div class="font-broadcast text-2xl sm:text-4xl text-white leading-snug pb-1 line-clamp-2 break-words">${entry.teamName}</div>
+                    <div class="py-1 text-xs font-bold text-emerald-300 whitespace-nowrap">
+                      ${renderEntryGradeLabel(entry) || gradeSubLabel}
                     </div>
                   </div>
                   <div class="px-3.5 py-1 rounded-xl bg-black/55 border border-amber-300/35 font-broadcast text-2xl text-amber-300 leading-none whitespace-nowrap">
@@ -7341,10 +7370,10 @@
                 ${renderPlacedEntryLogo(item.entry, 36)}
                 <div class="min-w-0">
                   <div class="text-[10px] font-black uppercase tracking-wider text-amber-200/90">#${item.place} Place</div>
-                  <div class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${item.entry.teamName}</div>
+                  <div class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(item.entry)}</div>
                 </div>
               </div>
-              <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0 text-right">${getEntryTotalPoints(item.entry)} PTS${renderEntryGradeLabel(item.entry)}</div>
+              <div class="font-broadcast text-2xl sm:text-3xl text-amber-300 shrink-0">${getEntryTotalPoints(item.entry)} PTS</div>
             </div>
           `).join('');
           const extraPodiumEntries = Math.max(0, rankedEntries.filter(item => item.rank <= 3).length - orderedPodium.length);
@@ -7471,9 +7500,9 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="font-broadcast text-xl text-emerald-400">#${rank}</span>
                   ${renderPlacedEntryLogo(entry, 34)}
-                  <span class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${entry.teamName}</span>
+                  <span class="font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</span>
                 </div>
-                <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0 text-right">${entryPts} PTS${renderEntryGradeLabel(entry)}</span>
+                <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0">${entryPts} PTS</span>
               </div>
               <div class="standings-progress-bar w-full h-2 rounded-full bg-slate-950 overflow-hidden">
                 <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-400" style="width:${pct}%"></div>
@@ -7845,8 +7874,8 @@
               <button type="button" onclick="openTeamProfile('${round.id}', '${entry.id}')" class="rounded-2xl bg-slate-950/70 px-2 py-3 flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition border-2 ${standing && entry === standing.entry ? 'border-amber-400' : 'border-emerald-500/25 hover:border-emerald-300'}">
                 ${renderPlacedEntryLogo(entry, 40)}
                 <span class="font-broadcast text-base leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
-                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
                 ${renderEntryGradeLabel(entry)}
+                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
               </button>
             `).join('')}
           </div>
@@ -8060,10 +8089,9 @@
               <span class="rounded-xl bg-slate-950/70 border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
                 ${renderPlacedEntryLogo(entry, 34)}
                 <span class="min-w-0">
-                  <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${escapeHTML(entry.teamName)}</span>
+                  <span class="block font-broadcast text-lg leading-tight text-white">${rank}. ${renderNameWithGrade(entry)}</span>
                   <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
                 </span>
-                ${renderEntryGradeLabel(entry, 'ml-auto shrink-0')}
               </span>`).join('')}
           </span>
         </button>`;
@@ -8107,10 +8135,10 @@
               ${drawnIcon(medals[rank - 1], 'text-3xl', `${['1st', '2nd', '3rd'][rank - 1]} place`)}
               ${renderPlacedEntryLogo(entry, 34)}
               <div class="min-w-0">
-                <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${entry.teamName}</div>
+                <div class="font-broadcast text-2xl sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</div>
               </div>
             </div>
-            <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap text-right">${getEntryTotalPoints(entry)} PTS${renderEntryGradeLabel(entry)}</div>
+            <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap">${getEntryTotalPoints(entry)} PTS</div>
           </div>
         `).join('');
         const extraPodiumEntries = Math.max(0, ranked.filter(item => item.rank <= 3).length - 3);
