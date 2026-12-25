@@ -19,7 +19,7 @@ test('a class beside a medal shows its grade as a label, not a tile', () => {
   for (const icon of ['4th', '4\uFE0F\u20E3']) {
     const entry = { icon, teamName: 'Andrada' };
     assert.equal(context.renderPlacedEntryLogo(entry), '');
-    assert.match(context.renderEntryGradeLabel(entry), />4th Grade</);
+    assert.match(context.renderEntryGradeLabel(entry), /aria-label="4th Grade">4th</);
   }
 });
 
@@ -32,6 +32,6 @@ test('teams keep their logo and never repeat a grade already in their name', () 
 
 test('the grade label stays with the last word of the class name', () => {
   assert.equal(context.renderNameWithGrade({ icon: '4th', teamName: 'Staats & Dombele' }),
-    'Staats &amp; <span class="name-with-grade">Dombele<span class="grade-label">4th Grade</span></span>');
+    'Staats &amp; <span class="name-with-grade">Dombele<span class="grade-label" role="img" aria-label="4th Grade">4th</span></span>');
   assert.equal(context.renderNameWithGrade({ icon: '5th', teamName: '5th Grade Squad' }), '5th Grade Squad');
 });

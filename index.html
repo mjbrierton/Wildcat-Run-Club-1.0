@@ -3319,7 +3319,7 @@
     function renderEntryGradeLabel(entry) {
       const grade = getEntryGrade(entry);
       if (!grade || resolveBigCatKey(entry) || /grade/i.test(entry.teamName)) return '';
-      return `<span class="grade-label">${grade}th Grade</span>`;
+      return `<span class="grade-label" role="img" aria-label="${grade}th Grade">${grade}th</span>`;
     }
 
     // The label stays with the last word of the name, so a name on two lines keeps it on the right.
@@ -8135,7 +8135,7 @@
               ${drawnIcon(medals[rank - 1], 'text-3xl', `${['1st', '2nd', '3rd'][rank - 1]} place`)}
               ${renderPlacedEntryLogo(entry, 34)}
               <div class="min-w-0">
-                <div class="font-broadcast text-2xl sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</div>
+                <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</div>
               </div>
             </div>
             <div class="font-broadcast text-2xl text-amber-300 shrink-0 whitespace-nowrap">${getEntryTotalPoints(entry)} PTS</div>
