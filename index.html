@@ -1140,6 +1140,81 @@
       border-radius: 9999px;
       box-shadow: 0 0 0 3px #ffd84d;
     }
+    /* New Classes page (hidden until it is ready): Woodland Intermediate, then one class */
+    .school-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border: 1.5px solid rgba(148, 239, 204, 0.35);
+      border-radius: 9999px;
+      background: #061a11;
+    }
+    .school-side button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      border-radius: 9999px;
+      color: #a9cbbb;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .school-side button[aria-pressed="true"] {
+      background: #17704a;
+      color: #fff;
+      box-shadow: inset 0 0 0 1.5px #fbbf24;
+    }
+    .school-class {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem;
+      min-width: 0;
+      min-height: 3rem;
+      padding: 0.25rem 0.625rem;
+      border: 1.5px solid rgba(148, 239, 204, 0.2);
+      border-radius: 0.9rem;
+      background: #06170f;
+      color: #a9cbbb;
+      font-size: clamp(0.8125rem, 3.7vw, 1rem);
+      line-height: 1.2;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .school-class:active { transform: scale(0.96); }
+    .school-class svg { --icon-main: #234d3b; flex: none; font-size: 1.05rem; }
+    .school-class.ran {
+      border-color: #7fe0b6;
+      background: #17694a;
+      color: #fff;
+    }
+    .school-class.ran svg { --icon-main: #ffd84d; }
+    .school-bar {
+      height: 1.1rem;
+      min-width: 0.4rem;
+      border-radius: 0.3rem;
+      background: #2ea872;
+    }
+    .school-bar.is-first { background: #fbbf24; }
+    .school-soon {
+      border: 2px dashed rgba(148, 239, 204, 0.25);
+      background: radial-gradient(50% 60% at 50% 38%, #0f3a28, #05140d);
+    }
+    .school-soon-runner { --icon-main: #1d4a38; --icon-accent: #1d4a38; font-size: 10rem; filter: drop-shadow(0 0 1.5px #6fbf9c); }
+    .class-trophies {
+      border: 2px solid #b8862f;
+      border-radius: 1rem;
+      background: radial-gradient(60% 80% at 50% 0, rgba(253, 230, 138, 0.16), transparent 75%), #05160e;
+    }
+    .class-shelf { border-bottom: 4px solid #8a6524; }
+    .class-shelf svg { width: clamp(2.6rem, 3.9vw, 3.4rem); height: auto; display: block; }
+    .paw-row svg { width: clamp(0.75rem, 1.12vw, 0.97rem); height: auto; fill: currentColor; }
+    @media (min-width: 1024px) {
+      .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
+      .school-class svg { font-size: 1.3rem; }
+    }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
       align-items: center;
@@ -2779,6 +2854,9 @@
 
     <!-- VIEW: GOALS (what one class needs for its next badge) -->
     <div id="view-goals" class="hidden space-y-2.5 lg:space-y-4"></div>
+
+    <!-- VIEW: NEW CLASSES (hidden page: all of Woodland Intermediate, then one class) -->
+    <div id="view-woodland" class="hidden"></div>
 
     <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
@@ -5966,6 +6044,7 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
+      { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'badges' },
       { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' }
     ];
 
@@ -6807,6 +6886,9 @@
       if (prev === 'goals') {
         return { tab: 'goals', label: '← Goals' };
       }
+      if (prev === 'woodland') {
+        return { tab: 'woodland', label: '← New Classes' };
+      }
       if (prev === 'trends') {
         return { tab: 'trends', label: '← Trends' };
       }
@@ -6899,6 +6981,7 @@
         trends: 'view-trends',
         badges: 'view-badges',
         goals: 'view-goals',
+        woodland: 'view-woodland',
         classprofile: 'view-classprofile',
         teamprofile: 'view-classprofile',
         formats: 'view-formats',
@@ -6908,10 +6991,12 @@
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-woodland', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
+      // One class fills the whole screen, so the title bar steps aside.
+      document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'woodland' && Boolean(woodlandClassId));
 
       // A class profile lights up Classes, and a round or its teams light up Rounds.
       const barTab = state.activeTab === 'classprofile' ? 'classes'
@@ -6976,6 +7061,7 @@
       if (getRoundById(tabName)) {
         state.activeRoundId = tabName;
       }
+      if (tabName === 'woodland') woodlandClassId = ''; // always opens on the whole school
       state.activeTab = tabName;
       toggleSidebar(false);
       saveStateLocally();
@@ -8398,6 +8484,189 @@
         </section>`;
     }
 
+    // =========================================================================
+    // NEW CLASSES PAGE (hidden): the whole school, then tap a class to open it.
+    // It only reads scores. What is open here stays on this device and is never saved.
+    // =========================================================================
+    let woodlandClassId = ''; // empty shows the whole school
+    let woodlandEastSide = false;
+    let woodlandHTML = '';
+
+    const SMALL_PAW = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#small-paw"/></svg>';
+    const LOCK_DRAWING = '<svg viewBox="0 0 24 24" class="w-[1.05em] h-[1.05em] shrink-0" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.8"/><rect x="4" y="10.5" width="16" height="11.5" rx="3" fill="currentColor"/></svg>';
+    const TROPHY_SHELVES = [
+      ['roar-r1', 'roar-o', 'roar-a', 'roar-r2', 'roar-status'],
+      ['first-pawprint', 'pts-25', 'pts-50', 'pts-75', 'pts-100'],
+      ['streak-3', 'streak-5', 'streak-10', 'squad-sync', 'perfect-round']
+    ];
+
+    const sumClassPoints = classes => classes.reduce((sum, cls) => sum + getClassAllTimePoints(cls.id), 0);
+
+    // The same picture is never drawn twice, so another coach's save can't close the class list or restart a move.
+    function renderWoodlandPage() {
+      const html = woodlandClassId ? renderWoodlandClass(CLASS_MAP[woodlandClassId]) : renderWoodlandSchool();
+      if (html === woodlandHTML) return;
+      woodlandHTML = html;
+      document.getElementById('view-woodland').innerHTML = html;
+    }
+
+    function openWoodlandClass(classId, tile) {
+      const leaving = woodlandClassId;
+      woodlandClassId = CLASS_MAP[classId] ? classId : '';
+      const spot = tile && tile.getBoundingClientRect();
+      renderAll();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const view = document.getElementById('view-woodland');
+      const focusOn = view.querySelector(woodlandClassId ? (tile ? '#woodland-back' : '#woodland-pick') : `[data-class="${leaving}"]`);
+      if (focusOn) focusOn.focus({ preventScroll: true });
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || (!tile && woodlandClassId)) return;
+      // The class grows out of the name that was tapped, and settles back when leaving.
+      const box = view.getBoundingClientRect();
+      view.style.transformOrigin = spot ? `${spot.left + spot.width / 2 - box.left}px ${spot.top + spot.height / 2 - box.top}px` : 'center top';
+      view.animate([{ transform: `scale(${spot ? 0.3 : 1.08})`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+    }
+
+    function showWoodlandSide(eastSide) {
+      woodlandEastSide = eastSide;
+      renderWoodlandPage();
+      document.querySelector('#view-woodland .school-side [aria-pressed="true"]').focus({ preventScroll: true });
+    }
+
+    function renderWoodlandSchool() {
+      // East Side has not joined yet, so its switch and Coming Soon page are for the Head Coach only,
+      // even once this page is shown to everyone.
+      const canSeeSides = canSeeHiddenPages();
+      const eastSide = canSeeSides && woodlandEastSide;
+      const sideButton = (east, label) => `<button type="button" onclick="showWoodlandSide(${east})" aria-pressed="${east === eastSide}">${label}</button>`;
+      const sides = canSeeSides
+        ? `<div class="school-side order-2 md:w-[25rem]" role="group" aria-label="Side of the Building">${sideButton(false, 'West Side')}${sideButton(true, `${LOCK_DRAWING}East Side`)}</div>` : '';
+      const total = `<strong class="font-broadcast text-5xl lg:text-8xl leading-none lg:leading-[1.05] text-amber-300">${sumClassPoints(ALL_CLASSES)}</strong>`;
+      const top = `
+        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Woodland Intermediate</h2>
+        <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+          <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Points Together</p></div>
+          ${total}
+        </section>
+        ${sides}`;
+      const page = body => `<div class="space-y-3 lg:space-y-3.5"><div class="grid gap-3 md:flex md:items-center md:justify-between">${top}</div>${body}</div>`;
+      if (eastSide) {
+        return page(`
+          <section class="school-soon rounded-3xl px-5 py-12 min-h-[28rem] lg:min-h-[32rem] flex flex-col items-center justify-center text-center">
+            <div class="relative mb-5">
+              ${drawnIcon('runner', 'school-soon-runner')}
+              <span class="absolute right-0 bottom-0 w-[4.5rem] h-[4.5rem] rounded-full bg-amber-400 text-emerald-950 text-4xl flex items-center justify-center ring-8 ring-[#0b2a1d]">${LOCK_DRAWING}</span>
+            </div>
+            <h3 class="font-broadcast text-5xl lg:text-6xl text-white uppercase">Coming Soon</h3>
+            <p class="mt-2 text-lg lg:text-xl font-bold text-emerald-100/80" style="text-wrap:balance">More Wildcats are getting ready to run.</p>
+          </section>`);
+      }
+
+      const round = getCurrentLiveRound();
+      const entries = (round && round.entries) || [];
+      const ranToday = new Set(!round || round.completed ? [] : entries.flatMap(e => e.classes || []).filter(c => c.status === 'Yes').map(c => c.classId));
+      const tiles = grade => ALL_CLASSES.filter(c => c.grade === grade).map(cls => {
+        const ran = ranToday.has(cls.id);
+        return `<button type="button" data-class="${cls.id}" onclick="openWoodlandClass('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
+      }).join('');
+      const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
+
+      const ranked = getStandingsRanks(entries);
+      const most = Math.max(1, ...ranked.map(({ entry }) => getEntryTotalPoints(entry)));
+      const teams = entries.some(resolveBigCatKey);
+      const bars = ranked.slice(0, 6).map(({ entry, rank }) => {
+        const points = getEntryTotalPoints(entry);
+        return `
+          <div class="grid ${teams ? 'grid-cols-[2rem_5rem_1fr_2.25rem]' : 'grid-cols-[9rem_1fr_2.25rem]'} items-center gap-2">
+            ${teams ? renderEntryLogo(entry, 30) : ''}
+            <span class="font-broadcast ${teams ? 'text-lg' : 'text-base'} leading-tight text-white">${escapeHTML(entry.teamName)}</span>
+            <span class="school-bar ${rank === 1 && points ? 'is-first' : ''}" style="width:${points / most * 100}%"></span>
+            <span class="font-broadcast text-xl leading-none text-right ${rank === 1 && points ? 'text-amber-300' : 'text-cool'}">${points}</span>
+          </div>`;
+      }).join('');
+
+      return page(`
+        <div class="grid lg:grid-cols-[1.6fr_1fr] gap-3 lg:gap-3.5">
+          <section class="glass-card rounded-2xl p-3.5 lg:px-5 lg:py-3.5 min-w-0">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">Today's Progress</h3>
+              <span class="text-sm lg:text-lg font-extrabold text-amber-300 whitespace-nowrap">${ranToday.size} of ${ALL_CLASSES.length} Classes</span>
+            </div>
+            ${[['4th', 'Fourth'], ['5th', 'Fifth']].map(([grade, word]) => `${gradeLabel(word)}<div class="grid grid-cols-2 lg:grid-cols-3 gap-2">${tiles(grade)}</div>`).join('')}
+          </section>
+          <div class="grid gap-3 lg:gap-3.5 lg:grid-rows-[auto_1fr] min-w-0">
+            <section class="hidden md:block glass-card rounded-2xl px-5 py-3 text-center">${total}<p class="text-lg font-extrabold text-emerald-100">Points Together</p></section>
+            ${round ? `
+            <section class="glass-card rounded-2xl p-3.5 lg:px-5 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${teams ? 'Team Standings' : getTopThreeTitle(round)}</h3>
+                <button type="button" onclick="switchTab('${round.id}')" class="min-h-[2.75rem] -my-2 text-sm font-extrabold text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Full Board</button>
+              </div>
+              <div class="space-y-2">${bars}</div>
+            </section>` : ''}
+          </div>
+        </div>`);
+    }
+
+    function renderWoodlandClass(cls) {
+      const round = getCurrentLiveRound();
+      const standing = round && getMyClassStanding(round, cls.id);
+      const mates = standing ? standing.entry.classes.filter(c => c.classId !== cls.id && CLASS_MAP[c.classId]).map(c => CLASS_MAP[c.classId].name) : [];
+      const { store, next } = getClassGoals(cls.id);
+      const shelf = ids => `
+        <div class="class-shelf flex justify-between px-1 pb-1.5">${ids.map(id => `
+          <button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition ${next && next.badge.id === id ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(BADGE_MAP[id], 54, !store[id])}</button>`).join('')}
+        </div>`;
+      const options = grade => ALL_CLASSES.filter(c => c.grade === grade).map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
+
+      // Each paw is worth more as the school total grows, so the rows always fit.
+      const mine = getClassAllTimePoints(cls.id);
+      const gradeTotal = sumClassPoints(ALL_CLASSES.filter(c => c.grade === cls.grade));
+      const schoolTotal = sumClassPoints(ALL_CLASSES);
+      const pawWorth = [1, 5, 10, 25, 50, 100, 250].find(worth => schoolTotal / worth <= 60) || 500;
+      const countPaws = points => points > 0 ? Math.max(1, Math.round(points / pawWorth)) : 0;
+      const [minePaws, gradePaws, schoolPaws] = [mine, gradeTotal, schoolTotal].map(countPaws);
+      const pawRow = (label, points, upTo) => {
+        const parts = [['text-amber-400', minePaws], ['text-emerald-400', gradePaws - minePaws], ['text-emerald-800', schoolPaws - gradePaws]].slice(0, upTo);
+        return `
+          <span class="font-extrabold text-cool">${label}</span>
+          <span class="paw-row flex flex-wrap gap-[1.5px]" aria-hidden="true">${parts.map(([color, count]) => `<span class="contents ${color}">${SMALL_PAW.repeat(Math.max(0, count))}</span>`).join('')}</span>
+          <span class="font-broadcast text-xl leading-none text-right ${upTo === 1 ? 'text-amber-300' : 'text-white'}">${points}</span>`;
+      };
+
+      return `
+        <div class="space-y-3 lg:space-y-3.5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
+            <button id="woodland-back" type="button" onclick="openWoodlandClass('')" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">← Woodland Intermediate</button>
+            <div class="relative w-full lg:w-auto flex items-center justify-between gap-3 rounded-xl focus-within:ring-2 focus-within:ring-amber-300">
+              <h2 class="font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
+              <span class="shrink-0 w-11 h-11 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center" aria-hidden="true"><svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <select id="woodland-pick" aria-label="Switch Class" onchange="openWoodlandClass(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base text-black"><optgroup label="Fourth">${options('4th')}</optgroup><optgroup label="Fifth">${options('5th')}</optgroup></select>
+            </div>
+            ${mates.length ? `
+            <div class="flex items-center gap-2.5 lg:ml-auto text-sm lg:text-base leading-tight font-bold text-emerald-200">
+              ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
+            </div>` : ''}
+          </div>
+          <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-10">${renderNextBadge(next, cls.id)}</section>
+          <section class="glass-card rounded-2xl p-3.5 lg:px-5">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
+              <div class="flex gap-2 -my-1">${getClassKeepsakes(cls.id).map(keepsake => `<button type="button" onclick="openBadge('${cls.id}', '${keepsake.id}')" aria-label="${keepsake.name}" class="cursor-pointer active:scale-90 transition">${renderKeepsakeSVG(keepsake, 44)}</button>`).join('')}</div>
+            </div>
+            <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
+          </section>
+          <section class="rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11]">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-broadcast text-xl leading-tight text-white uppercase">How We Help</h3>
+              <span class="paw-row flex items-center gap-1.5 text-sm font-extrabold text-amber-300">${SMALL_PAW}= ${pawWorth} ${pawWorth === 1 ? 'Point' : 'Points'}</span>
+            </div>
+            <div class="mt-2 grid grid-cols-[5.25rem_1fr_auto] lg:grid-cols-[6.5rem_1fr_auto] items-center gap-x-3 gap-y-1.5 text-sm lg:text-base">
+              ${pawRow('Our Class', mine, 1)}${pawRow(cls.grade === '4th' ? 'Fourth' : 'Fifth', gradeTotal, 2)}${pawRow('Woodland', schoolTotal, 3)}
+            </div>
+          </section>
+        </div>`;
+    }
+
     function renderClassesPage() {
       const card = cls => `
         <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
@@ -8588,6 +8857,7 @@
       renderBadges();
       renderClassroomProfile();
       if (state.activeTab === 'goals') renderGoalsPage();
+      if (state.activeTab === 'woodland') renderWoodlandPage();
       if (state.activeTab === 'classes') renderClassesPage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
