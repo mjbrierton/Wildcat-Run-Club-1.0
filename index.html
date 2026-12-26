@@ -1141,25 +1141,6 @@
       border-radius: 9999px;
       box-shadow: 0 0 0 3px #ffd84d;
     }
-    .goal-tab {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-height: 2.75rem;
-      padding: 0 1rem;
-      border-radius: 0.75rem;
-      border: 1px solid transparent;
-      color: #a7f3d0;
-      font-size: 0.9375rem;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .goal-tab.is-active {
-      background: rgba(110, 231, 183, 0.15);
-      border-color: #6ee7b7;
-      color: #fff;
-    }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
       align-items: center;
@@ -2234,6 +2215,12 @@
         </button>
       </div>
 
+      <!-- Unfinished pages. Shown only to the Head Coach account, and only in Coach View. -->
+      <div id="menu-head-coach-section" class="hidden space-y-2 pt-3 border-t border-emerald-500/20">
+        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Head Coach • Hidden Pages</div>
+        <div id="hidden-pages-nav" class="space-y-1"></div>
+      </div>
+
       <div id="menu-rounds-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
         <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Rounds</div>
         <div id="rounds-nav-container" class="space-y-1.5"></div>
@@ -2699,7 +2686,6 @@
 
     <!-- VIEW 3B: BADGES & MILESTONES COLLECTION -->
     <div id="view-badges" class="hidden space-y-6">
-      <div id="badges-goal-tabs"></div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Wildcat Trophy Case</span>
@@ -4009,6 +3995,7 @@
     let firebaseStateRef = null;
     let firebaseCurrentUser = null;
     let firebaseCoachAuthorized = false;
+    let headCoachVerified = false;
     let firebaseAuthCheckPending = false;
     let firebaseSnapshotReceived = false;
     let firebaseCloudHasData = false;
@@ -5906,6 +5893,49 @@
       return firebaseCoachAuthorized && Boolean(firebaseCurrentUser);
     }
 
+    // Unfinished pages. Take one off this list, and give it a button, when it is ready for everyone.
+    // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
+    const HIDDEN_PAGES = [
+      { tab: 'goals', name: 'Goals', icon: 'flag' }
+    ];
+
+    function isHiddenPage(tabName) {
+      return HIDDEN_PAGES.some(page => page.tab === tabName);
+    }
+
+    function canSeeHiddenPages() {
+      return headCoachVerified && isFirebaseSignedIn() && !state.projectorMode;
+    }
+
+    // headCoach/<account id> is set by hand in the Firebase console. Anyone else simply stays a coach.
+    async function checkHeadCoach(user) {
+      let verified = false;
+      try {
+        verified = (await firebase.database().ref(`headCoach/${user.uid}`).once('value')).val() === true;
+      } catch (error) {
+        console.info('Head Coach is not set up for this account.');
+      }
+      if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
+      headCoachVerified = verified;
+      if (verified) renderNavigation();
+    }
+
+    function renderHiddenPages() {
+      const canSee = canSeeHiddenPages();
+      // Leaving Coach View or signing out also leaves a hidden page.
+      if (!canSee && isHiddenPage(state.activeTab)) state.activeTab = 'quicklook';
+      if (!canSee && isHiddenPage(state.previousTab)) state.previousTab = 'quicklook';
+      document.getElementById('menu-head-coach-section').classList.toggle('hidden', !canSee);
+      document.getElementById('hidden-pages-nav').innerHTML = !canSee ? '' : HIDDEN_PAGES.map(page => {
+        const active = state.activeTab === page.tab;
+        return `
+          <button type="button" onclick="switchTab('${page.tab}')" ${active ? 'aria-current="page"' : ''} class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer ${active ? 'bg-[#0E6B38] text-white border border-emerald-400/50 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-900/90'}">
+            ${drawnIcon(page.icon, 'text-xl')}
+            <span>${page.name}</span>
+          </button>`;
+      }).join('');
+    }
+
     function updateFirebaseAuthButton() {
       const coachButton = document.getElementById('header-btn-teacher');
       const signOutButton = document.getElementById('sign-out-btn');
@@ -6029,6 +6059,7 @@
         firebaseAuth.onAuthStateChanged(async user => {
           firebaseCurrentUser = user;
           firebaseCoachAuthorized = false;
+          headCoachVerified = false;
           firebaseAuthCheckPending = Boolean(user);
           document.body.classList.add('firebase-viewer');
           state.projectorMode = true;
@@ -6066,6 +6097,7 @@
             renderAll();
             persistBadgeMigrationIfAllowed();
             maybeSeedFirebaseState();
+            checkHeadCoach(user);
           } catch (error) {
             if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
             firebaseCoachAuthorized = false;
@@ -6694,6 +6726,7 @@
     }
 
     function renderNavigation() {
+      renderHiddenPages();
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
 
       document.getElementById('header-btn-teacher').setAttribute('aria-pressed', String(!state.projectorMode));
@@ -6767,7 +6800,6 @@
       // A class profile lights up Classes, and a round or its teams light up Rounds.
       const barTab = state.activeTab === 'classprofile' ? 'classes'
         : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
-        : state.activeTab === 'goals' ? 'badges'
         : state.activeTab;
       ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
@@ -6778,9 +6810,9 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats opens from More, so More lights up there.
+      // Round Formats and hidden pages open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
-      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats');
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab));
 
       const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
       if (homeLiveRoundBtn) {
@@ -7018,10 +7050,10 @@
         return;
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
-      // Round Formats opens from More, so it sits just past the last page.
-      const curIdx = state.activeTab === 'formats'
+      // Round Formats and hidden pages open from More, so they sit just past the last page.
+      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab)
         ? pages.length
-        : pages.indexOf(state.activeTab === 'goals' ? 'badges' : state.activeTab);
+        : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
       const nextIdx = curIdx + direction;
       if (nextIdx < 0) return;
@@ -8140,20 +8172,6 @@
         : `${goal.left} more ${one ? 'day' : 'days'} in a row`;
     }
 
-    function renderGoalTabs() {
-      const onGoals = state.activeTab === 'goals';
-      const tab = (name, label, active, icon) => `
-        <button type="button" onclick="switchTab('${name}')" class="goal-tab ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}>
-          <svg viewBox="0 0 100 100" class="w-6 h-6 shrink-0 overflow-visible" fill="none" stroke="#6ee7b7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
-          ${label}
-        </button>`;
-      return `
-        <div class="inline-flex gap-1 p-1 rounded-2xl bg-slate-950/70 border border-emerald-500/30">
-          ${tab('goals', 'Goals', onGoals, '<path d="M22 94 V10"/><path class="lit-part lit-line" d="M22 12 C40 2 54 24 84 12 V52 C54 64 40 42 22 52 Z" fill="#6ee7b7"/>')}
-          ${tab('badges', 'All Badges', !onGoals, '<path d="M30 62 L18 90 L31 87 L39 97 L48 74 M70 62 L82 90 L69 87 L61 97 L52 74" stroke-width="7"/><circle cx="50" cy="37" r="31"/><polygon class="lit-part lit-line" fill="#6ee7b7" stroke-width="3" points="50,20 54.4,30.9 66.2,31.7 57.1,39.3 60,50.8 50,44.5 40,50.8 42.9,39.3 33.8,31.7 45.6,30.9"/>')}
-        </div>`;
-    }
-
     // Where the runner is after covering part of the lap: [x, y, facing (1 right, -1 left)].
     // Laps go counterclockwise, like a real track. The finish line is at the end of the front straight.
     const GOAL_TRACK = { left: 92, middle: 100, straight: 236, radius: 72 };
@@ -8233,9 +8251,10 @@
 
     function renderGoalsPage() {
       const view = document.getElementById('view-goals');
+      const title = '<h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Goals</h2>';
       const cls = CLASS_MAP[myClassId];
       if (!cls) {
-        view.innerHTML = `${renderGoalTabs()}<div id="goals-class">${renderClassPicker()}</div>`;
+        view.innerHTML = `${title}<div id="goals-class">${renderClassPicker()}</div>`;
         return;
       }
       const { store, pointGoals, streakGoals, next } = getClassGoals(cls.id);
@@ -8248,7 +8267,7 @@
         </div>`;
       view.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          ${renderGoalTabs()}
+          ${title}
           <div id="goals-class" class="flex items-center gap-3 text-sm lg:text-base font-extrabold">
             <span class="text-white">${escapeHTML(cls.name)}</span>
             <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change Class</button>
@@ -8452,7 +8471,6 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
-      document.getElementById('badges-goal-tabs').innerHTML = renderGoalTabs();
       if (state.activeTab === 'goals') renderGoalsPage();
       if (state.activeTab === 'classes') renderClassesPage();
       if (state.activeTab === 'rounds') renderRoundsPage();
