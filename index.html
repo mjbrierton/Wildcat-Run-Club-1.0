@@ -1422,7 +1422,7 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at 50% 50%, #0d3a24 0%, #06160f 55%, #040906 100%);
-      animation: wrcRoomLight 0.6s ease-out 0.95s both;
+      animation: wrcRoomLight 0.45s ease-in-out 1s both;
     }
     .wrc-splash-logo {
       width: 12em;
@@ -1437,7 +1437,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      animation: wrcLogoLight 0.5s ease-out 0.95s both;
+      animation: wrcLogoLight 0.45s ease-in-out 1s both;
     }
     /* Each neon part is drawn once and only fades. They sit on top of the dim icon, in this order. */
     .wrc-splash-logo .wrc-neon {
@@ -1445,27 +1445,27 @@
       inset: 0;
       overflow: visible;
     }
-    .wrc-splash-logo .wrc-neon-paw { animation: wrcNeonOn 0.45s linear 0.1s both; }
-    .wrc-splash-logo .wrc-neon-paw-glow { opacity: 0; animation: wrcPawGlow 1.35s linear 0.1s both; }
-    .wrc-splash-logo .wrc-neon-w { animation: wrcNeonOn 0.45s linear 0.55s both; }
+    .wrc-splash-logo .wrc-neon-paw { animation: wrcRoomLight 0.45s ease-in-out 0.1s both; }
+    .wrc-splash-logo .wrc-neon-paw-glow { opacity: 0; animation: wrcPawGlow 1.35s ease-in-out 0.1s both; }
+    .wrc-splash-logo .wrc-neon-w { animation: wrcRoomLight 0.45s ease-in-out 0.55s both; }
+    .wrc-splash-logo .wrc-neon-plate { animation: wrcRoomLight 0.45s ease-in-out 1s both; }
     .wrc-splash-logo .wrc-neon-edge {
-      filter: drop-shadow(0 0 0.18em #6ee7b7) drop-shadow(0 0 0.7em rgba(52, 211, 153, 0.85));
-      animation: wrcRoomLight 0.5s ease-out 0.95s both;
+      filter: drop-shadow(0 0 0.14em #6ee7b7) drop-shadow(0 0 0.5em rgba(52, 211, 153, 0.9)) drop-shadow(0 0 1.6em rgba(16, 185, 129, 0.4));
+      animation: wrcRoomLight 0.45s ease-in-out 1s both;
     }
     .wrc-splash-halo {
       position: absolute;
-      inset: -85%;
+      inset: -120%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(110, 231, 183, 0.6) 0%, rgba(52, 211, 153, 0.26) 38%, rgba(52, 211, 153, 0) 70%);
-      opacity: 0.75;
-      animation: wrcHaloLight 0.6s ease-out 0.95s both;
+      background: radial-gradient(circle, rgba(110, 231, 183, 0.7) 0%, rgba(52, 211, 153, 0.34) 32%, rgba(52, 211, 153, 0.1) 52%, rgba(52, 211, 153, 0) 70%);
+      opacity: 0.9;
+      animation: wrcHaloLight 0.45s ease-in-out 1s both;
     }
     @keyframes wrcRoomLight { from { opacity: 0; } to { opacity: 1; } }
-    /* One soft dip for the paw and one for the W. Keep it this gentle: kids watch it on a projector, so no fast or hard flashing. */
-    @keyframes wrcNeonOn { 0% { opacity: 0; } 40% { opacity: 0.8; } 65% { opacity: 0.5; } 100% { opacity: 1; } }
-    @keyframes wrcPawGlow { 0% { opacity: 0; } 13% { opacity: 0.8; } 21% { opacity: 0.5; } 33%, 63% { opacity: 1; } 100% { opacity: 0; } }
+    /* 1-2-3: each part fades up smoothly, one after the other, and ends as a steady neon sign. No flicker: kids watch it on a projector. */
+    @keyframes wrcPawGlow { 0% { opacity: 0; } 33%, 67% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes wrcLogoLight { from { opacity: 0.2; } to { opacity: 1; } }
-    @keyframes wrcHaloLight { from { opacity: 0; } to { opacity: 0.75; } }
+    @keyframes wrcHaloLight { from { opacity: 0; } to { opacity: 0.9; } }
     @keyframes wrcBadgeExit { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94); } }
 
     /* Enabled for mobile, tablet, desktop, and projector.
@@ -1579,8 +1579,19 @@
             </g>
           </g>
         </svg>
+        <svg class="wrc-neon wrc-neon-plate" viewBox="0 0 60 60">
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="#03291a" />
+        </svg>
         <svg class="wrc-neon wrc-neon-edge" viewBox="0 0 60 60">
-          <rect x="1" y="1" width="58" height="58" rx="15" fill="none" stroke="#d1fae5" stroke-width="1.6" />
+          <!-- Each tube is a mint line with a white-hot center. The dark gap keeps the white W distinct. -->
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="none" stroke="#34d399" stroke-width="2.6" />
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="none" stroke="#f0fdf4" stroke-width="1.1" />
+          <g transform="translate(6.6 10.5) scale(.39)" fill="none" stroke-linejoin="round">
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" stroke="#34d399" stroke-width="15" />
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" stroke="#ecfdf5" stroke-width="12.8" />
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" stroke="#34d399" stroke-width="10.4" />
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" stroke="#03291a" stroke-width="8.6" />
+          </g>
         </svg>
         <svg class="wrc-neon wrc-neon-paw-glow" viewBox="0 0 60 60">
           <defs>
