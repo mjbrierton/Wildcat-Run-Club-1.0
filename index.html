@@ -1887,6 +1887,7 @@
       <symbol id="icon-runner" viewBox="-3 -3 106 106" overflow="visible"><g transform="translate(2 -2) scale(.8)"><path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="93" cy="27" r="12.5" style="fill:var(--icon-main)"/><path d="M4 52 H26 M-2 65 H34 M8 78 H40" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
       <symbol id="icon-controller" viewBox="-3 -3 106 106" overflow="visible"><path d="M30 24 H70 C88 24 96 46 96 66 C96 80 84 84 76 74 L68 64 H32 L24 74 C16 84 4 80 4 66 C4 46 12 24 30 24 Z" style="fill:var(--icon-main)"/><path d="M31 34 V52 M22 43 H40" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><circle cx="64" cy="49" r="5.5" style="fill:var(--icon-accent)"/><circle cx="75" cy="38" r="5.5" style="fill:var(--icon-accent)"/></symbol>
       <symbol id="icon-question" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="50" r="41" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M37 40 C37 23 64 23 64 40 C64 51 50 50 50 61" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="75" r="5.8" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-bullseye" viewBox="-3 -3 106 106" overflow="visible"><path d="M66 18 A38 38 0 1 0 82 34 M54 36 A19 19 0 1 0 64 46" fill="none" stroke-width="8.5" stroke-linecap="round" style="stroke:var(--icon-main)"/><path d="M45 55 L76 24" fill="none" stroke-width="8" stroke-linecap="round" style="stroke:var(--icon-accent)"/><path d="M73 27 L74 12 L87 0 L89 11 L100 13 L88 26 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/><circle cx="45" cy="55" r="6.5" style="fill:var(--icon-accent)"/></symbol>
       <symbol id="icon-hidden" viewBox="-3 -3 106 106" overflow="visible"><path d="M8 50 C28 17 72 17 92 50 C72 83 28 83 8 50 Z" fill="none" stroke-width="8" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="50" r="12" style="fill:var(--icon-main)"/><path d="M17 87 L83 13" fill="none" stroke-width="8.5" stroke-linecap="round" style="stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-sides" viewBox="-3 -3 106 106" overflow="visible"><path d="M14 50 H50 M32 28 L10 50 L32 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 50 H86 M68 28 L90 50 L68 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-stopwatch" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="58" r="33" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M50 22 V12 M39 8 H61 M79 27 L85 21" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 58 L62 43" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><circle cx="50" cy="58" r="6" style="fill:var(--icon-accent)"/></symbol>
@@ -2298,7 +2299,7 @@
     </div>
     <!-- Always at the bottom of the menu, however long the list above gets. -->
     <div class="shrink-0 px-4 sm:px-5 pt-2 border-t border-emerald-500/20" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));">
-      <button id="sign-out-btn" type="button" onclick="toggleSidebar(false); toggleFirebaseAuth()" class="hidden w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+      <button id="sign-out-btn" type="button" onclick="toggleSidebar(false); toggleFirebaseAuth()" class="hidden w-full h-12 my-1 px-3.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-3 transition cursor-pointer bg-emerald-950/80 border border-emerald-500/40 text-white hover:bg-emerald-900/80 active:scale-[0.98]">
         <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-sign-out"/></svg>
         <span>Sign Out</span>
       </button>
@@ -5965,7 +5966,7 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'goals', name: 'Goals', icon: 'flag', before: 'badges' }
+      { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' }
     ];
 
     function isHiddenPage(tabName) {
