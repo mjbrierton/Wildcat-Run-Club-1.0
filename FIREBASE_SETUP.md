@@ -79,3 +79,21 @@ Unfinished pages are listed in `HIDDEN_PAGES` in `index.html`. They show in the 
 3. In **Realtime Database → Data**, add a key named `headCoach` at the top level, with one child for each User UID set to `true` (a boolean). Leave `coachAccess` and `clubState` alone. The account also needs its usual `coachAccess` entry.
 
 To undo it, delete the `headCoach` key and put the saved rules back.
+
+## Schedule (saving edits)
+
+The Schedule page shows the plan built into `index.html` until the Head Coach saves a change. Saved changes live under their own `schedule` key, apart from `clubState`, so they never touch scores or badges. Until the rule below is in place, the page still works but Firebase refuses every edit.
+
+1. In **Realtime Database → Rules**, copy the current rules into a safe place first. The Head Coach setup above must already be done.
+2. Add this block inside `"rules"`, beside `"headCoach"`, and change nothing else:
+
+   ```json
+   "schedule": {
+     ".read": true,
+     ".write": "auth != null && root.child('headCoach').child(auth.uid).val() === true"
+   },
+   ```
+
+3. Select **Publish**, then reload the app.
+
+To undo it, put the saved rules back. Deleting the `schedule` key returns the page to the built-in plan. Anyone can read this key, so nothing private goes in the schedule.
