@@ -16,6 +16,7 @@ function swipe(startPage, direction, width = 390) {
   const context = vm.createContext({
     window: { innerWidth: width },
     state: { activeTab: startPage },
+    isHiddenPage: tab => tab === 'goals',
     getRoundById: id => rounds.find(round => round.id === id) || null,
     switchTab: tab => { page = tab; },
     toggleSidebar: () => { page = 'menu'; }
@@ -44,6 +45,11 @@ test('any swipe on a round returns Home', () => {
 test('Round Formats sits between Trends and the menu', () => {
   assert.equal(swipe('formats', -1), 'trends');
   assert.equal(swipe('formats', 1), 'menu');
+});
+
+test('a hidden page sits between Trends and the menu too', () => {
+  assert.equal(swipe('goals', -1), 'trends');
+  assert.equal(swipe('goals', 1), 'menu');
 });
 
 test('on big screens swipes follow the side bar from top to bottom', () => {

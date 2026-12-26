@@ -59,3 +59,23 @@ To keep Coach mode limited to the same email allowlist as database writes, add t
   }
 }
 ```
+
+## Head Coach (hidden pages)
+
+Unfinished pages are listed in `HIDDEN_PAGES` in `index.html`. They show in the More menu only for an account marked as Head Coach, and only in Coach View. Everyone else sees no sign of them. This keeps a page out of sight, not secret, because this repository is public.
+
+1. In **Realtime Database → Rules**, copy the current rules into a safe place first. Then add this block inside `"rules"`, beside `"coachAccess"`, and change nothing else:
+
+   ```json
+   "headCoach": {
+     "$uid": {
+       ".read": "auth != null && auth.uid === $uid",
+       ".write": false
+     }
+   },
+   ```
+
+2. In **Authentication → Users**, copy the User UID of each Head Coach account.
+3. In **Realtime Database → Data**, add a key named `headCoach` at the top level, with one child for each User UID set to `true` (a boolean). Leave `coachAccess` and `clubState` alone. The account also needs its usual `coachAccess` entry.
+
+To undo it, delete the `headCoach` key and put the saved rules back.
