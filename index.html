@@ -2578,15 +2578,18 @@
       <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="live-round-btn hidden flex md:hidden w-full min-h-[3.25rem] px-4 py-1.5 rounded-2xl"></button>
       <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
       <div id="ql-my-class" class="hidden space-y-4"></div>
-      <!-- The board button sits beside the round's name on big screens and under the top three on phones. -->
+      <!-- Big screens open the round page. Phones expand the leaderboard right here, with the button under the last class. -->
       <div id="ql-snapshot-card" style="scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--top-blur-gap) + 0.75rem);" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
         <h2 id="ql-active-round-title" class="w-full md:w-auto md:flex-1 min-w-0 font-broadcast text-2xl sm:text-4xl text-white uppercase">ROUND 2 • BIG CAT TEAMS</h2>
-        <button id="ql-expand-btn" type="button" onclick="toggleHomeBoard()" aria-expanded="false" aria-controls="ql-full-board" class="order-last md:order-none w-full md:w-auto min-h-[2.75rem] mt-1 md:mt-0 px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
+        <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="hidden md:block min-h-[2.75rem] px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
+          Open Full Board →
+        </button>
+        <button id="ql-expand-btn" type="button" onclick="toggleHomeBoard()" aria-expanded="false" aria-controls="ql-full-board" class="order-last md:hidden w-full mt-1 min-h-[2.75rem] px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
           Expand
         </button>
         <h3 id="ql-top3-title" class="w-full text-[13px] font-black uppercase tracking-widest text-cool">Leading the Pack</h3>
         <div id="ql-top3-cards" class="w-full grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-4 items-stretch"></div>
-        <div id="ql-full-board" class="hidden w-full grid grid-cols-1 lg:grid-cols-3 gap-2 md:gap-x-4"></div>
+        <div id="ql-full-board" class="hidden md:hidden w-full grid grid-cols-1 gap-2"></div>
       </div>
 
       <!-- WEEKLY PE RUN PULSE & ROAR SPOTLIGHT SECTION (ABOVE GRADE POINTS & HOT STREAKS) -->
@@ -9412,13 +9415,13 @@
         ${getRoundsNewestFirst(state.rounds || []).map(card).join('')}`;
     }
 
-    // The rest of the leaderboard opens right on Home. This device only: never saved or shared.
+    // The rest of the leaderboard opens right on Home, on phones. This device only: never saved or shared.
     let homeBoardOpen = false;
 
     function toggleHomeBoard() {
       homeBoardOpen = !homeBoardOpen;
       renderQuickLook();
-      // On phones the close button is under the last class, so closing goes back up to the top three.
+      // The close button is under the last class, so closing goes back up to the top three.
       const card = document.getElementById('ql-snapshot-card');
       if (!homeBoardOpen && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
     }
@@ -9427,7 +9430,7 @@
       const rest = ranked.slice(3);
       const open = homeBoardOpen && rest.length > 0;
       const button = document.getElementById('ql-expand-btn');
-      button.style.display = rest.length ? '' : 'none'; // a plain hidden class loses to the md: ones
+      button.style.display = rest.length ? '' : 'none'; // nothing more to show
       button.textContent = open ? 'Close Leaderboard' : 'Expand';
       button.setAttribute('aria-expanded', String(open));
       const board = document.getElementById('ql-full-board');
@@ -9460,6 +9463,11 @@
         });
       }
 
+      const jumpBtn = document.getElementById('ql-jump-round-btn');
+      if (jumpBtn) {
+        jumpBtn.setAttribute('onclick', `switchTab('${liveRound.id}')`);
+      }
+
       document.getElementById('ql-top3-title').textContent = getTopThreeTitle(liveRound);
       const top3El = document.getElementById('ql-top3-cards');
       if (top3El) {
@@ -9478,8 +9486,8 @@
           </div>
         `).join('');
         const extraPodiumEntries = Math.max(0, ranked.filter(item => item.rank <= 3).length - 3);
-        if (extraPodiumEntries && !homeBoardOpen) {
-          top3El.innerHTML += `<p class="lg:col-span-3 text-xs font-bold text-slate-300">+${extraPodiumEntries} more tied in the top three. Tap Expand to see everyone.</p>`;
+        if (extraPodiumEntries) {
+          top3El.innerHTML += `<p class="${homeBoardOpen ? 'hidden md:block ' : ''}lg:col-span-3 text-xs font-bold text-slate-300">+${extraPodiumEntries} more tied in the top three; see the full board.</p>`;
         }
         renderHomeBoard(liveRound, ranked);
       }
