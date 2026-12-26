@@ -1160,11 +1160,87 @@
       border-color: #6ee7b7;
       color: #fff;
     }
-    .ql-live-round-pill {
-      background: linear-gradient(#17704a, #0f5738);
-      color: #f6f8f7;
+    /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
+    .live-round-btn {
+      align-items: center;
+      gap: 0.75rem;
       border: 1px solid rgba(148, 239, 204, 0.75);
+      background: linear-gradient(#17704a, #0f5738);
       box-shadow: 0 0 10px rgba(80, 220, 160, 0.25);
+      color: #f6f8f7;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .live-round-btn:active { transform: scale(0.97); }
+    .live-dot {
+      position: relative;
+      flex: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      margin: 0 0.25rem;
+      border-radius: 9999px;
+      background: #7dffc0;
+      box-shadow: 0 0 8px #7dffc0;
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid #7dffc0;
+      border-radius: inherit;
+      animation: liveDotRing 1.8s ease-out infinite;
+    }
+    @keyframes liveDotRing {
+      0% { transform: scale(1); opacity: 0.9; }
+      80%, 100% { transform: scale(2.6); opacity: 0; }
+    }
+    .live-round-text { flex: 1 1 auto; min-width: 0; }
+    .live-round-text > * { display: block; }
+    .live-round-text strong {
+      font: 600 1.125rem/1.2 Oswald, Impact, sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .live-round-text small {
+      overflow: hidden;
+      color: #dcebec;
+      font: 600 0.75rem/1.25 Inter, sans-serif;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .live-runner {
+      flex: none;
+      width: 2.1rem;
+      height: 2.1rem;
+      overflow: visible;
+    }
+    .live-runner-body { animation: liveRunnerBounce 0.6s ease-in-out infinite; }
+    .live-runner-lines path { animation: liveRunnerLines 0.9s linear infinite; }
+    .live-runner-lines path:nth-child(2) { animation-delay: -0.3s; }
+    .live-runner-lines path:nth-child(3) { animation-delay: -0.6s; }
+    @keyframes liveRunnerBounce {
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes liveRunnerLines {
+      0% { transform: translateX(14px); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(-18px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot::after,
+      .live-runner-body,
+      .live-runner-lines path { animation: none; }
+    }
+    @media (min-width: 768px) {
+      #header-live-round-btn .live-round-text { max-width: 13rem; }
+      #header-live-round-btn .live-round-text strong { font-size: 1rem; }
+      #header-live-round-btn .live-round-text small { font-size: 0.6875rem; }
+      #header-live-round-btn .live-runner { width: 1.8rem; height: 1.8rem; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #header-live-round-btn .live-runner { display: none; }
+      #header-live-round-btn .live-round-text { max-width: 6.5rem; }
     }
     .view-switch {
       display: inline-flex;
@@ -2193,14 +2269,11 @@
             </g>
           </svg>
         </div>
-        <h1 class="font-broadcast md:text-3xl text-white leading-none tracking-wide uppercase truncate">Wildcat Run Club</h1>
+        <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate">Wildcat Run Club</h1>
       </div>
 
       <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white border border-emerald-400/45 text-xs font-extrabold uppercase tracking-wide items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-          <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
-          <span id="header-live-round-label">Live Round</span>
-        </button>
+        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="live-round-btn hidden md:inline-flex min-h-[2.75rem] px-3 py-1 rounded-xl"></button>
         <!-- One switch for both views. When signed out, Coach opens the Google sign-in. Sign Out is in the More menu. -->
         <div class="view-switch" role="group" aria-label="Choose a View">
           <button id="header-btn-student" type="button" onclick="setDisplayMode(true)">Student</button>
@@ -2211,9 +2284,7 @@
 
     <!-- VIEW 1: QUICK LOOK -->
     <div id="view-quicklook" class="space-y-6">
-      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="ql-live-round-pill hidden md:hidden w-full min-h-[2.875rem] px-4 py-2.5 rounded-2xl font-broadcast text-lg uppercase tracking-wide text-center cursor-pointer active:scale-95 transition">
-        Live Round →
-      </button>
+      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="live-round-btn hidden flex md:hidden w-full min-h-[3.25rem] px-4 py-1.5 rounded-2xl"></button>
       <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
       <div id="ql-my-class" class="hidden space-y-4"></div>
       <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
@@ -6715,22 +6786,41 @@
       if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats');
 
       const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
-      if (homeLiveRoundBtn) homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
+      if (homeLiveRoundBtn) {
+        homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
+        setLiveRoundButton(homeLiveRoundBtn, getUnfinishedRound());
+      }
 
       updateBackButtons();
     }
 
     function updateHeaderLiveRoundShortcut() {
       const shortcut = document.getElementById('header-live-round-btn');
-      const label = document.getElementById('header-live-round-label');
-      if (!shortcut || !label) return;
+      if (!shortcut) return;
       const unfinishedRound = getUnfinishedRound();
       const shortcutTargetTab = unfinishedRound ? unfinishedRound.id : 'quicklook';
       const shortcutLabel = unfinishedRound ? 'Live Round' : 'Home';
-      shortcut.classList.toggle('hidden', state.activeTab === shortcutTargetTab);
+      // Hidden on the page it leads to. A plain hidden class loses to md:inline-flex here.
+      shortcut.style.display = state.activeTab === shortcutTargetTab ? 'none' : '';
       shortcut.setAttribute('aria-label', `Open ${shortcutLabel}`);
       shortcut.title = `Go to ${shortcutLabel}`;
-      label.textContent = shortcutLabel;
+      setLiveRoundButton(shortcut, unfinishedRound);
+    }
+
+    // Fills a Live Round button. With no round open it is the way back Home.
+    function setLiveRoundButton(button, round) {
+      const html = round
+        ? `<span class="live-dot"></span>
+          <span class="live-round-text"><strong>Live Round</strong><small>${escapeHTML(shownRoundName(round))}</small></span>
+          <svg class="live-runner" viewBox="-6 6 112 92" aria-hidden="true"><g transform="translate(2 -2) scale(.8)">
+            <g class="live-runner-lines" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round"><path d="M4 52 H26"/><path d="M-2 65 H34"/><path d="M8 78 H40"/></g>
+            <g class="live-runner-body" fill="none" stroke="#f6f8f7" stroke-linecap="round" stroke-linejoin="round"><path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" stroke-width="11"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#f6f8f7" stroke-width="6"/><circle cx="93" cy="27" r="12.5" fill="#f6f8f7" stroke="none"/></g>
+          </g></svg>`
+        : `${drawnIcon('paw', 'text-xl')}<span class="live-round-text"><strong>Home</strong></span>`;
+      // Leave it alone when nothing changed, so another coach's save doesn't restart the motion.
+      if (button.liveRoundHTML === html) return;
+      button.liveRoundHTML = html;
+      button.innerHTML = html;
     }
 
     function switchTab(tabName) {

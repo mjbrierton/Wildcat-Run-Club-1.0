@@ -39,3 +39,22 @@ test('Sign Out only shows in the menu for a signed-in coach', () => {
     assert.equal(elements['sign-out-btn'].classList.on, !signedIn);
   }
 });
+
+test('Live Round names the open round, and keeps its motion when nothing changed', () => {
+  const context = vm.createContext({
+    escapeHTML: text => text.replace(/&/g, '&amp;'),
+    shownRoundName: round => round.name,
+    drawnIcon: name => name
+  });
+  vm.runInContext(slice('    function setLiveRoundButton(', '    function switchTab('), context);
+  let writes = 0;
+  let html = '';
+  const button = { set innerHTML(value) { writes += 1; html = value; } };
+  context.setLiveRoundButton(button, { name: 'Tigers & Lions' });
+  context.setLiveRoundButton(button, { name: 'Tigers & Lions' });
+  assert.equal(writes, 1);
+  assert.match(html, /Live Round.*Tigers &amp; Lions/);
+  context.setLiveRoundButton(button, null);
+  assert.match(html, /Home/);
+  assert.doesNotMatch(html, /live-dot/);
+});
