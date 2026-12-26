@@ -8,14 +8,14 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
 
 function setup({ signedIn = true, student = false, readHeadCoach = async () => true } = {}) {
-  const elements = {
-    'menu-head-coach-section': { classList: { toggle(name, on) { this.hidden = on; } } },
-    'hidden-pages-nav': { innerHTML: '' }
-  };
+  let buttons = []; // hidden-page buttons now in the menu, as [the button they sit before, html]
   const user = { uid: 'mike' };
   const context = vm.createContext({
     console: { info() {} },
-    document: { getElementById: id => elements[id] },
+    document: {
+      getElementById: id => ({ insertAdjacentHTML: (where, html) => buttons.push([id, html]) }),
+      querySelectorAll: () => buttons.map(button => ({ remove: () => { buttons = buttons.filter(b => b !== button); } }))
+    },
     drawnIcon: name => name,
     firebase: { database: () => ({ ref: where => ({ once: async () => ({ val: () => readHeadCoach(where) }) }) }) }
   });
@@ -28,7 +28,7 @@ function setup({ signedIn = true, student = false, readHeadCoach = async () => t
     ${slice('    const HIDDEN_PAGES', '    function updateFirebaseAuthButton(')}
   `, context);
   const run = code => vm.runInContext(code, context);
-  return { context, elements, run, user, shown: () => !elements['menu-head-coach-section'].classList.hidden };
+  return { context, run, user, buttons: () => buttons, shown: () => buttons.length > 0 };
 }
 
 const answer = value => ({ readHeadCoach: () => value });
@@ -37,7 +37,10 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   const s = setup(answer(true));
   await s.context.checkHeadCoach(s.user);
   assert.equal(s.shown(), true);
-  assert.match(s.elements['hidden-pages-nav'].innerHTML, /switchTab\('goals'\)/);
+  s.run('renderHiddenPages()');
+  assert.equal(s.buttons().length, 1); // drawing the menu again never doubles it
+  assert.equal(s.buttons()[0][0], 'tab-btn-badges');
+  assert.match(s.buttons()[0][1], /switchTab\('goals'\)[\s\S]*hidden/);
   assert.equal(s.run('state.activeTab'), 'goals');
 });
 
@@ -47,7 +50,6 @@ test('other coaches get no hidden pages, and a hidden page sends them Home', asy
     await s.context.checkHeadCoach(s.user);
     s.run('renderHiddenPages()');
     assert.equal(s.shown(), false);
-    assert.equal(s.elements['hidden-pages-nav'].innerHTML, '');
     assert.equal(s.run('state.activeTab'), 'quicklook');
     assert.equal(s.run('state.previousTab'), 'quicklook');
   }

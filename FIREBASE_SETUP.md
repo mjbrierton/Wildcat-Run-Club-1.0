@@ -62,7 +62,7 @@ To keep Coach mode limited to the same email allowlist as database writes, add t
 
 ## Head Coach (hidden pages)
 
-Unfinished pages are listed in `HIDDEN_PAGES` in `index.html`. They show in the More menu only for an account marked as Head Coach, and only in Coach View. Everyone else sees no sign of them. This keeps a page out of sight, not secret, because this repository is public.
+Unfinished pages are listed in `HIDDEN_PAGES` in `index.html`. They show in the More menu, marked with a crossed-out eye, only for an account marked as Head Coach, and only in Coach View. Everyone else sees no sign of them. This keeps a page out of sight, not secret, because this repository is public.
 
 1. In **Realtime Database → Rules**, copy the current rules into a safe place first. Then add this block inside `"rules"`, beside `"coachAccess"`, and change nothing else:
 
