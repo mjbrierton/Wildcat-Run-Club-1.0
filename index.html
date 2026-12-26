@@ -2276,8 +2276,8 @@
         <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="live-round-btn hidden md:inline-flex min-h-[2.75rem] px-3 py-1 rounded-xl"></button>
         <!-- One switch for both views. When signed out, Coach opens the Google sign-in. Sign Out is in the More menu. -->
         <div class="view-switch" role="group" aria-label="Choose a View">
-          <button id="header-btn-student" type="button" onclick="setDisplayMode(true)">Student</button>
           <button id="header-btn-teacher" type="button" onclick="openCoachView()">Coach</button>
+          <button id="header-btn-student" type="button" onclick="setDisplayMode(true)">Student</button>
         </div>
       </div>
     </header>
@@ -2287,17 +2287,14 @@
       <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="live-round-btn hidden flex md:hidden w-full min-h-[3.25rem] px-4 py-1.5 rounded-2xl"></button>
       <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
       <div id="ql-my-class" class="hidden space-y-4"></div>
-      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span id="ql-top3-title" class="text-[13px] font-black uppercase tracking-widest text-cool">Leading the Pack</span>
-            <h2 id="ql-active-round-title" class="font-broadcast text-2xl sm:text-4xl text-white mt-0.5 uppercase">ROUND 2 • BIG CAT TEAMS</h2>
-          </div>
-          <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
-            Open Full Board →
-          </button>
-        </div>
-        <div id="ql-top3-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-4 items-stretch"></div>
+      <!-- The board button sits beside the round's name on big screens and under the top three on phones. -->
+      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
+        <h2 id="ql-active-round-title" class="w-full md:w-auto md:flex-1 min-w-0 font-broadcast text-2xl sm:text-4xl text-white uppercase">ROUND 2 • BIG CAT TEAMS</h2>
+        <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="order-last md:order-none w-full md:w-auto min-h-[2.75rem] mt-1 md:mt-0 px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
+          Open Full Board →
+        </button>
+        <h3 id="ql-top3-title" class="w-full text-[13px] font-black uppercase tracking-widest text-cool">Leading the Pack</h3>
+        <div id="ql-top3-cards" class="w-full grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-4 items-stretch"></div>
       </div>
 
       <!-- WEEKLY PE RUN PULSE & ROAR SPOTLIGHT SECTION (ABOVE GRADE POINTS & HOT STREAKS) -->
