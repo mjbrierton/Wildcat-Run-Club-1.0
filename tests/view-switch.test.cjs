@@ -36,11 +36,12 @@ test('Coach asks a signed-out person to sign in, and never signs a coach out', (
   assert.deepEqual(coach.calls, ['coach view']);
 });
 
-test('The name block shows for a signed-in coach, and Coach Sign In for everyone else', () => {
+test('The name block and Sign Out show for a signed-in coach, and Coach Sign In for everyone else', () => {
   for (const signedIn of [true, false]) {
     const { context, elements } = setup(signedIn);
     context.updateFirebaseAuthButton();
     assert.equal(elements['coach-card'].classList.on, !signedIn);
+    assert.equal(elements['sign-out-btn'].classList.on, !signedIn);
     assert.equal(elements['coach-sign-in-btn'].style.display, signedIn ? 'none' : '');
   }
 });
