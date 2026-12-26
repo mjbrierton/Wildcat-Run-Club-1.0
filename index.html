@@ -2422,7 +2422,7 @@
   <!-- SLIDE-OUT SIDEBAR NAVIGATION DRAWER (RIGHT SLIDE ON MOBILE & DESKTOP) -->
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/85 transition-opacity"></div>
 
-  <aside id="left-sidebar" aria-label="Sidebar Navigation" style="background-color: #06130d; padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));" class="fixed inset-y-0 right-0 z-50 w-72 sm:w-80 bg-[#06130d] border-l border-emerald-500/35 shadow-2xl transform translate-x-full invisible transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden">
+  <aside id="left-sidebar" aria-label="Sidebar Navigation" style="background-color: #06130d; padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));" class="fixed inset-y-0 right-0 z-50 w-72 sm:w-80 bg-[#06130d] border-l border-emerald-500/35 shadow-2xl transform translate-x-full invisible transition-transform will-change-transform duration-300 ease-out flex flex-col justify-between overflow-hidden">
     <div class="min-h-0 flex-1 p-4 pt-1 sm:p-5 space-y-4 overflow-y-auto bg-[#06130d]">
       <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
         <div class="flex items-center gap-2.5">
@@ -6983,6 +6983,10 @@
       openWelcomeTour(false);
     }
 
+    // The menu's slide animates only its position. Whether it can be seen must never be animated, or
+    // a late "hide" can blank the open menu on an iPhone and leave just the dark cover.
+    let sidebarHideTimer = null;
+
     function toggleSidebar(forceOpen = null) {
       const sidebar = document.getElementById('left-sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
@@ -6993,21 +6997,22 @@
 
       if (shouldOpen) {
         editCoachName(false);
+        clearTimeout(sidebarHideTimer); // a hide left over from the last close
         sidebar.classList.remove('invisible');
         backdrop.classList.remove('hidden');
-        requestAnimationFrame(() => {
-          sidebar.classList.remove('translate-x-full');
-          sidebar.classList.add('translate-x-0');
-        });
+        void sidebar.offsetWidth; // start the slide from the edge
+        sidebar.classList.remove('translate-x-full');
+        sidebar.classList.add('translate-x-0');
       } else {
         sidebar.classList.remove('translate-x-0');
         sidebar.classList.add('translate-x-full');
         backdrop.classList.add('hidden');
-        setTimeout(() => {
+        clearTimeout(sidebarHideTimer);
+        sidebarHideTimer = setTimeout(() => {
           if (sidebar.classList.contains('translate-x-full')) {
             sidebar.classList.add('invisible');
           }
-        }, 280);
+        }, 320);
       }
 
       if (typeof setMobileDockScrollHidden === 'function') {
