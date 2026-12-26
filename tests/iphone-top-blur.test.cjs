@@ -33,3 +33,10 @@ test('the opening logo moves up by half the clock area, to match the startup pic
   assert.match(source, /top: calc\(-1 \* max\(0px, var\(--clock-height, 0px\) - 2 \* env\(safe-area-inset-top, 0px\)\)\);/);
   assert.ok(source.indexOf("setProperty('--clock-height'") < source.indexOf('<div id="mobile-opening-splash"'));
 });
+
+test('pulling past the end of a page on a phone never shows black', () => {
+  const touch = source.match(/@media \(hover: none\) and \(pointer: coarse\) \{\s*html \{[\s\S]*?\n    \}/)[0];
+  assert.match(touch, /overscroll-behavior-y: none;/);
+  assert.match(touch, /html,\s*body \{\s*background-color: #0a291a !important;/);
+  assert.match(source, /<meta name="theme-color" media="\(hover: none\) and \(pointer: coarse\)" content="#0a291a" \/>\s*<meta name="theme-color" content="#050a08" \/>/);
+});
