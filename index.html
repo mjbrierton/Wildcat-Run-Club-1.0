@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- "default" starts the page below the clock, so iOS 26+ does not blur its top (see .status-bar-color).
+       iPhones remember this from when the icon was added. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#050a08" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" type="image/svg+xml" href="./assets/wildcat-icon.svg" />
@@ -40,15 +42,40 @@
       background-color: #050a08;
       --top-blur-gap: 0px;
     }
-    /* iOS 26 and newer (the only iPhones that pass both checks) blur a band under the status bar
-       of a home screen app, reaching about 43px past the safe area. This moves the top of the
-       screen just below it. The gap is 0 wherever the safe area is 0: Safari tabs, sideways
-       phones, Chromebooks. (Removing the black-translucent tag instead would shift the splash
-       away from the startup pictures and make everyone add the icon again.) */
+    /* Only for icons added while the page still ran under the clock (black-translucent). There,
+       iOS 26 and newer (the only iPhones that pass both checks) blur a band reaching about 43px
+       past the safe area, so the top of the screen moves just below it. The gap is 0 wherever the
+       safe area is 0: newly added icons, Safari tabs, sideways phones, Chromebooks. */
     @supports (-webkit-touch-callout: none) and (anchor-name: --a) {
       html {
         --top-blur-gap: min(44px, calc(env(safe-area-inset-top, 0px) * 10));
       }
+    }
+    /* Paints nothing. iPhones read this color for the area behind the clock, and show it there
+       instead of the blur. It must stay fixed, full width, taller than 10px and solid. */
+    .status-bar-color {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      height: 12px;
+      pointer-events: none;
+      background-color: #0a291a;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    @supports (-webkit-touch-callout: none) {
+      .status-bar-color {
+        display: block;
+      }
+    }
+    #mobile-timer-dialog .status-bar-color {
+      background-color: #06110c;
+    }
+    #mobile-timer-dialog:not(.mobile-timer-fullscreen) .status-bar-color {
+      display: none;
     }
     body {
       background: radial-gradient(circle at top center, #0a291a 0%, #07130e 45%, #050a08 100%);
@@ -58,7 +85,7 @@
       min-height: 100dvh;
       max-width: 100%;
       overflow-x: clip;
-      /* The page's own 12px top padding covers the rest of the gap. */
+      /* The blur is faint at its end, so the header can start 8px inside it (4px of page padding). */
       padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));
     }
     /* Woodland forest green cards. Phones get a darker green and a softer, thinner border,
@@ -128,6 +155,11 @@
       /* Phones: the logo and a big title on ONE centered row. The coach's name and view switch are in the More menu. */
       main > header {
         flex-wrap: nowrap;
+        margin-bottom: -0.5rem;
+      }
+      /* Blend the top edge into the solid color behind the iPhone clock. */
+      body {
+        background-image: linear-gradient(#0a291a, rgba(10, 41, 26, 0) 6rem), radial-gradient(circle at top center, #0a291a 0%, #07130e 45%, #050a08 100%);
       }
       main > header h1 {
         font-size: min(2.0625rem, 8.4vw);
@@ -638,7 +670,7 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto minmax(0, 1fr) auto;
       gap: 0.75rem;
-      padding: max(0.75rem, calc(env(safe-area-inset-top, 0px) + var(--top-blur-gap))) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      padding: max(0.25rem, calc(env(safe-area-inset-top, 0px) + var(--top-blur-gap))) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
       overflow: hidden;
       border: 0;
       border-radius: 0;
@@ -707,6 +739,7 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
         grid-template-rows: auto auto minmax(0, 1fr);
         column-gap: 1.25rem;
+        padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
       }
       #mobile-timer-dialog.mobile-timer-fullscreen #timer-card-section > * {
         grid-column: 2;
@@ -1624,6 +1657,9 @@
     .wrc-splash {
       position: absolute;
       inset: 0;
+      /* The iPhone startup picture fills the whole screen, but the page starts below the clock.
+         Reaching up by the clock's height keeps the logo in the middle of the screen. */
+      top: calc(-1 * max(0px, var(--clock-height, 0px) - 2 * env(safe-area-inset-top, 0px)));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1780,6 +1816,14 @@
 <body class="antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- OPENING SPLASH SCREEN (mobile and desktop) -->
+  <div class="status-bar-color" aria-hidden="true"></div>
+  <script>
+    // Home screen app on an upright iPhone: how tall the clock area above the page is, for the splash.
+    if (navigator.standalone === true && innerHeight > innerWidth) {
+      const clockHeight = screen.height - innerHeight;
+      if (clockHeight > 0 && clockHeight < 100) document.documentElement.style.setProperty('--clock-height', clockHeight + 'px');
+    }
+  </script>
   <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash">
     <div class="wrc-splash">
       <div class="wrc-splash-logo">
@@ -2239,6 +2283,7 @@
 
   <dialog id="mobile-timer-dialog" aria-labelledby="mobile-timer-dialog-title">
     <div id="mobile-timer-dialog-content" class="w-full h-full">
+      <div class="status-bar-color" aria-hidden="true"></div>
       <h2 id="mobile-timer-dialog-title" class="sr-only">PE Run Timer</h2>
     </div>
   </dialog>
@@ -2262,7 +2307,7 @@
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/85 transition-opacity"></div>
 
   <aside id="left-sidebar" aria-label="Sidebar Navigation" style="background-color: #06130d; padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));" class="fixed inset-y-0 right-0 z-50 w-72 sm:w-80 bg-[#06130d] border-l border-emerald-500/35 shadow-2xl transform translate-x-full invisible transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden">
-    <div class="min-h-0 flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-[#06130d]">
+    <div class="min-h-0 flex-1 p-4 pt-1 sm:p-5 space-y-4 overflow-y-auto bg-[#06130d]">
       <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1">
@@ -2376,7 +2421,7 @@
   </aside>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-1 sm:pt-5 space-y-6">
     <header class="flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 px-1">
       <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
         <div class="w-[2.625rem] h-[2.625rem] md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
