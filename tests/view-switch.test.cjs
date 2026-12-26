@@ -9,14 +9,17 @@ const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to
 
 function setup(signedIn, checking = false) {
   const calls = [];
-  const element = () => ({ classList: { toggle(name, on) { this.on = on; } } });
-  const elements = { 'sign-out-btn': element() };
+  const saved = {};
+  const element = () => ({ style: {}, classList: { toggle(name, on) { this.on = on; } }, setAttribute() {}, focus() {} });
+  const elements = {};
   const coachButtons = [element(), element()];
   const context = vm.createContext({
-    document: { getElementById: id => elements[id], querySelectorAll: () => coachButtons },
+    document: { getElementById: id => (elements[id] ||= element()), querySelectorAll: () => coachButtons },
     firebaseAuthCheckPending: checking,
-    firebaseCurrentUser: signedIn ? { email: 'coach' } : null,
+    firebaseCurrentUser: signedIn ? { uid: 'one', displayName: 'Alex Rivera', email: 'private' } : null,
     isFirebaseSignedIn: () => signedIn,
+    readDeviceSetting: key => saved[key] || '',
+    writeDeviceSetting: (key, value) => { saved[key] = value; },
     setDisplayMode: student => calls.push(student ? 'student view' : 'coach view'),
     toggleFirebaseAuth: () => calls.push('sign in or out')
   });
@@ -33,12 +36,33 @@ test('Coach asks a signed-out person to sign in, and never signs a coach out', (
   assert.deepEqual(coach.calls, ['coach view']);
 });
 
-test('Sign Out only shows in the menu for a signed-in coach', () => {
+test('The name block shows for a signed-in coach, and Coach Sign In for everyone else', () => {
   for (const signedIn of [true, false]) {
     const { context, elements } = setup(signedIn);
     context.updateFirebaseAuthButton();
-    assert.equal(elements['sign-out-btn'].classList.on, !signedIn);
+    assert.equal(elements['coach-card'].classList.on, !signedIn);
+    assert.equal(elements['coach-sign-in-btn'].style.display, signedIn ? 'none' : '');
   }
+});
+
+test('A coach can change the title or the whole name, kept per account on this device', () => {
+  const { context, elements } = setup(true);
+  const save = () => context.saveCoachName({ preventDefault() {} });
+  context.updateFirebaseAuthButton();
+  assert.equal(elements['coach-name'].textContent, 'Coach Rivera');
+  context.editCoachName(true);
+  context.setCoachTitle('Mrs.');
+  context.setCoachTitle('Mr.');
+  save();
+  assert.equal(elements['coach-name'].textContent, 'Mr. Rivera');
+  // Another coach on the same device starts from their own Google name.
+  context.firebaseCurrentUser = { uid: 'two', displayName: 'Sam Drew' };
+  context.showCoachName();
+  assert.equal(elements['coach-name'].textContent, 'Coach Drew');
+  context.firebaseCurrentUser = { uid: 'one', displayName: 'Alex Rivera' };
+  elements['coach-name-input'].value = '  ';
+  save();
+  assert.equal(elements['coach-name'].textContent, 'Coach Rivera');
 });
 
 test('Both Coach buttons wait while a sign-in is being checked', () => {
@@ -49,14 +73,14 @@ test('Both Coach buttons wait while a sign-in is being checked', () => {
   }
 });
 
-test('Phones get the view switch in the More menu, and the Coach Mode sign only in Coach View', () => {
+test('The view switch is in the header and the More menu, and More has a light only in Coach View', () => {
   const header = slice('<header class=', '</header>');
   const menu = slice('<aside id="left-sidebar"', '</aside>');
   for (const part of [header, menu]) {
     assert.match(part, /data-view-btn="coach"/);
     assert.match(part, /data-view-btn="student"/);
   }
-  assert.match(header, /<p class="coach-only md:hidden [^"]*">Coach Mode<\/p>/);
+  assert.match(slice('<button id="bottom-nav-more"', '</button>'), /class="coach-only coach-light md:hidden"/);
 });
 
 test('Live Round names the open round, and keeps its motion when nothing changed', () => {
