@@ -10,7 +10,7 @@ const between = (start, end) => source.slice(source.indexOf(start), source.index
 // One class with 30 badge points and a 3-day streak, and a coach's taps on its badges.
 function club({ points = 30, streak = 3, badges = {} } = {}) {
   const context = vm.createContext({
-    ALL_CLASSES: [{ id: 'tiger' }], CLASS_MAP: { tiger: { id: 'tiger', name: 'Tiger & Co' } },
+    ALL_CLASSES: [{ id: 'tiger', name: 'Tiger & Co' }], CLASS_MAP: { tiger: { id: 'tiger', name: 'Tiger & Co' } },
     state: {
       rounds: [], activeRoundId: 'r', projectorMode: false, classBadges: { tiger: badges },
       badgeProgress: { version: 1, pointBaselines: {}, roundPointBaselines: {}, completedRoundIds: [], streaks: { tiger: streak }, streakDates: {}, checkInsByRound: {} }
@@ -21,9 +21,11 @@ function club({ points = 30, streak = 3, badges = {} } = {}) {
     getRoundById: () => undefined,
     saveState: change => context.saves.push(change),
     renderAll() {}, persistBadgeMigrationIfAllowed() {},
+    shownRoundName: round => round.name,
     escapeHTML: value => String(value).replace(/&/g, '&amp;'),
     renderBadgeCoinSVG: badge => `<coin ${badge.id}>`,
-    document: { getElementById: () => ({
+    window: { addEventListener() {} },
+    document: { addEventListener() {}, getElementById: () => ({
       classList: { toggle() {} }, close() { context.open = false; }, showModal() { context.open = true; },
       get open() { return context.open; }, set innerHTML(html) { context.html = html; }
     }) }
@@ -34,7 +36,7 @@ function club({ points = 30, streak = 3, badges = {} } = {}) {
     between('    function evaluateAllBadges(', '    function getTotalPointsAcrossAllRounds('),
     between('    const POINT_GOALS', '    // The runner from the Rounds button.'),
     between('    function getClassGoals(', '    function getGoalLeftText('),
-    between('    // Shows one badge up close.', '    // =====')
+    between('    const BADGE_CLOSE_BUTTON', '    // =====')
   ].join('\n'), context);
   context.showBadgeUndo = (badgeId, message, undo) => context.toasts.push({ message, undo });
   context.evaluateAllBadges();
@@ -136,4 +138,22 @@ test('the round 1 and 2 keepsakes open big with nothing to remove', () => {
   c.openBadge('tiger', 'joined-club');
   assert.match(c.html, /You ran in Round 1\./);
   assert.doesNotMatch(c.html, /Remove Badge|Give Badge/);
+});
+
+test('a badge opened from the Badges page lists each class and its round, with nothing to edit', () => {
+  const c = club({ badges: { 'pts-50': { earnedAt: 5, roundId: 'gone' } } });
+  c.state.rounds = [
+    { id: 'r1', name: 'Round 1 • Classic', completed: true, entries: [] },
+    { id: 'r3', name: 'Round 3 • Run with Remi', completed: false, entries: [] }
+  ];
+  c.state.activeRoundId = 'r1'; // looking at an old round must not change what is saved
+  c.giveBadge('tiger', 'streak-10');
+  c.openBadgeInfo('streak-10');
+  assert.match(c.html, /Awarded To[\s\S]*Tiger &amp; Co[\s\S]*>Round 3</);
+  assert.doesNotMatch(c.html, /Remove Badge|Give Badge/);
+  c.openBadgeInfo('pts-50');
+  assert.match(c.html, /Tiger &amp; Co/);
+  assert.doesNotMatch(c.html, /Round \d/, 'a deleted round is left blank, not guessed');
+  c.openBadgeInfo('pts-100');
+  assert.match(c.html, /Not Earned Yet/);
 });
