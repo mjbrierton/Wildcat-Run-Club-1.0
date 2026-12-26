@@ -1451,21 +1451,16 @@
     #mobile-opening-splash.hidden { display: none; }
     #mobile-opening-splash.is-fading { animation: mobileSplashFadeOut 0.46s ease-out 0.12s forwards; pointer-events: none; }
     #mobile-opening-splash.is-fading .wrc-splash-logo { animation: wrcBadgeExit 0.44s cubic-bezier(0.4, 0, 0.2, 1) 0.12s forwards; }
-    #mobile-opening-splash.is-fading .wrc-start-line { animation: wrcLineClose 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0s forwards; }
-    #mobile-opening-splash.is-fading .wrc-splash-title { animation: wrcTitleTuck 0.38s cubic-bezier(0.4, 0, 0.2, 1) 0s forwards; }
-    #mobile-opening-splash.is-fading .wrc-splash-sub { animation: wrcSubTuck 0.38s cubic-bezier(0.4, 0, 0.2, 1) 0.03s forwards; }
     @keyframes mobileSplashFadeOut { from { opacity: 1; } to { opacity: 0; } }
 
-    /* Smooth Start Line splash: strictly transform & opacity only */
+    /* Just the app icon, going from dark to lit up: strictly transform & opacity only */
     .wrc-splash {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 16px 4vh;
-      box-sizing: border-box;
-      font: clamp(8.5px, 2.75vw, 10px)/1.2 system-ui, -apple-system, sans-serif;
+      font-size: clamp(8.5px, 2.75vw, 10px);
       background: #040906; /* same as the iPhone startup pictures */
       overflow: hidden;
     }
@@ -1474,97 +1469,51 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, #0d3a24 0%, #06160f 55%, #040906 100%);
-      animation: wrcRoomLight 0.9s ease-out 0.1s both;
-    }
-    .wrc-splash-core {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      max-width: 100%;
+      background: radial-gradient(circle at 50% 50%, #0d3a24 0%, #06160f 55%, #040906 100%);
+      animation: wrcRoomLight 0.6s ease-out 0.95s both;
     }
     .wrc-splash-logo {
-      width: 6.8em;
-      height: 6.8em;
-      margin-bottom: 1.15em;
+      width: 12em;
+      height: 12em;
       flex: none;
       position: relative;
     }
-    /* Starts exactly like the iPhone startup picture (20% logo), then lights up in place */
+    /* Starts exactly like the iPhone startup picture (20% logo), then comes on like a neon sign:
+       the paw, then the W, then the whole icon. */
     .wrc-splash-logo svg {
       position: relative;
       display: block;
       width: 100%;
       height: 100%;
-      animation: wrcLogoLight 0.75s cubic-bezier(0.3, 0, 0.3, 1) 0.1s both;
+      animation: wrcLogoLight 0.5s ease-out 0.95s both;
+    }
+    /* Each neon part is drawn once and only fades. They sit on top of the dim icon, in this order. */
+    .wrc-splash-logo .wrc-neon {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+    .wrc-splash-logo .wrc-neon-paw { animation: wrcNeonOn 0.45s linear 0.1s both; }
+    .wrc-splash-logo .wrc-neon-paw-glow { opacity: 0; animation: wrcPawGlow 1.35s linear 0.1s both; }
+    .wrc-splash-logo .wrc-neon-w { animation: wrcNeonOn 0.45s linear 0.55s both; }
+    .wrc-splash-logo .wrc-neon-edge {
+      filter: drop-shadow(0 0 0.18em #6ee7b7) drop-shadow(0 0 0.7em rgba(52, 211, 153, 0.85));
+      animation: wrcRoomLight 0.5s ease-out 0.95s both;
     }
     .wrc-splash-halo {
       position: absolute;
       inset: -85%;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(110, 231, 183, 0.6) 0%, rgba(52, 211, 153, 0.26) 38%, rgba(52, 211, 153, 0) 70%);
-      opacity: 0.45;
-      animation: wrcHaloLight 1.3s ease-out 0.1s both;
-    }
-    .wrc-start-line {
-      width: min(22em, 80vw);
-      height: 1.5px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.85) 22%, rgba(251, 191, 36, 0.96) 50%, rgba(52, 211, 153, 0.85) 78%, transparent 100%);
-      transform-origin: center;
-      animation: wrcLineOpen 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-    }
-    .wrc-splash-title {
-      font-size: 2.55em;
-      font-weight: 900;
-      color: #fff;
-      letter-spacing: 0.02em;
-      line-height: 1.05;
-      margin-top: 0.36em;
-      white-space: nowrap;
-      animation: wrcGlideUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
-    }
-    /* True feathered Woodland Shine clipped strictly inside the letterforms */
-    .wrc-splash-sub {
-      font-size: 1.06em;
-      font-weight: 800;
-      color: #34d399;
-      background: linear-gradient(
-        100deg,
-        #34d399 0%,
-        #34d399 30%,
-        #a7f3d0 44%,
-        #fef3c7 50%,
-        #a7f3d0 56%,
-        #34d399 70%,
-        #34d399 100%
-      );
-      background-size: 300% 100%;
-      background-position: 100% 0;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: 0.11em;
-      margin-top: 0.58em;
-      padding-left: 0.11em;
-      white-space: nowrap;
-      animation: wrcGlideUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both, wrcTextShine 2.3s cubic-bezier(0.37, 0, 0.63, 1) 0.38s infinite;
+      opacity: 0.75;
+      animation: wrcHaloLight 0.6s ease-out 0.95s both;
     }
     @keyframes wrcRoomLight { from { opacity: 0; } to { opacity: 1; } }
+    /* One soft dip for the paw and one for the W. Keep it this gentle: kids watch it on a projector, so no fast or hard flashing. */
+    @keyframes wrcNeonOn { 0% { opacity: 0; } 40% { opacity: 0.8; } 65% { opacity: 0.5; } 100% { opacity: 1; } }
+    @keyframes wrcPawGlow { 0% { opacity: 0; } 13% { opacity: 0.8; } 21% { opacity: 0.5; } 33%, 63% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes wrcLogoLight { from { opacity: 0.2; } to { opacity: 1; } }
-    @keyframes wrcHaloLight { 0% { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0.45; transform: scale(1); } }
-    @keyframes wrcLineOpen { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
-    @keyframes wrcGlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-    /* Note: background-position is scoped only to this clipped subtitle text so there is zero box artifact */
-    @keyframes wrcTextShine {
-      0%        { background-position: 100% 0; }
-      72%, 100% { background-position: 0% 0; }
-    }
-    @keyframes wrcLineClose { from { opacity: 1; transform: scaleX(1); } to { opacity: 0; transform: scaleX(0); } }
-    @keyframes wrcTitleTuck { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-24px) scale(0.84); } }
-    @keyframes wrcSubTuck { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-30px) scale(0.8); } }
+    @keyframes wrcHaloLight { from { opacity: 0; } to { opacity: 0.75; } }
     @keyframes wrcBadgeExit { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94); } }
 
     /* Enabled for mobile, tablet, desktop, and projector.
@@ -1666,23 +1615,42 @@
   <!-- OPENING SPLASH SCREEN (mobile and desktop) -->
   <div id="mobile-opening-splash" aria-hidden="true" class="fixed inset-0 z-[80] mobile-opening-splash">
     <div class="wrc-splash">
-      <div class="wrc-splash-core">
-        <div class="wrc-splash-logo">
-          <div class="wrc-splash-halo"></div>
-          <svg viewBox="0 0 60 60">
-            <rect x="1" y="1" width="58" height="58" rx="15" fill="#0b5a2f" stroke="#6ee7b7" stroke-width="2" />
-            <g transform="translate(6.6 10.5) scale(.39)">
-              <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
-              <g transform="translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
-                <ellipse cx="20" cy="24" rx="11" ry="9" />
-                <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
-              </g>
+      <div class="wrc-splash-logo">
+        <div class="wrc-splash-halo"></div>
+        <svg viewBox="0 0 60 60">
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="#0b5a2f" stroke="#6ee7b7" stroke-width="2" />
+          <g transform="translate(6.6 10.5) scale(.39)">
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
+            <g transform="translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
+              <ellipse cx="20" cy="24" rx="11" ry="9" />
+              <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
             </g>
-          </svg>
-        </div>
-        <div class="wrc-start-line"></div>
-        <div class="wrc-splash-title">WILDCAT RUN CLUB</div>
-        <div class="wrc-splash-sub">WOODLAND INTERMEDIATE</div>
+          </g>
+        </svg>
+        <svg class="wrc-neon wrc-neon-edge" viewBox="0 0 60 60">
+          <rect x="1" y="1" width="58" height="58" rx="15" fill="none" stroke="#d1fae5" stroke-width="1.6" />
+        </svg>
+        <svg class="wrc-neon wrc-neon-paw-glow" viewBox="0 0 60 60">
+          <defs>
+            <radialGradient id="wrc-paw-glow">
+              <stop offset="0" stop-color="#6ee7b7" stop-opacity="0.8" />
+              <stop offset="0.45" stop-color="#34d399" stop-opacity="0.35" />
+              <stop offset="1" stop-color="#34d399" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="37" r="17" fill="url(#wrc-paw-glow)" />
+        </svg>
+        <svg class="wrc-neon wrc-neon-w" viewBox="0 0 60 60">
+          <g transform="translate(6.6 10.5) scale(.39)">
+            <path d="M8 16H31L41 64L51 26H69L79 64L89 16H112L92 88H68L60 56L52 88H28Z" fill="#fff" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <svg class="wrc-neon wrc-neon-paw" viewBox="0 0 60 60">
+          <g transform="translate(6.6 10.5) scale(.39) translate(74 54) scale(.84)" fill="#0E6B38" stroke="#fff" stroke-width="2.5">
+            <ellipse cx="20" cy="24" rx="11" ry="9" />
+            <circle cx="8" cy="11" r="4.5" /><circle cx="16" cy="6" r="4.5" /><circle cx="25" cy="6" r="4.5" /><circle cx="33" cy="11" r="4.5" />
+          </g>
+        </svg>
       </div>
     </div>
   </div>
@@ -8475,7 +8443,7 @@
       }
       splashEl.dataset.started = '1';
 
-      // ~2.7s total: ~2.1s visible + 0.6s inward-tuck exit.
+      // ~2.7s total: ~2.1s visible + 0.6s fade out.
       const now = performance.now();
       const paint = performance.getEntriesByName('first-contentful-paint')[0];
       const shownFor = now - (paint ? paint.startTime : now);
