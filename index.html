@@ -8334,7 +8334,12 @@
     let scheduleHTML = '';
 
     const parseDateKey = key => new Date(`${key}T12:00:00Z`);
-    const formatDateKey = (key, options) => parseDateKey(key).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+    // 1st, 2nd, 3rd, 4th, and 11th to 13th.
+    const withEnding = day => `${day}${(day % 100 > 10 && day % 100 < 14) ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] || 'th'}`;
+    const formatDateKey = (key, options) => {
+      const text = parseDateKey(key).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+      return options.day ? text.replace(/\d+$/, day => withEnding(Number(day))) : text;
+    };
     const addDays = (key, count) => new Date(parseDateKey(key).getTime() + count * DAY_MS).toISOString().slice(0, 10);
     const daysBetween = (from, to) => Math.round((parseDateKey(to) - parseDateKey(from)) / DAY_MS);
     const isDateKey = value => /^20\d{2}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseDateKey(value).getTime());
@@ -8507,9 +8512,9 @@
     }
 
     function formatRange({ starts, ends }) {
-      const day = key => Number(key.slice(8));
-      if (starts === ends) return String(day(starts));
-      return `${day(starts)}–${starts.slice(0, 7) === ends.slice(0, 7) ? '' : `${formatDateKey(ends, { month: 'short' })} `}${day(ends)}`;
+      const day = key => withEnding(Number(key.slice(8)));
+      if (starts === ends) return day(starts);
+      return `${day(starts)}–${starts.slice(0, 7) === ends.slice(0, 7) ? '' : `${formatDateKey(ends, { month: 'short' })}&nbsp;`}${day(ends)}`;
     }
 
     const isFallMonth = key => Number(key.slice(5, 7)) >= 7;
@@ -8524,7 +8529,7 @@
         const unitDays = item.isOff ? [] : days.filter(day => day.unit.id === item.id);
         const dayNumber = unitDays.findIndex(day => day.key === today) + 1;
         const content = `
-          <span class="shrink-0 w-[4.6rem] text-sm font-extrabold ${dayNumber ? 'text-amber-300' : 'text-emerald-200'}">${formatRange(item)}</span>
+          <span class="shrink-0 w-[4.9rem] text-[0.8125rem] font-extrabold ${dayNumber ? 'text-amber-300' : 'text-emerald-200'}">${formatRange(item)}</span>
           <span class="flex-1 min-w-0 leading-tight font-bold ${item.isOff ? 'text-slate-400' : 'text-white'}">${item.isOff ? 'No School' : escapeHTML(item.name)}</span>
           ${item.isOff ? '' : `<span class="text-sm font-bold text-cool whitespace-nowrap">${dayNumber && unitDays.length > 1 ? `Day ${dayNumber} of ${unitDays.length}` : plural(unitDays.length, 'Day')}</span>`}`;
         const look = `schedule-row ${dayNumber ? 'is-today' : ''} ${item.ends < today ? 'is-past' : ''}`;
@@ -8586,7 +8591,7 @@
         <div class="schedule-days" style="--rows:${Math.ceil(days.length / 2)}">
           ${days.map(day => {
             const label = formatDateKey(day.key, { weekday: 'short', month: 'short', day: 'numeric' });
-            return `<label class="flex items-center gap-2.5"><span class="w-[5.6rem] shrink-0 text-sm font-extrabold ${day.key === getGurneeDateKey() ? 'text-amber-300' : 'text-emerald-200'}">${label}</span><input type="text" data-day="${day.key}" maxlength="40" autocomplete="off" value="${escapeHTML(day.activity)}" class="schedule-input" /></label>`;
+            return `<label class="flex items-center gap-2.5"><span class="w-[6.2rem] shrink-0 text-sm font-extrabold ${day.key === getGurneeDateKey() ? 'text-amber-300' : 'text-emerald-200'}">${label}</span><input type="text" data-day="${day.key}" maxlength="40" autocomplete="off" value="${escapeHTML(day.activity)}" class="schedule-input" /></label>`;
           }).join('')}
         </div>`;
     }

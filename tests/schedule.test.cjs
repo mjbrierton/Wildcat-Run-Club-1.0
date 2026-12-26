@@ -48,12 +48,12 @@ test('a school day shows the unit, the activity, the count and what is next', ()
 test('one-day units skip the bar, and the next unit is always in Up Next', () => {
   const day = setup({ today: '2027-01-08' }).day();
   assert.match(day, /Game Day \[whistle\] Up Next/);
-  assert.match(setup({ today: '2027-01-11' }).day(), /Tomorrow Passing .* Wednesday Shooting .* Mon, Feb 1 Frisbee New Unit/);
+  assert.match(setup({ today: '2027-01-11' }).day(), /Tomorrow Passing .* Wednesday Shooting .* Mon, Feb 1st Frisbee New Unit/);
 });
 
 test('days off say No School and count the days remaining', () => {
   assert.match(setup({ today: '2027-01-18' }).day(), /No School See you tomorrow! When You're Back Tomorrow Floor Hockey Games 9 Days Remaining/);
-  assert.match(setup({ today: '2026-12-26' }).day(), /No School See you Tuesday, January 5!/);
+  assert.match(setup({ today: '2026-12-26' }).day(), /No School See you Tuesday, January 5th!/);
   assert.match(setup({ today: '2027-06-10' }).day(), /That's a Wrap! See you next school year!/);
 });
 
@@ -61,7 +61,7 @@ test('only the Head Coach gets edit buttons', () => {
   const s = setup();
   assert.doesNotMatch(s.year(false), /editScheduleItem/);
   assert.match(s.year(true), /editScheduleItem\('unit', 'unit-\d+'\)/);
-  assert.match(s.text(s.year(false)), /11–29 Floor Hockey Day 12 of 14/);
+  assert.match(s.text(s.year(false)), /11th–29th Floor Hockey Day 12 of 14/);
   const locked = setup({ headCoach: false });
   locked.run("editScheduleItem('unit', 'unit-1')");
   assert.equal(locked.run('scheduleDraft'), null);
@@ -70,7 +70,7 @@ test('only the Head Coach gets edit buttons', () => {
 test('a unit cannot partly cover another, but a special day may sit inside one', () => {
   const { run } = setup();
   const problem = (starts, ends, name = 'New') => run(`scheduleDraft = { kind: 'unit', id: '', name: '${name}', starts: '${starts}', ends: '${ends}', days: {} }; getScheduleProblem()`);
-  assert.match(problem('2027-01-25', '2027-02-02'), /Floor Hockey already has Jan 11 to Jan 29/);
+  assert.match(problem('2027-01-25', '2027-02-02'), /Floor Hockey already has Jan 11th to Jan 29th/);
   assert.equal(problem('2027-01-20', '2027-01-20'), '');
   assert.match(problem('2027-01-20', '2027-01-20', ' '), /name/);
   assert.match(problem('2027-06-09', '2027-06-08'), /after the first day/);
@@ -87,4 +87,11 @@ test('saved entries that cannot be drawn are left out', () => {
 test('the schedule is saved apart from the scores', () => {
   assert.doesNotMatch(scheduleCode, /clubState|saveState|firebaseStateRef\.|state\.rounds|\.points\b/);
   assert.match(scheduleCode, /ref\('schedule'\)\.transaction/);
+});
+
+test('dates end in st, nd, rd or th', () => {
+  const { run } = setup();
+  const ends = Array.from(run('[1, 2, 3, 4, 10, 11, 12, 13, 20, 21, 22, 23, 24, 30, 31].map(withEnding)'));
+  assert.deepEqual(ends, ['1st', '2nd', '3rd', '4th', '10th', '11th', '12th', '13th', '20th', '21st', '22nd', '23rd', '24th', '30th', '31st']);
+  assert.equal(run("formatDateKey('2027-01-27', { weekday: 'long', month: 'long', day: 'numeric' })"), 'Wednesday, January 27th');
 });
