@@ -5176,16 +5176,11 @@
     function toggleTimerFullscreen() {
       const dialog = document.getElementById('mobile-timer-dialog');
       if (dialog && dialog.open) {
-        if (dialog.classList.contains('mobile-timer-fullscreen')) {
-          closePhoneTimerRemote();
-        } else {
-          openPhoneTimerRemote();
-        }
+        closePhoneTimerRemote();
         return;
       }
       const isPhone = window.matchMedia(PHONE_SCREEN_QUERY).matches;
       if (isPhone && !document.body.classList.contains('timer-fullscreen-mode') && showMobileTimerDialog()) {
-        phoneRemoteOpenedFromPage = true;
         openPhoneTimerRemote();
         return;
       }
@@ -5200,9 +5195,8 @@
       }
     }
 
-    // Phone remote: the timer popup stretched over the whole screen. It only changes this phone.
-    let phoneRemoteOpenedFromPage = false;
-
+    // Phone remote: the timer fills the whole screen. It only changes this phone.
+    // The floating Timer button and the round page's Fullscreen button both open it.
     function setPhoneZoomLock(locked) {
       const viewport = document.querySelector('meta[name="viewport"]');
       if (!viewport) return;
@@ -5231,17 +5225,9 @@
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
 
-    // Goes back to wherever the coach opened the remote: the timer popup or the round page.
+    // Goes back to the page the coach was on. restoreMobileTimerFromPopup() tidies up.
     function closePhoneTimerRemote() {
-      const dialog = document.getElementById('mobile-timer-dialog');
-      if (phoneRemoteOpenedFromPage) {
-        dialog.close();
-        return;
-      }
-      dialog.classList.remove('mobile-timer-fullscreen');
-      setPhoneZoomLock(false);
-      leaveBrowserFullscreen();
-      resetTimerFullscreenButton();
+      document.getElementById('mobile-timer-dialog').close();
     }
 
     function initializeMobileTimerPopup() {
@@ -5288,7 +5274,9 @@
       if (!isFirebaseSignedIn() || state.projectorMode || !liveRound || liveRound.completed) return;
       if (!showMobileTimerDialog()) {
         showToast('The mobile timer window is unavailable in this browser.', 'amber');
+        return;
       }
+      openPhoneTimerRemote();
     }
 
     // Moves the timer into its popup window. Returns false if this browser cannot show one.
@@ -5341,7 +5329,6 @@
       mobileTimerPlaceholder = null;
       document.body.classList.remove('mobile-timer-dialog-open');
       if (dialog) dialog.classList.remove('mobile-timer-fullscreen');
-      phoneRemoteOpenedFromPage = false;
       setPhoneZoomLock(false);
       leaveBrowserFullscreen();
       resetTimerFullscreenButton();
