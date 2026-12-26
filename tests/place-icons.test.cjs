@@ -19,7 +19,7 @@ test('an open round shows paws with no place numbers', () => {
 test('a finished round shows the 1st, 2nd and 3rd place medals', () => {
   const icons = [1, 2, 3].map(rank => context.renderPlaceIcon({ completed: true }, rank));
   assert.deepEqual(icons, ['gold|1st Place', 'silver|2nd Place', 'bronze|3rd Place']);
-  assert.equal(context.getTopThreeTitle({ completed: true }), 'Top of the Pack');
+  assert.equal(context.getTopThreeTitle({ completed: true }), 'Top Finishers');
 });
 
 test('every place drawing exists', () => {

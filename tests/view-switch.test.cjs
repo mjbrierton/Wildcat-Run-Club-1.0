@@ -7,20 +7,21 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
 
-function setup(signedIn) {
+function setup(signedIn, checking = false) {
   const calls = [];
   const element = () => ({ classList: { toggle(name, on) { this.on = on; } } });
-  const elements = { 'header-btn-teacher': element(), 'sign-out-btn': element() };
+  const elements = { 'sign-out-btn': element() };
+  const coachButtons = [element(), element()];
   const context = vm.createContext({
-    document: { getElementById: id => elements[id] },
-    firebaseAuthCheckPending: false,
+    document: { getElementById: id => elements[id], querySelectorAll: () => coachButtons },
+    firebaseAuthCheckPending: checking,
     firebaseCurrentUser: signedIn ? { email: 'coach' } : null,
     isFirebaseSignedIn: () => signedIn,
     setDisplayMode: student => calls.push(student ? 'student view' : 'coach view'),
     toggleFirebaseAuth: () => calls.push('sign in or out')
   });
   vm.runInContext(slice('    function updateFirebaseAuthButton(', '    async function toggleFirebaseAuth('), context);
-  return { context, elements, calls };
+  return { context, elements, coachButtons, calls };
 }
 
 test('Coach asks a signed-out person to sign in, and never signs a coach out', () => {
@@ -38,6 +39,24 @@ test('Sign Out only shows in the menu for a signed-in coach', () => {
     context.updateFirebaseAuthButton();
     assert.equal(elements['sign-out-btn'].classList.on, !signedIn);
   }
+});
+
+test('Both Coach buttons wait while a sign-in is being checked', () => {
+  for (const checking of [true, false]) {
+    const { context, coachButtons } = setup(false, checking);
+    context.updateFirebaseAuthButton();
+    assert.deepEqual(coachButtons.map(button => button.disabled), [checking, checking]);
+  }
+});
+
+test('Phones get the view switch in the More menu, and the Coach Mode sign only in Coach View', () => {
+  const header = slice('<header class=', '</header>');
+  const menu = slice('<aside id="left-sidebar"', '</aside>');
+  for (const part of [header, menu]) {
+    assert.match(part, /data-view-btn="coach"/);
+    assert.match(part, /data-view-btn="student"/);
+  }
+  assert.match(header, /<p class="coach-only md:hidden [^"]*">Coach Mode<\/p>/);
 });
 
 test('Live Round names the open round, and keeps its motion when nothing changed', () => {
