@@ -38,9 +38,9 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   await s.context.checkHeadCoach(s.user);
   assert.equal(s.shown(), true);
   s.run('renderHiddenPages()');
-  assert.equal(s.buttons().length, 1); // drawing the menu again never doubles it
+  assert.equal(s.buttons().length, 2); // New Classes and Goals; drawing the menu again never doubles it
   assert.equal(s.buttons()[0][0], 'tab-btn-badges');
-  assert.match(s.buttons()[0][1], /switchTab\('goals'\)[\s\S]*hidden/);
+  assert.match(s.buttons()[1][1], /switchTab\('goals'\)[\s\S]*hidden/);
   assert.equal(s.run('state.activeTab'), 'goals');
 });
 
