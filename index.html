@@ -113,13 +113,12 @@
       display: none !important;
     }
     @media (max-width: 767px) {
-      /* Keep logo, title and controls on ONE row on phones */
+      /* Phones: the logo and a big title on ONE centered row. The view switch is in the More menu. */
       main > header {
         flex-wrap: nowrap;
-        gap: 0.5rem;
       }
       main > header h1 {
-        font-size: min(1.25rem, 4.7vw);
+        font-size: min(2.0625rem, 8.4vw);
       }
       #header-live-round-btn {
         display: none !important;
@@ -1263,14 +1262,13 @@
       background: #17704a;
       color: #fff;
     }
-    @media (max-width: 389px) {
-      main > header h1 { font-size: 4vw; }
+    .view-switch.is-wide {
+      display: flex;
     }
-    @media (max-width: 359px) {
-      .view-switch button {
-        padding: 0 0.5rem;
-        font-size: 0.6875rem;
-      }
+    .view-switch.is-wide button {
+      flex: 1;
+      min-height: 2.625rem;
+      font-size: 0.875rem;
     }
     .view-switch button:disabled {
       opacity: 0.6;
@@ -2199,6 +2197,14 @@
         <button type="button" onclick="toggleSidebar(false)" aria-label="Close menu" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
+      <!-- Phones only: bigger screens have this switch in the header. -->
+      <div class="md:hidden pb-4 border-b border-emerald-500/20">
+        <div class="view-switch is-wide" role="group" aria-label="Choose a View">
+          <button type="button" data-view-btn="coach" onclick="toggleSidebar(false); openCoachView()">Coach</button>
+          <button type="button" data-view-btn="student" onclick="toggleSidebar(false); setDisplayMode(true)">Student</button>
+        </div>
+      </div>
+
       <div class="space-y-1">
         <button id="tab-btn-quicklook" type="button" onclick="switchTab('quicklook')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
@@ -2255,9 +2261,9 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-6">
-    <header class="flex items-center justify-between gap-3 px-1">
+    <header class="flex flex-col md:flex-row items-center justify-center md:justify-between gap-1.5 md:gap-3 px-1">
       <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
-        <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
+        <div class="w-[2.625rem] h-[2.625rem] md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
           <svg viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
             <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
             <g transform="translate(76, 56) scale(0.9)">
@@ -2271,13 +2277,15 @@
         </div>
         <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate">Wildcat Run Club</h1>
       </div>
+      <!-- Phones only, and only for a signed-in coach in Coach View. -->
+      <p class="coach-only md:hidden text-[11px] leading-none font-semibold text-slate-400">Coach Mode</p>
 
-      <div class="flex items-center gap-2 shrink-0 ml-auto">
+      <div class="hidden md:flex items-center gap-2 shrink-0 ml-auto">
         <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="live-round-btn hidden md:inline-flex min-h-[2.75rem] px-3 py-1 rounded-xl"></button>
-        <!-- One switch for both views. When signed out, Coach opens the Google sign-in. Sign Out is in the More menu. -->
+        <!-- One switch for both views (phones have it in the More menu). When signed out, Coach opens the Google sign-in. Sign Out is in the More menu. -->
         <div class="view-switch" role="group" aria-label="Choose a View">
-          <button id="header-btn-teacher" type="button" onclick="openCoachView()">Coach</button>
-          <button id="header-btn-student" type="button" onclick="setDisplayMode(true)">Student</button>
+          <button type="button" data-view-btn="coach" onclick="openCoachView()">Coach</button>
+          <button type="button" data-view-btn="student" onclick="setDisplayMode(true)">Student</button>
         </div>
       </div>
     </header>
@@ -3394,7 +3402,7 @@
         : drawnIcon(`pack-${metal}`, className || 'place-paw', ['Leading the Pack', 'Second in the Pack', 'Third in the Pack'][rank - 1]);
     }
     function getTopThreeTitle(round) {
-      return round.completed ? 'Top of the Pack' : 'Leading the Pack';
+      return round.completed ? 'Top Finishers' : 'Leading the Pack';
     }
 
     // Rounds saved before the drawings existed hold a keycap emoji for the grade, so only its number is read.
@@ -5907,14 +5915,13 @@
     }
 
     function updateFirebaseAuthButton() {
-      const coachButton = document.getElementById('header-btn-teacher');
       const signOutButton = document.getElementById('sign-out-btn');
-      if (coachButton) {
+      document.querySelectorAll('[data-view-btn="coach"]').forEach(coachButton => {
         coachButton.disabled = firebaseAuthCheckPending;
         coachButton.title = firebaseAuthCheckPending
           ? 'Checking this Google account against the Firebase coach allowlist'
           : isFirebaseSignedIn() ? 'Coach View' : 'Sign in with an authorized coach Google account';
-      }
+      });
       if (signOutButton) {
         signOutButton.classList.toggle('hidden', !isFirebaseSignedIn());
         signOutButton.title = isFirebaseSignedIn() ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}` : '';
@@ -6696,8 +6703,9 @@
     function renderNavigation() {
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
 
-      document.getElementById('header-btn-teacher').setAttribute('aria-pressed', String(!state.projectorMode));
-      document.getElementById('header-btn-student').setAttribute('aria-pressed', String(Boolean(state.projectorMode)));
+      document.querySelectorAll('[data-view-btn]').forEach(button => {
+        button.setAttribute('aria-pressed', String((button.dataset.viewBtn === 'student') === Boolean(state.projectorMode)));
+      });
 
       const teacherBtn = document.getElementById('btn-view-teacher');
       const studentBtn = document.getElementById('btn-view-student');
