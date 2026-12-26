@@ -367,6 +367,6 @@ test('Firebase removing empty badge collections does not reset earned badges or 
 
 test('mobile header keeps the live-round shortcut hidden even when navigation updates it', () => {
   const mobileHeaderStyles = source.match(/@media \(max-width: 767px\) \{[\s\S]*?\n    \}/)[0];
-  assert.match(mobileHeaderStyles, /main > header\s*\{\s*flex-wrap:\s*wrap;/);
+  assert.match(mobileHeaderStyles, /main > header\s*\{\s*flex-wrap:\s*nowrap;/);
   assert.match(mobileHeaderStyles, /#header-live-round-btn\s*\{\s*display:\s*none !important;/);
 });
