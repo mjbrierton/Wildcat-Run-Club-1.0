@@ -2480,22 +2480,30 @@
           <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <span>Home</span>
         </button>
-        <button id="tab-btn-whywerun" type="button" onclick="switchTab('whywerun')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <svg viewBox="0 -10 140 140" class="drawn-icon text-xl" aria-hidden="true"><use href="#wiley-aha-face"/></svg>
-          <span>Why We Run</span>
+        <!-- Everything about Run Club. It starts open, and this device remembers if someone closes it. -->
+        <button id="run-club-folder-btn" type="button" onclick="toggleRunClubFolder()" aria-expanded="true" aria-controls="run-club-folder" class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-white hover:bg-slate-900/90 border border-transparent">
+          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-runner"/></svg>
+          <span>Run Club</span>
+          <svg id="run-club-folder-arrow" viewBox="0 0 24 24" class="ml-auto w-5 h-5 text-emerald-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
         </button>
-        <button id="tab-btn-badges" type="button" onclick="switchTab('badges')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-badge"/></svg>
-          <span>Badges &amp; Milestones</span>
-        </button>
-        <button id="tab-btn-trends" type="button" onclick="switchTab('trends')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-trends"/></svg>
-          <span>Trends &amp; Progress</span>
-        </button>
-        <button id="tab-btn-formats" type="button" onclick="switchTab('formats')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-controller"/></svg>
-          <span>Round Formats</span>
-        </button>
+        <div id="run-club-folder" class="space-y-1 ml-6 pl-2 border-l-2 border-emerald-300/40">
+          <button id="tab-btn-badges" type="button" onclick="switchTab('badges')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-badge"/></svg>
+            <span>Badges &amp; Milestones</span>
+          </button>
+          <button id="tab-btn-trends" type="button" onclick="switchTab('trends')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-trends"/></svg>
+            <span>Trends &amp; Progress</span>
+          </button>
+          <button id="tab-btn-formats" type="button" onclick="switchTab('formats')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-controller"/></svg>
+            <span>Round Formats</span>
+          </button>
+          <button id="tab-btn-whywerun" type="button" onclick="switchTab('whywerun')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg viewBox="0 -10 140 140" class="drawn-icon text-xl" aria-hidden="true"><use href="#wiley-aha-face"/></svg>
+            <span>Why We Run</span>
+          </button>
+        </div>
         <button id="tab-btn-walkthrough" type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-question"/></svg>
           <span>Walkthrough</span>
@@ -6186,9 +6194,9 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'badges' },
       { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' },
-      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' }
+      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' },
+      { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'walkthrough' }
     ];
 
     function isHiddenPage(tabName) {
@@ -7007,6 +7015,29 @@
       }
     }
 
+    // The Run Club folder in the More menu. Open or closed is remembered on this device only.
+    const RUN_CLUB_FOLDER_KEY = 'wildcat_run_club_menu_folder_v1';
+    const RUN_CLUB_PAGES = ['goals', 'badges', 'trends', 'formats', 'whywerun'];
+
+    function showRunClubFolder() {
+      const open = readDeviceSetting(RUN_CLUB_FOLDER_KEY) !== 'closed';
+      const button = document.getElementById('run-club-folder-btn');
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById('run-club-folder').classList.toggle('hidden', !open);
+      document.getElementById('run-club-folder-arrow').classList.toggle('rotate-180', open);
+      // When it is closed, the folder lights up for the page inside it.
+      const lit = !open && RUN_CLUB_PAGES.includes(state.activeTab);
+      button.classList.toggle('bg-[#0E6B38]', lit);
+      button.classList.toggle('border-emerald-400/50', lit);
+      button.classList.toggle('border-transparent', !lit);
+    }
+
+    function toggleRunClubFolder() {
+      const open = document.getElementById('run-club-folder-btn').getAttribute('aria-expanded') === 'true';
+      writeDeviceSetting(RUN_CLUB_FOLDER_KEY, open ? 'closed' : 'open');
+      showRunClubFolder();
+    }
+
     function toggleClassroomProfileMenu() {
       const btn = document.getElementById('classprofile-menu-btn');
       const list = document.getElementById('classprofile-dropdown-list');
@@ -7097,6 +7128,8 @@
           ? 'nav-tab-btn w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer bg-[#0E6B38] text-white border border-emerald-400/50 shadow'
           : 'nav-tab-btn w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90';
       });
+
+      showRunClubFolder();
 
       const dropdownList = document.getElementById('classprofile-dropdown-list');
       if (dropdownList) {
