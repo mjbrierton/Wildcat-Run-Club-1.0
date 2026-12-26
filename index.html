@@ -38,6 +38,17 @@
       overflow-x: clip;
       max-width: 100%;
       background-color: #050a08;
+      --top-blur-gap: 0px;
+    }
+    /* iOS 26 and newer (the only iPhones that pass both checks) blur a band under the status bar
+       of a home screen app, reaching about 43px past the safe area. This moves the top of the
+       screen just below it. The gap is 0 wherever the safe area is 0: Safari tabs, sideways
+       phones, Chromebooks. (Removing the black-translucent tag instead would shift the splash
+       away from the startup pictures and make everyone add the icon again.) */
+    @supports (-webkit-touch-callout: none) and (anchor-name: --a) {
+      html {
+        --top-blur-gap: min(44px, calc(env(safe-area-inset-top, 0px) * 10));
+      }
     }
     body {
       background: radial-gradient(circle at top center, #0a291a 0%, #07130e 45%, #050a08 100%);
@@ -47,7 +58,8 @@
       min-height: 100dvh;
       max-width: 100%;
       overflow-x: clip;
-      padding-top: env(safe-area-inset-top, 0px);
+      /* The page's own 12px top padding covers the rest of the gap. */
+      padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));
     }
     /* Woodland forest green cards. Phones get a darker green and a softer, thinner border,
        because there one card fills most of the screen. */
@@ -626,7 +638,7 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto minmax(0, 1fr) auto;
       gap: 0.75rem;
-      padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      padding: max(0.75rem, calc(env(safe-area-inset-top, 0px) + var(--top-blur-gap))) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
       overflow: hidden;
       border: 0;
       border-radius: 0;
@@ -2249,7 +2261,7 @@
   <!-- SLIDE-OUT SIDEBAR NAVIGATION DRAWER (RIGHT SLIDE ON MOBILE & DESKTOP) -->
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/85 transition-opacity"></div>
 
-  <aside id="left-sidebar" aria-label="Sidebar Navigation" style="background-color: #06130d;" class="fixed inset-y-0 right-0 z-50 w-72 sm:w-80 bg-[#06130d] border-l border-emerald-500/35 shadow-2xl transform translate-x-full invisible transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden">
+  <aside id="left-sidebar" aria-label="Sidebar Navigation" style="background-color: #06130d; padding-top: calc(env(safe-area-inset-top, 0px) + max(0px, var(--top-blur-gap) - 12px));" class="fixed inset-y-0 right-0 z-50 w-72 sm:w-80 bg-[#06130d] border-l border-emerald-500/35 shadow-2xl transform translate-x-full invisible transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden">
     <div class="min-h-0 flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-[#06130d]">
       <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
         <div class="flex items-center gap-2.5">
