@@ -1260,6 +1260,108 @@
       .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
       .school-class svg { font-size: 1.3rem; }
     }
+    /* Schedule page (hidden until it is ready) */
+    .load-bar {
+      height: 1.5rem;
+      padding: 4px;
+      border: 1.5px solid rgba(148, 239, 204, 0.45);
+      border-radius: 9999px;
+      background: #04130c;
+    }
+    .load-bar span {
+      display: block;
+      position: relative;
+      height: 100%;
+      min-width: 0.85rem;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0f6b41, #34d399 75%, #a7f3d0);
+    }
+    .load-bar span::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      aspect-ratio: 1;
+      border-radius: inherit;
+      background: #fff;
+      box-shadow: 0 0 10px 3px #fff, 0 0 26px 9px rgba(110, 255, 190, 0.9), 0 0 60px 18px rgba(52, 211, 153, 0.55);
+    }
+    .schedule-next {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(148, 239, 204, 0.25);
+      border-radius: 0.75rem;
+      background: rgba(3, 18, 11, 0.55);
+    }
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      padding: 0.4rem 0.625rem;
+      border: 1.5px solid transparent;
+      border-radius: 0.5rem;
+      text-align: left;
+    }
+    .schedule-row.is-button { min-height: 2.75rem; cursor: pointer; }
+    .schedule-row.is-button:hover { background: rgba(148, 239, 204, 0.1); }
+    .schedule-row.is-past { opacity: 0.62; }
+    .schedule-row.is-today { border-color: #ffd84d; background: #14724a; }
+    .schedule-half {
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      color: #a9cbbb;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .schedule-half[aria-pressed="true"] { border-color: rgba(148, 239, 204, 0.5); background: #0c3723; color: #fff; }
+    .schedule-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 3rem;
+      padding: 0 1.25rem;
+      border: 1px solid rgba(148, 239, 204, 0.45);
+      border-radius: 0.75rem;
+      background: #14724a;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .schedule-btn.is-save { border-color: #ffd84d; background: #ffd84d; color: #06281a; }
+    .schedule-btn.is-quiet { background: transparent; color: #dcebec; }
+    .schedule-btn:disabled { opacity: 0.6; cursor: wait; }
+    /* 16px text, so iPhones don't zoom in when a box is tapped. */
+    .schedule-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 2.75rem;
+      padding: 0 0.75rem;
+      border: 1.5px solid rgba(148, 239, 204, 0.45);
+      border-radius: 0.75rem;
+      background: #04130c;
+      color: #fff;
+      color-scheme: dark;
+      font-size: 1rem;
+      font-weight: 700;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .schedule-input[type="date"] { padding: 0 0.5rem; }
+    .schedule-days { display: grid; gap: 0.5rem 1.5rem; }
+    @media (min-width: 1024px) {
+      .load-bar { height: 2.25rem; }
+      .load-bar span { min-width: 1.6rem; }
+      .schedule-next { display: block; padding: 1rem; }
+      .schedule-days { grid-template: repeat(var(--rows), auto) / 1fr 1fr; grid-auto-flow: column; }
+    }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
       align-items: center;
@@ -1997,6 +2099,20 @@
       <symbol id="icon-runner" viewBox="-3 -3 106 106" overflow="visible"><g transform="translate(2 -2) scale(.8)"><path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="93" cy="27" r="12.5" style="fill:var(--icon-main)"/><path d="M4 52 H26 M-2 65 H34 M8 78 H40" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></g></symbol>
       <symbol id="icon-controller" viewBox="-3 -3 106 106" overflow="visible"><path d="M30 24 H70 C88 24 96 46 96 66 C96 80 84 84 76 74 L68 64 H32 L24 74 C16 84 4 80 4 66 C4 46 12 24 30 24 Z" style="fill:var(--icon-main)"/><path d="M31 34 V52 M22 43 H40" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><circle cx="64" cy="49" r="5.5" style="fill:var(--icon-accent)"/><circle cx="75" cy="38" r="5.5" style="fill:var(--icon-accent)"/></symbol>
       <symbol id="icon-question" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="50" r="41" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M37 40 C37 23 64 23 64 40 C64 51 50 50 50 61" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="75" r="5.8" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-calendar" viewBox="-3 -3 106 106" overflow="visible"><path d="M18 14 H82 a11 11 0 0 1 11 11 V37 H7 V25 a11 11 0 0 1 11-11 Z" style="fill:var(--icon-main)"/><g stroke-width="5" style="fill:var(--icon-main);stroke:var(--icon-gap)"><rect x="23" y="1" width="14" height="25" rx="7"/><rect x="63" y="1" width="14" height="25" rx="7"/></g><path d="M11 43 V85 a7 7 0 0 0 7 7 H82 a7 7 0 0 0 7 -7 V43" fill="none" stroke-width="7" style="stroke:var(--icon-main)"/><text id="calendar-day" x="50" y="84" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="47" style="fill:var(--icon-accent)">1</text></symbol>
+      <symbol id="icon-soccer" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="50" r="44" style="fill:var(--icon-main)"/><path d="M50.0 32.0 L67.1 44.4 L60.6 64.6 L39.4 64.6 L32.9 44.4 Z" style="fill:var(--icon-accent)"/><path d="M50.0 29.0 L50.0 16.0 M70.0 43.5 L82.3 39.5 M62.3 67.0 L70.0 77.5 M37.7 67.0 L30.0 77.5 M30.0 43.5 L17.7 39.5" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><path d="M50.0 17.0 L37.0 7.4 A44 44 0 0 1 63.0 7.4 Z M81.4 39.8 L86.5 24.5 A44 44 0 0 1 94.5 49.2 Z M69.4 76.7 L85.5 76.8 A44 44 0 0 1 64.5 92.1 Z M30.6 76.7 L35.5 92.1 A44 44 0 0 1 14.5 76.8 Z M18.6 39.8 L5.5 49.2 A44 44 0 0 1 13.5 24.5 Z" style="fill:var(--icon-gap)"/></symbol>
+      <symbol id="icon-basketball" viewBox="-3 -3 106 106" overflow="visible"><path d="M12 60 V14 a6 6 0 0 1 6 -6 H82 a6 6 0 0 1 6 6 V60 a6 6 0 0 1 -6 6 H76 M24 66 H18 a6 6 0 0 1 -6 -6" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M28 62 H72" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M33 72 L39 96 M67 72 L61 96 M50 72 V96 M36 84 H64" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="36" r="16" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-volleyball" viewBox="-3 -3 106 106" overflow="visible"><path d="M8 40 V98 M92 40 V98" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M8 48 H92 M8 64 H92 M8 80 H92 M29 48 V80 M50 48 V80 M71 48 V80" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="58" cy="19" r="18" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-mat-ball" viewBox="-3 -3 106 106" overflow="visible"><circle cx="50" cy="40" r="36" style="fill:var(--icon-main)"/><path d="M26 40 A24 24 0 0 1 50 16" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><rect x="4" y="83" width="92" height="14" rx="6" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-bowling" viewBox="-3 -3 106 106" overflow="visible"><path d="M62 2 C71 2 76 9 74 18 C73 25 70 30 72 37 C76 50 82 58 80 74 C79 84 76 92 73 97 H51 C48 92 45 84 44 74 C42 58 48 50 52 37 C54 30 51 25 50 18 C48 9 53 2 62 2 Z" style="fill:var(--icon-main)"/><path d="M52.5 26 H71.5 M53 35 H71" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/><circle cx="29" cy="72" r="30" style="fill:var(--icon-gap)"/><circle cx="29" cy="72" r="25" style="fill:var(--icon-accent)"/><g style="fill:var(--icon-gap)"><circle cx="24" cy="60" r="3.6"/><circle cx="35" cy="60" r="3.6"/><circle cx="30" cy="70" r="3.6"/></g></symbol>
+      <symbol id="icon-ping-pong" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(38 50 50)"><path d="M44 66 H56 V98 a6 6 0 0 1 -12 0 Z" style="fill:var(--icon-main)"/><path d="M50 -8 C73 -8 84 10 84 28 C84 46 71 58 60 62 H40 C29 58 16 46 16 28 C16 10 27 -8 50 -8 Z" style="fill:var(--icon-main)"/><path d="M24 50 H76" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></g><circle cx="82" cy="78" r="13" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-frisbee" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-18 50 50)"><path d="M10 40 C10 60 26 72 54 72 C82 72 98 60 98 40 Z" style="fill:var(--icon-main)"/><ellipse cx="54" cy="38" rx="44" ry="21" stroke-width="5" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><ellipse cx="54" cy="37" rx="25" ry="10" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></g><path d="M4 76 C16 90 32 96 50 94 M22 72 C32 80 42 82 54 81" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
+      <symbol id="icon-baggo" viewBox="-3 -3 106 106" overflow="visible"><path d="M34 44 H78 L96 92 H16 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><ellipse cx="56" cy="58" rx="11" ry="6.5" style="fill:var(--icon-gap)"/><g transform="rotate(-20 24 22)"><path d="M8 8 C18 12 30 12 40 8 C37 17 37 27 40 36 C30 32 18 32 8 36 C11 27 11 17 8 8 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></g></symbol>
+      <symbol id="icon-shuffleboard" viewBox="-3 -3 106 106" overflow="visible"><path d="M92 6 L52 50" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M36 46 C46 36 66 54 56 66" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><ellipse cx="31" cy="82" rx="27" ry="13" style="fill:var(--icon-accent)"/><ellipse cx="31" cy="77" rx="17" ry="6" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></symbol>
+      <symbol id="icon-tumbling" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 50 V34 M50 34 L20 10 M50 34 L80 10" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 49 L16 80 M50 49 L84 80" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="71" r="10.5" style="fill:var(--icon-main)"/><rect x="4" y="88" width="92" height="11" rx="5.5" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-fitness" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(-35 50 50)"><rect x="28" y="44" width="44" height="12" style="fill:var(--icon-accent)"/><rect x="14" y="22" width="16" height="56" rx="7" style="fill:var(--icon-main)"/><rect x="70" y="22" width="16" height="56" rx="7" style="fill:var(--icon-main)"/><rect x="0" y="33" width="10" height="34" rx="5" style="fill:var(--icon-main)"/><rect x="90" y="33" width="10" height="34" rx="5" style="fill:var(--icon-main)"/></g></symbol>
+      <symbol id="icon-apple" viewBox="-3 -3 106 106" overflow="visible"><path d="M50 34 C38 22 8 24 8 56 C8 80 24 98 37 98 C43 98 45 95 50 95 C55 95 57 98 63 98 C76 98 92 80 92 56 C92 24 62 22 50 34 Z" style="fill:var(--icon-main)"/><path d="M51 26 C50 10 60 2 76 2 C77 16 67 26 51 26 Z" style="fill:var(--icon-accent)"/></symbol>
+      <symbol id="icon-whistle" viewBox="-3 -3 106 106" overflow="visible"><path d="M34 38 H96 V56 H70 A33 33 0 1 1 34 38 Z" stroke-width="5" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><circle cx="38" cy="67" r="12" style="fill:var(--icon-gap)"/><path d="M50 24 V6 M70 24 L78 8 M30 24 L22 8" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-bullseye" viewBox="-3 -3 106 106" overflow="visible"><path d="M66 18 A38 38 0 1 0 82 34 M54 36 A19 19 0 1 0 64 46" fill="none" stroke-width="8.5" stroke-linecap="round" style="stroke:var(--icon-main)"/><path d="M45 55 L76 24" fill="none" stroke-width="8" stroke-linecap="round" style="stroke:var(--icon-accent)"/><path d="M73 27 L74 12 L87 0 L89 11 L100 13 L88 26 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/><circle cx="45" cy="55" r="6.5" style="fill:var(--icon-accent)"/></symbol>
       <symbol id="icon-hidden" viewBox="-3 -3 106 106" overflow="visible"><path d="M8 50 C28 17 72 17 92 50 C72 83 28 83 8 50 Z" fill="none" stroke-width="8" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="50" r="12" style="fill:var(--icon-main)"/><path d="M17 87 L83 13" fill="none" stroke-width="8.5" stroke-linecap="round" style="stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-sides" viewBox="-3 -3 106 106" overflow="visible"><path d="M14 50 H50 M32 28 L10 50 L32 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M50 50 H86 M68 28 L90 50 L68 72" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/></symbol>
@@ -2380,7 +2496,7 @@
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-controller"/></svg>
           <span>Round Formats</span>
         </button>
-        <button type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+        <button id="tab-btn-walkthrough" type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-question"/></svg>
           <span>Walkthrough</span>
         </button>
@@ -2893,6 +3009,9 @@
 
     <!-- VIEW: NEW CLASSES (hidden page: all of Woodland Intermediate, then one class) -->
     <div id="view-woodland" class="hidden"></div>
+
+    <!-- VIEW: SCHEDULE (hidden until it is ready) -->
+    <div id="view-schedule" class="hidden"></div>
 
     <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
@@ -6068,7 +6187,8 @@
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
       { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'badges' },
-      { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' }
+      { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' },
+      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' }
     ];
 
     function isHiddenPage(tabName) {
@@ -6912,6 +7032,9 @@
       if (prev === 'woodland') {
         return { tab: 'woodland', label: '← New Classes' };
       }
+      if (prev === 'schedule') {
+        return { tab: 'schedule', label: '← Schedule' };
+      }
       if (prev === 'trends') {
         return { tab: 'trends', label: '← Trends' };
       }
@@ -6946,6 +7069,7 @@
     }
 
     function renderNavigation() {
+      showCalendarDay();
       renderHiddenPages();
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
 
@@ -7005,6 +7129,7 @@
         badges: 'view-badges',
         goals: 'view-goals',
         woodland: 'view-woodland',
+        schedule: 'view-schedule',
         classprofile: 'view-classprofile',
         teamprofile: 'view-classprofile',
         formats: 'view-formats',
@@ -7014,7 +7139,7 @@
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-woodland', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-woodland', 'view-schedule', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
@@ -8185,6 +8310,518 @@
     }
 
     // =========================================================================
+    // SCHEDULE PAGE (hidden): today in PE, what's next, the whole year for coaches,
+    // and editing for the Head Coach. The plan lives in the database under "schedule",
+    // apart from the scores, so an edit here can never touch a point or a badge.
+    // =========================================================================
+    // The plan from Mike's 2026 and 2027 calendars: name, first day, last day, then what
+    // happens each day. It shows until the Head Coach saves a change of their own.
+    const WEST_SIDE_PLAN = [
+      ['Rules & Procedures', '2026-08-19', '2026-08-19'],
+      ['Squad Lines', '2026-08-20', '2026-08-20', ['Warm-Up, Up & Over']],
+      ['Cooperative Activities', '2026-08-21', '2026-08-26', ['2 x 2 Fitness', '2 x 2 Fitness', 'Drills', 'RPS Tag']],
+      ['Playground Games', '2026-08-27', '2026-08-28', ['4-Square', '4-Square']],
+      ['Pickleball/Golf', '2026-08-31', '2026-09-11'],
+      ['Soccer', '2026-09-14', '2026-09-30', ['Dribbling', 'Passing', 'Teams & Rules', 'Games', 'Games', 'Games', 'Games', 'Games', 'Games', 'Games', 'Championship']],
+      ['Fitness Day', '2026-09-18', '2026-09-18', ['Cooperative Pacer']],
+      ['Fitness Day', '2026-09-25', '2026-09-25', ['Partner Pacer']],
+      ['Fitness Day', '2026-10-01', '2026-10-01', ['Curl-Ups & Partner Run']],
+      ['Game Day', '2026-10-02', '2026-10-02', ['Crab Soccer']],
+      ['Fitness Training', '2026-10-05', '2026-10-13', ['Curl-Ups', 'Practice Mile', 'Push-Ups', 'Practice Pacer', 'Fit Club']],
+      ['Fitness Testing', '2026-10-14', '2026-10-23', ['Sit & Reach', 'Mile', 'Pull-Ups', 'Curl-Ups', 'Pacer', 'Push-Ups', 'Flex Arm Hang', 'Make-Ups']],
+      ['Throwing Activities', '2026-10-26', '2026-10-29', ['Trash Your Neighbor\'s Yard', 'Ultimate Pin Knockdown', 'Battleship', 'Champion vs. Challenger']],
+      ['Game Day', '2026-10-30', '2026-10-30', ['Ultimate Chance']],
+      ['Basketball', '2026-11-02', '2026-11-18', ['Shooting', 'Dribbling', 'Passing', 'Knockout', 'Knockout', 'Golf', '3-Basket', '3-Basket', '3-Basket']],
+      ['Fitness Day', '2026-11-06', '2026-11-06', ['Cone Wars']],
+      ['Fitness Day', '2026-11-12', '2026-11-12', ['Partner Run with Heart Rate']],
+      ['Game Day', '2026-11-13', '2026-11-13', ['Champion vs. Challenger']],
+      ['Fit Five Awards', '2026-11-19', '2026-11-19'],
+      ['Conferences', '2026-11-20', '2026-11-20'],
+      ['Volleyball', '2026-11-30', '2026-12-17', ['Bumping', 'Setting', 'Serving', 'Teams & Rules', 'Serving & 1 Game', 'Teams & Rules', 'Games', 'Games', 'Games', 'Games', 'Games', 'Games', 'Championship']],
+      ['Holiday Shop', '2026-12-10', '2026-12-10'],
+      ['Game Day', '2026-12-18', '2026-12-18', ['The Master']],
+      ['Cooperative Games', '2027-01-05', '2027-01-06', ['2 x 2 Fitness', '2 x 2 Fitness']],
+      ['Kids Heart Challenge Kick-Off', '2027-01-07', '2027-01-07'],
+      ['Game Day', '2027-01-08', '2027-01-08'],
+      ['Floor Hockey', '2027-01-11', '2027-01-29', ['Stick Handling', 'Passing', 'Shooting', 'Teams & Rules', 'Games', 'Games', 'Games', 'Games', 'Games', 'Games', 'Games', 'Playoffs', 'Championship', 'Air Hockey']],
+      ['Frisbee', '2027-02-01', '2027-02-05'],
+      ['Health Talk', '2027-02-08', '2027-02-11'],
+      ['Mat Ball', '2027-02-16', '2027-02-19'],
+      ['Baggo', '2027-02-22', '2027-02-26'],
+      ['Shuffleboard', '2027-03-01', '2027-03-05'],
+      ['Bowling', '2027-03-08', '2027-03-11'],
+      ['Ping Pong', '2027-03-12', '2027-03-18'],
+      ['Speed Soccer', '2027-03-29', '2027-04-02'],
+      ['Tumbling', '2027-04-05', '2027-04-08'],
+      ['Fitness Day', '2027-04-09', '2027-04-09', ['Fit Club']],
+      ['Mat Ball Tournament', '2027-04-12', '2027-04-16'],
+      ['Fitness Training', '2027-04-19', '2027-04-20', ['Fit Club', 'Fit Club']],
+      ['Fitness Testing', '2027-04-21', '2027-04-30', ['Sit & Reach', 'Mile', 'Pull-Ups', 'Curl-Ups', 'Pacer', 'Push-Ups', 'Flex Arm Hang', 'Make-Ups']],
+      ['Track & Field', '2027-05-03', '2027-05-28'],
+      ['Awards Day', '2027-06-01', '2027-06-01'],
+      ['Field Day', '2027-06-02', '2027-06-02']
+    ];
+    const PLAN_DAYS_OFF = [['2026-09-07', '2026-09-07'], ['2026-10-09', '2026-10-12'], ['2026-11-03', '2026-11-03'], ['2026-11-23', '2026-11-27'], ['2026-12-21', '2027-01-04'], ['2027-01-18', '2027-01-18'], ['2027-02-12', '2027-02-15'], ['2027-03-19', '2027-03-26'], ['2027-05-31', '2027-05-31']];
+    const SCHEDULE_ICONS = [
+      [/hockey/i, 'hockey'], [/soccer/i, 'soccer'], [/basketball/i, 'basketball'], [/volleyball/i, 'volleyball'],
+      [/mat ?ball/i, 'mat-ball'], [/bowling/i, 'bowling'], [/ping|tennis|pickle|paddle/i, 'ping-pong'], [/frisbee|disc/i, 'frisbee'],
+      [/baggo|bags|throwing/i, 'baggo'], [/shuffle/i, 'shuffleboard'], [/tumbling|gymnastics/i, 'tumbling'],
+      [/heart/i, 'why-physical'], [/health/i, 'apple'], [/award/i, 'trophy'], [/track|run/i, 'runner'], [/field day/i, 'flag'],
+      [/fitness|fit club/i, 'fitness'], [/cooperative/i, 'helping-hand'], [/rules|squad/i, 'clipboard'], [/game/i, 'whistle']
+    ];
+    const DAY_MS = 86400000;
+
+    let schedulePlan = null; // what the Head Coach saved, or null while the plan above is in use
+    let scheduleWatching = false;
+    let scheduleWholeYear = false;
+    let scheduleFall = null; // null follows the calendar
+    let scheduleDraft = null; // the unit or day off being edited
+    let scheduleHTML = '';
+
+    const parseDateKey = key => new Date(`${key}T12:00:00Z`);
+    // 1st, 2nd, 3rd, 4th, and 11th to 13th.
+    const withEnding = day => `${day}${(day % 100 > 10 && day % 100 < 14) ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] || 'th'}`;
+    const formatDateKey = (key, options) => {
+      const text = parseDateKey(key).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+      return options.day ? text.replace(/\d+$/, day => withEnding(Number(day))) : text;
+    };
+    const addDays = (key, count) => new Date(parseDateKey(key).getTime() + count * DAY_MS).toISOString().slice(0, 10);
+    const daysBetween = (from, to) => Math.round((parseDateKey(to) - parseDateKey(from)) / DAY_MS);
+    const isDateKey = value => /^20\d{2}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseDateKey(value).getTime());
+    const isWeekend = key => [0, 6].includes(parseDateKey(key).getUTCDay());
+    const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+    const coversDay = (item, key) => item.starts <= key && key <= item.ends;
+    const getScheduleIcon = name => (SCHEDULE_ICONS.find(([words]) => words.test(name)) || [null, 'calendar'])[1];
+
+    // Drops anything the page could not draw, so one bad entry never blanks the page.
+    function normalizeSchedule(saved) {
+      const readItems = items => Object.entries(items || {})
+        .filter(([id, item]) => /^[\w-]+$/.test(id) && item && isDateKey(item.starts) && isDateKey(item.ends) && item.starts <= item.ends && daysBetween(item.starts, item.ends) < 366)
+        .map(([id, item]) => ({ ...item, id, name: String(item.name || '').trim(), days: item.days || {} }));
+      return { units: readItems(saved.units).filter(unit => unit.name), daysOff: readItems(saved.daysOff) };
+    }
+
+    // Every weekday with a unit, in order. When one unit sits inside another, like a Game Day in the
+    // middle of Soccer, the shorter one has the day and the longer one doesn't count it.
+    function getScheduleDays(plan) {
+      const days = new Map();
+      const byLength = [...plan.units].sort((a, b) => daysBetween(b.starts, b.ends) - daysBetween(a.starts, a.ends));
+      byLength.forEach(unit => {
+        for (let key = unit.starts; key <= unit.ends; key = addDays(key, 1)) {
+          if (!isWeekend(key) && !plan.daysOff.some(off => coversDay(off, key))) days.set(key, unit);
+        }
+      });
+      return [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([key, unit]) => ({ key, unit, activity: String(unit.days[key] || '') }));
+    }
+
+    // Turns the plan above into the shape that is saved: each activity gets its real date.
+    function buildStarterSchedule() {
+      const saved = { units: {}, daysOff: {} };
+      PLAN_DAYS_OFF.forEach(([starts, ends], index) => { saved.daysOff[`off-${index + 1}`] = { starts, ends }; });
+      WEST_SIDE_PLAN.forEach(([name, starts, ends], index) => { saved.units[`unit-${index + 1}`] = { name, starts, ends, days: {} }; });
+      const days = getScheduleDays(normalizeSchedule(saved));
+      WEST_SIDE_PLAN.forEach(([, , , activities = []], index) => {
+        const id = `unit-${index + 1}`;
+        days.filter(day => day.unit.id === id).forEach((day, dayIndex) => {
+          if (activities[dayIndex]) saved.units[id].days[day.key] = activities[dayIndex];
+        });
+      });
+      return saved;
+    }
+
+    let starterSchedule = null;
+    function getSchedule() {
+      if (schedulePlan) return schedulePlan;
+      if (!starterSchedule) starterSchedule = normalizeSchedule(buildStarterSchedule());
+      return starterSchedule;
+    }
+
+    // Starts the first time the page opens. Without the database rule it keeps showing the plan above.
+    function watchSchedule() {
+      if (scheduleWatching || !firebaseStateRef) return;
+      scheduleWatching = true;
+      firebase.database().ref('schedule').on('value', snapshot => {
+        schedulePlan = snapshot.exists() ? normalizeSchedule(snapshot.val()) : null;
+        if (state.activeTab === 'schedule') renderSchedulePage();
+      }, () => {
+        scheduleWatching = false;
+        console.info('The schedule rule is not set up yet, so the starter plan is showing.');
+      });
+    }
+
+    // The number on the calendar icon, everywhere it is used.
+    function showCalendarDay() {
+      const day = document.getElementById('calendar-day');
+      const number = String(Number(getGurneeDateKey().slice(8)));
+      if (day.textContent !== number) day.textContent = number;
+    }
+
+    function formatWhen(key, today) {
+      const away = daysBetween(today, key);
+      if (away === 1) return 'Tomorrow';
+      return formatDateKey(key, away < 7 ? { weekday: 'long' } : { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function renderLoadBar(done, total) {
+      return `<div class="load-bar" role="img" aria-label="${done} of ${plural(total, 'Day')}"><span style="width:${done / total * 100}%"></span></div>`;
+    }
+
+    function renderNextDay({ when, title, note, isNew }) {
+      return `
+        <div class="schedule-next">
+          <p class="w-24 lg:w-auto shrink-0 text-sm lg:text-base font-extrabold text-emerald-200">${when}</p>
+          <div class="min-w-0 lg:mt-1">
+            <p class="font-broadcast text-xl lg:text-3xl leading-tight text-white">${escapeHTML(title)}</p>
+            ${note ? `<p class="text-sm lg:text-base font-bold ${isNew ? 'text-amber-300' : 'text-cool'}">${escapeHTML(note)}</p>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // Up to three things to look forward to. Days that repeat are skipped, and the next unit always gets a spot.
+    function getComingUp(days, today) {
+      const now = days.find(day => day.key === today);
+      const isSpecial = unit => days.filter(day => day.unit === unit).length === 1;
+      const list = [];
+      let last = now;
+      days.filter(day => day.key > today).forEach(day => {
+        const sameUnit = last && last.unit === day.unit;
+        const isNew = !sameUnit && !(now && now.unit === day.unit);
+        if (isNew) list.push({ ...day, isNew, title: day.unit.name, note: isSpecial(day.unit) ? 'Special Day' : 'New Unit' });
+        else if (day.activity && now && now.unit === day.unit && (!sameUnit || day.activity !== last.activity)) {
+          list.push({ ...day, title: day.activity, note: day.unit.name });
+        }
+        last = day;
+      });
+      const shown = list.slice(0, 3);
+      const nextUnit = list.find(item => item.isNew);
+      if (nextUnit && !shown.includes(nextUnit)) shown[2] = nextUnit;
+      return shown.map(item => ({ ...item, when: formatWhen(item.key, today) }));
+    }
+
+    function renderScheduleToday(plan, today) {
+      const days = getScheduleDays(plan);
+      const now = days.find(day => day.key === today);
+      const next = days.find(day => day.key > today);
+
+      if (!now) {
+        const noSchool = isWeekend(today) || plan.daysOff.some(off => coversDay(off, today));
+        const away = next ? daysBetween(today, next.key) : 0;
+        const seeYou = away === 1 ? 'tomorrow' : next && formatDateKey(next.key, away < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'long', day: 'numeric' });
+        const unitDays = next ? days.filter(day => day.unit === next.unit) : [];
+        const done = unitDays.filter(day => day.key < today).length;
+        return `
+          <div class="grid gap-3 lg:gap-4 ${next ? 'lg:grid-cols-2' : ''}">
+            <section class="glass-card rounded-2xl lg:rounded-3xl px-5 py-9 lg:py-14 text-center">
+              <span class="inline-flex text-[6.5rem] lg:text-[10rem] leading-none">${drawnIcon('calendar')}</span>
+              <h3 class="mt-4 font-broadcast text-5xl lg:text-7xl text-white uppercase">${!next ? "That's a Wrap!" : noSchool ? 'No School' : 'No PE Plan'}</h3>
+              <p class="mt-1 text-lg lg:text-2xl font-extrabold text-cool">See you ${seeYou || 'next school year'}!</p>
+            </section>
+            ${next ? `
+              <section class="glass-card rounded-2xl lg:rounded-3xl p-4 lg:p-9 flex flex-col justify-center">
+                <h3 class="font-broadcast text-xl lg:text-3xl text-white uppercase mb-3">When You're Back</h3>
+                ${renderNextDay({ when: formatWhen(next.key, today), title: next.unit.name, note: next.activity })}
+                ${unitDays.length > 1 ? `<div class="mt-5 lg:mt-8">${renderLoadBar(done, unitDays.length)}</div>
+                <p class="mt-2 lg:mt-3 font-broadcast text-xl lg:text-3xl text-white">${plural(unitDays.length - done, 'Day')} Remaining</p>` : ''}
+              </section>` : ''}
+          </div>`;
+      }
+
+      const unitDays = days.filter(day => day.unit === now.unit);
+      const dayNumber = unitDays.indexOf(now) + 1;
+      const left = unitDays.length - dayNumber;
+      const name = now.unit.name;
+      const isLong = name.length > 16 || name.split(' ').some(word => word.length > 9);
+      const comingUp = getComingUp(days, today);
+      return `
+        <section class="glass-card rounded-2xl lg:rounded-3xl p-5 lg:px-9 lg:py-7">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-base lg:text-xl font-extrabold text-emerald-200">Today in PE</p>
+              <h3 class="font-broadcast ${isLong ? 'text-[2rem] lg:text-7xl' : 'text-[2.9rem] lg:text-8xl'} leading-[1.1] text-white uppercase" style="overflow-wrap:anywhere">${escapeHTML(name).replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')}</h3>
+              ${now.activity ? `<p class="font-broadcast text-3xl lg:text-5xl leading-tight text-amber-300">${escapeHTML(now.activity)}</p>` : ''}
+            </div>
+            <span class="shrink-0 text-[4.2rem] lg:text-[9.5rem] leading-none lg:mr-6">${drawnIcon(getScheduleIcon(name))}</span>
+          </div>
+          ${unitDays.length > 1 ? `
+            <div class="mt-6 lg:mt-7">${renderLoadBar(dayNumber, unitDays.length)}</div>
+            <div class="mt-3 flex items-baseline justify-between gap-3">
+              <span class="font-broadcast text-2xl lg:text-4xl text-white">Day ${dayNumber} of ${unitDays.length}</span>
+              <span class="text-base lg:text-xl font-extrabold text-cool">${left ? `${plural(left, 'Day')} Remaining` : 'Last Day!'}</span>
+            </div>` : ''}
+        </section>
+        ${comingUp.length ? `
+          <section class="glass-card rounded-2xl lg:rounded-3xl p-4 lg:px-9 lg:py-5">
+            <h3 class="font-broadcast text-xl lg:text-2xl text-white uppercase mb-3">Up Next</h3>
+            <div class="grid gap-2 lg:grid-cols-3 lg:gap-4">${comingUp.map(renderNextDay).join('')}</div>
+          </section>` : ''}`;
+    }
+
+    function formatRange({ starts, ends }) {
+      const day = key => withEnding(Number(key.slice(8)));
+      if (starts === ends) return day(starts);
+      return `${day(starts)}–${starts.slice(0, 7) === ends.slice(0, 7) ? '' : `${formatDateKey(ends, { month: 'short' })}&nbsp;`}${day(ends)}`;
+    }
+
+    const isFallMonth = key => Number(key.slice(5, 7)) >= 7;
+
+    function renderScheduleYear(plan, today, canEdit) {
+      const days = getScheduleDays(plan);
+      const fall = scheduleFall === null ? isFallMonth(today) : scheduleFall;
+      const items = [...plan.units, ...plan.daysOff.map(off => ({ ...off, isOff: true }))]
+        .filter(item => isFallMonth(item.starts) === fall)
+        .sort((a, b) => (a.starts < b.starts ? -1 : a.starts > b.starts ? 1 : 0));
+      const rows = item => {
+        const unitDays = item.isOff ? [] : days.filter(day => day.unit.id === item.id);
+        const dayNumber = unitDays.findIndex(day => day.key === today) + 1;
+        const content = `
+          <span class="shrink-0 w-[4.9rem] text-[0.8125rem] font-extrabold ${dayNumber ? 'text-amber-300' : 'text-emerald-200'}">${formatRange(item)}</span>
+          <span class="flex-1 min-w-0 leading-tight font-bold ${item.isOff ? 'text-slate-400' : 'text-white'}">${item.isOff ? 'No School' : escapeHTML(item.name)}</span>
+          ${item.isOff ? '' : `<span class="text-sm font-bold text-cool whitespace-nowrap">${dayNumber && unitDays.length > 1 ? `Day ${dayNumber} of ${unitDays.length}` : plural(unitDays.length, 'Day')}</span>`}`;
+        const look = `schedule-row ${dayNumber ? 'is-today' : ''} ${item.ends < today ? 'is-past' : ''}`;
+        return canEdit
+          ? `<button type="button" onclick="editScheduleItem('${item.isOff ? 'off' : 'unit'}', '${escapeHTML(item.id)}')" class="${look} is-button">${content}${drawnIcon('pencil', 'text-sm', 'Edit')}</button>`
+          : `<div class="${look}">${content}</div>`;
+      };
+      const months = [...new Set(items.map(item => item.starts.slice(0, 7)))];
+      const halfButton = (isFall, label) => `<button type="button" onclick="showScheduleHalf(${isFall})" aria-pressed="${isFall === fall}" class="schedule-half">${label}</button>`;
+      const addButton = (kind, label) => `<button type="button" onclick="editScheduleItem('${kind}')" class="schedule-btn">+ ${label}</button>`;
+      return `
+        <div class="grid gap-3 md:flex md:items-center md:justify-between">
+          <div class="flex gap-2" role="group" aria-label="Part of the Year">${halfButton(true, 'Aug – Dec')}${halfButton(false, 'Jan – Jun')}</div>
+          ${canEdit ? `<div class="grid grid-cols-2 gap-3">${addButton('unit', 'Add Unit')}${addButton('off', 'Add Day Off')}</div>` : ''}
+        </div>
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          ${months.map(month => `
+            <section class="glass-card rounded-2xl p-3" ${month === today.slice(0, 7) ? 'id="schedule-this-month"' : ''}>
+              <h3 class="font-broadcast text-xl text-white uppercase px-2.5 mb-1">${formatDateKey(`${month}-01`, { month: 'long' })}</h3>
+              ${items.filter(item => item.starts.startsWith(month)).map(rows).join('')}
+            </section>`).join('')}
+        </div>`;
+    }
+
+    // The plan as it would look with the open form saved.
+    function getDraftPlan() {
+      const plan = getSchedule();
+      const list = scheduleDraft.kind === 'unit' ? 'units' : 'daysOff';
+      return { ...plan, [list]: [...plan[list].filter(item => item.id !== scheduleDraft.id), scheduleDraft] };
+    }
+
+    // Says in plain words why the form can't be saved yet, or returns nothing.
+    function getScheduleProblem() {
+      const draft = scheduleDraft;
+      if (draft.kind === 'unit' && !draft.name.trim()) return 'Give this unit a name first.';
+      if (!isDateKey(draft.starts) || !isDateKey(draft.ends)) return 'Pick a first day and a last day.';
+      if (draft.ends < draft.starts) return 'The last day needs to be after the first day.';
+      if (daysBetween(draft.starts, draft.ends) > 120) return 'That is longer than four months. Check the dates.';
+      if (draft.kind === 'off') return '';
+      // One unit may sit inside another, like a Game Day. Two that only partly overlap would hide each other's days.
+      const clash = getSchedule().units.find(unit => {
+        if (unit.id === draft.id || unit.ends < draft.starts || draft.ends < unit.starts) return false;
+        const same = unit.starts === draft.starts && unit.ends === draft.ends;
+        const inside = (unit.starts <= draft.starts && draft.ends <= unit.ends) || (draft.starts <= unit.starts && unit.ends <= draft.ends);
+        return same || !inside;
+      });
+      if (clash) return `${clash.name} already has ${formatDateKey(clash.starts, { month: 'short', day: 'numeric' })} to ${formatDateKey(clash.ends, { month: 'short', day: 'numeric' })}. Change its dates first.`;
+      if (!getScheduleDays(getDraftPlan()).some(day => day.unit === draft)) return 'There are no school days between those dates.';
+      return '';
+    }
+
+    function renderDraftDays() {
+      if (scheduleDraft.kind !== 'unit' || !isDateKey(scheduleDraft.starts) || !isDateKey(scheduleDraft.ends)
+        || scheduleDraft.ends < scheduleDraft.starts || daysBetween(scheduleDraft.starts, scheduleDraft.ends) > 120) return '';
+      const days = getScheduleDays(getDraftPlan()).filter(day => day.unit === scheduleDraft);
+      return `
+        <h3 class="font-broadcast text-xl lg:text-2xl text-white uppercase">Each Day</h3>
+        <p class="mb-3 text-sm lg:text-base font-bold text-cool">${plural(days.length, 'School Day')}. Leave a day blank if there is nothing special.</p>
+        <div class="schedule-days" style="--rows:${Math.ceil(days.length / 2)}">
+          ${days.map(day => {
+            const label = formatDateKey(day.key, { weekday: 'short', month: 'short', day: 'numeric' });
+            return `<label class="flex items-center gap-2.5"><span class="w-[6.2rem] shrink-0 text-sm font-extrabold ${day.key === getGurneeDateKey() ? 'text-amber-300' : 'text-emerald-200'}">${label}</span><input type="text" data-day="${day.key}" maxlength="40" autocomplete="off" value="${escapeHTML(day.activity)}" class="schedule-input" /></label>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderScheduleForm() {
+      const draft = scheduleDraft;
+      const isUnit = draft.kind === 'unit';
+      const title = `${draft.id ? 'Edit' : 'Add'} ${isUnit ? 'Unit' : 'Day Off'}`;
+      const dateField = (field, label) => `<label class="block min-w-0"><span class="block text-sm font-extrabold text-emerald-200 mb-1">${label}</span><input type="date" name="${field}" value="${draft[field]}" class="schedule-input" /></label>`;
+      return `
+        <form class="space-y-3 lg:space-y-4" onsubmit="saveScheduleItem(event)" oninput="updateScheduleDraft(event)" autocomplete="off">
+          <div class="flex items-center gap-4">
+            <button type="button" onclick="closeScheduleForm()" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm font-extrabold cursor-pointer">← Whole Year</button>
+            <h2 class="font-broadcast text-3xl lg:text-4xl text-white uppercase">${title}</h2>
+          </div>
+          <div class="grid gap-3 lg:gap-4 items-start ${isUnit ? 'lg:grid-cols-[23rem_minmax(0,1fr)]' : 'max-w-md'}">
+            <section class="glass-card rounded-2xl p-4 lg:p-5 grid gap-3 lg:gap-4">
+              ${isUnit ? `<label class="block"><span class="block text-sm font-extrabold text-emerald-200 mb-1">Unit Name</span><input type="text" name="name" maxlength="40" value="${escapeHTML(draft.name)}" class="schedule-input" /></label>` : ''}
+              <div class="grid grid-cols-2 gap-3">${dateField('starts', 'First Day')}${dateField('ends', 'Last Day')}</div>
+              <p id="schedule-problem" role="alert" class="hidden text-sm lg:text-base font-extrabold text-amber-300"></p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeScheduleForm()" class="schedule-btn">Cancel</button>
+                <button id="schedule-save" type="submit" class="schedule-btn is-save">Save Changes</button>
+              </div>
+              ${draft.id ? `<button type="button" onclick="removeScheduleItem()" class="schedule-btn is-quiet">${drawnIcon('trash', 'text-lg')} Remove ${isUnit ? 'Unit' : 'Day Off'}</button>` : ''}
+            </section>
+            ${isUnit ? `<section id="schedule-draft-days" class="glass-card rounded-2xl p-4 lg:p-5">${renderDraftDays()}</section>` : ''}
+          </div>
+        </form>`;
+    }
+
+    function renderSchedulePage() {
+      watchSchedule();
+      const view = document.getElementById('view-schedule');
+      const canEdit = canSeeHiddenPages();
+      if (!canEdit) scheduleDraft = null;
+      // Someone else's save must never wipe out what is being typed.
+      if (scheduleDraft && view.querySelector('form')) return;
+      const today = getGurneeDateKey();
+      const isCoach = isFirebaseSignedIn() && !state.projectorMode;
+      const wholeYear = isCoach && scheduleWholeYear;
+      const tabButton = (year, label) => `<button type="button" onclick="showScheduleTab(${year})" aria-pressed="${year === wholeYear}">${label}</button>`;
+      const date = `<span class="text-base lg:text-xl font-extrabold text-cool whitespace-nowrap"><span class="md:hidden">${formatDateKey(today, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span class="hidden md:inline">${formatDateKey(today, { weekday: 'long', month: 'long', day: 'numeric' })}</span></span>`;
+      const html = scheduleDraft ? renderScheduleForm() : `
+        <div class="space-y-3 lg:space-y-4">
+          <div class="grid gap-3 md:flex md:items-center md:justify-between">
+            <div class="flex items-baseline justify-between gap-5"><h2 class="font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>${date}</div>
+            ${isCoach ? `<div class="school-side md:w-[22rem]" role="group" aria-label="Choose What to See">${tabButton(false, 'Today')}${tabButton(true, 'Whole Year')}</div>` : ''}
+          </div>
+          ${wholeYear ? renderScheduleYear(getSchedule(), today, canEdit) : renderScheduleToday(getSchedule(), today)}
+        </div>`;
+      if (html === scheduleHTML && view.firstElementChild) return;
+      scheduleHTML = html;
+      view.innerHTML = html;
+    }
+
+    function showScheduleTab(wholeYear) {
+      scheduleWholeYear = wholeYear;
+      scheduleFall = null;
+      renderSchedulePage();
+      const view = document.getElementById('view-schedule');
+      view.querySelector('.school-side [aria-pressed="true"]').focus({ preventScroll: true });
+      // On a phone the months are stacked, so go straight to this one.
+      const month = document.getElementById('schedule-this-month');
+      if (wholeYear && month && window.innerWidth < 768 && month.previousElementSibling) {
+        window.scrollTo({ top: month.getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' });
+      }
+    }
+
+    function showScheduleHalf(fall) {
+      scheduleFall = fall;
+      renderSchedulePage();
+      document.querySelector('#view-schedule .schedule-half[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+
+    function editScheduleItem(kind, id = '') {
+      if (!canSeeHiddenPages()) return;
+      const plan = getSchedule();
+      const item = id && (kind === 'unit' ? plan.units : plan.daysOff).find(entry => entry.id === id);
+      if (id && !item) return; // removed on another device a moment ago
+      const today = getGurneeDateKey();
+      scheduleDraft = item
+        ? { ...item, kind, days: { ...item.days } }
+        : { kind, id: '', name: '', starts: today, ends: today, days: {} };
+      renderSchedulePage();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    function closeScheduleForm() {
+      scheduleDraft = null;
+      scheduleHTML = '';
+      document.getElementById('view-schedule').innerHTML = '';
+      renderSchedulePage();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    function updateScheduleDraft(event) {
+      const input = event.target;
+      if (!scheduleDraft) return;
+      if (input.dataset.day) scheduleDraft.days[input.dataset.day] = input.value;
+      else scheduleDraft[input.name] = input.value;
+      if (input.type === 'date' && scheduleDraft.kind === 'unit') document.getElementById('schedule-draft-days').innerHTML = renderDraftDays();
+      showScheduleProblem('');
+    }
+
+    function showScheduleProblem(text) {
+      const problem = document.getElementById('schedule-problem');
+      if (!problem) return;
+      problem.textContent = text;
+      problem.classList.toggle('hidden', !text);
+    }
+
+    function saveScheduleItem(event) {
+      event.preventDefault();
+      if (!scheduleDraft || !canSeeHiddenPages()) return;
+      const problem = getScheduleProblem();
+      if (problem) {
+        showScheduleProblem(problem);
+        return;
+      }
+      const { kind, starts, ends } = scheduleDraft;
+      const id = scheduleDraft.id || `${kind}-${Date.now()}`;
+      const item = { starts, ends };
+      if (kind === 'unit') {
+        item.name = scheduleDraft.name.trim();
+        item.days = {};
+        Object.entries(scheduleDraft.days).forEach(([key, activity]) => {
+          if (activity.trim() && starts <= key && key <= ends) item.days[key] = activity.trim();
+        });
+      }
+      const list = kind === 'unit' ? 'units' : 'daysOff';
+      sendScheduleChange(plan => { plan[list] = { ...plan[list], [id]: item }; }, 'Schedule Saved!');
+    }
+
+    function removeScheduleItem() {
+      if (!scheduleDraft || !canSeeHiddenPages()) return;
+      const { kind, id } = scheduleDraft;
+      const saved = (kind === 'unit' ? getSchedule().units : getSchedule().daysOff).find(item => item.id === id);
+      const dates = saved && `${formatDateKey(saved.starts, { month: 'long', day: 'numeric' })}${saved.starts === saved.ends ? '' : ` to ${formatDateKey(saved.ends, { month: 'long', day: 'numeric' })}`}`;
+      askBeforeDanger({
+        title: 'Are you sure?',
+        text: kind === 'unit'
+          ? `${saved ? `${saved.name}, ${dates},` : 'This unit'} and its daily plans will be removed from the schedule. Scores and badges are not touched.`
+          : `${dates || 'This day off'} will go back to being a school day.`,
+        button: kind === 'unit' ? 'Remove Unit' : 'Remove Day Off',
+        action: () => sendScheduleChange(plan => { if (plan[kind === 'unit' ? 'units' : 'daysOff']) delete plan[kind === 'unit' ? 'units' : 'daysOff'][id]; }, kind === 'unit' ? 'Unit Removed' : 'Day Off Removed')
+      });
+    }
+
+    // Changes one entry in the newest saved plan. The first save also stores the starter plan around it.
+    function sendScheduleChange(change, doneText) {
+      const draft = scheduleDraft;
+      const saveButton = document.getElementById('schedule-save');
+      const setSaving = saving => {
+        if (!saveButton) return;
+        saveButton.disabled = saving;
+        saveButton.textContent = saving ? 'Saving...' : 'Save Changes';
+      };
+      if (!firebaseStateRef) {
+        showScheduleProblem('This device is not connected, so nothing was saved.');
+        return;
+      }
+      setSaving(true);
+      firebase.database().ref('schedule').transaction(current => {
+        const plan = current || buildStarterSchedule();
+        change(plan);
+        plan.updatedAt = Date.now();
+        return plan;
+      }, undefined, false).then(({ snapshot }) => {
+        schedulePlan = normalizeSchedule(snapshot.val());
+        showToast(doneText, 'emerald', { icon: 'calendar' });
+        if (scheduleDraft === draft) closeScheduleForm();
+      }).catch(error => {
+        console.error('Unable to save the schedule:', error);
+        setSaving(false);
+        const denied = /permission[_ ]denied/i.test(`${error && error.code} ${error && error.message}`);
+        if (scheduleDraft === draft) {
+          showScheduleProblem(denied
+            ? 'Firebase said no, so nothing was saved. Check that the schedule rule is in place.'
+            : 'That did not save. Check the Wi-Fi and try again.');
+        }
+      });
+    }
+
+    // =========================================================================
     // SIDE BAR AND MY CLASS: remembered on this device only, never in the shared scores
     // =========================================================================
     const BAR_SIDE_KEY = 'wildcat_run_club_bar_side_v1';
@@ -8881,6 +9518,7 @@
       renderClassroomProfile();
       if (state.activeTab === 'goals') renderGoalsPage();
       if (state.activeTab === 'woodland') renderWoodlandPage();
+      if (state.activeTab === 'schedule') renderSchedulePage();
       if (state.activeTab === 'classes') renderClassesPage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
@@ -8938,6 +9576,8 @@
         if (checkMidnightRollover()) {
           renderAll();
         }
+        showCalendarDay();
+        if (state.activeTab === 'schedule') renderSchedulePage();
       }, 60000);
     });
 
@@ -8945,7 +9585,7 @@
     const AWAY_RESET_MS = 10 * 60 * 1000;
 
     function isBusyOnReturn() {
-      return timerRunning || pendingSharedSaves > 0
+      return timerRunning || pendingSharedSaves > 0 || Boolean(scheduleDraft)
         || Boolean(document.querySelector('dialog[open], #launch-modal:not(.hidden)'));
     }
 
