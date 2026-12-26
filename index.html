@@ -49,11 +49,20 @@
       overflow-x: clip;
       padding-top: env(safe-area-inset-top, 0px);
     }
+    /* Woodland forest green cards. Phones get a darker green and a softer, thinner border,
+       because there one card fills most of the screen. */
     .glass-card {
-      background: rgba(15, 29, 23, 0.85);
+      background: linear-gradient(165deg, #0d4730 0%, #0a3525 55%, #08291c 100%);
       backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(52, 211, 153, 0.42);
+      border: 1px solid rgba(148, 239, 204, 0.32);
       box-sizing: border-box;
+    }
+    @media (min-width: 768px) {
+      .glass-card {
+        background: linear-gradient(165deg, #0f5738 0%, #0c4029 50%, #0a2e1e 100%);
+        border: 1.5px solid rgba(148, 239, 204, 0.55);
+        box-shadow: 0 0 16px -4px rgba(74, 222, 160, 0.35);
+      }
     }
     .glass-card-hover {
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
@@ -64,17 +73,24 @@
       box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
     }
     .podium-1 {
-      background: linear-gradient(160deg, rgba(245, 158, 11, 0.24) 0%, rgba(15, 29, 23, 0.94) 60%);
-      border: 2px solid rgba(251, 191, 36, 0.65);
-      box-shadow: 0 0 35px -6px rgba(245, 158, 11, 0.32);
+      background: linear-gradient(160deg, rgba(245, 180, 30, 0.36) 0%, transparent 60%), #08281a;
+      border: 1.25px solid #f7c537;
+      box-shadow: 0 0 14px -4px rgba(245, 190, 40, 0.45);
     }
     .podium-2 {
-      background: linear-gradient(160deg, rgba(148, 163, 184, 0.22) 0%, rgba(15, 29, 23, 0.92) 65%);
-      border: 1.5px solid rgba(203, 213, 225, 0.5);
+      background: linear-gradient(160deg, rgba(225, 235, 240, 0.26) 0%, transparent 60%), #08281a;
+      border: 1.25px solid #cfd9de;
     }
     .podium-3 {
-      background: linear-gradient(160deg, rgba(217, 119, 6, 0.2) 0%, rgba(15, 29, 23, 0.92) 65%);
-      border: 1.5px solid rgba(217, 119, 6, 0.5);
+      background: linear-gradient(160deg, rgba(217, 119, 6, 0.34) 0%, transparent 60%), #08281a;
+      border: 1.25px solid #cf7f3a;
+    }
+    @media (min-width: 768px) {
+      .podium-1,
+      .podium-2,
+      .podium-3 {
+        border-width: 2px;
+      }
     }
     .status-pill-pending {
       background-color: #EFEFEF;
@@ -96,55 +112,13 @@
     body.projector-mode #timer-card-section {
       display: none !important;
     }
-    body.firebase-viewer #header-btn-teacher {
-      display: none !important;
-    }
     @media (max-width: 767px) {
-      /* Keep logo, title and controls on ONE row on phones */
+      /* Phones: the logo and a big title on ONE centered row. The view switch is in the More menu. */
       main > header {
         flex-wrap: nowrap;
-        gap: 0.5rem;
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
-      }
-      main > header > div:first-child {
-        flex: 1 1 0%;
-        min-width: 0;
-        gap: 0.5rem;
-      }
-      main > header > div:first-child .header-logo-frame-glow {
-        width: 2.5rem;
-        height: 2.5rem;
-        padding: 0.3rem;
-      }
-      main > header > div:first-child > div:last-child {
-        flex: 1 1 0%;
-        min-width: 0;
-        align-items: flex-start;
-        text-align: left;
       }
       main > header h1 {
-        font-size: 1.1rem !important;
-        width: 100%;
-        max-width: 100%;
-      }
-      main > header > div:first-child > div:last-child > div {
-        font-size: 8px;
-        letter-spacing: 0.08em;
-      }
-      main > header > div:last-child {
-        flex: 0 0 auto;
-        width: auto;
-        gap: 0.375rem;
-        justify-content: flex-end;
-      }
-      main > header [role="group"] button {
-        width: 1.75rem;
-        height: 1.75rem;
-      }
-      #firebase-auth-button {
-        padding: 0.5rem;
-        font-size: 10px;
+        font-size: min(2.0625rem, 8.4vw);
       }
       #header-live-round-btn {
         display: none !important;
@@ -329,6 +303,9 @@
         background: rgba(16, 185, 129, 0.09);
         color: #fff;
       }
+      .fs-board-row.is-leader .fs-board-total {
+        color: #fcd34d;
+      }
       .fs-board-row.is-leader {
         background: rgba(251, 191, 36, 0.13);
         box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.55);
@@ -374,7 +351,7 @@
         color: #a7f3d0;
       }
       .fs-board-total {
-        color: #fcd34d;
+        color: #dcebec;
         font-size: min(10cqw, 5.4cqh);
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -825,9 +802,9 @@
       min-width: 0;
       height: 3.25rem;
       padding: 0 0.0625rem;
-      border: 1px solid rgba(52, 211, 153, 0.32);
+      border: 1px solid rgba(148, 239, 204, 0.28);
       border-radius: 1rem;
-      background: rgba(4, 38, 27, 0.6);
+      background: linear-gradient(165deg, #0d4730, #08301f);
       cursor: pointer;
       transition: transform 0.15s;
     }
@@ -1002,6 +979,8 @@
     .drawn-icon.on-amber { --icon-main: currentColor; --icon-accent: #f59e0b; --icon-gap: #f59e0b; }
     .drawn-icon.on-green { --icon-main: currentColor; --icon-gap: #0e6b38; }
     .drawn-icon.on-red { --icon-main: currentColor; --icon-gap: #9f1239; }
+    .drawn-icon.place-paw { font-size: 1.8rem; }
+    .drawn-icon.place-medal { font-size: 2.4rem; }
     .dock-icon {
       width: 2rem;
       height: 2rem;
@@ -1180,40 +1159,126 @@
       border-color: #6ee7b7;
       color: #fff;
     }
-    .ql-live-round-pill {
-      background: linear-gradient(135deg, #071910 0%, #092919 55%, #06150e 100%);
-      color: #a7f3d0;
-      border: 1px solid rgba(110, 231, 183, 0.72);
-      box-shadow:
-        0 0 14px -1px rgba(52, 211, 153, 0.55),
-        0 0 24px -4px rgba(16, 185, 129, 0.35),
-        inset 0 0 8px rgba(167, 243, 208, 0.22);
+    /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
+    .live-round-btn {
+      align-items: center;
+      gap: 0.75rem;
+      border: 1px solid rgba(148, 239, 204, 0.75);
+      background: linear-gradient(#17704a, #0f5738);
+      box-shadow: 0 0 10px rgba(80, 220, 160, 0.25);
+      color: #f6f8f7;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s;
     }
-    @keyframes headerLogoFrameGlow {
-      0% {
-        border-color: rgba(110, 231, 183, 0.52);
-        box-shadow:
-          0 0 14px -2px rgba(52, 211, 153, 0.42),
-          0 0 24px -6px rgba(16, 185, 129, 0.25),
-          inset 0 0 8px rgba(167, 243, 208, 0.16);
-      }
-      50% {
-        border-color: rgba(167, 243, 208, 0.9);
-        box-shadow:
-          0 0 22px 1px rgba(74, 222, 128, 0.65),
-          0 0 36px -3px rgba(16, 185, 129, 0.4),
-          inset 0 0 13px rgba(167, 243, 208, 0.28);
-      }
-      100% {
-        border-color: rgba(110, 231, 183, 0.52);
-        box-shadow:
-          0 0 14px -2px rgba(52, 211, 153, 0.42),
-          0 0 24px -6px rgba(16, 185, 129, 0.25),
-          inset 0 0 8px rgba(167, 243, 208, 0.16);
-      }
+    .live-round-btn:active { transform: scale(0.97); }
+    .live-dot {
+      position: relative;
+      flex: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      margin: 0 0.25rem;
+      border-radius: 9999px;
+      background: #7dffc0;
+      box-shadow: 0 0 8px #7dffc0;
     }
-    .header-logo-frame-glow {
-      animation: headerLogoFrameGlow 12s ease-in-out infinite;
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid #7dffc0;
+      border-radius: inherit;
+      animation: liveDotRing 1.8s ease-out infinite;
+    }
+    @keyframes liveDotRing {
+      0% { transform: scale(1); opacity: 0.9; }
+      80%, 100% { transform: scale(2.6); opacity: 0; }
+    }
+    .live-round-text { flex: 1 1 auto; min-width: 0; }
+    .live-round-text > * { display: block; }
+    .live-round-text strong {
+      font: 600 1.125rem/1.2 Oswald, Impact, sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .live-round-text small {
+      overflow: hidden;
+      color: #dcebec;
+      font: 600 0.75rem/1.25 Inter, sans-serif;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .live-runner {
+      flex: none;
+      width: 2.1rem;
+      height: 2.1rem;
+      overflow: visible;
+    }
+    .live-runner-body { animation: liveRunnerBounce 0.6s ease-in-out infinite; }
+    .live-runner-lines path { animation: liveRunnerLines 0.9s linear infinite; }
+    .live-runner-lines path:nth-child(2) { animation-delay: -0.3s; }
+    .live-runner-lines path:nth-child(3) { animation-delay: -0.6s; }
+    @keyframes liveRunnerBounce {
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes liveRunnerLines {
+      0% { transform: translateX(14px); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(-18px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot::after,
+      .live-runner-body,
+      .live-runner-lines path { animation: none; }
+    }
+    @media (min-width: 768px) {
+      #header-live-round-btn .live-round-text { max-width: 13rem; }
+      #header-live-round-btn .live-round-text strong { font-size: 1rem; }
+      #header-live-round-btn .live-round-text small { font-size: 0.6875rem; }
+      #header-live-round-btn .live-runner { width: 1.8rem; height: 1.8rem; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #header-live-round-btn .live-runner { display: none; }
+      #header-live-round-btn .live-round-text { max-width: 6.5rem; }
+    }
+    .view-switch {
+      display: inline-flex;
+      padding: 0.1875rem;
+      border: 1px solid rgba(148, 239, 204, 0.32);
+      border-radius: 9999px;
+      background: #061b12;
+    }
+    .view-switch button {
+      min-height: 2.25rem;
+      padding: 0 0.8rem;
+      border-radius: 9999px;
+      color: #a9c4b8;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .view-switch button[aria-pressed="true"] {
+      background: #17704a;
+      color: #fff;
+    }
+    .view-switch.is-wide {
+      display: flex;
+    }
+    .view-switch.is-wide button {
+      flex: 1;
+      min-height: 2.625rem;
+      font-size: 0.875rem;
+    }
+    .view-switch button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    @media (min-width: 768px) {
+      .view-switch button {
+        padding: 0 1.1rem;
+        font-size: 0.875rem;
+      }
     }
     @media (max-width: 767px) {
       body:not(.timer-fullscreen-mode) {
@@ -1421,7 +1486,7 @@
     .why-pillar-active {
       border-color: rgba(52, 211, 153, 0.85) !important;
       box-shadow: 0 14px 32px -10px rgba(16, 185, 129, 0.35);
-      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 29, 23, 0.92) 65%);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.3) 0%, transparent 65%), #0a3525;
     }
     @media (min-width: 1024px) and (min-height: 800px) {
       #view-whywerun [data-why-card] {
@@ -1713,6 +1778,16 @@
               700: '#09522B',
               800: '#063d20',
               900: '#042915',
+            },
+            // Cool white for small headings and points. Yellow is kept for first place and small accents.
+            cool: '#dcebec',
+            // The app's dark boxes and gray text, tinted Woodland green instead of navy.
+            slate: {
+              400: '#a9c4b8',
+              700: '#2b5a45',
+              800: '#174532',
+              900: '#0b2a1c',
+              950: '#061b12',
             }
           }
         }
@@ -1756,7 +1831,7 @@
   <div id="mobile-profile-confirm-modal" onclick="closeMobileProfileConfirm()" class="hidden md:hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="glass-card border-2 border-emerald-400/55 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="space-y-1">
-        <div id="mobile-profile-confirm-eyebrow" class="text-[10px] font-black uppercase tracking-widest text-amber-300">Open Profile?</div>
+        <div id="mobile-profile-confirm-eyebrow" class="text-[10px] font-black uppercase tracking-widest text-cool">Open Profile?</div>
         <h3 id="mobile-profile-confirm-title" class="font-broadcast text-2xl text-white uppercase leading-tight">VIEW CLASSROOM PROFILE</h3>
         <p id="mobile-profile-confirm-desc" class="text-xs text-slate-300 leading-relaxed">Open this profile now so you don't navigate there by mistake while browsing.</p>
       </div>
@@ -1817,9 +1892,13 @@
       <symbol id="icon-bucket" viewBox="-3 -3 106 106" overflow="visible"><path d="M20 40 C20 6 80 6 80 40" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><rect x="38" y="8" width="24" height="12" rx="6" style="fill:var(--icon-accent)"/><g fill="#d9fbea" stroke-width="4" paint-order="stroke" style="stroke:var(--icon-gap)"><rect x="26" y="29" width="20" height="20" rx="4" transform="rotate(-14 36 39)"/><rect x="53" y="28" width="21" height="21" rx="4" transform="rotate(16 63 38)"/></g><path d="M15 44 H85 L76 90 a5 5 0 0 1 -5 4 H29 a5 5 0 0 1 -5 -4 Z" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="fill:var(--icon-main);stroke:var(--icon-gap)"/><path d="M21 60 H79" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-gap)"/></symbol>
       <symbol id="icon-sparkle" viewBox="-3 -3 106 106" overflow="visible"><path d="M42 10 C46 40 54 50 84 54 C54 58 46 68 42 98 C38 68 30 58 0 54 C30 50 38 40 42 10 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M80 2 C82 16 85 19 98 21 C85 23 82 26 80 40 C78 26 75 23 62 21 C75 19 78 16 80 2 Z" stroke-width="2" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-eye" viewBox="-3 -3 106 106" overflow="visible"><path d="M22 24 L16 14 M50 15 V4 M78 24 L84 14" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><path d="M2 56 C20 24 80 24 98 56 C80 88 20 88 2 56 Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-main);stroke:var(--icon-main)"/><path d="M50 34 a22 22 0 1 0 .01 0 Z" fill="#d9fbea" stroke-width="0" stroke-linejoin="round" paint-order="stroke" style="stroke:var(--icon-gap)"/><circle cx="50" cy="56" r="22" style="fill:var(--icon-gap)"/><circle cx="50" cy="56" r="17" style="fill:var(--icon-accent)"/><circle cx="50" cy="56" r="8.5" style="fill:var(--icon-gap)"/><circle cx="56" cy="49" r="4.5" fill="#d9fbea"/></symbol>
-      <symbol id="icon-gold" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#fde68a"/><circle cx="76.8" cy="75.1" r="6.2" fill="#fde68a"/><circle cx="70.5" cy="84.5" r="6.2" fill="#fde68a"/><circle cx="61.1" cy="90.8" r="6.2" fill="#fde68a"/><circle cx="50" cy="93" r="6.2" fill="#fde68a"/><circle cx="38.9" cy="90.8" r="6.2" fill="#fde68a"/><circle cx="29.5" cy="84.5" r="6.2" fill="#fde68a"/><circle cx="23.2" cy="75.1" r="6.2" fill="#fde68a"/><circle cx="21" cy="64" r="6.2" fill="#fde68a"/><circle cx="23.2" cy="52.9" r="6.2" fill="#fde68a"/><circle cx="29.5" cy="43.5" r="6.2" fill="#fde68a"/><circle cx="38.9" cy="37.2" r="6.2" fill="#fde68a"/><circle cx="50" cy="35" r="6.2" fill="#fde68a"/><circle cx="61.1" cy="37.2" r="6.2" fill="#fde68a"/><circle cx="70.5" cy="43.5" r="6.2" fill="#fde68a"/><circle cx="76.8" cy="52.9" r="6.2" fill="#fde68a"/><circle cx="50" cy="64" r="30" fill="#fde68a"/><circle cx="50" cy="64" r="25" fill="#fbbf24"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">1</text></symbol>
-      <symbol id="icon-silver" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#eef3f8"/><circle cx="76.8" cy="75.1" r="6.2" fill="#eef3f8"/><circle cx="70.5" cy="84.5" r="6.2" fill="#eef3f8"/><circle cx="61.1" cy="90.8" r="6.2" fill="#eef3f8"/><circle cx="50" cy="93" r="6.2" fill="#eef3f8"/><circle cx="38.9" cy="90.8" r="6.2" fill="#eef3f8"/><circle cx="29.5" cy="84.5" r="6.2" fill="#eef3f8"/><circle cx="23.2" cy="75.1" r="6.2" fill="#eef3f8"/><circle cx="21" cy="64" r="6.2" fill="#eef3f8"/><circle cx="23.2" cy="52.9" r="6.2" fill="#eef3f8"/><circle cx="29.5" cy="43.5" r="6.2" fill="#eef3f8"/><circle cx="38.9" cy="37.2" r="6.2" fill="#eef3f8"/><circle cx="50" cy="35" r="6.2" fill="#eef3f8"/><circle cx="61.1" cy="37.2" r="6.2" fill="#eef3f8"/><circle cx="70.5" cy="43.5" r="6.2" fill="#eef3f8"/><circle cx="76.8" cy="52.9" r="6.2" fill="#eef3f8"/><circle cx="50" cy="64" r="30" fill="#eef3f8"/><circle cx="50" cy="64" r="25" fill="#c3cedb"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">2</text></symbol>
-      <symbol id="icon-bronze" viewBox="-3 -3 106 106" overflow="visible"><path d="M17 0 H41 L57 42 H34 Z" style="fill:var(--icon-main)"/><path d="M83 0 H59 L43 42 H66 Z" fill="#34a57d"/><path d="M26 0 H32 L48 42 H42 Z" fill="#d9fbea"/><circle cx="79" cy="64" r="6.2" fill="#efb083"/><circle cx="76.8" cy="75.1" r="6.2" fill="#efb083"/><circle cx="70.5" cy="84.5" r="6.2" fill="#efb083"/><circle cx="61.1" cy="90.8" r="6.2" fill="#efb083"/><circle cx="50" cy="93" r="6.2" fill="#efb083"/><circle cx="38.9" cy="90.8" r="6.2" fill="#efb083"/><circle cx="29.5" cy="84.5" r="6.2" fill="#efb083"/><circle cx="23.2" cy="75.1" r="6.2" fill="#efb083"/><circle cx="21" cy="64" r="6.2" fill="#efb083"/><circle cx="23.2" cy="52.9" r="6.2" fill="#efb083"/><circle cx="29.5" cy="43.5" r="6.2" fill="#efb083"/><circle cx="38.9" cy="37.2" r="6.2" fill="#efb083"/><circle cx="50" cy="35" r="6.2" fill="#efb083"/><circle cx="61.1" cy="37.2" r="6.2" fill="#efb083"/><circle cx="70.5" cy="43.5" r="6.2" fill="#efb083"/><circle cx="76.8" cy="52.9" r="6.2" fill="#efb083"/><circle cx="50" cy="64" r="30" fill="#efb083"/><circle cx="50" cy="64" r="25" fill="#d07f3f"/><path d="M29 58 A22 22 0 0 1 60 44" fill="none" stroke="#ffd9b8" stroke-width="4" stroke-linecap="round"/><text x="50" y="79.5" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="41" fill="#1f1a10">3</text></symbol>
+      <symbol id="icon-sign-out" viewBox="-3 -3 106 106" overflow="visible"><path d="M46 10 H20 Q12 10 12 18 V82 Q12 90 20 90 H46" style="fill:none;stroke:var(--icon-main)" stroke-width="10" stroke-linecap="round"/><path d="M40 50 H88 M68 28 L90 50 L68 72" style="fill:none;stroke:var(--icon-accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-gold" viewBox="10 -1 100 150" overflow="visible"><defs><linearGradient id="gold-shine" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="0.5" stop-color="#f9c62b"/><stop offset="1" stop-color="#c98a08"/></linearGradient></defs><g stroke="#062216" stroke-width="2"><path d="M14 0 H50 L80 58 H44 Z" fill="#1f8958"/><path d="M106 0 H70 L40 58 H76 Z" fill="#177048"/></g><path d="M26.5 1 H37.5 L67 57 H56 Z" fill="#f6f8f7"/><path d="M93.5 1 H82.5 L53 57 H64 Z" fill="#dfeae5"/><rect x="50" y="48" width="20" height="13" rx="5" fill="#c98a08" stroke="#6b4300" stroke-width="2"/><circle cx="60" cy="101" r="46" fill="url(#gold-shine)" stroke="#6b4300" stroke-width="3"/><circle cx="60" cy="101" r="38.5" fill="url(#gold-shine)" stroke="#c98a08" stroke-width="2" transform="rotate(180 60 101)"/><g transform="translate(25.5 64.5) scale(.69)"><use href="#home-paw" fill="#fff0a8" transform="translate(1.5 2.5)"/><use href="#home-paw" fill="#6b4300"/></g><text x="60" y="127" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="35" fill="#fff0a8" stroke="#6b4300" stroke-width="7" stroke-linejoin="round" paint-order="stroke">1</text></symbol>
+      <symbol id="icon-pack-gold" viewBox="-4 -4 108 108" overflow="visible"><g transform="rotate(10 50 50)"><use href="#home-paw" fill="#6b4300" stroke="#6b4300" stroke-width="7" stroke-linejoin="round"/><use href="#home-paw" fill="url(#gold-shine)"/></g></symbol>
+      <symbol id="icon-silver" viewBox="10 -1 100 150" overflow="visible"><defs><linearGradient id="silver-shine" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#cbd6dd"/><stop offset="1" stop-color="#8796a1"/></linearGradient></defs><g stroke="#062216" stroke-width="2"><path d="M14 0 H50 L80 58 H44 Z" fill="#1f8958"/><path d="M106 0 H70 L40 58 H76 Z" fill="#177048"/></g><path d="M26.5 1 H37.5 L67 57 H56 Z" fill="#f6f8f7"/><path d="M93.5 1 H82.5 L53 57 H64 Z" fill="#dfeae5"/><rect x="50" y="48" width="20" height="13" rx="5" fill="#8796a1" stroke="#37444d" stroke-width="2"/><circle cx="60" cy="101" r="46" fill="url(#silver-shine)" stroke="#37444d" stroke-width="3"/><circle cx="60" cy="101" r="38.5" fill="url(#silver-shine)" stroke="#8796a1" stroke-width="2" transform="rotate(180 60 101)"/><g transform="translate(25.5 64.5) scale(.69)"><use href="#home-paw" fill="#ffffff" transform="translate(1.5 2.5)"/><use href="#home-paw" fill="#37444d"/></g><text x="60" y="127" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="35" fill="#ffffff" stroke="#37444d" stroke-width="7" stroke-linejoin="round" paint-order="stroke">2</text></symbol>
+      <symbol id="icon-pack-silver" viewBox="-20 -20 140 140" overflow="visible"><g transform="rotate(10 50 50)"><use href="#home-paw" fill="#37444d" stroke="#37444d" stroke-width="7" stroke-linejoin="round"/><use href="#home-paw" fill="url(#silver-shine)"/></g></symbol>
+      <symbol id="icon-bronze" viewBox="10 -1 100 150" overflow="visible"><defs><linearGradient id="bronze-shine" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#f7b48c"/><stop offset="0.5" stop-color="#c4673a"/><stop offset="1" stop-color="#8a3a1a"/></linearGradient></defs><g stroke="#062216" stroke-width="2"><path d="M14 0 H50 L80 58 H44 Z" fill="#1f8958"/><path d="M106 0 H70 L40 58 H76 Z" fill="#177048"/></g><path d="M26.5 1 H37.5 L67 57 H56 Z" fill="#f6f8f7"/><path d="M93.5 1 H82.5 L53 57 H64 Z" fill="#dfeae5"/><rect x="50" y="48" width="20" height="13" rx="5" fill="#8a3a1a" stroke="#4a1a08" stroke-width="2"/><circle cx="60" cy="101" r="46" fill="url(#bronze-shine)" stroke="#4a1a08" stroke-width="3"/><circle cx="60" cy="101" r="38.5" fill="url(#bronze-shine)" stroke="#8a3a1a" stroke-width="2" transform="rotate(180 60 101)"/><g transform="translate(25.5 64.5) scale(.69)"><use href="#home-paw" fill="#f7b48c" transform="translate(1.5 2.5)"/><use href="#home-paw" fill="#4a1a08"/></g><text x="60" y="127" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="35" fill="#f7b48c" stroke="#4a1a08" stroke-width="7" stroke-linejoin="round" paint-order="stroke">3</text></symbol>
+      <symbol id="icon-pack-bronze" viewBox="-20 -20 140 140" overflow="visible"><g transform="rotate(10 50 50)"><use href="#home-paw" fill="#4a1a08" stroke="#4a1a08" stroke-width="7" stroke-linejoin="round"/><use href="#home-paw" fill="url(#bronze-shine)"/></g></symbol>
       <symbol id="icon-grade-4" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">4</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
       <symbol id="icon-grade-5" viewBox="-3 -3 156 106" overflow="visible"><rect x="0" y="8" width="150" height="84" rx="24" style="fill:var(--icon-main)"/><rect x="7" y="15" width="136" height="70" rx="18" fill="none" stroke="#d9fbea" stroke-width="4"/><text x="28" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="62" style="fill:var(--icon-gap)">5</text><text x="65" y="73" text-anchor="start" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="48" fill="#0b5c40">TH</text></symbol>
       <symbol id="icon-stop" viewBox="-3 -3 106 106" overflow="visible"><rect x="6" y="6" width="88" height="88" rx="22" style="fill:var(--icon-main)"/><rect x="17" y="17" width="66" height="66" rx="13" style="fill:var(--icon-gap)"/><rect x="28" y="28" width="44" height="44" rx="8" style="fill:var(--icon-accent)"/></symbol>
@@ -1848,7 +1927,7 @@
   </svg>
 
   <!-- [LOCKED FEATURE: MAIN BAR: along the bottom on phones, down the side at md and wider] -->
-  <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#07160f]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
+  <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#082417]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
       <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" aria-label="Why We Run" class="dock-btn">
         <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
@@ -2017,7 +2096,7 @@
       <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn bar-wide-btn">
         <svg viewBox="-3.2 -3.7 106.4 106.4" class="dock-icon" aria-hidden="true">
           <g class="lit-part" fill="#6ee7b7"><circle cx="50" cy="19" r="16"/><path d="M20 92 V68 A30 28 0 0 1 80 68 V92 Z"/></g>
-          <g fill="#6ee7b7" stroke="#04211a" stroke-width="6" paint-order="stroke">
+          <g fill="#6ee7b7" stroke="#0a3a27" stroke-width="6" paint-order="stroke">
             <g transform="translate(17 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
             <g transform="translate(83 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
             <g transform="translate(50 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
@@ -2112,10 +2191,18 @@
           </div>
           <div>
             <div class="font-broadcast text-lg text-white leading-none tracking-wide uppercase">WILDCAT RUN CLUB</div>
-            <div class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-0.5">WOODLAND INTERMEDIATE</div>
+            <div class="text-[10px] font-black uppercase tracking-widest text-cool mt-0.5">WOODLAND INTERMEDIATE</div>
           </div>
         </div>
         <button type="button" onclick="toggleSidebar(false)" aria-label="Close menu" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Phones only: bigger screens have this switch in the header. -->
+      <div class="md:hidden pb-4 border-b border-emerald-500/20">
+        <div class="view-switch is-wide" role="group" aria-label="Choose a View">
+          <button type="button" data-view-btn="coach" onclick="toggleSidebar(false); openCoachView()">Coach</button>
+          <button type="button" data-view-btn="student" onclick="toggleSidebar(false); setDisplayMode(true)">Student</button>
+        </div>
       </div>
 
       <div class="space-y-1">
@@ -2147,6 +2234,10 @@
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-sides"/></svg>
           <span>Switch Side</span>
         </button>
+        <button id="sign-out-btn" type="button" onclick="toggleSidebar(false); toggleFirebaseAuth()" class="hidden w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-sign-out"/></svg>
+          <span>Sign Out</span>
+        </button>
       </div>
 
       <div id="menu-rounds-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
@@ -2170,9 +2261,9 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-6">
-    <header class="glass-card rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="header-logo-frame-glow w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
+    <header class="flex flex-col md:flex-row items-center justify-center md:justify-between gap-1.5 md:gap-3 px-1">
+      <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
+        <div class="w-[2.625rem] h-[2.625rem] md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
           <svg viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
             <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
             <g transform="translate(76, 56) scale(0.9)">
@@ -2184,63 +2275,41 @@
             </g>
           </svg>
         </div>
-        <div class="min-w-0 inline-flex flex-col items-center text-center">
-          <h1 class="font-broadcast text-2xl sm:text-4xl md:text-3xl lg:text-4xl text-white leading-none tracking-wide uppercase truncate">WILDCAT RUN CLUB</h1>
-          <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-emerald-400 truncate mt-1">WOODLAND INTERMEDIATE</div>
-        </div>
+        <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate">Wildcat Run Club</h1>
       </div>
+      <!-- Phones only, and only for a signed-in coach in Coach View. -->
+      <p class="coach-only md:hidden text-[11px] leading-none font-semibold text-slate-400">Coach Mode</p>
 
-      <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white border border-emerald-400/45 text-xs font-extrabold uppercase tracking-wide items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-          <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
-          <span id="header-live-round-label">Live Round</span>
-        </button>
-        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-emerald-500/35" role="group" aria-label="Display Mode Toggle">
-          <button id="header-btn-teacher" type="button" onclick="setDisplayMode(false)" title="Coach View" aria-label="Coach View" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-              <path d="M9 12h6" />
-              <path d="M9 16h6" />
-            </svg>
-          </button>
-          <button id="header-btn-student" type="button" onclick="setDisplayMode(true)" title="Student View" aria-label="Student View" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer">
-            <svg viewBox="0 0 100 100" class="w-4 h-4" fill="currentColor" aria-hidden="true">
-              <use href="#small-paw"/>
-            </svg>
-          </button>
+      <div class="hidden md:flex items-center gap-2 shrink-0 ml-auto">
+        <button id="header-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" aria-label="Open Live Round" class="live-round-btn hidden md:inline-flex min-h-[2.75rem] px-3 py-1 rounded-xl"></button>
+        <!-- One switch for both views (phones have it in the More menu). When signed out, Coach opens the Google sign-in. Sign Out is in the More menu. -->
+        <div class="view-switch" role="group" aria-label="Choose a View">
+          <button type="button" data-view-btn="coach" onclick="openCoachView()">Coach</button>
+          <button type="button" data-view-btn="student" onclick="setDisplayMode(true)">Student</button>
         </div>
-        <button id="firebase-auth-button" type="button" onclick="toggleFirebaseAuth()" title="Sign in with an authorized coach Google account" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-200 border border-emerald-500/35 text-[10px] sm:text-xs font-extrabold transition cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
-          Coach Mode
-        </button>
       </div>
     </header>
 
     <!-- VIEW 1: QUICK LOOK -->
     <div id="view-quicklook" class="space-y-6">
-      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="ql-live-round-pill hidden md:hidden w-full px-5 py-4 rounded-2xl font-broadcast text-2xl uppercase tracking-wide text-center cursor-pointer active:scale-95 transition">
-        Live Round →
-      </button>
+      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="live-round-btn hidden flex md:hidden w-full min-h-[3.25rem] px-4 py-1.5 rounded-2xl"></button>
       <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
       <div id="ql-my-class" class="hidden space-y-4"></div>
-      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">Live Standings Snapshot</span>
-            <h2 id="ql-active-round-title" class="font-broadcast text-2xl sm:text-4xl text-white mt-0.5 uppercase">ROUND 2 • BIG CAT TEAMS</h2>
-          </div>
-          <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
-            Open Full Board →
-          </button>
-        </div>
-        <div id="ql-top3-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch"></div>
+      <!-- The board button sits beside the round's name on big screens and under the top three on phones. -->
+      <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
+        <h2 id="ql-active-round-title" class="w-full md:w-auto md:flex-1 min-w-0 font-broadcast text-2xl sm:text-4xl text-white uppercase">ROUND 2 • BIG CAT TEAMS</h2>
+        <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="order-last md:order-none w-full md:w-auto min-h-[2.75rem] mt-1 md:mt-0 px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
+          Open Full Board →
+        </button>
+        <h3 id="ql-top3-title" class="w-full text-[13px] font-black uppercase tracking-widest text-cool">Leading the Pack</h3>
+        <div id="ql-top3-cards" class="w-full grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-4 items-stretch"></div>
       </div>
 
       <!-- WEEKLY PE RUN PULSE & ROAR SPOTLIGHT SECTION (ABOVE GRADE POINTS & HOT STREAKS) -->
       <div class="glass-card rounded-2xl p-5 sm:p-6 border-emerald-400/35 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-300">Woodland PE Highlights</span>
+            <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-cool">Woodland PE Highlights</span>
             <h3 class="font-broadcast text-2xl sm:text-3xl text-white mt-1 flex items-center gap-2.5">
               <span id="ql-roar-header-badge" class="inline-flex items-center shrink-0"></span>
               <span>R.O.A.R. LEADERS</span>
@@ -2312,7 +2381,7 @@
               </svg>
             </div>
             <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Daily PE Run</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Daily PE Run</div>
               <div class="font-broadcast text-2xl text-white">STEADY RUN PACE</div>
               <div class="text-xs font-bold text-emerald-300">Contributes to 60 daily active minutes</div>
             </div>
@@ -2561,7 +2630,7 @@
         <section id="combined-podium-standings-card" class="glass-card rounded-2xl p-4 sm:p-6 space-y-6">
           <div id="podium-section" class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="font-broadcast text-2xl sm:text-3xl text-white uppercase"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trophy"/></svg> TOP 3 PODIUM</h3>
+              <h3 class="font-broadcast text-2xl sm:text-3xl text-white uppercase"><span id="top-three-title">Leading the Pack</span></h3>
             </div>
             <div id="completed-finish-cards-wrap" class="hidden"></div>
             <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-end"></div>
@@ -2641,7 +2710,7 @@
       <div id="badges-goal-tabs"></div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Wildcat Trophy Case</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Wildcat Trophy Case</span>
           <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">BADGES &amp; MILESTONES</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
             Track how <strong>R.O.A.R.</strong> honors and automatic milestone badges grow alongside classroom points, streaks, and round progress.
@@ -2756,7 +2825,7 @@
 
         <div id="modal-landmark-picker" class="hidden space-y-2.5">
           <div>
-            <label for="modal-landmark-select" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Choose Landmark Expedition Destination</label>
+            <label for="modal-landmark-select" class="block text-xs font-bold uppercase tracking-wider text-cool mb-1">Choose Landmark Expedition Destination</label>
             <select id="modal-landmark-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
             <option value="marathon">Run a Full Marathon (26.2 Miles)</option>
             <option value="across-usa">Run Across the Country (Coast-to-Coast • 2,800 Miles)</option>
@@ -2766,7 +2835,7 @@
             </select>
           </div>
           <div>
-            <label for="modal-landmark-goal" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Shared School Point Goal</label>
+            <label for="modal-landmark-goal" class="block text-xs font-bold uppercase tracking-wider text-cool mb-1">Shared School Point Goal</label>
             <input id="modal-landmark-goal" type="number" value="200" min="120" max="240" step="1" required aria-describedby="modal-landmark-goal-help" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none" />
             <p id="modal-landmark-goal-help" class="text-xs text-slate-400 mt-1">Choose 120–240 points. All classes contribute; 200 points is suggested.</p>
           </div>
@@ -2788,7 +2857,7 @@
             <input id="modal-bucket-target" type="number" value="100" min="10" max="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-sky-500/40 text-white text-sm font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Who Is Under the Ice Bucket?</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cool mb-1">Who Is Under the Ice Bucket?</label>
             <select id="modal-bucket-victim" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
               <optgroup label="Individual Dunk Targets">
                 <option value="mr-sheldon">Principal Mr. Sheldon</option>
@@ -2864,7 +2933,7 @@
             <input id="modal-remi-target" type="number" value="25" min="5" max="200" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-purple-500/40 text-white text-sm font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Remi's Starting Head Start (Optional)</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cool mb-1">Remi's Starting Head Start (Optional)</label>
             <input id="modal-remi-start" type="number" value="2" min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold" />
           </div>
           </div>
@@ -2873,7 +2942,7 @@
 
         <div id="modal-olympics-picker" class="hidden space-y-2.5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Country Team Format</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cool mb-1">Country Team Format</label>
             <select id="modal-olympics-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm font-semibold focus:outline-none">
               <option value="12-individual">12 Individual Countries (1 Country per Class)</option>
               <option value="6-paired">6 Paired Country Squads (2 Classes per Country)</option>
@@ -3317,11 +3386,23 @@
     }
 
     // The drawings live in the hidden <svg> near the top of the page. A few are wider than they are tall.
-    const WIDE_ICONS = { 'grade-4': 1.47, 'grade-5': 1.47, 'rings': 1.37, 'grade-showdown': 1.38, 'relay': 1.68, 'torch': 1.17, 'helping-hand': 1.04, 'race-car': 1.57 };
+    const WIDE_ICONS = { 'gold': 0.67, 'silver': 0.67, 'bronze': 0.67, 'grade-4': 1.47, 'grade-5': 1.47, 'rings': 1.37, 'grade-showdown': 1.38, 'relay': 1.68, 'torch': 1.17, 'helping-hand': 1.04, 'race-car': 1.57 };
     function drawnIcon(name, className = '', label = '') {
       const width = WIDE_ICONS[name] ? ` style="width:${(WIDE_ICONS[name] * 1.35).toFixed(2)}em"` : '';
       const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
       return `<svg class="drawn-icon ${className}"${width} ${a11y}><use href="#icon-${name}"/></svg>`;
+    }
+
+    // Nobody has won while a round is open, so the top three get gold, silver and bronze paws.
+    // The numbered medals come out once the round is finished.
+    function renderPlaceIcon(round, rank, className = '') {
+      const metal = ['gold', 'silver', 'bronze'][rank - 1];
+      return round.completed
+        ? drawnIcon(metal, className || 'place-medal', `${['1st', '2nd', '3rd'][rank - 1]} Place`)
+        : drawnIcon(`pack-${metal}`, className || 'place-paw', ['Leading the Pack', 'Second in the Pack', 'Third in the Pack'][rank - 1]);
+    }
+    function getTopThreeTitle(round) {
+      return round.completed ? 'Top Finishers' : 'Leading the Pack';
     }
 
     // Rounds saved before the drawings existed hold a keycap emoji for the grade, so only its number is read.
@@ -4575,7 +4656,7 @@
                     <h3 class="font-broadcast text-3xl text-white uppercase">${entry.teamName}</h3>
                   </div>
                 </div>
-                <div class="font-broadcast text-3xl text-amber-300">${pts} PTS</div>
+                <div class="font-broadcast text-3xl text-cool">${pts} PTS</div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 ${(entry.classes || []).map(c => {
@@ -4620,7 +4701,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="glass-card rounded-2xl p-4">
               <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">All-Time Points</div>
-              <div class="font-broadcast text-3xl text-amber-300 mt-1">${allTimePts} PTS</div>
+              <div class="font-broadcast text-3xl text-cool mt-1">${allTimePts} PTS</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
               <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Best Streak</div>
@@ -4689,7 +4770,7 @@
                 ${renderBadgeCoinSVG(headerBadge, 44, roarHolders.length === 0)}
                 <div>
                   <h3 class="font-broadcast text-2xl sm:text-3xl text-white uppercase leading-none">${headerBadge.name}</h3>
-                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mt-0.5">${sectionTitle}</div>
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-cool mt-0.5">${sectionTitle}</div>
                 </div>
               </div>
             `
@@ -4891,9 +4972,9 @@
               <div class="font-extrabold text-[11px] sm:text-sm text-white break-words">${row.cls.name}</div>
               <div class="text-[10px] font-bold text-emerald-400/90">${row.cls.grade} Grade</div>
             </td>
-            <td class="py-2.5 px-1 sm:py-3 sm:px-4 text-center align-middle text-sm sm:text-base text-amber-300 font-extrabold whitespace-nowrap tabular-nums"><span class="inline-block">${row.bestStreak}d</span></td>
+            <td class="py-2.5 px-1 sm:py-3 sm:px-4 text-center align-middle text-sm sm:text-base text-cool font-extrabold whitespace-nowrap tabular-nums"><span class="inline-block">${row.bestStreak}d</span></td>
             <td class="py-2.5 px-1 sm:py-3 sm:px-4 text-center align-middle text-sm sm:text-base text-emerald-300 font-extrabold whitespace-nowrap tabular-nums"><span class="inline-block">${row.badgeCount}</span></td>
-            <td class="py-2.5 pl-1.5 pr-3 sm:py-3 sm:pl-4 sm:pr-5 text-right align-middle font-broadcast text-base sm:text-xl text-amber-300 whitespace-nowrap tabular-nums">${row.pts}</td>
+            <td class="py-2.5 pl-1.5 pr-3 sm:py-3 sm:pl-4 sm:pr-5 text-right align-middle font-broadcast text-base sm:text-xl text-cool whitespace-nowrap tabular-nums">${row.pts}</td>
           </tr>
         `).join('');
       }
@@ -5558,7 +5639,7 @@
       const boardHTML = `<h3 class="fs-board-title">${drawnIcon('trophy')}LEADERBOARD</h3>` + ranked.map(({ entry, rank }) => {
         const classes = (entry.classes || []).map(c => ({ id: c.classId, name: (CLASS_MAP[c.classId] || { name: c.classId }).name }));
         const isOpen = fullscreenPointsEntryId === entry.id;
-        const place = !anyPoints ? drawnIcon('paw') : rank <= 3 ? drawnIcon(['gold', 'silver', 'bronze'][rank - 1], '', `Place ${rank}`) : rank;
+        const place = !anyPoints ? drawnIcon('paw') : rank <= 3 ? renderPlaceIcon(round, rank, 'fs-place') : rank;
         const name = isDuel ? String(entry.teamName).replace(/ Squad$/, '') : entry.teamName;
         const classNames = isTeams && !isOpen ? classes.map(c => `<small>${escapeHTML(c.name)}</small>`).join('') : '';
         const pointRows = !isOpen ? '' : classes.map(c => {
@@ -5834,17 +5915,22 @@
     }
 
     function updateFirebaseAuthButton() {
-      const button = document.getElementById('firebase-auth-button');
-      if (!button) return;
-      button.disabled = firebaseAuthCheckPending;
-      button.textContent = firebaseAuthCheckPending
-        ? 'Checking Access…'
-        : isFirebaseSignedIn() ? 'Sign Out' : 'Coach Mode';
-      button.title = firebaseAuthCheckPending
-        ? 'Checking this Google account against the Firebase coach allowlist'
-        : isFirebaseSignedIn()
-          ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}; click to sign out`
-          : 'Sign in with an authorized coach Google account';
+      const signOutButton = document.getElementById('sign-out-btn');
+      document.querySelectorAll('[data-view-btn="coach"]').forEach(coachButton => {
+        coachButton.disabled = firebaseAuthCheckPending;
+        coachButton.title = firebaseAuthCheckPending
+          ? 'Checking this Google account against the Firebase coach allowlist'
+          : isFirebaseSignedIn() ? 'Coach View' : 'Sign in with an authorized coach Google account';
+      });
+      if (signOutButton) {
+        signOutButton.classList.toggle('hidden', !isFirebaseSignedIn());
+        signOutButton.title = isFirebaseSignedIn() ? `Signed in as ${firebaseCurrentUser.email || 'Google user'}` : '';
+      }
+    }
+
+    function openCoachView() {
+      if (isFirebaseSignedIn()) setDisplayMode(false);
+      else toggleFirebaseAuth();
     }
 
     async function toggleFirebaseAuth() {
@@ -6464,8 +6550,8 @@
       },
       {
         title: 'Coach tools',
-        location: 'Top Bar → Coach Mode',
-        description: 'Authorized coaches can sign in to manage the club and launch rounds from Round Formats. Everyone else can browse in student view.'
+        location: 'Top Bar → Coach',
+        description: 'Authorized coaches can sign in to manage the club and launch rounds from Round Formats. Sign Out is in the More menu. Everyone else can browse in student view.'
       }
     ];
 
@@ -6617,16 +6703,9 @@
     function renderNavigation() {
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
 
-      const headerTeacherBtn = document.getElementById('header-btn-teacher');
-      const headerStudentBtn = document.getElementById('header-btn-student');
-      if (headerTeacherBtn && headerStudentBtn) {
-        headerTeacherBtn.className = !state.projectorMode
-          ? 'w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer bg-[#0E6B38] text-white border border-emerald-400/50 shadow'
-          : 'w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer text-slate-400 hover:text-white';
-        headerStudentBtn.className = state.projectorMode
-          ? 'w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer bg-amber-500 text-slate-950 border border-amber-300/60 shadow'
-          : 'w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer text-slate-400 hover:text-white';
-      }
+      document.querySelectorAll('[data-view-btn]').forEach(button => {
+        button.setAttribute('aria-pressed', String((button.dataset.viewBtn === 'student') === Boolean(state.projectorMode)));
+      });
 
       const teacherBtn = document.getElementById('btn-view-teacher');
       const studentBtn = document.getElementById('btn-view-student');
@@ -6712,22 +6791,41 @@
       if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats');
 
       const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
-      if (homeLiveRoundBtn) homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
+      if (homeLiveRoundBtn) {
+        homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
+        setLiveRoundButton(homeLiveRoundBtn, getUnfinishedRound());
+      }
 
       updateBackButtons();
     }
 
     function updateHeaderLiveRoundShortcut() {
       const shortcut = document.getElementById('header-live-round-btn');
-      const label = document.getElementById('header-live-round-label');
-      if (!shortcut || !label) return;
+      if (!shortcut) return;
       const unfinishedRound = getUnfinishedRound();
       const shortcutTargetTab = unfinishedRound ? unfinishedRound.id : 'quicklook';
       const shortcutLabel = unfinishedRound ? 'Live Round' : 'Home';
-      shortcut.classList.toggle('hidden', state.activeTab === shortcutTargetTab);
+      // Hidden on the page it leads to. A plain hidden class loses to md:inline-flex here.
+      shortcut.style.display = state.activeTab === shortcutTargetTab ? 'none' : '';
       shortcut.setAttribute('aria-label', `Open ${shortcutLabel}`);
       shortcut.title = `Go to ${shortcutLabel}`;
-      label.textContent = shortcutLabel;
+      setLiveRoundButton(shortcut, unfinishedRound);
+    }
+
+    // Fills a Live Round button. With no round open it is the way back Home.
+    function setLiveRoundButton(button, round) {
+      const html = round
+        ? `<span class="live-dot"></span>
+          <span class="live-round-text"><strong>Live Round</strong><small>${escapeHTML(shownRoundName(round))}</small></span>
+          <svg class="live-runner" viewBox="-6 6 112 92" aria-hidden="true"><g transform="translate(2 -2) scale(.8)">
+            <g class="live-runner-lines" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round"><path d="M4 52 H26"/><path d="M-2 65 H34"/><path d="M8 78 H40"/></g>
+            <g class="live-runner-body" fill="none" stroke="#f6f8f7" stroke-linecap="round" stroke-linejoin="round"><path d="M37.5 50 L54 36 L85 47.5 L97 65 L114 60 M66 74 L91 85 L82 110 M66 74 L48 96 L24 90" stroke-width="11"/><path d="M67 44 L87 50 L75 74 L64.5 76.3 L60.5 69.5 Z" fill="#f6f8f7" stroke-width="6"/><circle cx="93" cy="27" r="12.5" fill="#f6f8f7" stroke="none"/></g>
+          </g></svg>`
+        : `${drawnIcon('paw', 'text-xl')}<span class="live-round-text"><strong>Home</strong></span>`;
+      // Leave it alone when nothing changed, so another coach's save doesn't restart the motion.
+      if (button.liveRoundHTML === html) return;
+      button.liveRoundHTML = html;
+      button.innerHTML = html;
     }
 
     function switchTab(tabName) {
@@ -7229,7 +7327,7 @@
         </div>
         <div id="completed-podium-track" class="podium-deck-track flex overflow-x-auto md:overflow-x-auto md:grid md:grid-flow-col md:auto-cols-[minmax(15rem,1fr)] gap-4 md:gap-5 px-8 md:px-2 py-3.5 items-center">
           ${podiumSlots.map((slot, idx) => {
-            const { entry, placeIndex, medal, placeLabel, styleCls } = slot;
+            const { entry, rank, placeIndex, medal, placeLabel, styleCls } = slot;
             const placedLogo = renderPlacedEntryLogo(entry, 42);
             const isFront = idx === completedPodiumCardIndex;
             const isLeft = !isFront && idx < completedPodiumCardIndex;
@@ -7263,10 +7361,10 @@
                 class="podium-deck-card ${depthCls} shrink-0 w-52 sm:w-56 md:w-full md:min-w-0 p-4 md:p-5 ${styleCls} flex flex-col justify-between gap-2.5 cursor-pointer select-none"
               >
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
-                  <span class="px-2.5 py-0.5 rounded-md bg-black/50 border border-white/15 text-[10px] font-black uppercase text-amber-200 whitespace-nowrap">
+                  <span class="px-2.5 py-0.5 rounded-md bg-black/50 border border-white/15 text-[10px] font-black uppercase text-cool whitespace-nowrap">
                     ${placeLabel}
                   </span>
-                  ${drawnIcon(medal, 'text-2xl')}
+                  ${drawnIcon(medal, 'place-medal')}
                 </div>
 
                 <div class="flex flex-col items-center justify-center text-center my-auto py-1 space-y-2">
@@ -7279,7 +7377,7 @@
                       ${renderEntryGradeLabel(entry) || gradeSubLabel}
                     </div>
                   </div>
-                  <div class="px-3.5 py-1 rounded-xl bg-black/55 border border-amber-300/35 font-broadcast text-2xl text-amber-300 leading-none whitespace-nowrap">
+                  <div class="px-3.5 py-1 rounded-xl bg-black/55 border ${rank === 1 ? 'border-amber-300/35 text-amber-300' : 'border-cool/35 text-cool'} font-broadcast text-2xl leading-none whitespace-nowrap">
                     ${getEntryTotalPoints(entry)} PTS
                   </div>
                 </div>
@@ -7465,6 +7563,7 @@
 
       const podiumContainer = document.getElementById('podium-container');
       if (podiumContainer) {
+        document.getElementById('top-three-title').innerHTML = `${drawnIcon(round.completed ? 'trophy' : 'paw')} ${getTopThreeTitle(round)}`;
         if (round.completed) {
           renderCompletedPodiumDeck(round, sortedEntries, podiumContainer);
         } else {
@@ -7478,19 +7577,18 @@
 
           podiumContainer.className = 'grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-end';
           const orderedPodium = rankedEntries.slice(0, 3).map(({ entry, rank }, index) => ({
-            entry, place: rank, medal: ['gold', 'silver', 'bronze'][rank - 1],
+            entry, place: rank,
             cardCls: `podium-${rank} ${['lg:order-2 lg:-translate-y-2', 'lg:order-1', 'lg:order-3'][index]}`
           }));
 
           podiumContainer.innerHTML = orderedPodium.map(item => `
             <div onclick="openTeamProfile('${round.id}', '${item.entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${round.id}','${item.entry.id}');}" class="rounded-2xl p-4 ${item.cardCls} flex items-center justify-between gap-3 cursor-pointer transition">
               <div class="flex items-center gap-3 min-w-0 w-full">
-                ${drawnIcon(item.medal, 'text-3xl')}
+                ${renderPlaceIcon(round, item.place)}
                 ${renderPlacedEntryLogo(item.entry, 36)}
                 <div class="fit-name-box">
-                  <div class="text-[10px] font-black uppercase tracking-wider text-amber-200/90">#${item.place} Place</div>
                   <div class="font-broadcast text-[1.7rem] sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(item.entry)}</div>
-                  <div class="font-broadcast text-2xl text-amber-300 leading-tight">${getEntryTotalPoints(item.entry)} PTS</div>
+                  <div class="font-broadcast text-2xl ${item.place === 1 ? 'text-amber-300' : 'text-cool'} leading-tight">${getEntryTotalPoints(item.entry)} PTS</div>
                 </div>
               </div>
             </div>
@@ -7556,7 +7654,7 @@
             const isMenuOpen = !state.projectorMode && !round.completed && openLeaderboardEditKey === editMenuKey;
 
             const rightControls = round.completed
-              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-[11px] font-black text-amber-200">${Number(c.points) || 0} PTS</span>`
+              ? `<span class="px-2 py-0.5 rounded-md bg-cool/10 border border-cool/30 text-[11px] font-black text-cool">${Number(c.points) || 0} PTS</span>`
               : isLockedIn
               ? `
                 <div class="relative flex items-center gap-1.5 shrink-0">
@@ -7580,7 +7678,7 @@
                         <span class="font-broadcast text-xs tracking-wide uppercase text-emerald-300">Points</span>
                         <div class="inline-flex items-center gap-2">
                           <button type="button" onclick="adjustClassPoints('${round.id}', '${entry.id}', '${clsInfo.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 text-slate-200 font-black text-sm flex items-center justify-center cursor-pointer transition active:scale-95">−</button>
-                          <span class="min-w-[1.75rem] text-center text-sm font-black text-amber-300 tabular-nums">${Number(c.points) || 0}</span>
+                          <span class="min-w-[1.75rem] text-center text-sm font-black text-cool tabular-nums">${Number(c.points) || 0}</span>
                           <button type="button" onclick="adjustClassPoints('${round.id}', '${entry.id}', '${clsInfo.id}', 1)" class="w-8 h-8 rounded-lg bg-[#0E6B38] hover:bg-emerald-500 border border-emerald-400/40 text-white font-black text-sm flex items-center justify-center cursor-pointer transition active:scale-95">+</button>
                         </div>
                       </div>
@@ -7605,7 +7703,7 @@
                   <button type="button" onclick="event.stopPropagation(); openClassroomProfile('${clsInfo.id}')" class="text-sm sm:text-xs font-extrabold text-white hover:text-emerald-300 truncate cursor-pointer text-left">
                     ${clsInfo.name}
                   </button>
-                  <span class="text-[10px] font-bold text-amber-300 shrink-0">${drawnIcon('flame')}${Number(c.streak) || 0}d</span>
+                  <span class="text-[10px] font-bold text-cool shrink-0">${drawnIcon('flame')}${Number(c.streak) || 0}d</span>
                   <span class="standings-class-pills hidden sm:inline-flex items-center gap-0.5 shrink-0">${desktopCoinsHTML}</span>
                 </div>
                 ${rightControls}
@@ -7621,7 +7719,7 @@
                   ${renderPlacedEntryLogo(entry, 34)}
                   <span class="fit-name-box font-broadcast text-xl sm:text-3xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</span>
                 </div>
-                <span class="standings-pts-label font-broadcast text-2xl text-amber-300 shrink-0">${entryPts} PTS</span>
+                <span class="standings-pts-label font-broadcast text-2xl ${rank === 1 ? 'text-amber-300' : 'text-cool'} shrink-0">${entryPts} PTS</span>
               </div>
               <div class="standings-progress-bar w-full h-2 rounded-full bg-slate-950 overflow-hidden">
                 <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-400" style="width:${pct}%"></div>
@@ -7967,7 +8065,7 @@
             ${standing ? `
               <div class="grid grid-cols-3 gap-3">
                 ${stat(Number(standing.result.points) || 0, 'Points This Round', 'text-white')}
-                ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-amber-300')}
+                ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-cool')}
                 ${round.completed
                   ? stat(getClassAllTimePoints(classId), 'Points This Season', 'text-emerald-300')
                   : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not Yet', 'Ran Today', 'text-emerald-300')}
@@ -7994,7 +8092,7 @@
                 ${renderPlacedEntryLogo(entry, 40)}
                 <span class="fit-name-box w-full font-broadcast text-base leading-tight text-white" style="flex:none">${renderFittedName(entry, `${rank}. `)}</span>
                 ${renderEntryGradeLabel(entry)}
-                <span class="text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
+                <span class="text-sm font-extrabold ${rank === 1 ? 'text-amber-300' : 'text-cool'}">${getEntryTotalPoints(entry)} PTS</span>
               </button>
             `).join('')}
           </div>
@@ -8178,7 +8276,7 @@
         <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
           <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
           <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
-            <span class="text-amber-200">${getClassAllTimePoints(cls.id)} PTS</span>
+            <span class="text-cool">${getClassAllTimePoints(cls.id)} PTS</span>
             <span class="text-emerald-200">${drawnIcon('flame')} ${getClassBestStreak(cls.id)}-Day Best</span>
           </span>
         </button>`;
@@ -8209,7 +8307,7 @@
                 ${renderPlacedEntryLogo(entry, 34)}
                 <span class="fit-name-box">
                   <span class="block font-broadcast text-lg leading-tight text-white">${renderNameWithGrade(entry, `${rank}. `)}</span>
-                  <span class="block text-sm font-extrabold text-amber-200">${getEntryTotalPoints(entry)} PTS</span>
+                  <span class="block text-sm font-extrabold ${rank === 1 ? 'text-amber-300' : 'text-cool'}">${getEntryTotalPoints(entry)} PTS</span>
                 </span>
               </span>`).join('')}
           </span>
@@ -8243,19 +8341,19 @@
         jumpBtn.setAttribute('onclick', `switchTab('${liveRound.id}')`);
       }
 
+      document.getElementById('ql-top3-title').textContent = getTopThreeTitle(liveRound);
       const top3El = document.getElementById('ql-top3-cards');
       if (top3El) {
         const ranked = getStandingsRanks(liveRound.entries || []);
-        const medals = ['gold', 'silver', 'bronze'];
         const cardStyles = ['podium-1', 'podium-2', 'podium-3'];
         top3El.innerHTML = ranked.slice(0, 3).map(({ entry, rank }) => `
-          <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl p-4 ${cardStyles[rank - 1]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
-            <div class="flex items-center gap-3 min-w-0 w-full">
-              ${drawnIcon(medals[rank - 1], 'text-3xl', `${['1st', '2nd', '3rd'][rank - 1]} place`)}
+          <div onclick="openTeamProfile('${liveRound.id}', '${entry.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamProfile('${liveRound.id}','${entry.id}');}" class="rounded-2xl px-3 py-2.5 md:p-4 ${cardStyles[rank - 1]} flex items-center justify-between gap-3 h-full cursor-pointer transition">
+            <div class="flex items-center gap-2.5 md:gap-3 min-w-0 w-full">
+              ${renderPlaceIcon(liveRound, rank)}
               ${renderPlacedEntryLogo(entry, 34)}
-              <div class="fit-name-box">
-                <div class="font-broadcast text-3xl sm:text-4xl text-white leading-tight break-words">${renderNameWithGrade(entry)}</div>
-                <div class="font-broadcast text-2xl text-amber-300 leading-tight">${getEntryTotalPoints(entry)} PTS</div>
+              <div class="flex max-[374px]:block lg:block items-center gap-2.5 min-w-0 flex-1">
+                <div class="fit-name-box font-broadcast text-2xl md:text-4xl text-white leading-tight">${renderNameWithGrade(entry)}</div>
+                <div class="font-broadcast text-xl md:text-2xl ${rank === 1 ? 'text-amber-300' : 'text-cool'} leading-tight shrink-0">${getEntryTotalPoints(entry)} PTS</div>
               </div>
             </div>
           </div>
@@ -8349,7 +8447,7 @@
         streaksEl.innerHTML = topStreaks.map(item => `
           <div onclick="openClassroomProfile('${item.cls.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClassroomProfile('${item.cls.id}');}" class="px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-amber-400/40 flex items-center justify-between gap-2 cursor-pointer transition">
             <span class="text-xs font-extrabold text-white truncate">${item.cls.name}</span>
-            <span class="text-xs font-black text-amber-300 shrink-0">${drawnIcon('flame')} ${item.best}d</span>
+            <span class="text-xs font-black text-cool shrink-0">${drawnIcon('flame')} ${item.best}d</span>
           </div>
         `).join('');
       }
