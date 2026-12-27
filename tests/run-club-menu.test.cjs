@@ -52,8 +52,8 @@ test('a closed folder lights up only for a page inside it', () => {
 
 test('the folder holds the Run Club pages in order, and each button is in the menu once', () => {
   const folder = slice('<div id="run-club-folder"', '        <button id="tab-btn-walkthrough"');
-  assert.deepEqual([...folder.matchAll(/id="tab-btn-(\w+)"/g)].map(match => match[1]), ['badges', 'trends', 'rounds', 'formats', 'whywerun']);
-  ['quicklook', 'classes', 'badges', 'trends', 'rounds', 'formats', 'whywerun', 'walkthrough'].forEach(tab => {
+  assert.deepEqual([...folder.matchAll(/id="tab-btn-(\w+)"/g)].map(match => match[1]), ['badges', 'rounds', 'formats', 'whywerun']);
+  ['quicklook', 'classes', 'badges', 'rounds', 'formats', 'whywerun', 'walkthrough'].forEach(tab => {
     assert.equal(source.split(`id="tab-btn-${tab}"`).length, 2);
   });
 });
