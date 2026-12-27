@@ -1570,8 +1570,8 @@
     .home-check > [aria-pressed="true"]:last-child { border-color: #fb7185; background: #7f1d3a; color: #fff; }
     .home-points { display: flex; gap: 0.4rem; padding: 0.15rem 0 0.35rem; }
     .home-points button { flex: 1 1 auto; }
-    .home-board-end { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
-    .home-board-end button { flex: 1; }
+    .home-board-end { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
+    .home-board-end button { flex: 1 0 auto; }
     .home-board-delete { display: block; min-height: 2.75rem; margin: 0 auto; padding: 0 1rem; color: #cbd5e1; font: 700 0.75rem Inter, sans-serif; cursor: pointer; }
     .home-board-end .is-finish { border-color: rgba(251, 191, 36, 0.5); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
@@ -3089,6 +3089,10 @@
           <svg class="drawn-icon on-amber" aria-hidden="true"><use href="#icon-unlock"/></svg> Reopen Round
         </button>
       </div>
+
+      <button id="round-report-btn" type="button" onclick="downloadRoundReport(state.activeRoundId)" class="hidden w-full sm:w-auto min-h-[2.75rem] px-4 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">
+        <svg class="drawn-icon is-text" aria-hidden="true"><use href="#icon-download"/></svg> Download Round Report
+      </button>
 
       <section id="round-champions" class="hidden glass-card goal-next rounded-2xl px-4 py-5 lg:px-8 lg:py-6"></section>
 
@@ -6399,6 +6403,92 @@
       URL.revokeObjectURL(url);
       showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
+    // ROUND REPORT: a one-page 8.5 x 11 PDF for a finished round. It is made on this device
+    // from the scores already on screen. Nothing is saved to the shared scores.
+    // drawRoundReport paints the page; the code here turns that picture into a PDF and hands it over.
+    let roundReport = null; // the last report made, so a second tap is instant
+    let roundReportBusy = false;
+
+    // The least a PDF needs: one Letter page (612 x 792 points) filled by one JPEG picture.
+    function wrapJpegInPDF(jpeg, width, height, title) {
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [];
+      let length = 0;
+      const add = part => {
+        const bytes = typeof part === 'string' ? encoder.encode(part) : part;
+        parts.push(bytes);
+        length += bytes.length;
+      };
+      const addObject = (...body) => {
+        offsets.push(length);
+        add(`${offsets.length} 0 obj\n`);
+        body.forEach(add);
+        add('\nendobj\n');
+      };
+      const page = 'q 612 0 0 792 0 0 cm /Report Do Q';
+      // Hex text, so names with accents or dots survive.
+      const titleHex = 'FEFF' + [...Array(title.length)].map((_, i) => title.charCodeAt(i).toString(16).padStart(4, '0')).join('');
+      add('%PDF-1.4\n');
+      addObject('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');
+      addObject('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      addObject('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Report 5 0 R >> >> /Contents 4 0 R >>');
+      addObject(`<< /Length ${page.length} >>\nstream\n${page}\nendstream`);
+      addObject(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, '\nendstream');
+      addObject(`<< /Title <${titleHex}> >>`);
+      const tableStart = length;
+      add(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n${offsets.map(at => `${String(at).padStart(10, '0')} 00000 n \n`).join('')}`);
+      add(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${tableStart}\n%%EOF\n`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function getRoundReportFileName(round) {
+      return `Wildcat Run Club - ${shownRoundName(round)}`.replace(/\s*•\s*/g, ' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
+    }
+
+    // Phones and tablets get the share menu (print, save to Files, send to Drive). An app opened from the
+    // iPhone's Home Screen can't download files, so there the share menu is the only way out.
+    function shouldShareReport(file) {
+      const handheld = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      return handheld && Boolean(navigator.canShare) && navigator.canShare({ files: [file] });
+    }
+
+    async function downloadRoundReport(roundId) {
+      const round = getRoundById(roundId);
+      if (!round || !round.completed || roundReportBusy) return;
+      roundReportBusy = true;
+      try {
+        const scores = JSON.stringify([round.id, round.name, round.roundDate, round.entries]);
+        if (!roundReport || roundReport.scores !== scores) {
+          const canvas = await drawRoundReport(round);
+          const jpeg = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
+          const pdf = wrapJpegInPDF(new Uint8Array(await jpeg.arrayBuffer()), canvas.width, canvas.height, shownRoundName(round));
+          canvas.width = canvas.height = 0; // gives the memory back right away on iPhones
+          roundReport = { scores, file: new File([pdf], getRoundReportFileName(round), { type: 'application/pdf' }) };
+        }
+        const file = roundReport.file;
+        if (shouldShareReport(file)) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = file.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        showToast('Round Report Downloaded!', 'emerald', { icon: 'download' });
+      } catch (error) {
+        if (error && error.name === 'AbortError') return; // closed the share menu
+        // The phone only opens the share menu soon after a tap. The report is ready now, so one more tap works.
+        const ready = error && error.name === 'NotAllowedError';
+        showToast(ready ? 'Your report is ready. Tap Download Round Report again.' : 'The report could not be made. Please try again.', ready ? 'emerald' : 'amber', { icon: 'download' });
+      } finally {
+        roundReportBusy = false;
+      }
+    }
+
     function closeMadLabReveal() {
       const modal = document.getElementById('madlab-reveal-modal');
       if (modal) modal.classList.add('hidden');
@@ -8235,6 +8325,7 @@
         deleteBtn.classList.toggle('hidden', !canDeleteRound(round));
       }
 
+      document.getElementById('round-report-btn').classList.toggle('hidden', !round.completed);
       const completedBanner = document.getElementById('round-completed-banner');
       if (completedBanner) {
         completedBanner.classList.toggle('hidden', !round.completed || isPreBadgeRound(round));
@@ -9869,10 +9960,12 @@
       // Coaches finish an open round here (it asks first) or reopen a finished one.
       const coachView = isFirebaseSignedIn() && !state.projectorMode;
       const topButton = '<button type="button" id="home-board-to-top" onclick="scrollHomeBoardToTop()">Back to Top</button>';
+      const reportButton = round.completed
+        ? `<button type="button" onclick="downloadRoundReport('${round.id}')">${drawnIcon('download', 'is-text')} Download Round Report</button>` : '';
       const endButtons = `
             <div class="home-board-end">
-              ${!coachView ? topButton : round.completed
-                ? `<button type="button" class="is-finish" onclick="toggleRoundCompleted('${round.id}')">${drawnIcon('unlock', 'is-text')} Reopen Round</button>`
+              ${!coachView ? topButton + reportButton : round.completed
+                ? `<button type="button" class="is-finish" onclick="toggleRoundCompleted('${round.id}')">${drawnIcon('unlock', 'is-text')} Reopen Round</button>${reportButton}`
                 : `${topButton}<button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>`}
             </div>${canDeleteRound(round) ? `
             <button type="button" class="home-board-delete" onclick="deleteCurrentRound('${round.id}')">${drawnIcon('trash', 'is-text')} Delete Round</button>` : ''}`;
