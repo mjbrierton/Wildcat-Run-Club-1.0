@@ -1321,14 +1321,13 @@
     }
     .class-shelf { border-bottom: 4px solid #8a6524; }
     .class-shelf svg { width: clamp(2.6rem, 3.9vw, 3.4rem); height: auto; display: block; }
-    .help-ring { width: 9.25rem; flex: none; }
+    .help-ring { width: 15rem; max-width: 100%; flex: none; }
     .help-ring circle { fill: none; stroke-width: 15; }
     .help-ring .is-ours { stroke-width: 21; } /* wider too, so it stands out without color */
-    .help-key { display: inline-flex; gap: 2px; width: 2.1rem; flex: none; }
-    .help-key i { width: 0.6rem; height: 0.9rem; border-radius: 0.2rem; }
+    .help-key { display: inline-flex; gap: 2px; width: 2.65rem; flex: none; }
+    .help-key i { width: 0.75rem; height: 1.15rem; border-radius: 0.25rem; }
     @media (min-width: 1024px) {
-      .help-ring { width: 7.75rem; }
-      .help-key { width: auto; }
+      .help-ring { width: 12.5rem; }
     }
     @media (min-width: 1024px) {
       .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
@@ -10278,7 +10277,7 @@
       const reachedBanner = classGoal && classGoal.reached ? `
         <p class="mb-3 rounded-xl bg-amber-400 px-3 py-2 text-center font-broadcast text-lg lg:text-xl leading-tight text-emerald-950 uppercase">Class Goal Reached! ${getGoalName(classGoal)}</p>` : '';
       const goalButton = canSetClassGoal() ? `
-        <div class="mt-2 -mb-2 flex justify-center">
+        <div class="mt-2 -mb-2 flex justify-center lg:absolute lg:left-6 lg:bottom-1.5 lg:m-0">
           <button type="button" onclick="openClassGoalPicker('${cls.id}')" class="min-h-[2.75rem] px-4 flex items-center gap-2 text-sm lg:text-base font-extrabold text-emerald-100 cursor-pointer active:scale-95 transition">
             ${drawnIcon('bullseye', 'text-lg')}<span class="underline underline-offset-4">${!classGoal ? 'Set a Class Goal' : classGoal.reached ? 'Set a New Goal' : 'Change Class Goal'}</span>
           </button>
@@ -10289,17 +10288,30 @@
         </div>`;
 
       const mine = getClassAllTimePoints(cls.id);
-      const bestStreak = getClassBestStreak(cls.id);
       const gradeTotal = sumClassPoints(ALL_CLASSES.filter(c => c.grade === cls.grade));
       const schoolTotal = sumClassPoints(ALL_CLASSES);
       const slices = getHelpSlices(mine, gradeTotal, schoolTotal);
       const gradeName = cls.grade === '4th' ? 'Fourth' : 'Fifth';
       // Each line's key shows the slices it adds up: ours, then our grade, then the whole school.
-      const helpLine = (label, points, keys) => `
-        <div class="flex items-center lg:flex-col lg:items-start gap-x-2">
-          <span class="flex items-center gap-2 text-base font-extrabold text-cool"><span class="help-key" aria-hidden="true">${HELP_COLORS.slice(0, keys).map(color => `<i style="background:${color}"></i>`).join('')}</span>${label}</span>
-          <strong class="ml-auto lg:ml-0 font-broadcast leading-tight ${keys === 1 ? 'text-4xl text-amber-300' : 'text-2xl lg:text-4xl text-white'}">${points}</strong>
+      const seasonLine = (label, points, keys) => `
+        <div class="flex items-center gap-2.5 py-1.5 lg:py-1">
+          <span class="help-key" aria-hidden="true">${HELP_COLORS.slice(0, keys).map(color => `<i style="background:${color}"></i>`).join('')}</span>
+          <span class="text-base font-extrabold text-white">${label}</span>
+          <strong class="ml-auto font-broadcast text-3xl leading-tight ${keys === 1 ? 'text-amber-300' : 'text-white'}">${points}</strong>
         </div>`;
+      // This round and the streak aren't slices of the ring, so they get boxes of their own.
+      const nowBox = (label, number, unit) => `
+        <div class="flex-1 rounded-xl border border-emerald-400/40 bg-[#0c3723] px-3 py-2 lg:py-1.5 text-center">
+          <p class="text-sm font-extrabold text-emerald-100">${label}</p>
+          <p class="font-extrabold text-white"><strong class="font-broadcast text-3xl leading-tight">${number}</strong> <span class="text-sm">${unit}</span></p>
+        </div>`;
+      const roundResult = standing && standing.entry.classes.find(c => c.classId === cls.id);
+      const streak = Number(ensureBadgeProgress().streaks[cls.id]) || 0;
+      const roundPoints = roundResult ? Number(roundResult.points) || 0 : 0;
+      const nowBoxes = [
+        roundResult ? nowBox(round.completed ? 'Last Round' : 'This Round', roundPoints, roundPoints === 1 ? 'Point' : 'Points') : '',
+        streak > 0 ? nowBox('Current Streak', streak, streak === 1 ? 'Day' : 'Days') : ''
+      ].join('');
 
       // The space at the end lets phones scroll the report button clear of the Timer button.
       return `
@@ -10312,7 +10324,7 @@
               ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
             </div>` : ''}
           </div>
-          <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? (classGoal.kind === 'points' ? 'Our Season Goal' : 'Our Class Goal') : undefined)}${goalButton}</section>
+          <section class="glass-card goal-next relative rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? (classGoal.kind === 'points' ? 'Our Season Goal' : 'Our Class Goal') : undefined)}${goalButton}</section>
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
@@ -10321,23 +10333,27 @@
             <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
           </section>
           <div class="grid lg:grid-cols-[1fr_20rem] gap-3 lg:gap-3.5">
-          <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11] flex items-center gap-4 lg:gap-8">
+          <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11] flex flex-col lg:flex-row items-center gap-3 lg:gap-8">
+            <h3 class="lg:hidden font-broadcast text-2xl leading-tight text-white uppercase">How We Help</h3>
             <svg class="help-ring" viewBox="0 0 120 120" role="img" aria-label="Our class has ${mine} of Woodland's ${schoolTotal} points">
               <circle cx="60" cy="60" r="47" stroke="rgba(148, 239, 204, 0.1)"/>
               <g transform="rotate(-90 60 60)">${slices.map(slice => `<circle cx="60" cy="60" r="47" pathLength="100" ${slice.ours ? 'class="is-ours"' : ''} stroke="${slice.color}" stroke-dasharray="${slice.length} 100" stroke-dashoffset="${-slice.start}"/>`).join('')}</g>
               <path transform="translate(60 60) scale(.44) translate(-60 -51)" d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#f6f8f7" stroke="#115e3e" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
             </svg>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">How We Help</h3>
-              <p class="text-sm font-extrabold text-emerald-200">Season Points</p>
-              <div class="mt-1.5 lg:mt-1 lg:grid lg:grid-cols-3 lg:gap-4">
-                ${helpLine('Our Class', mine, 1)}${helpLine(gradeName, gradeTotal, 2)}${helpLine('Woodland', schoolTotal, 3)}
+            <div class="w-full min-w-0 lg:flex-1">
+              <h3 class="hidden lg:block mb-1.5 font-broadcast text-2xl leading-tight text-white uppercase">How We Help</h3>
+              <div class="flex flex-col lg:flex-row gap-3 lg:gap-7">
+                ${nowBoxes ? `<div class="flex lg:flex-col gap-2 lg:w-36">${nowBoxes}</div>` : ''}
+                <div class="flex-1 flex flex-col justify-center divide-y divide-emerald-500/25">
+                  ${seasonLine('Our Season', mine, 1)}${seasonLine(`${gradeName} Grade Season`, gradeTotal, 2)}${seasonLine('Woodland Season', schoolTotal, 3)}
+                </div>
               </div>
             </div>
           </section>
           <section class="glass-card rounded-2xl p-3.5 flex flex-col justify-center gap-3">
-            <div class="flex items-center justify-center gap-3">
-              <strong class="font-broadcast text-4xl leading-tight text-white">${bestStreak}</strong><span class="text-base font-extrabold text-emerald-100">Best Streak (${bestStreak === 1 ? 'Day' : 'Days'})</span>
+            <div class="text-center">
+              <p class="font-broadcast text-2xl leading-tight text-amber-300">Celebrate your progress!</p>
+              <p class="text-base font-extrabold text-emerald-100">Share it with friends and family.</p>
             </div>
             <button type="button" onclick="downloadClassReport('${cls.id}')" class="w-full min-h-[2.75rem] px-3 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">${drawnIcon('download', 'is-text')} Download Classroom Report</button>
           </section>

@@ -13,7 +13,7 @@ const classes = [
   { id: 'c', name: 'Dee', grade: '5th' }
 ];
 
-function setup({ headCoach = true, completed = false, coach = true, goal = null, next = null, points = { a: 3, b: 7, c: 200 } } = {}) {
+function setup({ headCoach = true, completed = false, streak = 0, coach = true, goal = null, next = null, points = { a: 3, b: 7, c: 200 } } = {}) {
   const entries = classes.map((cls, i) => ({ teamName: cls.name, classes: [{ classId: cls.id, points: points[cls.id], status: i === 0 ? 'Yes' : 'No' }] }));
   const context = vm.createContext({
     ALL_CLASSES: classes,
@@ -25,7 +25,7 @@ function setup({ headCoach = true, completed = false, coach = true, goal = null,
     getClassAllTimePoints: id => points[id],
     canSetClassGoal: () => coach,
     getClassGoal: () => goal,
-    getClassBestStreak: () => 9,
+    ensureBadgeProgress: () => ({ streaks: { a: streak } }),
     getClassGoals: () => ({ store: {}, next }),
     getGoalName: () => '50 Points',
     getClassKeepsakes: () => [],
@@ -69,7 +69,7 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
 
 test('the class page shows the next badge, then trophies, then the ring, with the report last', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
-  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*How We Help[\s\S]*>3<[\s\S]*>9<[\s\S]*Best Streak[\s\S]*downloadClassReport\('a'\)/);
+  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*How We Help[\s\S]*Our Season[\s\S]*Fourth Grade Season[\s\S]*Woodland Season[\s\S]*Celebrate your progress![\s\S]*downloadClassReport\('a'\)/);
   assert.match(html, /← All Classes</);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
   assert.match(html, /help-ring/);
@@ -84,6 +84,13 @@ test('a class goal takes over the big card until it is reached', () => {
 
 test('only coaches in Coach View see the goal button', () => {
   assert.doesNotMatch(setup({ coach: false, goal: { kind: 'points' } })('renderWoodlandClass(CLASS_MAP.a)'), /openClassGoalPicker/);
+});
+
+test('this round and a current streak show beside the season totals', () => {
+  const page = options => setup(options)('renderWoodlandClass(CLASS_MAP.a)');
+  assert.match(page({ streak: 4 }), /This Round[\s\S]*>3<[\s\S]*Current Streak[\s\S]*>4<[\s\S]*Days[\s\S]*Our Season/);
+  assert.match(page({ completed: true }), /Last Round/);
+  assert.doesNotMatch(page(), /Current Streak|Best Streak/);
 });
 
 test('the How We Help ring shows our class, the rest of our grade and the other grade', () => {
