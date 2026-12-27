@@ -1053,6 +1053,8 @@
       vertical-align: -0.32em;
       overflow: visible;
     }
+    .why-wiley { width: 33%; max-width: 8rem; flex: none; }
+    @media (min-width: 768px) { .why-wiley { width: 11rem; max-width: none; } }
     .drawn-icon.why-icon { width: 3.25rem; height: 3.25rem; margin-left: 0.125rem; }
     .remi-settings-box { margin-bottom: 14px; }
     .remi-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2982,107 +2984,94 @@
     </div>
 
     <!-- VIEW 1B: WHY WE RUN -->
-    <div id="view-whywerun" class="hidden space-y-6">
-      <section class="glass-card rounded-2xl p-5 sm:p-7 border border-emerald-400/35 relative overflow-hidden space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div class="space-y-2 max-w-3xl">
-            <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
-              ← Home
-            </button>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
-              <svg viewBox="0 0 100 100" class="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
-                <use href="#small-paw"/>
-              </svg>
-              <span>Woodland Intermediate PE</span>
-            </div>
-            <h2 class="title-in-header font-broadcast text-3xl sm:text-5xl text-white leading-none uppercase">WHY WE RUN</h2>
-            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
-              Running in PE wakes up your body, clears your mind, and steadies your mood so you carry healthier habits into life outside of class.
+    <div id="view-whywerun" class="hidden space-y-3.5 lg:space-y-4">
+      <div class="space-y-3 lg:space-y-4 pb-1 lg:pb-2">
+        <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+          ← Home
+        </button>
+        <div class="flex items-center gap-3 lg:gap-7">
+          <svg viewBox="2 -12 148 152" class="why-wiley" role="img" aria-label="Wiley has an idea"><use href="#wiley-aha-face"/></svg>
+          <div class="min-w-0 space-y-2 lg:space-y-3">
+            <h2 class="title-in-header font-broadcast text-5xl lg:text-6xl text-white leading-none uppercase">WHY WE RUN</h2>
+            <p class="font-broadcast text-[clamp(1.2rem,6.2vw,1.65rem)] lg:text-4xl text-white leading-[1.25] whitespace-nowrap">
+              <span class="block xl:inline">Strengthen your <span class="text-emerald-400">body</span>,</span>
+              <span class="block xl:inline">sharpen your <span class="text-sky-400">mind</span>,</span>
+              <span class="block xl:inline">and balance your <span class="text-amber-300">mood</span>.</span>
             </p>
-          </div>
-          <div class="rounded-2xl bg-slate-950/85 border border-emerald-400/35 p-4 flex items-center gap-4 shrink-0">
-            <div class="w-14 h-14 rounded-2xl bg-[#0E6B38] border border-emerald-300/50 flex items-center justify-center text-white shadow-lg">
-              <svg viewBox="0 0 100 100" class="w-9 h-9" fill="currentColor" aria-label="Wildcat Paw Print">
-                <use href="#small-paw"/>
-              </svg>
-            </div>
-            <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Daily PE Run</div>
-              <div class="font-broadcast text-2xl text-white">STEADY RUN PACE</div>
-              <div class="text-xs font-bold text-emerald-300">Contributes to 60 daily active minutes</div>
-            </div>
+            <p class="hidden md:block text-base font-semibold text-emerald-200 leading-snug">Kids should move 60 minutes a day. Our PE run gets you started!</p>
           </div>
         </div>
+        <p class="md:hidden text-sm font-semibold text-emerald-200 leading-snug">Kids should move 60 minutes a day. Our PE run gets you started!</p>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <button type="button" data-why-card="physical" onclick="openWhyWeRunModal('physical')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-physical"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-emerald-400">Physical Health</div>
-                <div class="font-broadcast text-2xl text-white">STRONGER HEART &amp; BODY</div>
-              </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <button type="button" data-why-card="physical" onclick="openWhyWeRunModal('physical')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-physical"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-emerald-400">Physical Health</div>
+              <div class="font-broadcast text-2xl text-white">STRONGER HEART &amp; BODY</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Builds heart stamina, leg strength, and healthy bones toward 60 active minutes a day.</p>
-            <div class="text-[11px] font-extrabold text-emerald-300 pt-0.5">Tap to explore →</div>
-          </button>
-          <button type="button" data-why-card="mind" onclick="openWhyWeRunModal('mind')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mind"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-sky-400">How We Think</div>
-                <div class="font-broadcast text-2xl text-white">BETTER FOCUS &amp; MEMORY</div>
-              </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Builds heart stamina, strong legs, and healthy bones.</p>
+          <div class="text-[11px] font-extrabold text-emerald-300 pt-0.5">Tap to explore →</div>
+        </button>
+        <button type="button" data-why-card="mind" onclick="openWhyWeRunModal('mind')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mind"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-sky-400">How We Think</div>
+              <div class="font-broadcast text-2xl text-white">BETTER FOCUS &amp; MEMORY</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Boosts blood flow and brain alertness so your mind feels fresh and ready.</p>
-            <div class="text-[11px] font-extrabold text-sky-300 pt-0.5">Tap to explore →</div>
-          </button>
-          <button type="button" data-why-card="mood" onclick="openWhyWeRunModal('mood')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mood"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-amber-300">How We Feel</div>
-                <div class="font-broadcast text-2xl text-white">STEADIER MOOD &amp; CALM</div>
-              </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Boosts blood flow and brain alertness so your mind feels fresh and ready.</p>
+          <div class="text-[11px] font-extrabold text-sky-300 pt-0.5">Tap to explore →</div>
+        </button>
+        <button type="button" data-why-card="mood" onclick="openWhyWeRunModal('mood')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-mood"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">How We Feel</div>
+              <div class="font-broadcast text-2xl text-white">STEADIER MOOD &amp; CALM</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Gives extra energy and stress a healthy outlet for a calmer, steadier mood.</p>
-            <div class="text-[11px] font-extrabold text-amber-300 pt-0.5">Tap to explore →</div>
-          </button>
-          <button type="button" data-why-card="academics" onclick="openWhyWeRunModal('academics')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-academics"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-purple-300">Academics</div>
-                <div class="font-broadcast text-2xl text-white">READY FOR CLASSWORK</div>
-              </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Gives extra energy and stress a healthy outlet for a calmer, steadier mood.</p>
+          <div class="text-[11px] font-extrabold text-amber-300 pt-0.5">Tap to explore →</div>
+        </button>
+        <button type="button" data-why-card="academics" onclick="openWhyWeRunModal('academics')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-academics"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-purple-300">Academics</div>
+              <div class="font-broadcast text-2xl text-white">READY FOR CLASSWORK</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Supports steady concentration in reading, math, and group learning back in class.</p>
-            <div class="text-[11px] font-extrabold text-purple-300 pt-0.5">Tap to explore →</div>
-          </button>
-          <button type="button" data-why-card="self" onclick="openWhyWeRunModal('self')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-self"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-lime-300">Treating Yourself Well</div>
-                <div class="font-broadcast text-2xl text-white">EFFORT OVER SPEED</div>
-              </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Supports steady concentration in reading, math, and group learning back in class.</p>
+          <div class="text-[11px] font-extrabold text-purple-300 pt-0.5">Tap to explore →</div>
+        </button>
+        <button type="button" data-why-card="self" onclick="openWhyWeRunModal('self')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-self"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-lime-300">Treating Yourself Well</div>
+              <div class="font-broadcast text-2xl text-white">EFFORT OVER SPEED</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Honest personal pacing and perseverance matter more than racing others.</p>
-            <div class="text-[11px] font-extrabold text-lime-300 pt-0.5">Tap to explore →</div>
-          </button>
-          <button type="button" data-why-card="others" onclick="openWhyWeRunModal('others')" class="glass-card glass-card-hover rounded-2xl p-4 text-left space-y-1.5 cursor-pointer">
-            <div class="flex items-center gap-3.5 pb-1">
-              <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-others"/></svg>
-              <div class="min-w-0">
-                <div class="text-xs font-black uppercase tracking-wider text-rose-300">Treating Others Well</div>
-                <div class="font-broadcast text-2xl text-white">INCLUSIVE PRIDE SPIRIT</div>
-              </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Honest personal pacing and perseverance matter more than racing others.</p>
+          <div class="text-[11px] font-extrabold text-lime-300 pt-0.5">Tap to explore →</div>
+        </button>
+        <button type="button" data-why-card="others" onclick="openWhyWeRunModal('others')" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col text-left space-y-1.5 cursor-pointer">
+          <div class="flex items-center gap-3.5 pb-1">
+            <svg class="drawn-icon why-icon" aria-hidden="true"><use href="#icon-why-others"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-black uppercase tracking-wider text-rose-300">Treating Others Well</div>
+              <div class="font-broadcast text-2xl text-white">INCLUSIVE PRIDE SPIRIT</div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Cheering classmates on and sharing space builds a welcoming track for everyone.</p>
-            <div class="text-[11px] font-extrabold text-rose-300 pt-0.5">Tap to explore →</div>
-          </button>
-        </div>
-      </section>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Cheering classmates on and sharing space builds a welcoming track for everyone.</p>
+          <div class="text-[11px] font-extrabold text-rose-300 pt-0.5">Tap to explore →</div>
+        </button>
+      </div>
     </div>
 
     <!-- EXPANDED PILLAR POP-UP MODAL (LARGE CENTERED DIALOG, NOT FULL SCREEN) -->
