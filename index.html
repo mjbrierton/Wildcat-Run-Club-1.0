@@ -9420,7 +9420,7 @@
       days.filter(day => day.key > shown).forEach(day => {
         const sameUnit = last && last.unit === day.unit;
         const isNew = !sameUnit && !(now && now.unit === day.unit);
-        if (isNew) list.push({ ...day, isNew, title: day.unit.name, note: isSpecial(day.unit) ? 'Special Day' : 'New Unit' });
+        if (isNew) list.push({ ...day, isNew, title: day.unit.name, note: isSpecial(day.unit) ? 'Key Date' : 'New Unit' });
         else if (day.activity && now && now.unit === day.unit && (!sameUnit || day.activity !== last.activity)) {
           list.push({ ...day, title: day.activity, note: day.unit.name });
         }
@@ -9621,12 +9621,12 @@
           </section>
           ${special.length ? `
             <section class="glass-card rounded-2xl lg:rounded-3xl p-3 lg:p-5">
-              <h3 class="font-broadcast text-xl lg:text-2xl text-white uppercase mb-1.5">Special Days</h3>
+              <h3 class="font-broadcast text-xl lg:text-2xl text-white uppercase mb-1.5">${special.length === 1 ? 'Key Date' : 'Key Dates'}</h3>
               ${special.map(day => `
                 <p class="flex items-center gap-3 py-1 lg:py-2 font-bold text-white">
                   <span class="shrink-0 text-[1.4rem] lg:text-3xl leading-none">${drawnIcon(getScheduleIcon(day.unit.name))}</span>
-                  <span class="shrink-0 w-9 text-sm font-extrabold text-emerald-200">${withEnding(Number(day.key.slice(8)))}</span>
-                  <span class="min-w-0" style="overflow-wrap:anywhere">${escapeHTML(day.name)}</span>
+                  <span class="shrink-0 w-[3.75rem] text-sm font-extrabold text-emerald-200">${formatDateKey(day.key, { month: 'short', day: 'numeric' })}</span>
+                  <span class="min-w-0" style="overflow-wrap:anywhere">${escapeHTML(day.name).replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')}</span>
                 </p>`).join('')}
             </section>` : ''}
         </div>`;
