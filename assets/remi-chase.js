@@ -622,13 +622,13 @@ function bigW(c,edge='#052e16'){
   fill(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z','#fff');line(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z',edge,4);
   c.save();c.translate(76,56);c.scale(.9,.9);for(const[x,y,a,b]of[[20,24,11,9],[8,11,4.5,4.5],[16,6,4.5,4.5],[25,6,4.5,4.5],[33,11,4.5,4.5]]){oval(c,x,y,a+1.2,b+1.2,'#fff');oval(c,x,y,a-1,b-1,'#0e6b38')}c.restore();
 }
-// Wiley's proud smirk, a flat version of the Why We Run button's face. It is about 92 wide, centered on 0,0.
+// Wiley's happy face, the same drawing as the Why We Run button. It is about 92 wide, centered on 0,0.
 function wiley(c){
-  for(const m of[-1,1]){oval(c,m*32,-29,12.5,12.5,'#6ee7b7');oval(c,m*32,-29,6.5,6.5,'#2f9e74')}
-  fill(c,'M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z','#6ee7b7');
-  line(c,'M0 -38 V-27 M-9.5 -37 L-6.5 -28 M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12 M-40 4 L-30 3 M-38 15 L-30 12','#2f9e74',4.4);oval(c,0,21,20,15,'#a7f3d0');
-  for(const m of[-1,1]){oval(c,m*15,-5,8.6,8.4,'#d9fbea');oval(c,m*15+.4,-5.6,5.1,5.1,'#0a4a36');oval(c,m*15+2.2,-7.6,1.7,1.7,'#d9fbea')}
-  line(c,'M-25 -20 Q-16.5 -28 -7.5 -22.5 M7.5 -19.5 Q16 -25 25 -17.5 M-14 18 Q-3 31 12 22.5','#0a4a36',4.2);fill(c,'M-6 7 H6 L0 13 Z','#fbbf24');
+  for(const m of[-1,1]){oval(c,m*33,-28,14,14,'#6ee7b7');oval(c,m*33,-28,7.5,7.5,'#2f9e74')}
+  fill(c,'M0 -40 C22 -40 37 -26 39 -8 L46 6 L40 9 L44 20 L35 22 C28 36 14 42 0 42 C-14 42 -28 36 -35 22 L-44 20 L-40 9 L-46 6 L-39 -8 C-37 -26 -22 -40 0 -40 Z','#6ee7b7');
+  line(c,'M0 -38 V-28 M-9 -37 L-6 -29 M9 -37 L6 -29 M41 5 L32 4 M39 15 L31 12 M-41 5 L-32 4 M-39 15 L-31 12','#2f9e74',4);oval(c,0,19,23,16,'#a7f3d0');
+  for(const m of[-1,1]){oval(c,m*15,-6,10,10,'#d9fbea');oval(c,m*15+1,-7,6,6,'#0a4a36');oval(c,m*15+3,-9.5,2.1,2.1,'#d9fbea')}
+  line(c,'M-25 -20 Q-16 -28 -7 -22 M7 -22 Q16 -28 25 -20 M-13 19 Q0 32 13 19','#0a4a36',4.2);fill(c,'M-6 5 H6 L0 11 Z','#fbbf24');
 }
 // The big W flag out front, waving in slices.
 function flag(c,[x,y,q],t){
