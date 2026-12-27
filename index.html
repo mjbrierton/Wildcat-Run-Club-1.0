@@ -165,20 +165,52 @@
       display: none !important;
     }
     @media (max-width: 767px) {
-      /* Phones: the logo and a big title on ONE centered row. The coach's name and view switch are in the More menu. */
+      /* Phones: the logo and the page's title on ONE row, always at the left edge of the cards below, so the
+         logo never moves between pages. The coach's name and view switch are in the More menu. */
       main > header {
         flex-wrap: nowrap;
-        margin-bottom: -0.5rem;
+        position: relative;
+        /* The space on top keeps the title clear of the iPhone's blur (see --top-blur-gap). */
+        padding-top: 0.25rem;
+        padding-bottom: 0.5625rem;
+        margin-bottom: -0.75rem;
+        --title-size: min(2.25rem, 9.2vw);
+      }
+      /* A thin green line under the logo and title that fades out at both ends. */
+      main > header::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: linear-gradient(90deg, rgba(52, 211, 153, 0), rgba(52, 211, 153, 0.8) 30%, rgba(52, 211, 153, 0.8) 70%, rgba(52, 211, 153, 0));
+        pointer-events: none;
+      }
+      /* The logo is as tall as the title's capital letters. */
+      main > header .header-logo {
+        width: calc(var(--title-size) * 0.9);
+        height: calc(var(--title-size) * 0.9);
+        padding: 0.1875rem;
+        border-radius: 0.5rem;
       }
       /* Blend the top edge into the solid color behind the iPhone clock. */
       body {
         background-image: linear-gradient(#0a291a, rgba(10, 41, 26, 0) 6rem), radial-gradient(circle at top center, #0a291a 0%, #07130e 45%, #050a08 100%);
       }
       main > header h1 {
-        font-size: min(2.0625rem, 8.4vw);
+        font-size: var(--title-size);
       }
       #header-live-round-btn {
         display: none !important;
+      }
+      /* The header already shows these page titles (see showHeaderTitle). */
+      .title-in-header {
+        display: none !important;
+      }
+      main > div > .title-in-header + *,
+      #view-rounds > .title-in-header + .hidden + * {
+        margin-top: 0 !important;
       }
     }
     body.projector-mode .status-btn {
@@ -2755,9 +2787,9 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-1 sm:pt-5 space-y-6">
-    <header class="flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 px-1">
+    <header class="flex items-center justify-between gap-3 md:px-1">
       <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
-        <div class="w-[2.625rem] h-[2.625rem] md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
+        <div class="header-logo md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1.5 shrink-0">
           <svg viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
             <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
             <g transform="translate(76, 56) scale(0.9)">
@@ -2769,7 +2801,7 @@
             </g>
           </svg>
         </div>
-        <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate">Wildcat Run Club</h1>
+        <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate"><span id="header-club-name">Wildcat Run Club</span><span id="header-page-title" class="md:hidden"></span></h1>
       </div>
 
       <div class="hidden md:flex items-center gap-2 shrink-0 ml-auto">
@@ -2871,7 +2903,7 @@
               </svg>
               <span>Woodland Intermediate PE</span>
             </div>
-            <h2 class="font-broadcast text-3xl sm:text-5xl text-white leading-none uppercase">WHY WE RUN</h2>
+            <h2 class="title-in-header font-broadcast text-3xl sm:text-5xl text-white leading-none uppercase">WHY WE RUN</h2>
             <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
               Running in PE wakes up your body, clears your mind, and steadies your mood so you carry healthier habits into life outside of class.
             </p>
@@ -3159,7 +3191,7 @@
     <div id="view-trends" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-broadcast text-3xl sm:text-4xl text-white">TRENDS &amp; PROGRESS</h2>
+          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white">TRENDS &amp; PROGRESS</h2>
           <p id="trends-scope-subtitle" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">Showing all-time cumulative totals across every round</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -3212,7 +3244,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Wildcat Trophy Case</span>
-          <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">BADGES &amp; MILESTONES</h2>
+          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white mt-0.5">BADGES &amp; MILESTONES</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
             Track how <strong>R.O.A.R.</strong> honors and automatic milestone badges grow alongside classroom points, streaks, and round progress.
           </p>
@@ -3272,8 +3304,8 @@
     <div id="view-formats" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
-          <h2 class="font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
+          <span class="title-in-header text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
+          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 7 launch PE round formats (with reserve options available) and get the Wildcats moving!</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -5148,7 +5180,7 @@
         const entry = entries.find(e => e.id === state.selectedProfileTeamId) || entries[0];
         if (!round || !entry) return;
 
-        if (eyebrow) eyebrow.textContent = `${shownRoundName(round)} • Squad Profile`;
+        if (eyebrow) eyebrow.innerHTML = `${escapeHTML(shownRoundName(round))}<span class="title-in-header"> • Squad Profile</span>`;
         if (switcher) {
           switcher.innerHTML = entries.map(e => `<option value="${e.id}" ${e.id === entry.id ? 'selected' : ''}>${e.teamName}</option>`).join('');
         }
@@ -5191,7 +5223,7 @@
       if (!cls) return;
       state.selectedProfileClassId = cls.id;
 
-      if (eyebrow) eyebrow.textContent = `${cls.grade} Grade • Classroom Profile`;
+      if (eyebrow) eyebrow.innerHTML = `${cls.grade} Grade<span class="title-in-header"> • Classroom Profile</span>`;
       if (switcher) {
         switcher.innerHTML = sortedClasses.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name}</option>`).join('');
       }
@@ -7353,7 +7385,39 @@
       });
     }
 
+    // Phones: Home says Wildcat Run Club. Every other page puts its own title beside the logo.
+    // Bigger screens always say Wildcat Run Club here and keep the title on the page.
+    function getHeaderTitle(tab) {
+      const titles = {
+        quicklook: '',
+        whywerun: 'Why We Run',
+        trends: 'Trends',
+        badges: 'Badges',
+        goals: 'Goals',
+        woodland: 'New Classes',
+        schedule: 'Schedule',
+        classprofile: 'Class Profile',
+        teamprofile: 'Squad Profile',
+        formats: 'Round Formats',
+        classes: 'Classes',
+        rounds: 'Past Rounds'
+      };
+      if (tab in titles) return titles[tab];
+      // "Round 3 • Big Cat Teams" is Round 3 in the header. The round's card has the rest of its name.
+      const round = getRoundById(tab);
+      return round ? (shownRoundName(round).match(/^Round \d+/i) || ['Round'])[0] : '';
+    }
+
+    function showHeaderTitle() {
+      const title = getHeaderTitle(state.activeTab);
+      document.getElementById('header-page-title').textContent = title;
+      const clubName = document.getElementById('header-club-name');
+      clubName.classList.toggle('hidden', Boolean(title));
+      clubName.classList.toggle('md:inline', Boolean(title));
+    }
+
     function renderNavigation() {
+      showHeaderTitle();
       showCalendarDay();
       renderHiddenPages();
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
@@ -8113,7 +8177,7 @@
       const mainTitleEl = document.getElementById('round-main-title');
       if (mainTitleEl) {
         mainTitleEl.className = 'font-broadcast text-xl sm:text-4xl text-white leading-tight break-words flex items-center gap-2 sm:gap-2.5';
-        mainTitleEl.innerHTML = `${renderRoundContestFormatSVG(round, fmt)}<span class="min-w-0">${escapeHTML(shownRoundName(round)).toUpperCase()}</span>`;
+        mainTitleEl.innerHTML = `${renderRoundContestFormatSVG(round, fmt)}<span class="min-w-0 uppercase">${escapeHTML(shownRoundName(round)).replace(/^Round \d+ • (?=.)/i, '<span class="title-in-header">$&</span>')}</span>`;
       }
 
       const spotlightBackBtn = document.getElementById('spotlight-back-btn');
@@ -8952,7 +9016,7 @@
       const html = scheduleDraft ? renderScheduleForm() : `
         <div class="space-y-3 lg:space-y-4">
           <div class="grid gap-3 md:flex md:items-center md:justify-between">
-            <div class="flex items-baseline justify-between gap-5"><h2 class="font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>${date}</div>
+            <div class="flex items-baseline justify-between gap-5"><h2 class="title-in-header font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>${date}</div>
             ${isCoach ? `<div class="school-side md:w-[22rem]" role="group" aria-label="Choose What to See">${tabButton(false, 'Today')}${tabButton(true, 'Whole Year')}</div>` : ''}
           </div>
           ${wholeYear ? renderScheduleYear(getSchedule(), today, canEdit) : renderScheduleToday(getSchedule(), today)}
@@ -9382,7 +9446,7 @@
 
     function renderGoalsPage() {
       const view = document.getElementById('view-goals');
-      const title = '<h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Goals</h2>';
+      const title = '<h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white uppercase">Goals</h2>';
       const cls = CLASS_MAP[myClassId];
       if (!cls) {
         view.innerHTML = `${title}<div id="goals-class">${renderClassPicker()}</div>`;
@@ -9606,7 +9670,7 @@
           </span>
         </button>`;
       document.getElementById('view-classes').innerHTML = `
-        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
+        <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
         ${['4th', '5th'].map(grade => `
           <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3">
             <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} Grade</h3>
@@ -9640,8 +9704,7 @@
           </span>
         </button>`;
       document.getElementById('view-rounds').innerHTML = `
-        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Rounds</h2>
-        <h2 class="md:hidden font-broadcast text-3xl text-white uppercase">Past Rounds</h2>
+        <h2 class="title-in-header font-broadcast text-4xl text-white uppercase">Rounds</h2>
         ${rounds.length > 1 ? '' : '<p class="md:hidden text-base text-slate-200">Rounds move here when the next one begins.</p>'}
         ${rounds.map(card).join('')}`;
     }
