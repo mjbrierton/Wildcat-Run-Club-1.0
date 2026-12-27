@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 const start = source.indexOf('    let homeBoardOpen = false;');
 const code = source.slice(start, source.indexOf('    function renderQuickLook() {', start));
 
-function makeHome(classCount) {
+function makeHome(classCount, { coach = false } = {}) {
   const elements = {};
   const makeElement = () => {
     const classes = new Set(['hidden']);
@@ -19,10 +19,21 @@ function makeHome(classCount) {
     };
   };
   const getElementById = id => (elements[id] ||= makeElement());
-  const ranked = Array.from({ length: classCount }, (_, i) => ({ rank: i + 1, entry: { id: `e${i + 1}`, teamName: `Class ${i + 1}` } }));
+  const ranked = Array.from({ length: classCount }, (_, i) => ({ rank: i + 1, entry: { id: `e${i + 1}`, teamName: `Class ${i + 1}`, classes: [{ classId: `c${i + 1}`, points: 5, status: 'Please Update' }] } }));
   const context = vm.createContext({
     state: { activeTab: 'quicklook' },
-    document: { getElementById, documentElement: makeElement() },
+    document: { getElementById, documentElement: makeElement(), querySelectorAll: () => [...getElementById('home-board-list').innerHTML.matchAll(/data-entry-id="(\w+)"/g)].map(match => ({ dataset: { entryId: match[1] } })) },
+    canCoachLiveRound: () => coach,
+    setPhoneZoomLock: locked => { context.zoomLocked = locked; },
+    escapeHTML: text => text,
+    drawnIcon: () => '',
+    CLASS_MAP: {},
+    clearTimeout() {},
+    setTimeout: action => { context.later = action; },
+    setClassResultStatus: (...args) => { context.checkedIn = args; },
+    askBeforeDanger: question => { context.asked = question; },
+    toggleRoundCompleted: id => { context.completed = id; },
+    getRoundById: id => ({ id, name: 'Round 3', completed: Boolean(context.alreadyDone) }),
     shownRoundName: round => round.name,
     setMobileDockScrollHidden: hidden => { context.barHidden = hidden; },
     renderPlaceIcon: () => '',
@@ -33,7 +44,7 @@ function makeHome(classCount) {
   vm.runInContext(code, context);
   context.renderQuickLook = () => context.renderHomeBoard({ id: 'round-3', name: 'Round 3' }, ranked);
   context.renderQuickLook();
-  return { context, expand: getElementById('ql-expand-btn'), board: getElementById('home-board'), list: getElementById('home-board-list') };
+  return { context, expand: getElementById('ql-expand-btn'), ranked, board: getElementById('home-board'), list: getElementById('home-board-list') };
 }
 
 test('Expand opens every class over Home, with the bottom bar showing, and closing puts it away', () => {
@@ -74,6 +85,56 @@ test('a round with only two teams has nothing to expand', () => {
   assert.equal(makeHome(2).expand.style.display, 'none');
 });
 
+test('a coach gets the remote with Yes and No, a student gets neither', () => {
+  const coach = makeHome(12, { coach: true });
+  coach.context.showHomeBoard(true);
+  assert.ok(coach.board.classes.has('is-remote'));
+  assert.equal(coach.context.zoomLocked, true);
+  assert.equal(coach.list.innerHTML.match(/setHomeCheckIn/g).length, 24);
+  assert.match(coach.list.innerHTML, /Complete Round/);
+
+  const student = makeHome(12);
+  student.context.showHomeBoard(true);
+  assert.ok(!student.board.classes.has('is-remote'));
+  assert.doesNotMatch(student.list.innerHTML, /setHomeCheckIn|Complete Round|toggleHomePoints/);
+  assert.match(source, /id="ql-mini-timer" class="mini-timer hidden"/);
+});
+
+test('rows keep their places while a coach is tapping, then settle into the new order', () => {
+  const { context, list, ranked } = makeHome(3, { coach: true });
+  const order = () => [...list.innerHTML.matchAll(/data-entry-id="(\w+)"/g)].map(match => match[1]);
+  context.showHomeBoard(true);
+  context.setHomeCheckIn('round-3', 'e3', 'c3', 'Yes');
+  assert.deepEqual([...context.checkedIn], ['round-3', 'e3', 'c3', 'Yes']);
+  ranked.unshift(ranked.pop()); // the third class moves into first
+  context.renderQuickLook();
+  assert.deepEqual(order(), ['e1', 'e2', 'e3']);
+  context.later();
+  assert.deepEqual(order(), ['e3', 'e1', 'e2']);
+});
+
+test('Complete Round asks first, and never reopens a round the other coach just finished', () => {
+  const { context } = makeHome(12, { coach: true });
+  context.completeHomeRound('round-3');
+  assert.equal(context.asked.title, 'Are you sure?');
+  assert.equal(context.completed, undefined);
+  context.alreadyDone = true;
+  context.asked.action();
+  assert.equal(context.completed, undefined);
+  context.alreadyDone = false;
+  context.asked.action();
+  assert.equal(context.completed, 'round-3');
+});
+
+test('Home keeps the newest finished round, even after someone looks at an older one', () => {
+  const context = vm.createContext({ state: { activeRoundId: 'round-1', rounds: [{ id: 'round-1', completed: true }, { id: 'round-2', completed: true }] } });
+  vm.runInContext(source.slice(source.indexOf('    function getUnfinishedRound('), source.indexOf('    function openWhyWeRunModal(')), context);
+  assert.equal(context.getCurrentLiveRound().id, 'round-2');
+  context.state.rounds.push({ id: 'round-3', completed: false });
+  assert.equal(context.getCurrentLiveRound().id, 'round-3');
+});
+
 test('opening it never changes the page or saves anything', () => {
-  assert.doesNotMatch(code, /switchTab|saveState|state\.\w+ = |localStorage|DeviceSetting/);
+  const opening = code.slice(code.indexOf('    function showHomeBoard('), code.indexOf('    function holdHomeRows('));
+  assert.doesNotMatch(opening, /switchTab|saveState|state\.\w+ = |localStorage|DeviceSetting/);
 });
