@@ -67,7 +67,7 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
   assert.match(others, /Today's Progress/);
 });
 
-test('the class page shows the next badge, then trophies, then the paw graph', () => {
+test('the class page shows the next badge, then trophies, then the bars', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
   assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*>3<[\s\S]*Season Points[\s\S]*>9<[\s\S]*Best Streak[\s\S]*downloadClassReport\('a'\)[\s\S]*How We Help/);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
@@ -85,11 +85,14 @@ test('only coaches in Coach View see the goal button', () => {
   assert.doesNotMatch(setup({ coach: false, goal: { kind: 'points' } })('renderWoodlandClass(CLASS_MAP.a)'), /openClassGoalPicker/);
 });
 
-test('the paw rows never grow past about 60 paws, and a small score still gets one', () => {
-  const html = setup({ points: { a: 1, b: 900, c: 4000 } })("renderWoodlandClass(CLASS_MAP.a)");
-  const rows = html.split('paw-row flex flex-wrap').slice(1).map(row => row.split('text-right')[0].match(/#small-paw/g).length);
-  assert.equal(rows[0], 1);
-  assert.ok(rows[2] <= 61, `${rows[2]} paws`);
+test('How We Help draws three bars on one scale, with the class first in yellow', () => {
+  const html = setup({ points: { a: 25, b: 75, c: 100 } })('renderWoodlandClass(CLASS_MAP.a)');
+  const widths = [...html.matchAll(/help-bar-fill" style="width:([\d.]+)%"><span class="help-bar-ours" style="width:([\d.]+)%/g)].map(m => [Number(m[1]), Number(m[2])]);
+  assert.deepEqual(widths, [[12.5, 100], [50, 25], [100, 12.5]]);
+});
+
+test('no bar is drawn before the first point', () => {
+  assert.doesNotMatch(setup({ points: { a: 0, b: 0, c: 0 } })('renderWoodlandClass(CLASS_MAP.a)'), /help-bar-fill|NaN/);
 });
 
 test('the page only reads: it never saves to the shared scores', () => {

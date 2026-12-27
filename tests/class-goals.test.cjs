@@ -93,11 +93,32 @@ test('going back to the next badge asks first', () => {
   assert.equal(s.goal(), null);
 });
 
-test('the choices are only ones the class has not reached, with no typing', () => {
+test('the choices are only ones the class has not reached', () => {
   const s = setup({ points: 42, streak: 4, earned: ['first-pawprint', 'pts-25', 'streak-3'] });
   s.run("openClassGoalPicker('a')");
   const html = s.context.dialog;
-  assert.doesNotMatch(html, /<input|<textarea|'pts-25'|'streak-3'|target: 40 /);
+  assert.doesNotMatch(html, /type="text"|<textarea|'pts-25'|'streak-3'|target: 40 /);
   assert.match(html, /'pts-50'[\s\S]*'streak-5'[\s\S]*kind: 'points', target: 50 [\s\S]*kind: 'streak', target: 6 /);
   assert.doesNotMatch(html, /Go Back to Next Badge/);
+});
+
+test('a custom goal takes only a whole number past where the class is now', () => {
+  const s = setup({ points: 42 });
+  const type = value => {
+    s.context.event = { preventDefault() {}, target: { querySelector: () => ({ value, min: '43' }) } };
+    s.run("saveCustomGoal(event, 'a', 'points')");
+  };
+  ['', '42', '50.5', '-3', 'fifty', '99999'].forEach(type);
+  assert.equal(s.context.saves.length, 0);
+  type('88');
+  assert.deepEqual(plain(s.context.state.classGoals), { a: { kind: 'points', target: 88 } });
+  s.run("openClassGoalPicker('a')");
+  assert.match(s.context.dialog, /min="43" max="5000"/);
+  assert.match(s.context.dialog, /showCustomGoal\('points'\)" aria-pressed="true"/);
+});
+
+test('50 season points and the 50-point badge are separate goals', () => {
+  const goal = saved => setup({ points: 40, classGoals: { a: saved } }).goal();
+  assert.equal(goal({ kind: 'points', target: 50 }).badge, undefined);
+  assert.equal(goal({ kind: 'badge', badgeId: 'pts-50' }).badge.id, 'pts-50');
 });
