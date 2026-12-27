@@ -18,6 +18,7 @@ function swipe(startPage, direction, width = 390) {
     state: { activeTab: startPage },
     isHiddenPage: tab => tab === 'goals',
     getRoundById: id => rounds.find(round => round.id === id) || null,
+    getCurrentLiveRound: () => rounds[1],
     switchTab: tab => { page = tab; },
     toggleSidebar: () => { page = 'menu'; }
   });
@@ -37,9 +38,11 @@ test('swipes follow the bottom bar from left to right and back', () => {
   assert.equal(swipe('whywerun', -1), 'whywerun');
 });
 
-test('any swipe on a round returns Home', () => {
+test('any swipe on a round goes back to where it opens from', () => {
   assert.equal(swipe('round-2', 1), 'quicklook');
-  assert.equal(swipe('round-1', -1), 'quicklook');
+  assert.equal(swipe('round-1', -1), 'rounds');
+  assert.equal(swipe('round-1', 1), 'rounds');
+  assert.equal(swipe('round-1', 1, 1366), 'quicklook');
 });
 
 test('Round Formats sits between Trends and the menu', () => {
@@ -57,4 +60,9 @@ test('on big screens swipes follow the side bar from top to bottom', () => {
   for (let i = 0; i < order.length - 1; i++) assert.equal(swipe(order[i], 1, 1366), order[i + 1]);
   assert.equal(swipe('classes', -1, 1366), 'quicklook');
   assert.equal(swipe('formats', -1, 1366), 'whywerun');
+});
+
+test('a round has a button back to Past Rounds, kept out of the full-screen timer', () => {
+  assert.match(source, /id="round-back-btn" type="button" onclick="switchTab\('rounds'\)"/);
+  assert.match(source, /body\.timer-fullscreen-mode #round-back-btn,/);
 });
