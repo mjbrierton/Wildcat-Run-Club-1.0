@@ -1214,7 +1214,7 @@
       border: 1px solid #fbbf24;
       background: rgba(251, 191, 36, 0.12);
     }
-    /* Goals page */
+    /* The big goal card on a class's page */
     .goal-next {
       border: 2px solid #ffd84d;
       box-shadow: 0 0 26px -4px rgba(251, 191, 36, 0.4);
@@ -1222,15 +1222,33 @@
     .goal-next-badge svg {
       width: clamp(4.25rem, 8.5vw, 7.25rem);
       height: auto;
-    }
-    .goal-row-badges svg {
-      width: min(2.6rem, 10.5vw);
-      height: auto;
+      aspect-ratio: 1;
     }
     .goal-chasing {
       border-radius: 9999px;
       box-shadow: 0 0 0 3px #ffd84d;
     }
+    .class-goal-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      min-height: 3rem;
+      padding: 0.4rem 0.25rem;
+      border: 1.5px solid rgba(148, 239, 204, 0.35);
+      border-radius: 0.9rem;
+      background: #0c3723;
+      color: #fff;
+      font-size: 0.9375rem;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .class-goal-choice:active { transform: scale(0.95); }
+    .class-goal-choice[aria-pressed="true"] { border: 2.5px solid #fbbf24; color: #ffd84d; }
     /* A class's page has no title bar above it, so it starts at the top. */
     main > header.\!hidden ~ #view-woodland { margin-top: 0; }
     /* New Classes page (hidden until it is ready): Woodland Intermediate, then one class */
@@ -3278,9 +3296,6 @@
         <div id="badges-selected-trophy-case"></div>
       </div>
     </div>
-
-    <!-- VIEW: GOALS (what one class needs for its next badge) -->
-    <div id="view-goals" class="hidden space-y-2.5 lg:space-y-4"></div>
 
     <!-- VIEW: NEW CLASSES (hidden page: all of Woodland Intermediate, then one class) -->
     <div id="view-woodland" class="hidden"></div>
@@ -6934,6 +6949,7 @@
         const changed = change() !== false;
         if (!rolledOver && !changed) return undefined;
         evaluateAllBadges();
+        noteReachedClassGoals();
         const nextState = JSON.parse(JSON.stringify(state));
         nextState.recentChanges = [...recentChanges, changeId].slice(-RECENT_CHANGE_LIMIT);
         if (liveTimer !== undefined) nextState.liveTimer = liveTimer; // the shared timer saves separately
@@ -6969,7 +6985,6 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'goals', name: 'Goals', icon: 'bullseye', before: 'badges' },
       { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' },
       { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'walkthrough' }
     ];
@@ -7798,7 +7813,7 @@
 
     // The Run Club folder in the More menu. Open or closed is remembered on this device only.
     const RUN_CLUB_FOLDER_KEY = 'wildcat_run_club_menu_folder_v1';
-    const RUN_CLUB_PAGES = ['goals', 'badges', 'trends', 'rounds', 'formats', 'whywerun'];
+    const RUN_CLUB_PAGES = ['badges', 'trends', 'rounds', 'formats', 'whywerun'];
 
     function showRunClubFolder() {
       const open = readDeviceSetting(RUN_CLUB_FOLDER_KEY) !== 'closed';
@@ -7836,9 +7851,6 @@
       }
       if (prev === 'quicklook') {
         return { tab: 'quicklook', label: '← Home' };
-      }
-      if (prev === 'goals') {
-        return { tab: 'goals', label: '← Goals' };
       }
       if (prev === 'woodland') {
         return { tab: 'woodland', label: `← ${getHeaderTitle('woodland')}` };
@@ -7914,7 +7926,6 @@
         whywerun: 'Why We Run',
         trends: 'Trends',
         badges: 'Badges',
-        goals: 'Goals',
         woodland: 'New Classes',
         schedule: 'Schedule',
         classprofile: 'Class Profile',
@@ -7985,7 +7996,6 @@
         whywerun: 'view-whywerun',
         trends: 'view-trends',
         badges: 'view-badges',
-        goals: 'view-goals',
         woodland: 'view-woodland',
         schedule: 'view-schedule',
         classprofile: 'view-classprofile',
@@ -7997,7 +8007,7 @@
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-goals', 'view-woodland', 'view-schedule', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-woodland', 'view-schedule', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
@@ -9729,9 +9739,8 @@
       myClassId = CLASS_MAP[classId] ? classId : '';
       writeDeviceSetting(MY_CLASS_KEY, myClassId);
       renderMyClass();
-      if (state.activeTab === 'goals') renderGoalsPage();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      const firstButton = document.querySelector(state.activeTab === 'goals' ? '#goals-class button' : '#ql-my-class button');
+      const firstButton = document.querySelector('#ql-my-class button');
       if (firstButton) firstButton.focus({ preventScroll: true });
     }
 
@@ -9854,7 +9863,113 @@
     }
 
     // =========================================================================
-    // GOALS PAGE: reads the same numbers that award badges, and never changes them
+    // CLASS GOALS: a coach can pick what the big card on a class's page counts down to.
+    // Saved for everyone at clubState/classGoals/<class>. With none there, the card shows the next badge.
+    // Only choices from a list are saved, never typed words, because anyone can read the database.
+    // =========================================================================
+    const POINT_CHOICES = [10, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000];
+    const DAY_CHOICES = [2, 4, 6, 7, 8, 12, 15, 20, 25, 30, 40]; // 3, 5 and 10 are badges
+
+    // The class's own goal with its progress, or null when the card should follow the next badge.
+    function getClassGoal(classId) {
+      const saved = state.classGoals && state.classGoals[classId];
+      if (!saved) return null;
+      if (saved.kind === 'badge') {
+        const { pointGoals, streakGoals } = getClassGoals(classId);
+        const goal = [...pointGoals, ...streakGoals].find(item => item.badge.id === saved.badgeId);
+        // A coach took this badge away after the class got there, so it can't be earned by running.
+        if (!goal || (!goal.earned && goal.left === 0)) return null;
+        return { ...goal, reached: goal.earned };
+      }
+      const target = Number(saved.target);
+      if (!['points', 'streak'].includes(saved.kind) || !Number.isInteger(target) || target < 1) return null;
+      const have = saved.kind === 'points' ? getClassAllTimePoints(classId) : Number(ensureBadgeProgress().streaks[classId]) || 0;
+      const left = Math.max(0, target - have);
+      return { kind: saved.kind, target, have, left, reached: left === 0 || Boolean(saved.reachedDateKey) };
+    }
+
+    // A streak can end after its goal was reached, so the day is remembered. Undoing that day's check-in undoes it.
+    function noteReachedClassGoals() {
+      Object.entries(state.classGoals || {}).forEach(([classId, saved]) => {
+        const goal = saved && saved.kind === 'streak' && getClassGoal(classId);
+        if (!goal) return;
+        const today = getGurneeDateKey();
+        if (goal.left === 0 && !saved.reachedDateKey) saved.reachedDateKey = today;
+        else if (goal.left > 0 && saved.reachedDateKey === today) delete saved.reachedDateKey;
+      });
+    }
+
+    function canSetClassGoal() {
+      return isFirebaseSignedIn() && !state.projectorMode;
+    }
+
+    // goal is { kind: 'badge', badgeId } or { kind: 'points' | 'streak', target }. null goes back to the next badge.
+    function saveClassGoal(classId, goal) {
+      if (!canSetClassGoal() || !CLASS_MAP[classId]) return;
+      const change = () => {
+        if (!state.classGoals) state.classGoals = {}; // Firebase leaves out empty lists
+        const old = state.classGoals[classId];
+        if (goal ? old && old.kind === goal.kind && old.badgeId === goal.badgeId && old.target === goal.target : !old) return false;
+        if (goal) state.classGoals[classId] = { ...goal };
+        else delete state.classGoals[classId];
+        return true;
+      };
+      closeBadgeDialog();
+      if (!change()) return;
+      saveState(change);
+      renderAll();
+      showToast(goal ? 'Class Goal Set!' : 'Back to the Next Badge', 'emerald', { icon: 'bullseye' });
+    }
+
+    function askToClearClassGoal(classId) {
+      const goal = getClassGoal(classId);
+      closeBadgeDialog();
+      askBeforeDanger({
+        title: 'Are you sure?',
+        text: `This removes the class goal${goal ? ` (${getGoalName(goal)})` : ''} from ${CLASS_MAP[classId].name}. The big card goes back to their next badge. No points or badges change.`,
+        button: 'Remove Goal',
+        keep: 'Keep Goal',
+        action: () => saveClassGoal(classId, null)
+      });
+    }
+
+    function openClassGoalPicker(classId) {
+      const cls = CLASS_MAP[classId];
+      if (!cls || !canSetClassGoal()) return;
+      const saved = (state.classGoals && state.classGoals[classId]) || null;
+      const { pointGoals, streakGoals } = getClassGoals(classId);
+      const points = getClassAllTimePoints(classId);
+      const days = Number(ensureBadgeProgress().streaks[classId]) || 0;
+      const baseline = Number(ensureBadgeProgress().pointBaselines[classId]) || 0; // points from before badges started
+      const choice = (goal, label, art = '') => {
+        const picked = saved && saved.kind === goal.kind && saved.badgeId === goal.badgeId && saved.target === goal.target;
+        const code = goal.badgeId ? `{ kind: 'badge', badgeId: '${goal.badgeId}' }` : `{ kind: '${goal.kind}', target: ${goal.target} }`;
+        return `<button type="button" onclick="saveClassGoal('${classId}', ${code})" aria-pressed="${Boolean(picked)}" class="class-goal-choice">${art}<span>${label}</span></button>`;
+      };
+      const badges = [...pointGoals, ...streakGoals].filter(goal => !goal.earned && goal.left > 0)
+        .map(goal => choice({ kind: 'badge', badgeId: goal.badge.id }, getGoalName(goal), renderBadgeCoinSVG(goal.badge, 44)));
+      const numbers = (kind, list, have) => list.filter(target => target > have).slice(0, 5).map(target => choice({ kind, target }, target));
+      const group = (title, note, buttons, columns) => buttons.length ? `
+        <section class="space-y-2">
+          <h3 class="flex items-baseline justify-between gap-3"><span class="font-broadcast text-xl text-white uppercase">${title}</span><span class="text-sm font-extrabold text-emerald-200">${note}</span></h3>
+          <div class="grid ${columns} gap-2">${buttons.join('')}</div>
+        </section>` : '';
+      showBadgeDialog(`
+        <div class="p-5 space-y-5">
+          ${BADGE_CLOSE_BUTTON}
+          <div class="pr-12">
+            <h2 id="badge-dialog-title" class="font-broadcast text-3xl leading-tight uppercase text-amber-300">Set a Class Goal</h2>
+            <p class="text-base font-extrabold text-white">${escapeHTML(cls.name)}</p>
+          </div>
+          ${group('Earn a Badge', baseline ? 'Counts Newer Points' : '', badges, 'grid-cols-3')}
+          ${group('Season Points', `${points} So Far`, numbers('points', POINT_CHOICES, points), 'grid-cols-5')}
+          ${group('Days in a Row', `${days} So Far`, numbers('streak', DAY_CHOICES, days), 'grid-cols-5')}
+          ${saved ? `<button type="button" onclick="askToClearClassGoal('${classId}')" class="w-full min-h-[3rem] rounded-xl border border-emerald-400/50 bg-[#0E6B38] hover:bg-emerald-600 text-base font-extrabold text-white cursor-pointer">Go Back to Next Badge</button>` : ''}
+        </div>`);
+    }
+
+    // =========================================================================
+    // BADGE GOALS: reads the same numbers that award badges, and never changes them
     // =========================================================================
     const POINT_GOALS = [['first-pawprint', 1], ['pts-25', 25], ['pts-50', 50], ['pts-75', 75], ['pts-100', 100]];
     const STREAK_GOALS = [['streak-3', 3], ['streak-5', 5], ['streak-10', 10]];
@@ -9916,7 +10031,8 @@
       const right = left + straight;
       const done = Math.min(1, goal.have / goal.target);
       const oval = r => `M${right} ${middle + r} A${r} ${r} 0 0 0 ${right} ${middle - r} H${left} A${r} ${r} 0 0 0 ${left} ${middle + r} H${right}`;
-      const [x, y, facing] = getGoalTrackSpot(done);
+      // Until the goal is reached, the runner stays just clear of the finish line instead of half covering it.
+      const [x, y, facing] = getGoalTrackSpot(done < 1 ? Math.min(0.955, Math.max(0.045, done)) : 1);
       // A big number with two short lines beside it, centered together on the grass.
       const [topLine, bottomLine] = goal.kind === 'points'
         ? ['more', goal.left === 1 ? 'point' : 'points']
@@ -9946,62 +10062,37 @@
         </svg>`;
     }
 
-    // The one thing to spot first: the badge, its name, and how much is left.
-    function renderNextBadge(next, classId) {
-      if (!next) {
-        return '<h2 class="font-broadcast text-3xl lg:text-5xl text-amber-300 uppercase">You earned every running badge!</h2>';
-      }
-      const name = next.kind === 'streak' ? `${next.target}-Day Streak`
-        : next.target === 1 ? next.badge.name : `${next.target} Points`;
-      return `
-        <div class="flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
-          <button type="button" onclick="openBadge('${classId}', '${next.badge.id}')" class="goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5 text-left cursor-pointer active:scale-95 transition">
-            ${renderBadgeCoinSVG(next.badge, 116)}
-            <span class="block min-w-0">
-              <span class="block text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">Your Next Badge</span>
-              <span role="heading" aria-level="2" class="block font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${name}</span>
-            </span>
-          </button>
-          ${renderGoalTrack(next)}
-        </div>`;
+    function getGoalName(goal) {
+      if (goal.kind === 'streak') return `${goal.target}-Day Streak`;
+      return goal.badge && goal.target === 1 ? goal.badge.name : `${goal.target} Points`;
     }
 
-    function renderGoalsPage() {
-      const view = document.getElementById('view-goals');
-      const title = '<h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white uppercase">Goals</h2>';
-      const cls = CLASS_MAP[myClassId];
-      if (!cls) {
-        view.innerHTML = `${title}<div id="goals-class">${renderClassPicker()}</div>`;
-        return;
+    // The one thing to spot first: the badge, its name, and how much is left.
+    function renderNextBadge(goal, classId, heading = 'Your Next Badge') {
+      if (!goal) {
+        return '<h2 class="font-broadcast text-3xl lg:text-5xl text-amber-300 uppercase">You earned every running badge!</h2>';
       }
-      const { store, pointGoals, streakGoals, next } = getClassGoals(cls.id);
-      const row = (title, badges) => `
-        <div class="flex items-center justify-between gap-3 py-2.5 lg:py-3">
-          <h3 class="text-sm lg:text-lg font-extrabold text-emerald-100 leading-tight">${title}</h3>
-          <div class="goal-row-badges flex gap-2 lg:gap-3 shrink-0">${badges.map(badge => `
-            <button type="button" onclick="openBadge('${cls.id}', '${badge.id}')" aria-label="${badge.name}" class="cursor-pointer active:scale-90 transition ${next && badge === next.badge ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(badge, 42, !store[badge.id])}</button>`).join('')}
-          </div>
+      // A points or days goal has no badge to open, so it gets the bullseye.
+      const layout = 'goal-next-badge min-w-0 lg:flex-1 flex items-center gap-3 lg:gap-5 text-left';
+      const [open, close] = goal.badge
+        ? [`<button type="button" onclick="openBadge('${classId}', '${goal.badge.id}')" class="${layout} cursor-pointer active:scale-95 transition">`, '</button>']
+        : [`<div class="${layout}">`, '</div>'];
+      return `
+        <div class="flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
+          ${open}
+            ${goal.badge ? renderBadgeCoinSVG(goal.badge, 116) : drawnIcon('bullseye')}
+            <span class="block min-w-0">
+              <span class="block text-sm lg:text-lg xl:text-xl font-extrabold text-emerald-200">${heading}</span>
+              <span role="heading" aria-level="2" class="block font-broadcast text-[2.1rem] lg:text-4xl xl:text-6xl leading-tight text-amber-300 uppercase">${getGoalName(goal)}</span>
+            </span>
+          ${close}
+          ${renderGoalTrack(goal)}
         </div>`;
-      view.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          ${title}
-          <div id="goals-class" class="flex items-center gap-3 text-sm lg:text-base font-extrabold">
-            <span class="text-white">${escapeHTML(cls.name)}</span>
-            <button type="button" onclick="chooseMyClass('')" class="min-h-[2.75rem] text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Change Class</button>
-          </div>
-        </div>
-        <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-8 lg:py-6">${renderNextBadge(next, cls.id)}</section>
-        <section class="glass-card rounded-2xl px-4 py-1.5 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
-          ${row('Points', pointGoals.map(goal => goal.badge))}
-          ${row('Days in a Row', streakGoals.map(goal => goal.badge))}
-          ${row('R.O.A.R. Letters', ROAR_LETTER_BADGES)}
-          ${row('Round Badges', [BADGE_MAP['squad-sync'], BADGE_MAP['perfect-round']])}
-        </section>`;
     }
 
     // =========================================================================
     // NEW CLASSES PAGE (hidden): the whole school, then tap a class to open it.
-    // It only reads scores. What is open here stays on this device and is never saved.
+    // It only reads scores (class goals save from their own section). What is open here stays on this device.
     // =========================================================================
     let woodlandClassId = ''; // empty shows the whole school
     let woodlandEastSide = false;
@@ -10059,7 +10150,7 @@
       const top = `
         <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Woodland Intermediate</h2>
         <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-          <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Points Together</p></div>
+          <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Season Point Total</p></div>
           ${total}
         </section>
         ${sides}`;
@@ -10083,6 +10174,7 @@
         const ran = ranToday.has(cls.id);
         return `<button type="button" data-class="${cls.id}" onclick="openWoodlandClass('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
       }).join('');
+      // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
 
       const ranked = getStandingsRanks(entries);
@@ -10106,10 +10198,10 @@
               <h3 class="font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">Today's Progress</h3>
               <span class="text-sm lg:text-lg font-extrabold text-amber-300 whitespace-nowrap">${ranToday.size} of ${ALL_CLASSES.length} Classes</span>
             </div>
-            ${[['4th', 'Fourth'], ['5th', 'Fifth']].map(([grade, word]) => `${gradeLabel(word)}<div class="grid grid-cols-2 lg:grid-cols-3 gap-2">${tiles(grade)}</div>`).join('')}
+            ${[['5th', 'Fifth'], ['4th', 'Fourth']].map(([grade, word]) => `${gradeLabel(word)}<div class="grid grid-cols-2 lg:grid-cols-3 gap-2">${tiles(grade)}</div>`).join('')}
           </section>
           <div class="grid gap-3 lg:gap-3.5 lg:grid-rows-[auto_1fr] min-w-0">
-            <section class="hidden md:block glass-card rounded-2xl px-5 py-3 text-center">${total}<p class="text-lg font-extrabold text-emerald-100">Points Together</p></section>
+            <section class="hidden md:block glass-card rounded-2xl px-5 py-3 text-center">${total}<p class="text-lg font-extrabold text-emerald-100">Season Point Total</p></section>
             ${round ? `
             <section class="glass-card rounded-2xl p-3.5 lg:px-5 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -10127,13 +10219,25 @@
       const standing = round && getMyClassStanding(round, cls.id);
       const mates = standing ? standing.entry.classes.filter(c => c.classId !== cls.id && CLASS_MAP[c.classId]).map(c => CLASS_MAP[c.classId].name) : [];
       const { store, next } = getClassGoals(cls.id);
+      // A coach's goal takes over the big card. Once it is reached, a banner says so and the next badge returns.
+      const classGoal = getClassGoal(cls.id);
+      const chasing = classGoal && !classGoal.reached ? classGoal : next;
+      const reachedBanner = classGoal && classGoal.reached ? `
+        <p class="mb-3 rounded-xl bg-amber-400 px-3 py-2 text-center font-broadcast text-lg lg:text-xl leading-tight text-emerald-950 uppercase">Class Goal Reached! ${getGoalName(classGoal)}</p>` : '';
+      const goalButton = canSetClassGoal() ? `
+        <div class="mt-2 -mb-2 flex justify-center">
+          <button type="button" onclick="openClassGoalPicker('${cls.id}')" class="min-h-[2.75rem] px-4 flex items-center gap-2 text-sm lg:text-base font-extrabold text-emerald-100 cursor-pointer active:scale-95 transition">
+            ${drawnIcon('bullseye', 'text-lg')}<span class="underline underline-offset-4">${!classGoal ? 'Set a Class Goal' : classGoal.reached ? 'Set a New Goal' : 'Change Class Goal'}</span>
+          </button>
+        </div>` : '';
       const shelf = ids => `
         <div class="class-shelf flex justify-between px-1 pb-1.5">${ids.map(id => `
-          <button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition ${next && next.badge.id === id ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(BADGE_MAP[id], 54, !store[id])}</button>`).join('')}
+          <button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition ${chasing && chasing.badge && chasing.badge.id === id ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(BADGE_MAP[id], 54, !store[id])}</button>`).join('')}
         </div>`;
 
       // Each paw is worth more as the school total grows, so the rows always fit.
       const mine = getClassAllTimePoints(cls.id);
+      const bestStreak = getClassBestStreak(cls.id);
       const gradeTotal = sumClassPoints(ALL_CLASSES.filter(c => c.grade === cls.grade));
       const schoolTotal = sumClassPoints(ALL_CLASSES);
       const pawWorth = [1, 5, 10, 25, 50, 100, 250].find(worth => schoolTotal / worth <= 60) || 500;
@@ -10157,7 +10261,7 @@
               ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
             </div>` : ''}
           </div>
-          <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-10">${renderNextBadge(next, cls.id)}</section>
+          <section class="glass-card goal-next rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? (classGoal.kind === 'points' ? 'Our Season Goal' : 'Our Class Goal') : undefined)}${goalButton}</section>
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
@@ -10165,7 +10269,15 @@
             </div>
             <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
           </section>
-          <section class="rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11]">
+          <div class="grid lg:grid-cols-[1fr_20rem] gap-3 lg:gap-3.5">
+          <section class="lg:order-2 glass-card rounded-2xl p-3.5 flex flex-col justify-center gap-3">
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div><strong class="block font-broadcast text-4xl leading-tight text-amber-300">${mine}</strong><span class="text-sm font-extrabold text-emerald-100">Season Points</span></div>
+              <div><strong class="block font-broadcast text-4xl leading-tight text-white">${bestStreak}</strong><span class="text-sm font-extrabold text-emerald-100">Best Streak (${bestStreak === 1 ? 'Day' : 'Days'})</span></div>
+            </div>
+            <button type="button" onclick="downloadClassReport('${cls.id}')" class="w-full min-h-[2.75rem] px-3 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">${drawnIcon('download', 'is-text')} Download Classroom Report</button>
+          </section>
+          <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11]">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-xl leading-tight text-white uppercase">How We Help</h3>
               <span class="paw-row flex items-center gap-1.5 text-sm font-extrabold text-amber-300">${SMALL_PAW}= ${pawWorth} ${pawWorth === 1 ? 'Point' : 'Points'}</span>
@@ -10174,6 +10286,7 @@
               ${pawRow('Our Class', mine, 1)}${pawRow(cls.grade === '4th' ? 'Fourth' : 'Fifth', gradeTotal, 2)}${pawRow('Woodland', schoolTotal, 3)}
             </div>
           </section>
+          </div>
         </div>`;
     }
 
@@ -10546,7 +10659,6 @@
       renderTrends();
       renderBadges();
       renderClassroomProfile();
-      if (state.activeTab === 'goals') renderGoalsPage();
       if (state.activeTab === 'woodland') renderWoodlandPage();
       if (state.activeTab === 'schedule') renderSchedulePage();
       if (state.activeTab === 'classes') renderClassesPage();

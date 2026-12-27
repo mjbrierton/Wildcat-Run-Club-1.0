@@ -50,6 +50,6 @@ test('the runner starts and ends the lap at the finish line', () => {
   assert.deepEqual(spot(0.5), [92, 28, -1]);
 });
 
-test('the Goals page never saves anything', () => {
+test('the badge goals never save anything', () => {
   assert.doesNotMatch(goalsCode, /saveState|firebase|state\.\w+ = |store\[[^\]]+\] = /);
 });

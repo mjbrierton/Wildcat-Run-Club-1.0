@@ -40,6 +40,6 @@ test('a class that is not in the round has no standing', () => {
 });
 
 test('the chosen class and bar side never go into the shared scores', () => {
-  const code = slice('    const BAR_SIDE_KEY', '    function renderQuickLook(');
+  const code = slice('    const BAR_SIDE_KEY', '    // CLASS GOALS:');
   assert.doesNotMatch(code, /saveState|firebase|state\.\w+ = /);
 });

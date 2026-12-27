@@ -13,7 +13,7 @@ const classes = [
   { id: 'c', name: 'Dee', grade: '5th' }
 ];
 
-function setup({ headCoach = true, completed = false, points = { a: 3, b: 7, c: 200 } } = {}) {
+function setup({ headCoach = true, completed = false, coach = true, goal = null, next = null, points = { a: 3, b: 7, c: 200 } } = {}) {
   const entries = classes.map((cls, i) => ({ teamName: cls.name, classes: [{ classId: cls.id, points: points[cls.id], status: i === 0 ? 'Yes' : 'No' }] }));
   const context = vm.createContext({
     ALL_CLASSES: classes,
@@ -23,7 +23,11 @@ function setup({ headCoach = true, completed = false, points = { a: 3, b: 7, c: 
     drawnIcon: (name, className, label = '') => `[${name}:${label}]`,
     escapeHTML: text => text.replace(/&/g, '&amp;'),
     getClassAllTimePoints: id => points[id],
-    getClassGoals: () => ({ store: {}, next: null }),
+    canSetClassGoal: () => coach,
+    getClassGoal: () => goal,
+    getClassBestStreak: () => 9,
+    getClassGoals: () => ({ store: {}, next }),
+    getGoalName: () => '50 Points',
     getClassKeepsakes: () => [],
     getCurrentLiveRound: () => ({ id: 'round-3', completed, entries }),
     getEntryTotalPoints: entry => entry.classes[0].points,
@@ -32,7 +36,7 @@ function setup({ headCoach = true, completed = false, points = { a: 3, b: 7, c: 
     getTopThreeTitle: () => 'Leading the Pack',
     renderBadgeCoinSVG: () => '',
     renderEntryLogo: () => '',
-    renderNextBadge: () => 'NEXT BADGE',
+    renderNextBadge: (shown, id, heading = 'NEXT BADGE') => heading,
     resolveBigCatKey: () => ''
   });
   vm.runInContext(slice("    let woodlandClassId = ''", '    function renderClassesPage('), context);
@@ -44,9 +48,11 @@ test('the school page adds up every class and marks who ran today', () => {
   assert.match(html, /Woodland Intermediate/);
   assert.match(html, /Today's Progress/);
   assert.match(html, />210</);
+  assert.match(html, /Season Point Total/);
+  assert.match(html, /Fifth[\s\S]*Fourth/); // their classes come first in the school day
   assert.match(html, /1 of 3 Classes/);
   assert.equal(html.match(/\[paw:Ran Today\]/g).length, 1);
-  assert.doesNotMatch(html, /Whole School|Who Ran Today/);
+  assert.doesNotMatch(html, /Whole School|Points Together|Who Ran Today/);
 });
 
 test('a finished round does not count as running today', () => {
@@ -63,9 +69,20 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
 
 test('the class page shows the next badge, then trophies, then the paw graph', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
-  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*How We Help/);
+  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*>3<[\s\S]*Season Points[\s\S]*>9<[\s\S]*Best Streak[\s\S]*downloadClassReport\('a'\)[\s\S]*How We Help/);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
   assert.equal((html.match(/<use href="#small-paw"/g) || []).length > 0, true);
+});
+
+test('a class goal takes over the big card until it is reached', () => {
+  const card = options => setup(options)('renderWoodlandClass(CLASS_MAP.a)').split('Our Trophy Case')[0];
+  assert.match(card({ goal: { kind: 'points' } }), /Our Season Goal[\s\S]*Change Class Goal/);
+  assert.match(card({ goal: { kind: 'streak', reached: true } }), /Class Goal Reached![\s\S]*NEXT BADGE[\s\S]*Set a New Goal/);
+  assert.match(card(), /NEXT BADGE[\s\S]*Set a Class Goal/);
+});
+
+test('only coaches in Coach View see the goal button', () => {
+  assert.doesNotMatch(setup({ coach: false, goal: { kind: 'points' } })('renderWoodlandClass(CLASS_MAP.a)'), /openClassGoalPicker/);
 });
 
 test('the paw rows never grow past about 60 paws, and a small score still gets one', () => {
