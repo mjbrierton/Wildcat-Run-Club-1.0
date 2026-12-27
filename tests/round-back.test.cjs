@@ -74,3 +74,40 @@ test('a class goes back to the page it was opened from', () => {
   assert.deepEqual(back('teamprofile'), ['← Squad Profile', 'teamprofile']);
   assert.deepEqual(back('classprofile', 'teamprofile'), ['← Round 3', 'round-3']); // never back and forth
 });
+
+// Why We Run and Round Formats show Back only when the way back is not a menu page.
+function menuPageBack(pages) {
+  const rounds = [{ id: 'round-3', name: 'Round 3' }];
+  const back = { dataset: { backButton: 'menu-page' }, hidden: false, classList: { toggle: (name, on) => { back.hidden = on; } } };
+  const context = vm.createContext({
+    window: { innerWidth: 390 },
+    state: { activeTab: '', previousTab: '' },
+    document: { getElementById: () => ({}), querySelectorAll: () => [back] },
+    canSeeHiddenPages: () => true,
+    isHiddenPage: tab => tab === 'schedule',
+    getCurrentLiveRound: () => rounds[0],
+    getRoundById: id => rounds.find(round => round.id === id) || null,
+    escapeHTML: text => text,
+    shownRoundName: round => round.name,
+    switchTab: () => {}
+  });
+  vm.runInContext(slice('    function getBackTargetInfo(', '    function showHeaderTitle('), context);
+  pages.forEach(page => {
+    context.state.previousTab = context.state.activeTab;
+    context.state.activeTab = page;
+    context.updateBackButtons();
+  });
+  return back.hidden ? 'none' : back.textContent;
+}
+
+test('a menu page shows no Back button when you come from another menu page', () => {
+  assert.equal(menuPageBack(['badges', 'whywerun']), 'none');
+  assert.equal(menuPageBack(['quicklook', 'whywerun']), 'none');
+  assert.equal(menuPageBack(['whywerun']), 'none');
+  assert.equal(menuPageBack(['classes', 'formats']), 'none');
+  assert.equal(menuPageBack(['schedule', 'formats']), 'none');
+});
+
+test('a menu page still goes back to a round', () => {
+  assert.equal(menuPageBack(['quicklook', 'round-3', 'formats']), '← Round 3');
+});
