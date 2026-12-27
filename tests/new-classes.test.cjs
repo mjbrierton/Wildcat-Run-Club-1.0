@@ -70,6 +70,7 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
 test('the class page shows the next badge, then trophies, then the bars', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
   assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*>3<[\s\S]*Season Points[\s\S]*>9<[\s\S]*Best Streak[\s\S]*downloadClassReport\('a'\)[\s\S]*How We Help/);
+  assert.match(html, /← All Classes</);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
   assert.equal((html.match(/<use href="#small-paw"/g) || []).length > 0, true);
 });
