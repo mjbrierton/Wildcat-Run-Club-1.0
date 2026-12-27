@@ -2382,21 +2382,29 @@
         <ellipse cx="84" cy="47.5" rx="9.9" ry="13.9" transform="rotate(20 84 47.5)"/>
         <path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z"/>
       </g>
-      <!-- The crest's varsity W, drawn as a shape so it never waits on a web font. 64 wide and 46 tall. -->
-      <path id="crest-w" d="M0 0 H22 V6 H19.5 L20.7 25.5 L29 6 H27 V0 H37 V6 H35 L43.3 25.5 L44.5 6 H42 V0 H64 V6 H61 L52 46 H42 L32 14 L22 46 H12 L3 6 H0 Z"/>
+      <!-- The crest's varsity W, drawn as straight-edged shapes so it is sharp at any size and never waits on a web font.
+           100 wide and 70 tall, the same on both sides. Each use draws the outline first and the white W on top. -->
+      <g id="crest-w">
+        <rect x="0" y="0" width="28" height="8"/><rect x="37" y="0" width="26" height="8"/><rect x="72" y="0" width="28" height="8"/>
+        <polygon points="6,8 22,8 34,70 18,70"/><polygon points="18,70 42,8 58,8 34,70"/>
+        <polygon points="82,70 58,8 42,8 66,70"/><polygon points="94,8 78,8 66,70 82,70"/>
+      </g>
       <!-- The crest icon on the Why? button. The ring, the W's outline and the paw use --crest-trim:
            mint, and yellow once Why We Run is open. -->
       <symbol id="crest-icon-full" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="48" fill="#0c3723"/>
         <circle cx="50" cy="50" r="44" fill="#115e3e" stroke-width="4" style="stroke:var(--crest-trim, #94efcc)"/>
-        <use href="#crest-w" transform="translate(26 22) scale(.75)" fill="#f6f8f7" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" style="stroke:var(--crest-trim, #94efcc)"/>
-        <use href="#small-paw" transform="translate(42 61) scale(.16)" style="fill:var(--crest-trim, #94efcc)"/>
+        <g transform="translate(22 24) scale(.56)" stroke-linejoin="miter">
+          <use href="#crest-w" stroke-width="9" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
+          <use href="#crest-w" fill="#f6f8f7"/>
+        </g>
+        <use href="#small-paw" transform="translate(43 67) scale(.14)" style="fill:var(--crest-trim, #94efcc)"/>
       </symbol>
       <!-- At small sizes (about 28px) the paw and outline go, so the W stays easy to read. -->
       <symbol id="crest-icon-small" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="48" fill="#0c3723"/>
         <circle cx="50" cy="50" r="43.5" fill="#115e3e" stroke-width="5" style="stroke:var(--crest-trim, #94efcc)"/>
-        <use href="#crest-w" transform="translate(21.2 30.5) scale(.9)" fill="#f6f8f7"/>
+        <use href="#crest-w" transform="translate(19 29.5) scale(.62)" fill="#f6f8f7"/>
       </symbol>
     </defs>
   </svg>
@@ -2913,22 +2921,27 @@
           ← Home
         </button>
         <div class="flex items-center gap-3 lg:gap-7">
-          <!-- The Woodland crest. The W is a drawn shape; the curved words use Oswald, or Impact while it loads. -->
+          <!-- The Woodland crest. The W is drawn shapes; the curved words use Oswald (Impact while it loads),
+               stretched to the same width either way so they always sit evenly between the two paws. -->
           <svg viewBox="-90 -90 180 180" class="why-crest" role="img" aria-label="Woodland Wildcats crest">
             <defs>
-              <path id="why-crest-top" d="M-59 0 A59 59 0 0 1 59 0" fill="none"/>
-              <path id="why-crest-bottom" d="M-72 0 A72 72 0 0 0 72 0" fill="none"/>
+              <path id="why-crest-top" d="M-60.5 0 A60.5 60.5 0 0 1 60.5 0" fill="none"/>
+              <path id="why-crest-bottom" d="M-74.5 0 A74.5 74.5 0 0 0 74.5 0" fill="none"/>
             </defs>
             <circle r="88" fill="#0c3723"/>
             <circle r="85" fill="#115e3e" stroke="#94efcc" stroke-width="3"/>
             <circle r="50" fill="#0c3723" stroke="#94efcc" stroke-width="2"/>
-            <use href="#small-paw" transform="translate(-71.5 -5.8) scale(.13)" fill="#f2c14e"/>
-            <use href="#small-paw" transform="translate(58.5 -5.8) scale(.13)" fill="#f2c14e"/>
-            <g fill="#f6f8f7" font-family="Oswald, Impact, 'Arial Narrow', sans-serif" font-weight="700" font-size="19" letter-spacing="3" text-anchor="middle">
-              <text><textPath href="#why-crest-top" startOffset="50%">WOODLAND</textPath></text>
-              <text><textPath href="#why-crest-bottom" startOffset="50%">WILDCATS</textPath></text>
+            <use href="#small-paw" transform="translate(-74 -7.2) scale(.13)" fill="#f2c14e"/>
+            <use href="#small-paw" transform="translate(61 -7.2) scale(.13)" fill="#f2c14e"/>
+            <g fill="#f6f8f7" font-family="Oswald, Impact, 'Arial Narrow', sans-serif" font-weight="700" font-size="19" text-anchor="middle">
+              <text><textPath href="#why-crest-top" startOffset="50%" letter-spacing="3" textLength="105" lengthAdjust="spacing">WOODLAND</textPath></text>
+              <text><textPath href="#why-crest-bottom" startOffset="50%" letter-spacing="5" textLength="130" lengthAdjust="spacing">WILDCATS</textPath></text>
             </g>
-            <use href="#crest-w" transform="translate(-25.6 -18.4) scale(.8)" fill="#f6f8f7" stroke="#94efcc" stroke-width="3.75" stroke-linejoin="round" paint-order="stroke"/>
+            <g transform="translate(-31 -20.7) scale(.62)" stroke-linejoin="miter">
+              <use href="#crest-w" fill="#94efcc" stroke="#94efcc" stroke-width="11.6"/>
+              <use href="#crest-w" fill="#0c3723" stroke="#0c3723" stroke-width="3.9"/>
+              <use href="#crest-w" fill="#f6f8f7"/>
+            </g>
           </svg>
           <div class="min-w-0 space-y-2 lg:space-y-3">
             <h2 class="title-in-header font-broadcast text-5xl lg:text-6xl text-white leading-none uppercase">WHY WE RUN</h2>

@@ -13,7 +13,7 @@ test('Why We Run leads with the Woodland crest and one short sentence', () => {
   assert.match(page, /class="why-crest" role="img" aria-label="Woodland Wildcats crest"/);
   assert.match(page, />WOODLAND<\/textPath>[\s\S]*>WILDCATS<\/textPath>/);
   assert.match(page, /<use href="#crest-w"/);
-  assert.match(source, /<path id="crest-w" d="/);
+  assert.match(source, /<g id="crest-w">/);
   assert.doesNotMatch(source, /wiley-aha-face/);
   assert.doesNotMatch(page, /Steady Run Pace/i);
 });
