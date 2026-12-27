@@ -20,7 +20,7 @@ function setup({ today = '2027-01-27', headCoach = true, coach = true } = {}) {
   vm.runInContext(scheduleCode, context);
   const run = code => vm.runInContext(code, context);
   const text = html => html.replace(/<icon ([\w-]+)>/g, '[$1]').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return { run, day: () => text(run(`renderScheduleToday(getSchedule(), '${today}')`)), year: edit => run(`renderScheduleYear(getSchedule(), '${today}', ${edit})`), text };
+  return { run, day: () => text(run(`renderScheduleDay(getSchedule(), '${today}', '${today}')`)), year: edit => run(`renderScheduleYear(getSchedule(), '${today}', ${edit})`), text };
 }
 
 test('the plan matches the calendars, day by day', () => {
@@ -39,7 +39,7 @@ test('the plan matches the calendars, day by day', () => {
 
 test('a school day shows the unit, the activity, the count and what is next', () => {
   const day = setup().day();
-  assert.match(day, /Today in PE Floor Hockey Playoffs \[hockey\] Day 12 of 14 2 Days Remaining/);
+  assert.match(day, /Wednesday, January 27th Floor Hockey Playoffs \[hockey\] Day 12 of 14 2 Days Remaining/);
   assert.match(day, /Up Next Tomorrow Championship Floor Hockey Friday Air Hockey Floor Hockey Monday Frisbee New Unit/);
   assert.match(setup({ today: '2027-01-29' }).day(), /Day 14 of 14 Last Day!/);
   assert.match(setup({ today: '2027-01-28' }).day(), /1 Day Remaining/);
@@ -51,10 +51,43 @@ test('one-day units skip the bar, and the next unit is always in Up Next', () =>
   assert.match(setup({ today: '2027-01-11' }).day(), /Tomorrow Passing .* Wednesday Shooting .* Mon, Feb 1st Frisbee New Unit/);
 });
 
-test('days off say No School and count the days remaining', () => {
-  assert.match(setup({ today: '2027-01-18' }).day(), /No School See you tomorrow! When You're Back Tomorrow Floor Hockey Games 9 Days Remaining/);
-  assert.match(setup({ today: '2026-12-26' }).day(), /No School See you Tuesday, January 5th!/);
+test('days off show the date and count the days until a new unit begins', () => {
+  const holiday = setup({ today: '2026-12-26' }).day();
+  assert.match(holiday, /^Saturday, December 26th No School See you Tuesday, January 5th! When You're Back Tue, Jan 5th Cooperative Games 2 x 2 Fitness 10 Days Until New Unit Begins$/);
+  assert.match(setup({ today: '2027-01-04' }).day(), /1 Day Until New Unit Begins/);
+  // Floor Hockey is already under way, so the new unit is Frisbee.
+  assert.match(setup({ today: '2027-01-18' }).day(), /Tomorrow Floor Hockey Games Mon, Feb 1st Frisbee New Unit 14 Days Until New Unit Begins/);
   assert.match(setup({ today: '2027-06-10' }).day(), /That's a Wrap! See you next school year!/);
+  assert.doesNotMatch(holiday, /Remaining|\[calendar\]/);
+});
+
+test('the wait for a new unit never overfills the bar, on any day off', () => {
+  const { run } = setup();
+  const waits = run(`(() => {
+    const days = getScheduleDays(getSchedule()), list = [];
+    for (let key = '2026-08-01'; key < '2027-06-30'; key = addDays(key, 1)) {
+      const wait = !days.some(day => day.key === key) && getNewUnitCountdown(days, key);
+      if (wait) list.push(wait);
+    }
+    return list;
+  })()`);
+  assert.ok(waits.length > 100);
+  waits.forEach(wait => assert.ok(wait.left > 0 && wait.done >= 0 && wait.done + wait.left === wait.total));
+});
+
+test('Whole Year starts with this month and puts past months last, in order', () => {
+  const months = today => Array.from(setup({ today }).year(false).matchAll(/<h3[^>]*>([^<]+)</g), match => match[1]).join(' ');
+  assert.equal(months('2026-12-26'), 'December January February March April May June Past Months August September October November');
+  assert.equal(months('2026-08-01'), 'August September October November December January February March April May June');
+  assert.match(months('2027-06-20'), /^June Past Months August .* May$/);
+  assert.match(months('2027-07-04'), /^Past Months August .* June$/);
+});
+
+test('Whole Year marks what is happening now, also on weekends and breaks', () => {
+  const marked = today => { const s = setup({ today }); return Array.from(s.year(false).matchAll(/<div class="schedule-row is-today[^>]*>[\s\S]*?<\/div>/g), match => s.text(match[0])).join(' | '); };
+  assert.match(marked('2026-12-26'), /^[^|]*No School$/);
+  assert.match(marked('2027-01-23'), /^11th–29th Floor Hockey 14 Days$/);
+  assert.match(marked('2027-01-27'), /^11th–29th Floor Hockey Day 12 of 14$/);
 });
 
 test('only the Head Coach gets edit buttons', () => {
@@ -94,4 +127,61 @@ test('dates end in st, nd, rd or th', () => {
   const ends = Array.from(run('[1, 2, 3, 4, 10, 11, 12, 13, 20, 21, 22, 23, 24, 30, 31].map(withEnding)'));
   assert.deepEqual(ends, ['1st', '2nd', '3rd', '4th', '10th', '11th', '12th', '13th', '20th', '21st', '22nd', '23rd', '24th', '30th', '31st']);
   assert.equal(run("formatDateKey('2027-01-27', { weekday: 'long', month: 'long', day: 'numeric' })"), 'Wednesday, January 27th');
+});
+
+test('the arrows skip weekends and stop at the ends of the plan', () => {
+  const { run } = setup();
+  const move = (view, key, step) => run(`getScheduleMove(getSchedule(), '${view}', '${key}', ${step})`);
+  assert.equal(move('day', '2027-01-29', 1), '2027-02-01');
+  assert.equal(move('day', '2027-01-24', -1), '2027-01-22');
+  assert.equal(move('day', '2026-08-19', -1), '');
+  assert.equal(move('week', '2027-01-27', 1), '2027-02-01');
+  assert.equal(move('week', '2027-06-02', 1), '');
+  assert.equal(move('month', '2026-12-26', 1), '2027-01-01');
+  assert.equal(move('month', '2027-01-31', 1), '2027-02-01');
+  assert.equal(move('month', '2026-08-31', -1), '');
+  assert.equal(move('month', '2027-07-04', -1), '2027-06-01'); // summer can still go back
+});
+
+test('another day never borrows the words for today', () => {
+  const { run, text } = setup();
+  const day = key => text(run(`renderScheduleDay(getSchedule(), '${key}', '2027-01-27')`));
+  assert.match(day('2027-02-02'), /^Tuesday, February 2nd Frisbee .* Up Next Mon, Feb 8th Health Talk/);
+  assert.match(day('2027-01-26'), /Up Next Today Playoffs/);
+  assert.doesNotMatch(day('2026-09-15'), /Tomorrow|Today/);
+});
+
+test('Week shows Monday to Friday, with today marked', () => {
+  const { run, text } = setup();
+  const week = key => run(`renderScheduleWeek(getSchedule(), '${key}', '2027-01-27')`);
+  assert.match(text(week('2027-01-27')), /^Jan 25th – 29th Mon 25th \[hockey\] Floor Hockey Games .* Fri 29th \[hockey\] Floor Hockey Air Hockey$/);
+  assert.equal(week('2027-01-27').match(/is-today/g).length, 1);
+  assert.doesNotMatch(week('2027-02-01'), /is-today/);
+  assert.match(text(week('2027-01-18')), /Mon 18th No School/);
+  assert.match(text(week('2026-12-28')), /^Dec 28th – Jan 1st/);
+});
+
+test('Month stretches units across their days and names the one-day events', () => {
+  const { run, text } = setup();
+  const month = text(run("renderScheduleMonth(getSchedule(), '2027-01-27', '2027-01-27')"));
+  assert.match(month, /^January Mon Tue Wed Thu Fri 1 No School 4 5 6 7 8 No School Cooperative Games \[why-physical\] \[whistle\] 11 12 13 14 15 \[hockey\] Floor Hockey/);
+  assert.match(month, /Key Dates \[why-physical\] Thu, Jan 7th Kids Heart Challenge Kick-Off \[whistle\] Fri, Jan 8th Game Day$/);
+  assert.doesNotMatch(month, / (2|3|9|10|30|31) /); // weekends are left out
+  assert.match(text(run("renderScheduleMonth(getSchedule(), '2026-11-02', '2027-01-27')")), /Key Dates .*Mon, Nov 30th Volleyball Begins/);
+});
+
+test('a month with one event says Key Date', () => {
+  const { run, text } = setup();
+  const headings = ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map(month => {
+    const html = run(`renderScheduleMonth(getSchedule(), '${month}-01', '2027-01-27')`);
+    return [(html.match(/Key Dates?(?=<)/) || [''])[0], (html.match(/flex items-center gap-3 py-1/g) || []).length];
+  });
+  headings.forEach(([heading, count]) => assert.equal(heading, count === 0 ? '' : count === 1 ? 'Key Date' : 'Key Dates'));
+  assert.ok(headings.some(([, count]) => count === 1));
+  assert.doesNotMatch(scheduleCode, /'Special Day|>Special Day/);
+});
+
+test('only coaches get the arrows and the other views', () => {
+  assert.match(source, /const view = isCoach \? scheduleView : 'day';\s+const shown = \(isCoach && scheduleDate\) \|\| today;/);
+  assert.doesNotMatch(setup().run("renderScheduleDay(getSchedule(), '2027-01-27', '2027-01-27')"), /schedule-arrow/);
 });
