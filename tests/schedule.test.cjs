@@ -165,9 +165,9 @@ test('Month stretches units across their days and names the one-day events', () 
   const { run, text } = setup();
   const month = text(run("renderScheduleMonth(getSchedule(), '2027-01-27', '2027-01-27')"));
   assert.match(month, /^January Mon Tue Wed Thu Fri 1 No School 4 5 6 7 8 No School Cooperative Games \[why-physical\] \[whistle\] 11 12 13 14 15 \[hockey\] Floor Hockey/);
-  assert.match(month, /Key Dates \[why-physical\] Jan 7th Kids Heart Challenge Kick-Off \[whistle\] Jan 8th Game Day$/);
+  assert.match(month, /Key Dates \[why-physical\] Thu, Jan 7th Kids Heart Challenge Kick-Off \[whistle\] Fri, Jan 8th Game Day$/);
   assert.doesNotMatch(month, / (2|3|9|10|30|31) /); // weekends are left out
-  assert.match(text(run("renderScheduleMonth(getSchedule(), '2026-11-02', '2027-01-27')")), /Key Dates .*Nov 30th Volleyball Begins/);
+  assert.match(text(run("renderScheduleMonth(getSchedule(), '2026-11-02', '2027-01-27')")), /Key Dates .*Mon, Nov 30th Volleyball Begins/);
 });
 
 test('a month with one event says Key Date', () => {

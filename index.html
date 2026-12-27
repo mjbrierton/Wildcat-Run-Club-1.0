@@ -9625,7 +9625,7 @@
               ${special.map(day => `
                 <p class="flex items-center gap-3 py-1 lg:py-2 font-bold text-white">
                   <span class="shrink-0 text-[1.4rem] lg:text-3xl leading-none">${drawnIcon(getScheduleIcon(day.unit.name))}</span>
-                  <span class="shrink-0 w-[3.75rem] text-sm font-extrabold text-emerald-200">${formatDateKey(day.key, { month: 'short', day: 'numeric' })}</span>
+                  <span class="shrink-0 w-[6rem] text-sm font-extrabold text-emerald-200">${formatDateKey(day.key, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                   <span class="min-w-0" style="overflow-wrap:anywhere">${escapeHTML(day.name).replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')}</span>
                 </p>`).join('')}
             </section>` : ''}
