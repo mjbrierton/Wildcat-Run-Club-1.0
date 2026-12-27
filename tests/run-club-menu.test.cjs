@@ -27,7 +27,7 @@ function setup(activeTab, saved = '') {
   vm.runInContext(`
     const readDeviceSetting = () => device;
     const writeDeviceSetting = (key, value) => { device = value; };
-    ${slice('    const RUN_CLUB_FOLDER_KEY', '    function toggleClassroomProfileMenu(')}
+    ${slice('    const RUN_CLUB_FOLDER_KEY', '    function getBackTargetInfo(')}
   `, context);
   vm.runInContext('showRunClubFolder()', context);
   return { context, tap: () => vm.runInContext('toggleRunClubFolder()', context), isOpen: () => !elements['run-club-folder'].classes.has('hidden'), isLit: () => elements['run-club-folder-btn'].classes.has('border-emerald-400/50') };
@@ -53,14 +53,13 @@ test('a closed folder lights up only for a page inside it', () => {
 test('the folder holds the Run Club pages in order, and each button is in the menu once', () => {
   const folder = slice('<div id="run-club-folder"', '        <button id="tab-btn-walkthrough"');
   assert.deepEqual([...folder.matchAll(/id="tab-btn-(\w+)"/g)].map(match => match[1]), ['badges', 'trends', 'rounds', 'formats', 'whywerun']);
-  ['quicklook', 'badges', 'trends', 'rounds', 'formats', 'whywerun', 'walkthrough'].forEach(tab => {
+  ['quicklook', 'classes', 'badges', 'trends', 'rounds', 'formats', 'whywerun', 'walkthrough'].forEach(tab => {
     assert.equal(source.split(`id="tab-btn-${tab}"`).length, 2);
   });
 });
 
-test('Classroom Profiles sits right under Home, and its list has no small scrolling window', () => {
-  const order = ['id="tab-btn-quicklook"', 'id="menu-classes-section"', 'id="run-club-folder-btn"'].map(id => source.indexOf(id));
+test('Classes sits right under Home, and the old Classroom Profiles list is gone', () => {
+  const order = ['id="tab-btn-quicklook"', 'id="tab-btn-classes"', 'id="run-club-folder-btn"'].map(id => source.indexOf(id));
   assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2]);
-  assert.equal(source.split('id="classprofile-dropdown-list"').length, 2);
-  assert.doesNotMatch(source.match(/<div id="classprofile-dropdown-list"[^>]*>/)[0], /max-h|overflow/);
+  assert.doesNotMatch(source, /Classroom Profiles|classprofile-dropdown-list|New Classes/);
 });

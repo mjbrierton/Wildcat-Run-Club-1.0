@@ -16,9 +16,10 @@ function visit(pages, { width = 390, headCoach = true } = {}) {
     state: { activeTab: '', previousTab: '' },
     document: { getElementById: () => button, querySelectorAll: () => [] },
     canSeeHiddenPages: () => headCoach,
-    isHiddenPage: tab => tab === 'woodland',
+    isHiddenPage: tab => tab === 'schedule',
     getCurrentLiveRound: () => rounds[1],
     getRoundById: id => rounds.find(round => round.id === id) || null,
+    escapeHTML: text => text,
     shownRoundName: round => round.name,
     switchTab: tab => { button.goesTo = tab; }
   });
@@ -33,15 +34,15 @@ function visit(pages, { width = 390, headCoach = true } = {}) {
 }
 
 test('a round goes back to the page it was opened from', () => {
-  assert.deepEqual(visit(['quicklook', 'woodland', 'round-3']), ['← New Classes', 'woodland']);
-  assert.deepEqual(visit(['woodland', 'rounds', 'round-2']), ['← Past Rounds', 'rounds']);
+  assert.deepEqual(visit(['quicklook', 'classes', 'round-3']), ['← Classes', 'classes']);
+  assert.deepEqual(visit(['classes', 'rounds', 'round-2']), ['← Past Rounds', 'rounds']);
   assert.deepEqual(visit(['rounds', 'quicklook', 'round-3']), ['← Home', 'quicklook']);
   assert.deepEqual(visit(['rounds', 'round-2'], { width: 1366 }), ['← Rounds', 'rounds']);
 });
 
 test('looking at a team or class from the round keeps the way back', () => {
-  assert.deepEqual(visit(['woodland', 'round-3', 'teamprofile', 'round-3']), ['← New Classes', 'woodland']);
-  assert.deepEqual(visit(['woodland', 'round-3', 'classprofile', 'round-3']), ['← New Classes', 'woodland']);
+  assert.deepEqual(visit(['classes', 'round-3', 'teamprofile', 'round-3']), ['← Classes', 'classes']);
+  assert.deepEqual(visit(['classes', 'round-3', 'classprofile', 'round-3']), ['← Classes', 'classes']);
 });
 
 test('without a page to go back to, the current round goes Home on phones and others go to the list', () => {
@@ -51,9 +52,25 @@ test('without a page to go back to, the current round goes Home on phones and ot
 });
 
 test('nobody else is sent to a hidden page', () => {
-  assert.deepEqual(visit(['woodland', 'round-3'], { headCoach: false }), ['← Home', 'quicklook']);
+  assert.deepEqual(visit(['schedule', 'round-3'], { headCoach: false }), ['← Home', 'quicklook']);
 });
 
-test('the back button uses the page\'s own name', () => {
-  assert.match(slice('    function getBackTargetInfo(', '    function updateBackButtons('), /getHeaderTitle\('woodland'\)/);
+test('a class goes back to the page it was opened from', () => {
+  const back = (previousTab, activeTab = 'classprofile') => {
+    const context = vm.createContext({
+      window: { innerWidth: 390 },
+      state: { activeTab, previousTab, activeRoundId: 'round-3' },
+      getRoundById: id => (id === 'round-3' ? { id, name: 'Round 3' } : null),
+      shownRoundName: round => round.name
+    });
+    vm.runInContext(slice('    function getBackTargetInfo(', '    function showHeaderTitle('), context);
+    const { tab, label } = context.getBackTargetInfo();
+    return [label, tab];
+  };
+  assert.deepEqual(back('classes'), ['← All Classes', 'classes']);
+  assert.deepEqual(back('quicklook'), ['← Home', 'quicklook']);
+  assert.deepEqual(back('trends'), ['← Trends', 'trends']);
+  assert.deepEqual(back('round-3'), ['← Round 3', 'round-3']);
+  assert.deepEqual(back('teamprofile'), ['← Squad Profile', 'teamprofile']);
+  assert.deepEqual(back('classprofile', 'teamprofile'), ['← Round 3', 'round-3']); // never back and forth
 });

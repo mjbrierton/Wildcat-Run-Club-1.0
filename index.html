@@ -1143,7 +1143,7 @@
       #tab-btn-badges,
       #tab-btn-trends,
       #tab-btn-rounds,
-      #menu-classes-section {
+      #tab-btn-classes {
         display: none;
       }
       #mobile-bottom-dock .dock-icon {
@@ -1250,8 +1250,8 @@
     .class-goal-choice:active { transform: scale(0.95); }
     .class-goal-choice[aria-pressed="true"] { border: 2.5px solid #fbbf24; color: #ffd84d; }
     /* A class's page has no title bar above it, so it starts at the top. */
-    main > header.\!hidden ~ #view-woodland { margin-top: 0; }
-    /* New Classes page (hidden until it is ready): Woodland Intermediate, then one class */
+    main > header.\!hidden ~ #view-classes { margin-top: 0; }
+    /* Classes page: Woodland Intermediate, then one class */
     .school-side {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1301,6 +1301,7 @@
       background: #17694a;
       color: #fff;
     }
+    .school-class.is-mine { border-color: #fbbf24; } /* the class picked on Home */
     .school-class.ran svg { --icon-main: #ffd84d; }
     .school-bar {
       height: 1.1rem;
@@ -2755,15 +2756,11 @@
           <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <span>Home</span>
         </button>
-        <!-- Phones only: big screens have Classes on the side bar. The whole menu scrolls, so the open list shows every class. -->
-        <div id="menu-classes-section">
-          <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" aria-controls="classprofile-dropdown-list" class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-classes"/></svg>
-            <span>Classroom Profiles</span>
-            <svg id="classprofile-menu-chevron" viewBox="0 0 24 24" class="ml-auto w-5 h-5 text-emerald-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
-          </button>
-          <div id="classprofile-dropdown-list" class="hidden ml-6 pl-2 border-l-2 border-emerald-300/40"></div>
-        </div>
+        <!-- Phones only: big screens have Classes on the side bar. -->
+        <button id="tab-btn-classes" type="button" onclick="switchTab('classes')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-classes"/></svg>
+          <span>Classes</span>
+        </button>
         <!-- Everything about Run Club. It starts open, and this device remembers if someone closes it. -->
         <button id="run-club-folder-btn" type="button" onclick="toggleRunClubFolder()" aria-expanded="true" aria-controls="run-club-folder" class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-white hover:bg-slate-900/90 border border-transparent">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-runner"/></svg>
@@ -3304,29 +3301,27 @@
       </div>
     </div>
 
-    <!-- VIEW: NEW CLASSES (hidden page: all of Woodland Intermediate, then one class) -->
-    <div id="view-woodland" class="hidden"></div>
+    <!-- VIEW: CLASSES (all of Woodland Intermediate, then one class) -->
+    <div id="view-classes" class="hidden"></div>
 
     <!-- VIEW: SCHEDULE (hidden until it is ready) -->
     <div id="view-schedule" class="hidden"></div>
 
-    <!-- VIEW 3C: CLICKABLE CLASSROOM / TEAM PROFILE PAGE -->
-    <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
-    <!-- VIEWS: CLASSES AND ROUNDS (opened from the side bar on big screens) -->
-    <div id="view-classes" class="hidden space-y-5"></div>
+    <!-- VIEW: ROUNDS -->
     <div id="view-rounds" class="hidden space-y-5"></div>
 
-    <div id="view-classprofile" class="hidden space-y-6">
+    <!-- VIEW 3C: TEAM PROFILE PAGE -->
+    <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
+    <div id="view-teamprofile" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="profile-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
             ← Home
           </button>
           <div class="min-w-0">
-            <span id="profile-page-eyebrow" class="block text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Classroom Profile</span>
+            <span id="profile-page-eyebrow" class="block text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Squad Profile</span>
             <div class="relative inline-flex items-center max-w-full mt-0.5">
-              <select id="profile-entity-switcher" aria-label="Select Classroom or Squad" onchange="handleProfileSwitcherChange(this.value)" class="appearance-none font-broadcast text-2xl sm:text-4xl uppercase tracking-wide text-white bg-slate-900/95 border-2 border-emerald-400/55 rounded-xl pl-3.5 pr-10 py-1 cursor-pointer focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/30 shadow-md max-w-full">
-                <option value="staats-dombele">Staats &amp; Dombele</option>
+              <select id="profile-entity-switcher" aria-label="Select Squad" onchange="handleProfileSwitcherChange(this.value)" class="appearance-none font-broadcast text-2xl sm:text-4xl uppercase tracking-wide text-white bg-slate-900/95 border-2 border-emerald-400/55 rounded-xl pl-3.5 pr-10 py-1 cursor-pointer focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/30 shadow-md max-w-full">
               </select>
               <svg viewBox="0 0 20 20" class="w-5 h-5 text-emerald-400 pointer-events-none absolute right-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 7.5L10 12.5L15 7.5" />
@@ -5207,96 +5202,50 @@
         </div>`;
     }
 
-    function renderClassroomProfile() {
+    function renderTeamProfile() {
       const container = document.getElementById('classroom-profile-content');
       const switcher = document.getElementById('profile-entity-switcher');
       const eyebrow = document.getElementById('profile-page-eyebrow');
 
-      if (state.activeTab === 'teamprofile') {
-        const round = getRoundById(state.activeRoundId) || getCurrentLiveRound() || state.rounds[0];
-        const entries = (round && round.entries) || [];
-        const entry = entries.find(e => e.id === state.selectedProfileTeamId) || entries[0];
-        if (!round || !entry) return;
+      if (state.activeTab !== 'teamprofile') return;
+      const round = getRoundById(state.activeRoundId) || getCurrentLiveRound() || state.rounds[0];
+      const entries = (round && round.entries) || [];
+      const entry = entries.find(e => e.id === state.selectedProfileTeamId) || entries[0];
+      if (!round || !entry) return;
 
-        if (eyebrow) eyebrow.innerHTML = `${escapeHTML(shownRoundName(round))}<span class="title-in-header"> • Squad Profile</span>`;
-        if (switcher) {
-          switcher.innerHTML = entries.map(e => `<option value="${e.id}" ${e.id === entry.id ? 'selected' : ''}>${e.teamName}</option>`).join('');
-        }
-        if (container) {
-          const pts = getEntryTotalPoints(entry);
-          container.innerHTML = `
-            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  ${renderEntryLogo(entry, 44)}
-                  <div>
-                    <div class="text-xs font-black uppercase tracking-wider text-emerald-400">${escapeHTML(shownRoundName(round))}</div>
-                    <h3 class="font-broadcast text-3xl text-white uppercase">${entry.teamName}</h3>
-                  </div>
-                </div>
-                <div class="font-broadcast text-3xl text-cool">${pts} PTS</div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${(entry.classes || []).map(c => {
-                  const clsInfo = CLASS_MAP[c.classId] || { id: c.classId, name: c.classId, grade: '' };
-                  return `
-                    <button type="button" onclick="openClassroomProfile('${clsInfo.id}')" class="p-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-500/30 text-left flex items-center justify-between gap-2 cursor-pointer transition">
-                      <div>
-                        <div class="text-sm font-extrabold text-white">${clsInfo.name}</div>
-                        <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • ${drawnIcon('flame')} ${Number(c.streak) || 0}-Day Streak</div>
-                      </div>
-                      <div class="font-broadcast text-2xl text-emerald-300">${Number(c.points) || 0} PTS</div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }
-        return;
-      }
-
-      const sortedClasses = getAlphabeticalClasses();
-      const cls = CLASS_MAP[state.selectedProfileClassId] || sortedClasses[0];
-      if (!cls) return;
-      state.selectedProfileClassId = cls.id;
-
-      if (eyebrow) eyebrow.innerHTML = `${cls.grade} Grade<span class="title-in-header"> • Classroom Profile</span>`;
+      if (eyebrow) eyebrow.innerHTML = `${escapeHTML(shownRoundName(round))}<span class="title-in-header"> • Squad Profile</span>`;
       if (switcher) {
-        switcher.innerHTML = sortedClasses.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name}</option>`).join('');
+        switcher.innerHTML = entries.map(e => `<option value="${e.id}" ${e.id === entry.id ? 'selected' : ''}>${e.teamName}</option>`).join('');
       }
-
-      const store = ensureClassBadgeStore(cls.id);
-      const keepsakeCount = getClassKeepsakes(cls.id).length;
-      const badgeCountText = hasBadgeHuntStarted()
-        ? `${BADGE_CATALOG.filter(b => Boolean(store[b.id])).length + keepsakeCount} / ${BADGE_CATALOG.length + keepsakeCount}`
-        : keepsakeCount;
-      const allTimePts = getClassAllTimePoints(cls.id);
-      const bestStreak = getClassBestStreak(cls.id);
-
       if (container) {
+        const pts = getEntryTotalPoints(entry);
         container.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="glass-card rounded-2xl p-4">
-              <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">All-Time Points</div>
-              <div class="font-broadcast text-3xl text-cool mt-1">${allTimePts} PTS</div>
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderEntryLogo(entry, 44)}
+                <div>
+                  <div class="text-xs font-black uppercase tracking-wider text-emerald-400">${escapeHTML(shownRoundName(round))}</div>
+                  <h3 class="font-broadcast text-3xl text-white uppercase">${entry.teamName}</h3>
+                </div>
+              </div>
+              <div class="font-broadcast text-3xl text-cool">${pts} PTS</div>
             </div>
-            <div class="glass-card rounded-2xl p-4">
-              <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Best Streak</div>
-              <div class="font-broadcast text-3xl text-emerald-300 mt-1">${drawnIcon('flame')} ${bestStreak} Days</div>
-            </div>
-            <div class="glass-card rounded-2xl p-4">
-              <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Badges Earned</div>
-              <div class="font-broadcast text-3xl text-sky-300 mt-1">${drawnIcon('badge')} ${badgeCountText}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${(entry.classes || []).map(c => {
+                const clsInfo = CLASS_MAP[c.classId] || { id: c.classId, name: c.classId, grade: '' };
+                return `
+                  <button type="button" onclick="openClassroomProfile('${clsInfo.id}')" class="p-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-500/30 text-left flex items-center justify-between gap-2 cursor-pointer transition">
+                    <div>
+                      <div class="text-sm font-extrabold text-white">${clsInfo.name}</div>
+                      <div class="text-[11px] text-slate-400">${clsInfo.grade} Grade • ${drawnIcon('flame')} ${Number(c.streak) || 0}-Day Streak</div>
+                    </div>
+                    <div class="font-broadcast text-2xl text-emerald-300">${Number(c.points) || 0} PTS</div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="font-broadcast text-2xl text-white uppercase">TROPHY CASE</h3>
-            ${renderTrophyCase(cls.id)}
-          </div>
-          <button id="class-report-btn" type="button" onclick="downloadClassReport('${cls.id}')" class="w-full sm:w-auto min-h-[2.75rem] px-4 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">
-            ${drawnIcon('download', 'is-text')} Download Classroom Report
-          </button>
         `;
       }
     }
@@ -6992,8 +6941,7 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' },
-      { tab: 'woodland', name: 'New Classes', icon: 'classes', before: 'walkthrough' }
+      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' }
     ];
 
     function isHiddenPage(tabName) {
@@ -7841,26 +7789,17 @@
       showRunClubFolder();
     }
 
-    function toggleClassroomProfileMenu() {
-      const btn = document.getElementById('classprofile-menu-btn');
-      const list = document.getElementById('classprofile-dropdown-list');
-      const chevron = document.getElementById('classprofile-menu-chevron');
-      if (!list) return;
-      const willOpen = list.classList.contains('hidden');
-      list.classList.toggle('hidden', !willOpen);
-      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
-      if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : '';
-    }
-
     function getBackTargetInfo(prev = state.previousTab) {
+      // A class opened from a team goes back to that team, and the team goes back to its round.
+      if (prev === 'teamprofile' && state.activeTab === 'classprofile') {
+        return { tab: 'teamprofile', label: `← ${getHeaderTitle('teamprofile')}` };
+      }
+      if (prev === 'classprofile' && state.activeTab === 'teamprofile') prev = state.activeRoundId;
       if (!prev || prev === state.activeTab || prev === 'classprofile' || prev === 'teamprofile') {
         return { tab: 'quicklook', label: '← Home' };
       }
       if (prev === 'quicklook') {
         return { tab: 'quicklook', label: '← Home' };
-      }
-      if (prev === 'woodland') {
-        return { tab: 'woodland', label: `← ${getHeaderTitle('woodland')}` };
       }
       if (prev === 'schedule') {
         return { tab: 'schedule', label: '← Schedule' };
@@ -7872,7 +7811,7 @@
         return { tab: 'badges', label: '← Badges' };
       }
       if (prev === 'classes') {
-        return { tab: 'classes', label: '← Classes' };
+        return { tab: 'classes', label: state.activeTab === 'classprofile' ? '← All Classes' : '← Classes' };
       }
       if (prev === 'rounds') {
         return { tab: 'rounds', label: window.innerWidth < 768 ? '← Past Rounds' : '← Rounds' };
@@ -7933,7 +7872,6 @@
         whywerun: 'Why We Run',
         trends: 'Trends',
         badges: 'Badges',
-        woodland: 'New Classes',
         schedule: 'Schedule',
         classprofile: 'Class Profile',
         teamprofile: 'Squad Profile',
@@ -7976,11 +7914,11 @@
           : 'px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white';
       }
 
-      const tabIds = ['quicklook', 'whywerun', 'badges', 'trends', 'formats', 'rounds'];
+      const tabIds = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds'];
       tabIds.forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         if (!btn) return;
-        const active = state.activeTab === t;
+        const active = state.activeTab === t || (t === 'classes' && state.activeTab === 'classprofile');
         btn.className = active
           ? 'nav-tab-btn w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer bg-[#0E6B38] text-white border border-emerald-400/50 shadow'
           : 'nav-tab-btn w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90';
@@ -7988,25 +7926,14 @@
 
       showRunClubFolder();
 
-      const dropdownList = document.getElementById('classprofile-dropdown-list');
-      if (dropdownList) {
-        dropdownList.innerHTML = getAlphabeticalClasses().map(cls => `
-          <button type="button" onclick="openClassroomProfile('${cls.id}'); toggleSidebar(false);" class="w-full min-h-[2.75rem] px-3 rounded-lg text-left text-sm font-bold text-slate-200 hover:text-white hover:bg-emerald-950/80 flex items-center justify-between gap-2 cursor-pointer">
-            <span class="truncate">${cls.name}</span>
-            <span class="text-[10px] font-extrabold text-emerald-400 shrink-0">${cls.grade}</span>
-          </button>
-        `).join('');
-      }
-
       const viewMap = {
         quicklook: 'view-quicklook',
         whywerun: 'view-whywerun',
         trends: 'view-trends',
         badges: 'view-badges',
-        woodland: 'view-woodland',
         schedule: 'view-schedule',
-        classprofile: 'view-classprofile',
-        teamprofile: 'view-classprofile',
+        classprofile: 'view-classes',
+        teamprofile: 'view-teamprofile',
         formats: 'view-formats',
         classes: 'view-classes',
         rounds: 'view-rounds'
@@ -8014,14 +7941,14 @@
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-woodland', 'view-schedule', 'view-classprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-schedule', 'view-teamprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
       // One class fills the whole screen, so the title bar steps aside.
-      document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'woodland' && Boolean(woodlandClassId));
+      document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'classprofile');
 
-      // A class profile lights up Classes, and a round or its teams light up Rounds.
+      // A class's page lights up Classes, and a round or its teams light up Rounds.
       const barTab = state.activeTab === 'classprofile' ? 'classes'
         : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
         : state.activeTab;
@@ -8034,10 +7961,10 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
+      // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
       if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab)
-        || (barTab === 'rounds' && window.innerWidth < 768));
+        || (['classes', 'rounds'].includes(barTab) && window.innerWidth < 768));
 
       updateBackButtons();
     }
@@ -8079,7 +8006,6 @@
       if (getRoundById(tabName)) {
         state.activeRoundId = tabName;
       }
-      if (tabName === 'woodland') woodlandClassId = ''; // always opens on the whole school
       state.activeTab = tabName;
       homeBoardOpen = false; // tapping the Home paw closes the leaderboard too
       toggleSidebar(false);
@@ -8112,7 +8038,12 @@
 
     function returnToHub() {
       const target = getBackTargetInfo();
+      const leavingClass = state.activeTab === 'classprofile' ? state.selectedProfileClassId : '';
       switchTab(target.tab || 'quicklook');
+      if (!leavingClass || target.tab !== 'classes') return;
+      const tile = document.querySelector(`#view-classes [data-class="${leavingClass}"]`);
+      if (tile) tile.focus({ preventScroll: true });
+      growClassesPage();
     }
 
     function returnToSpotlightFromRound() {
@@ -8126,8 +8057,10 @@
       switchTab('trends');
     }
 
-    function openClassroomProfile(classId) {
+    // The one page about a class. Every class name in the app opens it. A tile on the Classes page passes itself.
+    function openClassroomProfile(classId, tile) {
       if (!CLASS_MAP[classId]) return;
+      const spot = tile && tile.getBoundingClientRect();
       if (state.activeTab !== 'classprofile') {
         state.previousTab = state.activeTab;
       }
@@ -8136,7 +8069,9 @@
       toggleSidebar(false);
       saveStateLocally();
       renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.getElementById('class-back-btn').focus({ preventScroll: true });
+      growClassesPage(spot);
     }
 
     function openTeamProfile(roundId, entryId) {
@@ -8214,17 +8149,12 @@
       const desc = document.getElementById('mobile-profile-confirm-desc');
       if (eyebrow) eyebrow.textContent = `${cls.grade} Grade • Confirm Profile`;
       if (title) title.textContent = `OPEN ${cls.name} PROFILE?`;
-      if (desc) desc.textContent = `Open ${cls.name}'s classroom profile, streaks, and trophy case?`;
+      if (desc) desc.textContent = `Open ${cls.name}'s page to see their goal, points, and trophy case?`;
       if (modal) modal.classList.remove('hidden');
     }
 
     function handleProfileSwitcherChange(value) {
-      if (!value) return;
-      if (state.activeTab === 'teamprofile') {
-        openTeamProfile(state.activeRoundId, value);
-      } else {
-        openClassroomProfile(value);
-      }
+      if (value) openTeamProfile(state.activeRoundId, value);
     }
 
     function setDisplayMode(isStudentMode) {
@@ -8270,9 +8200,13 @@
         switchTab(getRoundBackTarget().tab); // any swipe on a round does the same as its Back button
         return;
       }
+      if (state.activeTab === 'classprofile') {
+        returnToHub(); // and so does any swipe on a class
+        return;
+      }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
-      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so they sit just past the last page.
-      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab) || (state.activeTab === 'rounds' && !pages.includes('rounds'))
+      // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so they sit just past the last page.
+      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
         ? pages.length
         : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
@@ -10153,12 +10087,11 @@
     }
 
     // =========================================================================
-    // NEW CLASSES PAGE (hidden): the whole school, then tap a class to open it.
+    // CLASSES PAGE: the whole school, then tap a class to open it.
     // It only reads scores (class goals save from their own section). What is open here stays on this device.
     // =========================================================================
-    let woodlandClassId = ''; // empty shows the whole school
     let woodlandEastSide = false;
-    let woodlandHTML = '';
+    let classesHTML = '';
 
     const LOCK_DRAWING = '<svg viewBox="0 0 24 24" class="w-[1.05em] h-[1.05em] shrink-0" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.8"/><rect x="4" y="10.5" width="16" height="11.5" rx="3" fill="currentColor"/></svg>';
     const TROPHY_SHELVES = [
@@ -10169,25 +10102,19 @@
 
     const sumClassPoints = classes => classes.reduce((sum, cls) => sum + getClassAllTimePoints(cls.id), 0);
 
-    // The same picture is never drawn twice, so another coach's save can't close the class list or restart a move.
-    function renderWoodlandPage() {
-      const html = woodlandClassId ? renderWoodlandClass(CLASS_MAP[woodlandClassId]) : renderWoodlandSchool();
-      if (html === woodlandHTML) return;
-      woodlandHTML = html;
-      document.getElementById('view-woodland').innerHTML = html;
+    // The same picture is never drawn twice, so another coach's save can't restart a move or lose a tap.
+    function renderClassesPage() {
+      const cls = state.activeTab === 'classprofile' && CLASS_MAP[state.selectedProfileClassId];
+      const html = cls ? renderWoodlandClass(cls) : renderWoodlandSchool();
+      if (html === classesHTML) return;
+      classesHTML = html;
+      document.getElementById('view-classes').innerHTML = html;
     }
 
-    function openWoodlandClass(classId, tile) {
-      const leaving = woodlandClassId;
-      woodlandClassId = CLASS_MAP[classId] ? classId : '';
-      const spot = tile && tile.getBoundingClientRect();
-      renderAll();
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      const view = document.getElementById('view-woodland');
-      const focusOn = view.querySelector(woodlandClassId ? '#woodland-back' : `[data-class="${leaving}"]`);
-      if (focusOn) focusOn.focus({ preventScroll: true });
+    // A class grows out of the name that was tapped, and the school settles back when leaving.
+    function growClassesPage(spot) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      // The class grows out of the name that was tapped, and settles back when leaving.
+      const view = document.getElementById('view-classes');
       const box = view.getBoundingClientRect();
       view.style.transformOrigin = spot ? `${spot.left + spot.width / 2 - box.left}px ${spot.top + spot.height / 2 - box.top}px` : 'center top';
       view.animate([{ transform: `scale(${spot ? 0.3 : 1.08})`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
@@ -10195,13 +10122,12 @@
 
     function showWoodlandSide(eastSide) {
       woodlandEastSide = eastSide;
-      renderWoodlandPage();
-      document.querySelector('#view-woodland .school-side [aria-pressed="true"]').focus({ preventScroll: true });
+      renderClassesPage();
+      document.querySelector('#view-classes .school-side [aria-pressed="true"]').focus({ preventScroll: true });
     }
 
     function renderWoodlandSchool() {
-      // East Side has not joined yet, so its switch and Coming Soon page are for the Head Coach only,
-      // even once this page is shown to everyone.
+      // East Side has not joined yet, so its switch and Coming Soon page are for the Head Coach only.
       const canSeeSides = canSeeHiddenPages();
       const eastSide = canSeeSides && woodlandEastSide;
       const sideButton = (east, label) => `<button type="button" onclick="showWoodlandSide(${east})" aria-pressed="${east === eastSide}">${label}</button>`;
@@ -10233,7 +10159,7 @@
       const ranToday = new Set(!round || round.completed ? [] : entries.flatMap(e => e.classes || []).filter(c => c.status === 'Yes').map(c => c.classId));
       const tiles = grade => ALL_CLASSES.filter(c => c.grade === grade).map(cls => {
         const ran = ranToday.has(cls.id);
-        return `<button type="button" data-class="${cls.id}" onclick="openWoodlandClass('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
@@ -10325,7 +10251,7 @@
         </div>`;
       // This round and the streak aren't slices of the ring, so they get boxes of their own.
       const nowBox = (label, number, unit) => `
-        <div class="flex-1 rounded-xl border border-emerald-400/40 bg-[#0c3723] px-3 py-2 lg:py-1.5 text-center">
+        <div class="flex-1 flex flex-col justify-center rounded-xl border border-emerald-400/40 bg-[#0c3723] px-3 py-2 lg:py-1.5 text-center">
           <p class="text-sm font-extrabold text-emerald-100">${label}</p>
           <p class="font-extrabold text-white"><strong class="font-broadcast text-3xl leading-tight">${number}</strong> <span class="text-sm">${unit}</span></p>
         </div>`;
@@ -10341,7 +10267,7 @@
       return `
         <div class="space-y-3 lg:space-y-3.5 pb-16 lg:pb-0">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
-            <button id="woodland-back" type="button" onclick="openWoodlandClass('')" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">← All Classes</button>
+            <button id="class-back-btn" type="button" onclick="returnToHub()" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">${escapeHTML(getBackTargetInfo().label)}</button>
             <h2 class="w-full lg:w-auto font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
             ${mates.length ? `
             <div class="flex items-center gap-2.5 lg:ml-auto text-sm lg:text-base leading-tight font-bold text-emerald-200">
@@ -10383,24 +10309,6 @@
           </section>
           </div>
         </div>`;
-    }
-
-    function renderClassesPage() {
-      const card = cls => `
-        <button type="button" onclick="openClassroomProfile('${cls.id}')" class="rounded-2xl p-4 text-left bg-slate-950/70 border-2 ${cls.id === myClassId ? 'border-amber-400' : 'border-emerald-500/30 hover:border-emerald-300'} cursor-pointer active:scale-95 transition">
-          <span class="block font-broadcast text-xl lg:text-2xl leading-tight text-white">${escapeHTML(cls.name)}</span>
-          <span class="flex items-center justify-between gap-2 mt-2 text-sm font-extrabold">
-            <span class="text-cool">${getClassAllTimePoints(cls.id)} PTS</span>
-            <span class="text-emerald-200">${drawnIcon('flame')} ${getClassBestStreak(cls.id)}-Day Best</span>
-          </span>
-        </button>`;
-      document.getElementById('view-classes').innerHTML = `
-        <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white uppercase">Classes</h2>
-        ${['4th', '5th'].map(grade => `
-          <section class="glass-card rounded-2xl p-4 lg:p-5 space-y-3">
-            <h3 class="font-broadcast text-xl text-emerald-200 uppercase">${grade} Grade</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${ALL_CLASSES.filter(c => c.grade === grade).map(card).join('')}</div>
-          </section>`).join('')}`;
     }
 
     // Live round first, then finished rounds from newest to oldest.
@@ -10753,10 +10661,9 @@
       renderQuickLook();
       renderTrends();
       renderBadges();
-      renderClassroomProfile();
-      if (state.activeTab === 'woodland') renderWoodlandPage();
+      renderTeamProfile();
+      if (state.activeTab === 'classes' || state.activeTab === 'classprofile') renderClassesPage();
       if (state.activeTab === 'schedule') renderSchedulePage();
-      if (state.activeTab === 'classes') renderClassesPage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
         const toggleBtn = document.getElementById('formats-toggle-btn');

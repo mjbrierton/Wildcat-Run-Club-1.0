@@ -25,7 +25,7 @@ function setup({ points = 0, streak = 0, earned = [], removed = [], signedIn = t
     'const ensureBadgeProgress = () => progress; const getClassAllTimePoints = () => points; const getGurneeDateKey = () => today;',
     'const saveState = change => saves.push(change); const askBeforeDanger = box => asked.push(box); const showBadgeDialog = html => { dialog = html; };',
     slice('    const ROAR_LETTER_BADGES', '    function getCoinColors('),
-    slice('    // CLASS GOALS:', '    function renderClassesPage(')
+    slice('    // CLASS GOALS:', '    // CLASSES PAGE:')
   ].join('\n'), context);
   return { context, run: code => vm.runInContext(code, context), goal: () => vm.runInContext("getClassGoal('a')", context) };
 }

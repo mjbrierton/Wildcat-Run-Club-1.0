@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
-const goalsCode = slice('    const POINT_GOALS', '    function renderClassesPage(');
+const goalsCode = slice('    const POINT_GOALS', '    // CLASSES PAGE:');
 const context = vm.createContext({});
 vm.runInContext([
   'let totals, progress, store;',

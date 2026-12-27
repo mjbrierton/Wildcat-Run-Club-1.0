@@ -11,7 +11,7 @@ const badgeCore = source.slice(
   source.indexOf('    function renderStandingsProgress(')
 ) + source.slice(
   source.indexOf('    function getClassAllTimePoints('),
-  source.indexOf('    function renderClassroomProfile(')
+  source.indexOf('    function renderTeamProfile(')
 );
 const badgeViewHelpers = source.slice(
   source.indexOf('    function getTotalEarnedBadgeCount('),

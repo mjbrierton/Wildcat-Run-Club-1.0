@@ -20,6 +20,7 @@ function swipe(startPage, direction, width = 390) {
     getRoundById: id => rounds.find(round => round.id === id) || null,
     getRoundBackTarget: () => ({ tab: 'back-page' }),
     switchTab: tab => { page = tab; },
+    returnToHub: () => { page = 'class-back'; },
     toggleSidebar: () => { page = 'menu'; }
   });
   vm.runInContext(swipeCode, context);
@@ -47,6 +48,13 @@ test('any swipe on a round does the same as its back button', () => {
 test('Round Formats sits between Trends and the menu', () => {
   assert.equal(swipe('formats', -1), 'trends');
   assert.equal(swipe('formats', 1), 'menu');
+});
+
+test('on phones Classes sits between Trends and the menu, and a swipe on a class goes back', () => {
+  assert.equal(swipe('classes', -1), 'trends');
+  assert.equal(swipe('classes', 1), 'menu');
+  assert.equal(swipe('classprofile', 1), 'class-back');
+  assert.equal(swipe('classprofile', -1, 1366), 'class-back');
 });
 
 test('a hidden page sits between Trends and the menu too', () => {

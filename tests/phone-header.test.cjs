@@ -34,7 +34,7 @@ test('Home keeps Wildcat Run Club, and other pages swap in their own title on ph
 test('Every page has a header title', () => {
   const { show } = setup();
   const pages = slice('const viewMap = {', '};').match(/\w+(?=: 'view-)/g).filter(page => page !== 'quicklook');
-  assert.ok(pages.length >= 10);
+  assert.ok(pages.length >= 9);
   for (const page of pages) assert.ok(show(page), page);
 });
 
