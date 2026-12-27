@@ -228,6 +228,7 @@ test('landmark expedition rejects invalid goals and stores valid destination and
   const messages = [];
   Object.assign(context, {
     state: { rounds: [], activeRoundId: null, activeTab: null },
+    window: { matchMedia: () => ({ matches: false }) },
     document: { getElementById: id => values[id] || null },
     CONTEST_FORMATS: [{ id: 'landmark-expedition', title: 'Landmark Expedition' }],
     buildEntriesForFormat: () => [{ classes: [{ classId: 'tiger', points: 0 }] }],

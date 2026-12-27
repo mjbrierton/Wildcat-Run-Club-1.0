@@ -20,7 +20,7 @@ function setup({ coach = true, canShow = true } = {}) {
     openPhoneTimerRemote: () => calls.push('remote'),
     showToast: () => calls.push('toast')
   });
-  vm.runInContext(slice('    function toggleTimerFullscreen()', '    // Phone remote:') + slice('    function openMobileTimerPopup()', '    // Moves the timer into'), context);
+  vm.runInContext(slice('    function toggleTimerFullscreen()', '    // Phone remote:') + slice('    function canCoachLiveRound()', '    function updateMobileFloatingTimerButton()') + slice('    function openMobileTimerPopup()', '    // Moves the timer into'), context);
   return { context, calls };
 }
 

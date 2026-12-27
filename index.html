@@ -1109,7 +1109,7 @@
       #tab-btn-whywerun,
       #tab-btn-badges,
       #tab-btn-trends,
-      #menu-rounds-section,
+      #tab-btn-rounds,
       #menu-classes-section {
         display: none;
       }
@@ -1406,11 +1406,139 @@
     }
     @media (max-width: 767px) {
       html.home-board-open { overflow: hidden; } /* Home stays still behind it */
-      html.home-board-open #mobile-floating-timer-btn { display: none; } /* it would cover the last scores */
+      /* Yes lights up and the confetti flies, but the points pop-up would cover the timer and the list. */
+      html.home-board-open #point-celebration-overlay { display: none; }
     }
     @media (min-width: 768px) {
-      #home-board { display: none; }
+      #home-board, #ql-mini-timer { display: none; }
     }
+    .timer-ring { transform: rotate(-90deg); }
+    .timer-ring circle { fill: none; stroke: #1e3a2f; stroke-width: 15; }
+    .timer-ring circle[data-timer-ring] { stroke-linecap: round; }
+    [data-timer-clock] { font-variant-numeric: tabular-nums; }
+    [data-timer-play],
+    .home-remote-stop {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #10b981;
+      color: #04120c;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .mini-timer,
+    #home-board,
+    #home-board * { touch-action: manipulation; }
+    .mini-timer button:active,
+    #home-remote button:active { filter: brightness(1.25); }
+    .mini-timer {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.45rem 0.5rem 0.45rem 0.7rem;
+      border: 1px solid rgba(148, 239, 204, 0.5);
+      border-radius: 1rem;
+      background: #04120c;
+    }
+    .mini-timer.hidden { display: none; }
+    .mini-timer-clock {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mini-timer-clock svg { flex: none; width: 2.6rem; height: 2.6rem; }
+    .mini-timer-clock svg circle { stroke-width: 24; }
+    .mini-timer-clock small { display: block; font: 800 0.68rem/1.1 Inter, sans-serif; letter-spacing: 0.1em; white-space: nowrap; }
+    .mini-timer-clock b { display: block; color: #fff; font: 600 2rem/1.05 Oswald, Impact, sans-serif; letter-spacing: 0.04em; }
+    .mini-timer [data-timer-play] { min-width: 6.4rem; min-height: 2.9rem; border-radius: 0.8rem; font-size: 0.85rem; }
+    /* The coach's remote: the timer never moves, and the leaderboard scrolls under it. */
+    #home-remote,
+    .home-remote-phase,
+    #home-board.is-remote #home-board-title { display: none; }
+    #home-board.is-remote .home-remote-phase { display: block; }
+    #home-board.is-remote {
+      padding: 0;
+      background: #04120c;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #home-board.is-remote .home-board-panel {
+      display: grid;
+      grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    #home-board.is-remote .home-board-top {
+      padding: calc(env(safe-area-inset-top, 0px) + max(0.5rem, var(--top-blur-gap))) 0.85rem 0.25rem;
+      border: 0;
+    }
+    #home-board.is-remote #home-remote {
+      display: grid;
+      gap: 0.5rem;
+      padding: 0 0.85rem 0.7rem;
+      border-bottom: 1px solid rgba(148, 239, 204, 0.45);
+    }
+    #home-board.is-remote #home-board-list {
+      align-content: start;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
+      background: linear-gradient(#0a291a, #07130e);
+    }
+    .home-remote-ring { position: relative; justify-self: center; width: clamp(8.5rem, 30dvh, 16.5rem); aspect-ratio: 1; container-type: size; }
+    .home-remote-ring svg { width: 100%; height: 100%; }
+    .home-remote-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .home-remote-ring b { color: #fff; font: 600 27cqmin/1.1 Oswald, Impact, sans-serif; letter-spacing: 0.03em; }
+    .home-remote-ring button { width: 4.5rem; height: 17cqmin; color: #dcebec; font: 900 1.5rem/1 Inter, sans-serif; cursor: pointer; }
+    .home-remote-main { display: grid; grid-template-columns: 1.7fr 1fr; gap: 0.6rem; }
+    .home-remote-main button { height: clamp(3.4rem, 9.5dvh, 5.25rem); border-radius: 1.1rem; font-size: 1.45rem; }
+    .home-remote-main .home-remote-stop { background: #e11d48; color: #fff; font-size: 1.1rem; }
+    .home-remote-small { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 0.6rem; }
+    .home-remote-small button { height: 2.75rem; border: 1px solid #2b5a45; border-radius: 0.9rem; background: #174532; color: #fff; font: 900 0.95rem Inter, sans-serif; text-transform: none; cursor: pointer; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #home-board.is-remote .home-board-panel { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); }
+      #home-board.is-remote #home-remote { align-content: start; border: 0; padding-bottom: 0; }
+      #home-board.is-remote #home-board-list { grid-column: 2; grid-row: 1 / -1; padding-top: 0.75rem; }
+      .home-remote-ring { width: 32dvh; }
+      .home-remote-main button { height: 2.6rem; }
+      .home-remote-small button { height: 2.2rem; }
+    }
+    .home-row { padding: 0.35rem 0.6rem; border: 1px solid rgba(16, 185, 129, 0.32); border-radius: 0.9rem; background: #061b12; }
+    .home-check, .home-team { display: flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; }
+    .home-team { min-height: 2.2rem; color: #fff; font: 600 1.15rem/1.2 Oswald, Impact, sans-serif; }
+    .home-team b { margin-left: auto; color: #dcebec; font-weight: 600; }
+    .home-rank { flex: none; width: 1.8rem; display: grid; place-items: center; color: #6ee7b7; font: 600 1.25rem Oswald, Impact, sans-serif; }
+    .home-check-name { flex: 1; min-width: 0; min-height: 2.75rem; color: #fff; font: 600 1.12rem/1.2 Oswald, Impact, sans-serif; text-align: left; cursor: pointer; }
+    .home-check-name small { display: block; color: #dcebec; font: 800 0.72rem Inter, sans-serif; }
+    .home-check > [aria-pressed],
+    .home-points button,
+    .home-board-end button {
+      min-width: 3rem;
+      height: 2.75rem;
+      padding: 0 0.7rem;
+      border: 1px solid #2b5a45;
+      border-radius: 0.7rem;
+      background: #0b2a1c;
+      color: #dcebec;
+      font: 800 0.88rem Inter, sans-serif;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .home-check > [aria-pressed="true"] { border-color: #6ee7b7; background: #10b981; color: #04120c; }
+    .home-check > [aria-pressed="true"]:last-child { border-color: #fb7185; background: #7f1d3a; color: #fff; }
+    .home-points { display: flex; gap: 0.4rem; padding: 0.15rem 0 0.35rem; }
+    .home-points button { flex: 1 1 auto; }
+    .home-board-end { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
+    .home-board-end button { flex: 1; }
+    .home-board-end .is-finish { border-color: rgba(251, 191, 36, 0.5); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
       align-items: center;
@@ -2468,12 +2596,33 @@
     </div>
   </div>
 
-  <!-- FULL LEADERBOARD OVER HOME (PHONES): the list scrolls inside, and the bottom bar stays on top. -->
+  <!-- FULL LEADERBOARD OVER HOME (PHONES): the list scrolls inside, and the bottom bar stays on top.
+       Coaches also get the timer remote above the list while a round is open. -->
   <div id="home-board" role="dialog" aria-labelledby="home-board-title" class="hidden">
     <div class="home-board-panel glass-card">
-      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
+      <div class="home-board-top flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
         <h2 id="home-board-title" class="min-w-0 font-broadcast text-xl leading-tight text-white uppercase"></h2>
+        <div data-timer-label class="home-remote-phase font-broadcast text-2xl uppercase"></div>
         <button id="home-board-close" type="button" onclick="showHomeBoard(false)" class="shrink-0 min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close Leaderboard</button>
+      </div>
+      <div id="home-remote" role="group" aria-label="PE Run Timer">
+        <div class="home-remote-ring">
+          <svg viewBox="0 0 200 200" class="timer-ring" aria-hidden="true"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="84" data-timer-ring/></svg>
+          <div>
+            <button type="button" onclick="adjustTimerSeconds(1)" aria-label="Add 1 Second">+</button>
+            <b data-timer-clock></b>
+            <button type="button" onclick="adjustTimerSeconds(-1)" aria-label="Subtract 1 Second">−</button>
+          </div>
+        </div>
+        <div class="home-remote-main">
+          <button type="button" data-timer-play onclick="toggleTimerPlayPause()"></button>
+          <button type="button" class="home-remote-stop" onclick="stopTimer()"><svg class="drawn-icon on-red" aria-hidden="true"><use href="#icon-stop"/></svg><span>Stop</span></button>
+        </div>
+        <div class="home-remote-small">
+          <button type="button" onclick="adjustTimerSeconds(-5)" aria-label="Subtract 5 Seconds">−5s</button>
+          <button type="button" onclick="resetTimer()">↺ Reset</button>
+          <button type="button" onclick="adjustTimerSeconds(5)" aria-label="Add 5 Seconds">+5s</button>
+        </div>
       </div>
       <div id="home-board-list" tabindex="0" aria-label="All Classes"></div>
     </div>
@@ -2555,6 +2704,11 @@
             <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-trends"/></svg>
             <span>Trends &amp; Progress</span>
           </button>
+          <!-- Phones only: big screens have Rounds on the side bar. The current round lives on Home. -->
+          <button id="tab-btn-rounds" type="button" onclick="switchTab('rounds')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-flag"/></svg>
+            <span>Past Rounds</span>
+          </button>
           <button id="tab-btn-formats" type="button" onclick="switchTab('formats')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
             <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-controller"/></svg>
             <span>Round Formats</span>
@@ -2577,11 +2731,6 @@
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-coach"/></svg>
           <span>Coach Sign In</span>
         </button>
-      </div>
-
-      <div id="menu-rounds-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
-        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Rounds</div>
-        <div id="rounds-nav-container" class="space-y-1.5"></div>
       </div>
 
       <div id="menu-classes-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
@@ -2635,12 +2784,19 @@
 
     <!-- VIEW 1: QUICK LOOK -->
     <div id="view-quicklook" class="space-y-6">
-      <button id="ql-live-round-btn" type="button" onclick="openCurrentRoundWithTimer()" class="live-round-btn hidden flex md:hidden w-full min-h-[3.25rem] px-4 py-1.5 rounded-2xl"></button>
       <!-- Big screens in Student View only. The chosen class is remembered on this device, never in the shared scores. -->
       <div id="ql-my-class" class="hidden space-y-4"></div>
       <!-- Big screens open the round page. Phones open the leaderboard over Home. -->
       <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
         <h2 id="ql-active-round-title" class="w-full md:w-auto md:flex-1 min-w-0 font-broadcast text-2xl sm:text-4xl text-white uppercase">ROUND 2 • BIG CAT TEAMS</h2>
+        <!-- The coach's mini timer, phones only. It is the same shared timer as the remote. -->
+        <div id="ql-mini-timer" class="mini-timer hidden">
+          <button type="button" onclick="showHomeBoard(true)" aria-label="Open the Timer Remote" class="mini-timer-clock">
+            <svg viewBox="0 0 200 200" class="timer-ring" aria-hidden="true"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="84" data-timer-ring/></svg>
+            <span><small data-timer-label></small><b data-timer-clock></b></span>
+          </button>
+          <button type="button" data-timer-play onclick="toggleTimerPlayPause()"></button>
+        </div>
         <button id="ql-jump-round-btn" type="button" onclick="switchTab('round-2')" class="hidden md:block min-h-[2.75rem] px-4 py-2 rounded-xl bg-[#0E6B38] hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 transition cursor-pointer">
           Open Full Board →
         </button>
@@ -5335,8 +5491,8 @@
       const modal = document.getElementById('student-format-modal');
       if (modal) modal.classList.add('hidden');
     }
-    function toggleRoundCompleted() {
-      const round = getRoundById(state.activeRoundId);
+    function toggleRoundCompleted(roundId = state.activeRoundId) {
+      const round = getRoundById(roundId);
       if (!round || state.projectorMode) return;
       const completed = !round.completed;
       const change = () => {
@@ -5353,11 +5509,12 @@
     // Opens the "are you sure?" box. Nothing happens unless the coach taps its red button.
     let pendingDangerAction = null;
 
-    function askBeforeDanger({ title, text, button, action }) {
+    function askBeforeDanger({ title, text, button, action, keep = 'Keep Everything' }) {
       pendingDangerAction = action;
       document.getElementById('danger-confirm-title').textContent = title;
       document.getElementById('danger-confirm-text').textContent = text;
       document.getElementById('danger-confirm-go').textContent = button;
+      document.getElementById('danger-confirm-cancel').textContent = keep;
       document.getElementById('danger-confirm').showModal();
       document.getElementById('danger-confirm-cancel').focus();
     }
@@ -5480,24 +5637,26 @@
       updateMobileFloatingTimerButton();
     }
 
+    // True for a signed-in coach in Coach View while a round is open.
+    function canCoachLiveRound() {
+      const round = getCurrentLiveRound();
+      return isFirebaseSignedIn() && !state.projectorMode && Boolean(round) && !round.completed;
+    }
+
     function updateMobileFloatingTimerButton() {
       const button = document.getElementById('mobile-floating-timer-btn');
       const dialog = document.getElementById('mobile-timer-dialog');
       if (!button) return;
-      const liveRound = getCurrentLiveRound();
       const visible = window.matchMedia('(max-width: 767px)').matches
-        && isFirebaseSignedIn()
-        && !state.projectorMode
-        && Boolean(liveRound)
-        && !liveRound.completed
+        && canCoachLiveRound()
+        && state.activeTab !== 'quicklook' // Home has its own mini timer
         && !(dialog && dialog.open);
       button.classList.toggle('hidden', !visible);
       button.setAttribute('aria-expanded', String(Boolean(dialog && dialog.open)));
     }
 
     function openMobileTimerPopup() {
-      const liveRound = getCurrentLiveRound();
-      if (!isFirebaseSignedIn() || state.projectorMode || !liveRound || liveRound.completed) return;
+      if (!canCoachLiveRound()) return;
       if (!showMobileTimerDialog()) {
         showToast('The mobile timer window is unavailable in this browser.', 'amber');
         return;
@@ -5712,10 +5871,36 @@
         ringCircle.setAttribute('stroke', phase.ringColor);
       }
 
+      updateHomeTimers(phase);
+
       if (remiChase) {
         showRemiFact(phase);
         remiChase.refresh();
       }
+    }
+
+    // The mini timer on Home and the remote above its leaderboard.
+    function updateHomeTimers(phase) {
+      const show = (selector, change) => document.querySelectorAll(selector).forEach(change);
+      const setHTML = (el, html) => {
+        if (el.shownHTML === html) return; // leave buttons alone so a tick can't swallow a tap
+        el.shownHTML = html;
+        el.innerHTML = html;
+      };
+      show('[data-timer-clock]', el => setHTML(el, formatTimerClock(timerRemainingSeconds)));
+      show('[data-timer-label]', el => {
+        setHTML(el, phase.label);
+        el.style.color = phase.ringColor;
+      });
+      show('[data-timer-play]', el => setHTML(el, timerRunning
+        ? `${drawnIcon('pause', 'is-plain')}<span>Pause</span>`
+        : `${drawnIcon('play', 'is-plain')}<span>Start</span>`));
+      const left = Math.max(0, Math.min(1, timerRemainingSeconds / Math.max(1, timerTotalSeconds)));
+      show('[data-timer-ring]', el => {
+        el.style.strokeDasharray = String(TIMER_RING_CIRCUMFERENCE);
+        el.style.strokeDashoffset = String(TIMER_RING_CIRCUMFERENCE * (1 - left));
+        el.style.stroke = phase.ringColor;
+      });
     }
 
     // RUN WITH REMI: a first-person chase behind the countdown on big screens. Phones keep the plain timer remote.
@@ -6546,7 +6731,6 @@
     function getCurrentLiveRound() {
       return (
         getUnfinishedRound() ||
-        getRoundById(state.activeRoundId) ||
         (state.rounds || [])[state.rounds.length - 1] ||
         (state.rounds || [])[0] ||
         null
@@ -6972,8 +7156,10 @@
       },
       {
         title: 'Rounds and the timer',
-        location: mobile => mobile ? 'Home → Live Round; More → Rounds' : 'Side Bar → Rounds; Top Bar → Live Round',
-        description: 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
+        location: mobile => mobile ? 'Home → Expand; More → Past Rounds' : 'Side Bar → Rounds; Top Bar → Live Round',
+        description: mobile => mobile
+          ? 'The current round lives on Home. Tap Expand to see every class. Older rounds are in Past Rounds, and authorized coaches also get the timer on Home.'
+          : 'Open a round to see its standings and progress. When a round is live, the Live Round shortcut opens it; authorized coaches can use the timer.'
       },
       {
         title: 'Progress and more',
@@ -7085,7 +7271,7 @@
 
     // The Run Club folder in the More menu. Open or closed is remembered on this device only.
     const RUN_CLUB_FOLDER_KEY = 'wildcat_run_club_menu_folder_v1';
-    const RUN_CLUB_PAGES = ['goals', 'badges', 'trends', 'formats', 'whywerun'];
+    const RUN_CLUB_PAGES = ['goals', 'badges', 'trends', 'rounds', 'formats', 'whywerun'];
 
     function showRunClubFolder() {
       const open = readDeviceSetting(RUN_CLUB_FOLDER_KEY) !== 'closed';
@@ -7187,7 +7373,7 @@
           : 'px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white';
       }
 
-      const tabIds = ['quicklook', 'whywerun', 'badges', 'trends', 'formats'];
+      const tabIds = ['quicklook', 'whywerun', 'badges', 'trends', 'formats', 'rounds'];
       tabIds.forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         if (!btn) return;
@@ -7207,20 +7393,6 @@
             <span class="text-[10px] font-extrabold text-emerald-400 shrink-0">${cls.grade}</span>
           </button>
         `).join('');
-      }
-
-      const roundsNav = document.getElementById('rounds-nav-container');
-      if (roundsNav) {
-        roundsNav.innerHTML = (state.rounds || []).map(r => {
-          const isCurrent = state.activeTab === r.id;
-          const safeRoundName = escapeHTML(shownRoundName(r));
-          return `
-            <button type="button" onclick="switchTab('${r.id}'); toggleSidebar(false);" class="w-full px-3 py-2 rounded-xl text-left text-xs font-extrabold flex items-center justify-between gap-2 transition cursor-pointer ${isCurrent ? 'bg-emerald-950 text-emerald-200 border border-emerald-400/50' : 'bg-slate-900/75 text-slate-300 hover:text-white hover:bg-slate-800/90 border border-transparent'}">
-              <span class="min-w-0 leading-snug">${safeRoundName}</span>
-              <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-black/40 text-amber-300 shrink-0">${r.completed ? 'Done' : 'Live'}</span>
-            </button>
-          `;
-        }).join('');
       }
 
       const viewMap = {
@@ -7260,15 +7432,10 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats and hidden pages open from More, so More lights up there.
+      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
-      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab));
-
-      const homeLiveRoundBtn = document.getElementById('ql-live-round-btn');
-      if (homeLiveRoundBtn) {
-        homeLiveRoundBtn.classList.toggle('hidden', !getUnfinishedRound());
-        setLiveRoundButton(homeLiveRoundBtn, getUnfinishedRound());
-      }
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab)
+        || (barTab === 'rounds' && window.innerWidth < 768));
 
       updateBackButtons();
     }
@@ -7502,8 +7669,8 @@
         return;
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
-      // Round Formats and hidden pages open from More, so they sit just past the last page.
-      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab)
+      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so they sit just past the last page.
+      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab) || (state.activeTab === 'rounds' && !pages.includes('rounds'))
         ? pages.length
         : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
@@ -8367,7 +8534,7 @@
       recordStandings(newRound);
       state.rounds.push(newRound);
       state.activeRoundId = newRound.id;
-      state.activeTab = newRound.id;
+      state.activeTab = window.matchMedia('(max-width: 767px)').matches ? 'quicklook' : newRound.id; // on phones it lives on Home
       closeLaunchModal();
       const savedRound = JSON.stringify(newRound);
       saveState(() => {
@@ -9453,8 +9620,10 @@
     }
 
     function renderRoundsPage() {
+      const rounds = getRoundsNewestFirst(state.rounds || []);
+      const homeRound = getCurrentLiveRound(); // on phones it lives on Home, not here
       const card = round => `
-        <button type="button" onclick="switchTab('${round.id}')" class="glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
+        <button type="button" onclick="switchTab('${round.id}')" class="${round === homeRound ? 'hidden md:block ' : ''}glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
           <span class="flex items-center justify-between gap-3">
             <span class="font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(shownRoundName(round))}</span>
             <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live Now'}</span>
@@ -9471,19 +9640,104 @@
           </span>
         </button>`;
       document.getElementById('view-rounds').innerHTML = `
-        <h2 class="font-broadcast text-3xl sm:text-4xl text-white uppercase">Rounds</h2>
-        ${getRoundsNewestFirst(state.rounds || []).map(card).join('')}`;
+        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Rounds</h2>
+        <h2 class="md:hidden font-broadcast text-3xl text-white uppercase">Past Rounds</h2>
+        ${rounds.length > 1 ? '' : '<p class="md:hidden text-base text-slate-200">Rounds move here when the next one begins.</p>'}
+        ${rounds.map(card).join('')}`;
     }
 
     // The full leaderboard opens over Home, on phones. This device only: never saved or shared.
     let homeBoardOpen = false;
+    // While a coach is tapping, the rows keep their places so a quick tap never lands on another class.
+    const HOME_ROWS_HOLD_MS = 6000;
+    let homeRowOrder = [];
+    let homeRowTimer = null;
+    let homePointsClassId = ''; // the class whose points are open for changes
+    let homeListHTML = '';
+    let homeZoomLocked = false;
 
     function showHomeBoard(open) {
       homeBoardOpen = open;
+      homePointsClassId = '';
+      homeRowOrder = [];
       renderQuickLook();
       if (open) document.getElementById('home-board-list').scrollTop = 0;
       if (open) setMobileDockScrollHidden(false); // the lit paw stays in view
       document.getElementById(open ? 'home-board-close' : 'ql-expand-btn').focus({ preventScroll: true });
+    }
+
+    function holdHomeRows() {
+      if (!homeRowOrder.length) {
+        homeRowOrder = [...document.querySelectorAll('#home-board-list [data-entry-id]')].map(row => row.dataset.entryId);
+      }
+      clearTimeout(homeRowTimer);
+      homeRowTimer = setTimeout(() => {
+        if (homePointsClassId) return; // still changing points
+        homeRowOrder = [];
+        renderQuickLook();
+      }, HOME_ROWS_HOLD_MS);
+    }
+
+    function setHomeCheckIn(roundId, entryId, classId, status) {
+      holdHomeRows();
+      setClassResultStatus(roundId, entryId, classId, status);
+    }
+
+    function adjustHomePoints(roundId, entryId, classId, delta) {
+      holdHomeRows();
+      adjustClassPoints(roundId, entryId, classId, delta);
+    }
+
+    function toggleHomePoints(classId) {
+      homePointsClassId = homePointsClassId === classId ? '' : classId;
+      holdHomeRows();
+      renderQuickLook();
+    }
+
+    function completeHomeRound(roundId) {
+      const round = getRoundById(roundId);
+      if (!round || round.completed) return;
+      askBeforeDanger({
+        title: 'Are you sure?',
+        text: `This finishes ${shownRoundName(round)} on every device. The results stay on Home until a new round begins.`,
+        button: 'Complete Round',
+        keep: 'Keep Going',
+        action: () => {
+          const current = getRoundById(roundId);
+          if (current && !current.completed) toggleRoundCompleted(roundId);
+        }
+      });
+    }
+
+    // A coach's row: Yes and No for each class. Tapping a class name opens its points.
+    function renderHomeCoachRow(round, { entry, rank }, index) {
+      const classes = entry.classes || [];
+      const solo = classes.length === 1;
+      const place = index < 3 && rank <= 3 ? renderPlaceIcon(round, rank, 'text-2xl') : rank;
+      const line = c => {
+        const name = solo ? entry.teamName : (CLASS_MAP[c.classId] || { name: c.classId }).name;
+        const ids = `'${round.id}', '${entry.id}', '${c.classId}'`;
+        const open = homePointsClassId === c.classId;
+        const answer = status => `<button type="button" onclick="setHomeCheckIn(${ids}, '${status}')" aria-pressed="${c.status === status}" aria-label="${status}, ${escapeHTML(name)}">${status}</button>`;
+        return `
+          <div class="home-check">
+            ${solo ? `<span class="home-rank">${place}</span>` : ''}
+            <button type="button" class="home-check-name" onclick="toggleHomePoints('${c.classId}')" aria-expanded="${open}">${escapeHTML(name)}<small>${Number(c.points) || 0} PTS</small></button>
+            ${answer('Yes')}${answer('No')}
+          </div>
+          ${!open ? '' : `
+          <div class="home-points">
+            <button type="button" onclick="adjustHomePoints(${ids}, -1)" aria-label="Take a Point from ${escapeHTML(name)}">−</button>
+            <button type="button" onclick="adjustHomePoints(${ids}, 1)" aria-label="Add a Point for ${escapeHTML(name)}">+</button>
+            ${c.status === 'Yes' || c.status === 'No' ? `<button type="button" onclick="setHomeCheckIn(${ids}, 'Please Update')">Undo ${c.status}</button>` : ''}
+            <button type="button" onclick="openClassroomProfile('${c.classId}')">Profile</button>
+          </div>`}`;
+      };
+      return `
+        <div class="home-row" data-entry-id="${entry.id}">
+          ${solo ? '' : `<div class="home-team"><span class="home-rank">${place}</span>${renderPlacedEntryLogo(entry, 26)}<span>${escapeHTML(entry.teamName)}</span><b>${getEntryTotalPoints(entry)} PTS</b></div>`}
+          ${classes.map(line).join('')}
+        </div>`;
     }
 
     function renderHomeTopCard(round, { entry, rank }) {
@@ -9503,12 +9757,34 @@
     }
 
     function renderHomeBoard(round, ranked) {
+      const coaching = canCoachLiveRound();
       if (state.activeTab !== 'quicklook') homeBoardOpen = false;
-      document.getElementById('ql-expand-btn').style.display = ranked.length > 3 ? '' : 'none'; // nothing more to show
-      document.getElementById('home-board').classList.toggle('hidden', !homeBoardOpen);
+      if (homeZoomLocked !== (homeBoardOpen && coaching)) { // quick taps on the remote must not zoom the page
+        homeZoomLocked = !homeZoomLocked;
+        setPhoneZoomLock(homeZoomLocked);
+      }
+      document.getElementById('ql-mini-timer').classList.toggle('hidden', !coaching);
+      document.getElementById('ql-expand-btn').style.display = coaching || ranked.length > 3 ? '' : 'none'; // nothing more to show
+      const board = document.getElementById('home-board');
+      board.classList.toggle('hidden', !homeBoardOpen);
+      board.classList.toggle('is-remote', coaching);
       document.documentElement.classList.toggle('home-board-open', homeBoardOpen);
       document.getElementById('home-board-title').textContent = shownRoundName(round);
-      document.getElementById('home-board-list').innerHTML = !homeBoardOpen ? '' : ranked.map((item, index) => index < 3
+      document.getElementById('home-board-close').textContent = coaching ? 'Close' : 'Close Leaderboard';
+
+      const rows = [...ranked];
+      if (coaching && homeRowOrder.length) {
+        const spot = item => (homeRowOrder.indexOf(item.entry.id) + 1) || rows.length + 1;
+        rows.sort((a, b) => spot(a) - spot(b));
+      }
+      const listHTML = !homeBoardOpen ? '' : coaching
+        ? `<h3 class="font-broadcast text-xl text-white uppercase">${escapeHTML(shownRoundName(round))}</h3>`
+          + rows.map((item, index) => renderHomeCoachRow(round, item, index)).join('')
+          + `<div class="home-board-end">
+              <button type="button" onclick="switchTab('${round.id}')">Round Details</button>
+              <button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>
+            </div>`
+        : ranked.map((item, index) => index < 3
         ? renderHomeTopCard(round, item)
         : `
         <button type="button" onclick="openTeamProfile('${round.id}', '${item.entry.id}')" class="w-full min-h-[2.75rem] rounded-xl px-3 py-2 bg-slate-950/75 border border-emerald-500/30 flex items-center gap-2.5 text-left cursor-pointer transition">
@@ -9516,7 +9792,12 @@
           ${renderPlacedEntryLogo(item.entry, 30)}
           <span class="fit-name-box font-broadcast text-xl text-white leading-tight">${renderNameWithGrade(item.entry)}</span>
           <span class="font-broadcast text-lg ${item.rank === 1 ? 'text-amber-300' : 'text-cool'} leading-tight shrink-0">${getEntryTotalPoints(item.entry)} PTS</span>
-        </button>`).join('');
+        </button>`).join('')
+          + `<div class="home-board-end"><button type="button" onclick="switchTab('${round.id}')">Round Details</button></div>`;
+      // Leave the buttons alone when nothing changed, so another coach's save can't swallow a tap.
+      if (listHTML === homeListHTML) return;
+      homeListHTML = listHTML;
+      document.getElementById('home-board-list').innerHTML = listHTML;
     }
 
     function renderQuickLook() {
@@ -9705,7 +9986,7 @@
       });
       startMobileOpeningScreen(maybeOpenWelcomeTour);
       document.getElementById('home-board').addEventListener('click', event => {
-        if (event.target === event.currentTarget) showHomeBoard(false); // tapped beside it
+        if (event.target === event.currentTarget && !canCoachLiveRound()) showHomeBoard(false); // tapped beside it
       });
       document.getElementById('home-board').addEventListener('keydown', event => {
         if (event.key === 'Escape') showHomeBoard(false);
