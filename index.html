@@ -6725,7 +6725,7 @@
         note: [report.winningPoints, report.teammates].filter(Boolean).join('   •   ')
       });
       drawReportHighlights(page, report.highlights, highlightsTop);
-      await drawReportTrack(page, { title: 'Final Standings', nameLabel: report.isTeams ? 'Team' : 'Class', rows, top: trackTop, lane, bigTeams });
+      await drawReportTrack(page, { title: 'Final Results', nameLabel: report.isTeams ? 'Team' : 'Class', rows, top: trackTop, lane, bigTeams });
       drawReportFooter(page);
       return page.canvas;
     }
