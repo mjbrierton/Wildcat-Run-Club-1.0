@@ -22,7 +22,7 @@ function setup({ signedIn = true, student = false, readHeadCoach = async () => t
   vm.runInContext(`
     let headCoachVerified = false;
     let firebaseCurrentUser = ${signedIn ? '{ uid: "mike" }' : 'null'};
-    let state = { projectorMode: ${student}, activeTab: 'goals', previousTab: 'goals' };
+    let state = { projectorMode: ${student}, activeTab: 'schedule', previousTab: 'schedule' };
     const isFirebaseSignedIn = () => Boolean(firebaseCurrentUser);
     const renderNavigation = () => renderHiddenPages();
     const renderAll = renderNavigation;
@@ -39,13 +39,11 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   await s.context.checkHeadCoach(s.user);
   assert.equal(s.shown(), true);
   s.run('renderHiddenPages()');
-  assert.equal(s.buttons().length, 3); // Goals, Schedule and New Classes; drawing the menu again never doubles it
-  assert.equal(s.buttons()[0][0], 'tab-btn-badges');
-  assert.match(s.buttons()[0][1], /switchTab\('goals'\)[\s\S]*hidden/);
-  assert.equal(s.buttons()[1][0], 'tab-btn-walkthrough'); // right below the Run Club folder
-  assert.match(s.buttons()[1][1], /switchTab\('schedule'\)/);
-  assert.match(s.buttons()[2][1], /switchTab\('woodland'\)/);
-  assert.equal(s.run('state.activeTab'), 'goals');
+  assert.equal(s.buttons().length, 2); // Schedule and New Classes; drawing the menu again never doubles it
+  assert.equal(s.buttons()[0][0], 'tab-btn-walkthrough'); // right below the Run Club folder
+  assert.match(s.buttons()[0][1], /switchTab\('schedule'\)[\s\S]*hidden/);
+  assert.match(s.buttons()[1][1], /switchTab\('woodland'\)/);
+  assert.equal(s.run('state.activeTab'), 'schedule');
 });
 
 test('other coaches get no hidden pages, and a hidden page sends them Home', async () => {
@@ -81,7 +79,6 @@ test('every new sign-in starts without Head Coach', () => {
   assert.match(slice('onAuthStateChanged(async user', 'updateFirebaseAuthButton()'), /headCoachVerified = false;/);
 });
 
-test('Badges has no Goals button', () => {
-  const badges = slice('<div id="view-badges"', '<!-- VIEW: GOALS');
-  assert.doesNotMatch(badges, /goal/i);
+test('goals live on the class page, with no Goals page left behind', () => {
+  assert.doesNotMatch(source, /view-goals|'goals'|renderGoalsPage/);
 });
