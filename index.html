@@ -1382,9 +1382,6 @@
       border-radius: 1rem;
       overflow: hidden;
     }
-    /* With the coach's timer button there, the round's name gets a line of its own. */
-    .home-board-top:has(#home-board-timer:not(.hidden)) { flex-wrap: wrap; }
-    #home-board-timer:not(.hidden) ~ #home-board-title { order: 1; flex-basis: 100%; }
     #home-board-list {
       display: grid;
       gap: 0.5rem;
@@ -1396,7 +1393,7 @@
     }
     @media (max-width: 767px) {
       html.home-board-open { overflow: hidden; } /* Home stays still behind it */
-      html.home-board-open #mobile-floating-timer-btn { display: none; } /* the small one at the top is used instead */
+      html.home-board-open #mobile-floating-timer-btn { display: none; } /* it would cover the last scores */
     }
     @media (min-width: 768px) {
       #home-board { display: none; }
@@ -2461,11 +2458,8 @@
   <!-- FULL LEADERBOARD OVER HOME (PHONES): the list scrolls inside, and the bottom bar stays on top. -->
   <div id="home-board" role="dialog" aria-labelledby="home-board-title" class="hidden">
     <div class="home-board-panel glass-card">
-      <div class="home-board-top flex items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 border-b border-emerald-400/30">
-        <button id="home-board-timer" type="button" onclick="openMobileTimerPopup()" aria-label="Open PE Run Timer" aria-haspopup="dialog" aria-controls="mobile-timer-dialog" class="coach-only hidden shrink-0 w-11 h-11 rounded-full bg-amber-400 border-2 border-amber-200 text-2xl text-slate-950 inline-flex items-center justify-center cursor-pointer active:scale-95 transition">
-          <svg class="drawn-icon is-plain" aria-hidden="true"><use href="#icon-stopwatch"/></svg>
-        </button>
-        <h2 id="home-board-title" class="min-w-0 flex-1 font-broadcast text-xl leading-tight text-white uppercase"></h2>
+      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
+        <h2 id="home-board-title" class="min-w-0 font-broadcast text-xl leading-tight text-white uppercase"></h2>
         <button id="home-board-close" type="button" onclick="showHomeBoard(false)" class="shrink-0 min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close Leaderboard</button>
       </div>
       <div id="home-board-list" tabindex="0" aria-label="All Classes"></div>
@@ -5485,7 +5479,6 @@
         && !liveRound.completed
         && !(dialog && dialog.open);
       button.classList.toggle('hidden', !visible);
-      document.getElementById('home-board-timer').classList.toggle('hidden', !visible);
       button.setAttribute('aria-expanded', String(Boolean(dialog && dialog.open)));
     }
 
