@@ -1383,16 +1383,6 @@
     .schedule-row.is-button:hover { background: rgba(148, 239, 204, 0.1); }
     .schedule-row.is-past { opacity: 0.62; }
     .schedule-row.is-today { border-color: #ffd84d; background: #14724a; }
-    .schedule-half {
-      min-height: 2.75rem;
-      padding: 0 1rem;
-      border: 1px solid transparent;
-      border-radius: 9999px;
-      color: #a9cbbb;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .schedule-half[aria-pressed="true"] { border-color: rgba(148, 239, 204, 0.5); background: #0c3723; color: #fff; }
     .schedule-btn {
       display: flex;
       align-items: center;
@@ -9246,7 +9236,6 @@
     let schedulePlan = null; // what the Head Coach saved, or null while the plan above is in use
     let scheduleWatching = false;
     let scheduleWholeYear = false;
-    let scheduleFall = null; // null follows the calendar
     let scheduleDraft = null; // the unit or day off being edited
     let scheduleHTML = '';
 
@@ -9334,6 +9323,8 @@
       return formatDateKey(key, away < 7 ? { weekday: 'long' } : { weekday: 'short', month: 'short', day: 'numeric' });
     }
 
+    const formatFullDate = key => formatDateKey(key, { weekday: 'long', month: 'long', day: 'numeric' });
+
     function renderLoadBar(done, total) {
       return `<div class="load-bar" role="img" aria-label="${done} of ${plural(total, 'Day')}"><span style="width:${done / total * 100}%"></span></div>`;
     }
@@ -9370,6 +9361,18 @@
       return shown.map(item => ({ ...item, when: formatWhen(item.key, today) }));
     }
 
+    // For days off: how long until a new unit begins, and how much of the wait is done. A unit that is
+    // already under way is not new, and neither is a one-day special like Game Day.
+    function getNewUnitCountdown(days, today) {
+      const past = days.filter(day => day.key < today);
+      const ahead = days.filter(day => day.key > today);
+      const underWay = ahead.length && past.find(day => day.unit === ahead[0].unit);
+      const first = ahead.find(day => !past.some(other => other.unit === day.unit) && ahead.filter(other => other.unit === day.unit).length > 1);
+      if (!first) return null;
+      const from = underWay ? underWay.key : past.length ? past[past.length - 1].key : today;
+      return { first, done: daysBetween(from, today), total: daysBetween(from, first.key), left: daysBetween(today, first.key) };
+    }
+
     function renderScheduleToday(plan, today) {
       const days = getScheduleDays(plan);
       const now = days.find(day => day.key === today);
@@ -9379,21 +9382,23 @@
         const noSchool = isWeekend(today) || plan.daysOff.some(off => coversDay(off, today));
         const away = next ? daysBetween(today, next.key) : 0;
         const seeYou = away === 1 ? 'tomorrow' : next && formatDateKey(next.key, away < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'long', day: 'numeric' });
-        const unitDays = next ? days.filter(day => day.unit === next.unit) : [];
-        const done = unitDays.filter(day => day.key < today).length;
+        const countdown = getNewUnitCountdown(days, today);
         return `
           <div class="grid gap-3 lg:gap-4 ${next ? 'lg:grid-cols-2' : ''}">
             <section class="glass-card rounded-2xl lg:rounded-3xl px-5 py-9 lg:py-14 text-center">
-              <span class="inline-flex text-[6.5rem] lg:text-[10rem] leading-none">${drawnIcon('calendar')}</span>
-              <h3 class="mt-4 font-broadcast text-5xl lg:text-7xl text-white uppercase">${!next ? "That's a Wrap!" : noSchool ? 'No School' : 'No PE Plan'}</h3>
+              <p class="font-broadcast text-[1.75rem] lg:text-5xl leading-tight text-amber-300" style="text-wrap:balance">${formatFullDate(today)}</p>
+              <h3 class="mt-3 lg:mt-5 font-broadcast text-5xl lg:text-7xl text-white uppercase">${!next ? "That's a Wrap!" : noSchool ? 'No School' : 'No PE Plan'}</h3>
               <p class="mt-1 text-lg lg:text-2xl font-extrabold text-cool">See you ${seeYou || 'next school year'}!</p>
             </section>
             ${next ? `
               <section class="glass-card rounded-2xl lg:rounded-3xl p-4 lg:p-9 flex flex-col justify-center">
                 <h3 class="font-broadcast text-xl lg:text-3xl text-white uppercase mb-3">When You're Back</h3>
-                ${renderNextDay({ when: formatWhen(next.key, today), title: next.unit.name, note: next.activity })}
-                ${unitDays.length > 1 ? `<div class="mt-5 lg:mt-8">${renderLoadBar(done, unitDays.length)}</div>
-                <p class="mt-2 lg:mt-3 font-broadcast text-xl lg:text-3xl text-white">${plural(unitDays.length - done, 'Day')} Remaining</p>` : ''}
+                <div class="grid gap-2 lg:gap-4">
+                  ${renderNextDay({ when: formatWhen(next.key, today), title: next.unit.name, note: next.activity })}
+                  ${countdown && countdown.first !== next ? renderNextDay({ when: formatWhen(countdown.first.key, today), title: countdown.first.unit.name, note: 'New Unit', isNew: true }) : ''}
+                </div>
+                ${countdown ? `<div class="mt-5 lg:mt-8">${renderLoadBar(countdown.done, countdown.total)}</div>
+                <p class="mt-2 lg:mt-3 font-broadcast text-xl lg:text-3xl text-white">${plural(countdown.left, 'Day')} Until New Unit Begins</p>` : ''}
               </section>` : ''}
           </div>`;
       }
@@ -9408,7 +9413,7 @@
         <section class="glass-card rounded-2xl lg:rounded-3xl p-5 lg:px-9 lg:py-7">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <p class="text-base lg:text-xl font-extrabold text-emerald-200">Today in PE</p>
+              <p class="text-base lg:text-xl font-extrabold text-emerald-200">${formatFullDate(today)}</p>
               <h3 class="font-broadcast ${isLong ? 'text-[2rem] lg:text-7xl' : 'text-[2.9rem] lg:text-8xl'} leading-[1.1] text-white uppercase" style="overflow-wrap:anywhere">${escapeHTML(name).replace(/\S+-\S+/g, '<span class="whitespace-nowrap">$&</span>')}</h3>
               ${now.activity ? `<p class="font-broadcast text-3xl lg:text-5xl leading-tight text-amber-300">${escapeHTML(now.activity)}</p>` : ''}
             </div>
@@ -9434,41 +9439,44 @@
       return `${day(starts)}–${starts.slice(0, 7) === ends.slice(0, 7) ? '' : `${formatDateKey(ends, { month: 'short' })}&nbsp;`}${day(ends)}`;
     }
 
-    const isFallMonth = key => Number(key.slice(5, 7)) >= 7;
-
     function renderScheduleYear(plan, today, canEdit) {
       const days = getScheduleDays(plan);
-      const fall = scheduleFall === null ? isFallMonth(today) : scheduleFall;
+      const isDayOff = plan.daysOff.some(off => coversDay(off, today));
+      const hasUnitToday = days.some(day => day.key === today);
       const items = [...plan.units, ...plan.daysOff.map(off => ({ ...off, isOff: true }))]
-        .filter(item => isFallMonth(item.starts) === fall)
         .sort((a, b) => (a.starts < b.starts ? -1 : a.starts > b.starts ? 1 : 0));
       const rows = item => {
         const unitDays = item.isOff ? [] : days.filter(day => day.unit.id === item.id);
         const dayNumber = unitDays.findIndex(day => day.key === today) + 1;
+        // On a weekend or a day off, the unit or break around today is the current one.
+        const isNow = dayNumber > 0 || (!hasUnitToday && coversDay(item, today) && Boolean(item.isOff) === isDayOff);
         const content = `
-          <span class="shrink-0 w-[4.9rem] text-[0.8125rem] font-extrabold ${dayNumber ? 'text-amber-300' : 'text-emerald-200'}">${formatRange(item)}</span>
-          <span class="flex-1 min-w-0 leading-tight font-bold ${item.isOff ? 'text-slate-400' : 'text-white'}">${item.isOff ? 'No School' : escapeHTML(item.name)}</span>
+          <span class="shrink-0 w-[4.9rem] text-[0.8125rem] font-extrabold ${isNow ? 'text-amber-300' : 'text-emerald-200'}">${formatRange(item)}</span>
+          <span class="flex-1 min-w-0 leading-tight font-bold ${item.isOff && !isNow ? 'text-slate-400' : 'text-white'}" style="overflow-wrap:anywhere">${item.isOff ? 'No School' : escapeHTML(item.name)}</span>
           ${item.isOff ? '' : `<span class="text-sm font-bold text-cool whitespace-nowrap">${dayNumber && unitDays.length > 1 ? `Day ${dayNumber} of ${unitDays.length}` : plural(unitDays.length, 'Day')}</span>`}`;
-        const look = `schedule-row ${dayNumber ? 'is-today' : ''} ${item.ends < today ? 'is-past' : ''}`;
+        const look = `schedule-row ${isNow ? 'is-today' : ''} ${item.ends < today ? 'is-past' : ''}`;
         return canEdit
           ? `<button type="button" onclick="editScheduleItem('${item.isOff ? 'off' : 'unit'}', '${escapeHTML(item.id)}')" class="${look} is-button">${content}${drawnIcon('pencil', 'text-sm', 'Edit')}</button>`
           : `<div class="${look}">${content}</div>`;
       };
       const months = [...new Set(items.map(item => item.starts.slice(0, 7)))];
-      const halfButton = (isFall, label) => `<button type="button" onclick="showScheduleHalf(${isFall})" aria-pressed="${isFall === fall}" class="schedule-half">${label}</button>`;
       const addButton = (kind, label) => `<button type="button" onclick="editScheduleItem('${kind}')" class="schedule-btn">+ ${label}</button>`;
-      return `
-        <div class="grid gap-3 md:flex md:items-center md:justify-between">
-          <div class="flex gap-2" role="group" aria-label="Part of the Year">${halfButton(true, 'Aug – Dec')}${halfButton(false, 'Jan – Jun')}</div>
-          ${canEdit ? `<div class="grid grid-cols-2 gap-3">${addButton('unit', 'Add Unit')}${addButton('off', 'Add Day Off')}</div>` : ''}
-        </div>
+      // This month comes first, then what is ahead. Months that are over go to the bottom, still in order.
+      const isOver = month => month < today.slice(0, 7) && !items.some(item => item.starts.startsWith(month) && item.ends >= today);
+      const monthCards = list => `
         <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          ${months.map(month => `
-            <section class="glass-card rounded-2xl p-3" ${month === today.slice(0, 7) ? 'id="schedule-this-month"' : ''}>
+          ${list.map(month => `
+            <section class="glass-card rounded-2xl p-3">
               <h3 class="font-broadcast text-xl text-white uppercase px-2.5 mb-1">${formatDateKey(`${month}-01`, { month: 'long' })}</h3>
               ${items.filter(item => item.starts.startsWith(month)).map(rows).join('')}
             </section>`).join('')}
         </div>`;
+      const ahead = months.filter(month => !isOver(month));
+      const over = months.filter(isOver);
+      return `
+        ${canEdit ? `<div class="grid grid-cols-2 gap-3 md:flex md:justify-end">${addButton('unit', 'Add Unit')}${addButton('off', 'Add Day Off')}</div>` : ''}
+        ${ahead.length ? monthCards(ahead) : ''}
+        ${over.length ? `<h3 class="pt-3 font-broadcast text-2xl lg:text-3xl text-white uppercase">Past Months</h3>${monthCards(over)}` : ''}`;
     }
 
     // The plan as it would look with the open form saved.
@@ -9551,11 +9559,10 @@
       const isCoach = isFirebaseSignedIn() && !state.projectorMode;
       const wholeYear = isCoach && scheduleWholeYear;
       const tabButton = (year, label) => `<button type="button" onclick="showScheduleTab(${year})" aria-pressed="${year === wholeYear}">${label}</button>`;
-      const date = `<span class="text-base lg:text-xl font-extrabold text-cool whitespace-nowrap"><span class="md:hidden">${formatDateKey(today, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span class="hidden md:inline">${formatDateKey(today, { weekday: 'long', month: 'long', day: 'numeric' })}</span></span>`;
       const html = scheduleDraft ? renderScheduleForm() : `
         <div class="space-y-3 lg:space-y-4">
           <div class="grid gap-3 md:flex md:items-center md:justify-between">
-            <div class="flex items-baseline justify-between gap-5"><h2 class="title-in-header font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>${date}</div>
+            <h2 class="title-in-header font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>
             ${isCoach ? `<div class="school-side md:w-[22rem]" role="group" aria-label="Choose What to See">${tabButton(false, 'Today')}${tabButton(true, 'Whole Year')}</div>` : ''}
           </div>
           ${wholeYear ? renderScheduleYear(getSchedule(), today, canEdit) : renderScheduleToday(getSchedule(), today)}
@@ -9567,21 +9574,9 @@
 
     function showScheduleTab(wholeYear) {
       scheduleWholeYear = wholeYear;
-      scheduleFall = null;
       renderSchedulePage();
-      const view = document.getElementById('view-schedule');
-      view.querySelector('.school-side [aria-pressed="true"]').focus({ preventScroll: true });
-      // On a phone the months are stacked, so go straight to this one.
-      const month = document.getElementById('schedule-this-month');
-      if (wholeYear && month && window.innerWidth < 768 && month.previousElementSibling) {
-        window.scrollTo({ top: month.getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' });
-      }
-    }
-
-    function showScheduleHalf(fall) {
-      scheduleFall = fall;
-      renderSchedulePage();
-      document.querySelector('#view-schedule .schedule-half[aria-pressed="true"]').focus({ preventScroll: true });
+      document.querySelector('#view-schedule .school-side [aria-pressed="true"]').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
 
     function editScheduleItem(kind, id = '') {
