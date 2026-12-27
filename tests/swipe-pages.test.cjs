@@ -18,7 +18,7 @@ function swipe(startPage, direction, width = 390) {
     state: { activeTab: startPage },
     isHiddenPage: tab => tab === 'goals',
     getRoundById: id => rounds.find(round => round.id === id) || null,
-    getCurrentLiveRound: () => rounds[1],
+    getRoundBackTarget: () => ({ tab: 'back-page' }),
     switchTab: tab => { page = tab; },
     toggleSidebar: () => { page = 'menu'; }
   });
@@ -38,11 +38,10 @@ test('swipes follow the bottom bar from left to right and back', () => {
   assert.equal(swipe('whywerun', -1), 'whywerun');
 });
 
-test('any swipe on a round goes back to where it opens from', () => {
-  assert.equal(swipe('round-2', 1), 'quicklook');
-  assert.equal(swipe('round-1', -1), 'rounds');
-  assert.equal(swipe('round-1', 1), 'rounds');
-  assert.equal(swipe('round-1', 1, 1366), 'quicklook');
+test('any swipe on a round does the same as its back button', () => {
+  assert.equal(swipe('round-2', 1), 'back-page');
+  assert.equal(swipe('round-1', -1), 'back-page');
+  assert.equal(swipe('round-1', 1, 1366), 'back-page');
 });
 
 test('Round Formats sits between Trends and the menu', () => {
@@ -62,7 +61,6 @@ test('on big screens swipes follow the side bar from top to bottom', () => {
   assert.equal(swipe('formats', -1, 1366), 'whywerun');
 });
 
-test('a round has a button back to Past Rounds, kept out of the full-screen timer', () => {
-  assert.match(source, /id="round-back-btn" type="button" onclick="switchTab\('rounds'\)"/);
+test('the round back button is kept out of the full-screen timer', () => {
   assert.match(source, /body\.timer-fullscreen-mode #round-back-btn,/);
 });

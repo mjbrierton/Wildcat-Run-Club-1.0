@@ -1231,6 +1231,8 @@
       border-radius: 9999px;
       box-shadow: 0 0 0 3px #ffd84d;
     }
+    /* A class's page has no title bar above it, so it starts at the top. */
+    main > header.\!hidden ~ #view-woodland { margin-top: 0; }
     /* New Classes page (hidden until it is ready): Woodland Intermediate, then one class */
     .school-side {
       display: grid;
@@ -2728,6 +2730,15 @@
           <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <span>Home</span>
         </button>
+        <!-- Phones only: big screens have Classes on the side bar. The whole menu scrolls, so the open list shows every class. -->
+        <div id="menu-classes-section">
+          <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" aria-controls="classprofile-dropdown-list" class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-classes"/></svg>
+            <span>Classroom Profiles</span>
+            <svg id="classprofile-menu-chevron" viewBox="0 0 24 24" class="ml-auto w-5 h-5 text-emerald-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
+          </button>
+          <div id="classprofile-dropdown-list" class="hidden ml-6 pl-2 border-l-2 border-emerald-300/40"></div>
+        </div>
         <!-- Everything about Run Club. It starts open, and this device remembers if someone closes it. -->
         <button id="run-club-folder-btn" type="button" onclick="toggleRunClubFolder()" aria-expanded="true" aria-controls="run-club-folder" class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-white hover:bg-slate-900/90 border border-transparent">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-runner"/></svg>
@@ -2770,14 +2781,6 @@
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-coach"/></svg>
           <span>Coach Sign In</span>
         </button>
-      </div>
-
-      <div id="menu-classes-section" class="space-y-2 pt-3 border-t border-emerald-500/20">
-        <button id="classprofile-menu-btn" type="button" onclick="toggleClassroomProfileMenu()" aria-expanded="false" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-slate-200 flex items-center justify-between cursor-pointer transition">
-          <span class="flex items-center gap-2"><svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-classes"/></svg>Classroom Profiles</span>
-          <span id="classprofile-menu-chevron" class="transition-transform duration-200">⌄</span>
-        </button>
-        <div id="classprofile-dropdown-list" class="hidden space-y-1 pl-1 max-h-44 overflow-y-auto"></div>
       </div>
     </div>
     <!-- Always at the bottom of the menu, however long the list above gets. -->
@@ -3047,9 +3050,7 @@
 
     <!-- VIEW 2: ACTIVE ROUND LEADERBOARD -->
     <div id="view-round" class="hidden space-y-4 w-full max-w-full overflow-x-clip min-w-0">
-      <button id="round-back-btn" type="button" onclick="switchTab('rounds')" class="min-h-[2.75rem] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-sm font-extrabold text-white cursor-pointer transition">
-        ← <span class="md:hidden">Past </span>Rounds
-      </button>
+      <button id="round-back-btn" type="button" class="min-h-[2.75rem] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-sm font-extrabold text-white cursor-pointer transition">← Rounds</button>
       <div id="round-header-card" class="glass-card rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 space-y-3 w-full max-w-full min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="round-format-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-[#0E6B38] text-emerald-100 border border-emerald-400/55 shadow-sm">
@@ -7829,8 +7830,7 @@
       if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : '';
     }
 
-    function getBackTargetInfo() {
-      const prev = state.previousTab;
+    function getBackTargetInfo(prev = state.previousTab) {
       if (!prev || prev === state.activeTab || prev === 'classprofile' || prev === 'teamprofile') {
         return { tab: 'quicklook', label: '← Home' };
       }
@@ -7841,7 +7841,7 @@
         return { tab: 'goals', label: '← Goals' };
       }
       if (prev === 'woodland') {
-        return { tab: 'woodland', label: '← New Classes' };
+        return { tab: 'woodland', label: `← ${getHeaderTitle('woodland')}` };
       }
       if (prev === 'schedule') {
         return { tab: 'schedule', label: '← Schedule' };
@@ -7856,7 +7856,7 @@
         return { tab: 'classes', label: '← Classes' };
       }
       if (prev === 'rounds') {
-        return { tab: 'rounds', label: '← Rounds' };
+        return { tab: 'rounds', label: window.innerWidth < 768 ? '← Past Rounds' : '← Rounds' };
       }
       if (prev === 'whywerun') {
         return { tab: 'whywerun', label: '← Why We Run' };
@@ -7871,7 +7871,34 @@
       return { tab: 'quicklook', label: '← Home' };
     }
 
+    // The page a round was opened from, so Back and swipes return there. Looking at a class or team
+    // from the round, or at another round, doesn't change it. Only on this device, and never saved.
+    let roundOpenedFrom = '';
+    let lastShownTab = '';
+
+    function noteRoundOpenedFrom() {
+      const tab = state.activeTab;
+      if (tab === lastShownTab) return;
+      const partOfRound = name => name === 'classprofile' || name === 'teamprofile' || Boolean(getRoundById(name));
+      if (!partOfRound(tab)) roundOpenedFrom = '';
+      else if (getRoundById(tab) && !partOfRound(lastShownTab)) roundOpenedFrom = lastShownTab;
+      lastShownTab = tab;
+    }
+
+    function getRoundBackTarget() {
+      const canGoBack = roundOpenedFrom && (!isHiddenPage(roundOpenedFrom) || canSeeHiddenPages());
+      if (canGoBack) return getBackTargetInfo(roundOpenedFrom);
+      // After a reload: on phones the current round lives on Home, and the others in Past Rounds.
+      const isHomeRound = window.innerWidth < 768 && getRoundById(state.activeTab) === getCurrentLiveRound();
+      return getBackTargetInfo(isHomeRound ? 'quicklook' : 'rounds');
+    }
+
     function updateBackButtons() {
+      noteRoundOpenedFrom();
+      const roundTarget = getRoundBackTarget();
+      const roundBack = document.getElementById('round-back-btn');
+      roundBack.textContent = roundTarget.label;
+      roundBack.onclick = () => switchTab(roundTarget.tab);
       const target = getBackTargetInfo();
       document.querySelectorAll('[data-back-button]').forEach((backBtn) => {
         backBtn.textContent = target.label;
@@ -7946,7 +7973,7 @@
       const dropdownList = document.getElementById('classprofile-dropdown-list');
       if (dropdownList) {
         dropdownList.innerHTML = getAlphabeticalClasses().map(cls => `
-          <button type="button" onclick="openClassroomProfile('${cls.id}'); toggleSidebar(false);" class="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-bold text-slate-200 hover:text-white hover:bg-emerald-950/80 flex items-center justify-between gap-2 cursor-pointer">
+          <button type="button" onclick="openClassroomProfile('${cls.id}'); toggleSidebar(false);" class="w-full min-h-[2.75rem] px-3 rounded-lg text-left text-sm font-bold text-slate-200 hover:text-white hover:bg-emerald-950/80 flex items-center justify-between gap-2 cursor-pointer">
             <span class="truncate">${cls.name}</span>
             <span class="text-[10px] font-extrabold text-emerald-400 shrink-0">${cls.grade}</span>
           </button>
@@ -8222,10 +8249,8 @@
     let pageSwipeTracking = false;
 
     function navigateSwipePage(direction) {
-      const openRound = getRoundById(state.activeTab);
-      if (openRound) {
-        // On phones the current round lives on Home and the others open from Past Rounds. Any swipe goes back there.
-        switchTab(window.innerWidth < 768 && openRound !== getCurrentLiveRound() ? 'rounds' : 'quicklook');
+      if (getRoundById(state.activeTab)) {
+        switchTab(getRoundBackTarget().tab); // any swipe on a round does the same as its Back button
         return;
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
@@ -10007,9 +10032,9 @@
       renderAll();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       const view = document.getElementById('view-woodland');
-      const focusOn = view.querySelector(woodlandClassId ? (tile ? '#woodland-back' : '#woodland-pick') : `[data-class="${leaving}"]`);
+      const focusOn = view.querySelector(woodlandClassId ? '#woodland-back' : `[data-class="${leaving}"]`);
       if (focusOn) focusOn.focus({ preventScroll: true });
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || (!tile && woodlandClassId)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // The class grows out of the name that was tapped, and settles back when leaving.
       const box = view.getBoundingClientRect();
       view.style.transformOrigin = spot ? `${spot.left + spot.width / 2 - box.left}px ${spot.top + spot.height / 2 - box.top}px` : 'center top';
@@ -10106,7 +10131,6 @@
         <div class="class-shelf flex justify-between px-1 pb-1.5">${ids.map(id => `
           <button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition ${next && next.badge.id === id ? 'goal-chasing' : ''}">${renderBadgeCoinSVG(BADGE_MAP[id], 54, !store[id])}</button>`).join('')}
         </div>`;
-      const options = grade => ALL_CLASSES.filter(c => c.grade === grade).map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
 
       // Each paw is worth more as the school total grows, so the rows always fit.
       const mine = getClassAllTimePoints(cls.id);
@@ -10127,11 +10151,7 @@
         <div class="space-y-3 lg:space-y-3.5">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
             <button id="woodland-back" type="button" onclick="openWoodlandClass('')" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">← Woodland Intermediate</button>
-            <div class="relative w-full lg:w-auto flex items-center justify-between gap-3 rounded-xl focus-within:ring-2 focus-within:ring-amber-300">
-              <h2 class="font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
-              <span class="shrink-0 w-11 h-11 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center" aria-hidden="true"><svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <select id="woodland-pick" aria-label="Switch Class" onchange="openWoodlandClass(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base text-black"><optgroup label="Fourth">${options('4th')}</optgroup><optgroup label="Fifth">${options('5th')}</optgroup></select>
-            </div>
+            <h2 class="w-full lg:w-auto font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
             ${mates.length ? `
             <div class="flex items-center gap-2.5 lg:ml-auto text-sm lg:text-base leading-tight font-bold text-emerald-200">
               ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
