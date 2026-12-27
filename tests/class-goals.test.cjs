@@ -7,13 +7,14 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
 
-function setup({ points = 0, streak = 0, earned = [], removed = [], signedIn = true, student = false, classGoals } = {}) {
+function setup({ points = 0, streak = 0, earned = [], removed = [], signedIn = true, student = false, round = null, classGoals } = {}) {
   const store = Object.fromEntries(earned.map(id => [id, {}]));
   const context = vm.createContext({
     CLASS_MAP: { a: { id: 'a', name: 'Ada' } },
     state: { projectorMode: student, classGoals },
     progress: { pointBaselines: {}, streaks: { a: streak } },
     points, today: '2027-01-05', saves: [], asked: [], dialog: '',
+    getCurrentLiveRound: () => context.round, round,
     ensureClassBadgeStore: () => store,
     isBadgeRemoved: (_, id) => removed.includes(id),
     isFirebaseSignedIn: () => signedIn,
@@ -121,4 +122,32 @@ test('50 season points and the 50-point badge are separate goals', () => {
   const goal = saved => setup({ points: 40, classGoals: { a: saved } }).goal();
   assert.equal(goal({ kind: 'points', target: 50 }).badge, undefined);
   assert.equal(goal({ kind: 'badge', badgeId: 'pts-50' }).badge.id, 'pts-50');
+});
+
+test('a round goal counts this round only, and ends with the round', () => {
+  const round = (id, points, completed = false) => ({ id, completed, entries: [{ classes: [{ classId: 'a', points }] }] });
+  const s = setup({ points: 90, round: round('r3', 4) });
+  s.run("saveClassGoal('a', { kind: 'round', target: 15 })");
+  assert.deepEqual(plain(s.context.state.classGoals.a), { kind: 'round', target: 15, roundId: 'r3' });
+  assert.equal(s.goal().left, 11);
+  assert.match(s.run("getGoalLeftText(getClassGoal('a')) + renderGoalTrack(getClassGoal('a'))"), /^11 more points(?![\s\S]*in a row)/);
+  s.context.round = round('r3', 14, true);
+  assert.equal(s.goal(), null); // finished without reaching it
+  s.context.round = round('r3', 15, true);
+  assert.equal(s.goal().reached, true);
+  s.context.round = round('r4', 20);
+  assert.equal(s.goal(), null); // a new round starts fresh
+  s.run("openClassGoalPicker('a')");
+  assert.doesNotMatch(s.context.dialog, /Go Back to Next Badge|aria-pressed="true"/);
+});
+
+test('This Round is a choice only while a round is open', () => {
+  const round = completed => ({ id: 'r3', completed, entries: [{ classes: [{ classId: 'a', points: 12 }] }] });
+  const s = setup({ round: round(false) });
+  s.run("openClassGoalPicker('a')");
+  assert.match(s.context.dialog, /This Round[\s\S]*kind: 'round', target: 15 [\s\S]*min="13" max="500"/);
+  s.context.round = round(true);
+  s.run("openClassGoalPicker('a'); saveClassGoal('a', { kind: 'round', target: 15 })");
+  assert.doesNotMatch(s.context.dialog, /This Round/);
+  assert.equal(s.context.saves.length, 0);
 });

@@ -9877,7 +9877,14 @@
     const POINT_CHOICES = [10, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000];
     const DAY_CHOICES = [2, 4, 6, 7, 8, 12, 15, 20, 25, 30, 40]; // 3, 5 and 10 are badges
 
-    const CUSTOM_GOAL_MOST = { points: 5000, streak: 180 }; // about a school year of days
+    const ROUND_CHOICES = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
+    const CUSTOM_GOAL_MOST = { round: 500, points: 5000, streak: 180 }; // about a school year of days
+
+    // The class's score in the round showing on Home, or undefined when the class isn't in it.
+    function getClassRoundResult(classId) {
+      const round = getCurrentLiveRound();
+      return round ? (round.entries || []).flatMap(entry => entry.classes || []).find(c => c.classId === classId) : undefined;
+    }
 
     // The class's own goal with its progress, or null when the card should follow the next badge.
     function getClassGoal(classId) {
@@ -9891,9 +9898,16 @@
         return { ...goal, reached: goal.earned };
       }
       const target = Number(saved.target);
-      if (!['points', 'streak'].includes(saved.kind) || !Number.isInteger(target) || target < 1) return null;
-      const have = saved.kind === 'points' ? getClassAllTimePoints(classId) : Number(ensureBadgeProgress().streaks[classId]) || 0;
+      // A round goal belongs to the round it was set in. It ends when that round finishes unmet or a new one starts.
+      const round = saved.kind === 'round' ? getCurrentLiveRound() : null;
+      const roundResult = round && round.id === saved.roundId ? getClassRoundResult(classId) : undefined;
+      if (saved.kind === 'round' && !roundResult) return null;
+      if (!['round', 'points', 'streak'].includes(saved.kind) || !Number.isInteger(target) || target < 1) return null;
+      const have = roundResult ? Number(roundResult.points) || 0
+        : saved.kind === 'points' ? getClassAllTimePoints(classId)
+        : Number(ensureBadgeProgress().streaks[classId]) || 0;
       const left = Math.max(0, target - have);
+      if (roundResult && round.completed && left > 0) return null;
       return { kind: saved.kind, target, have, left, reached: left === 0 || Boolean(saved.reachedDateKey) };
     }
 
@@ -9912,13 +9926,18 @@
       return isFirebaseSignedIn() && !state.projectorMode;
     }
 
-    // goal is { kind: 'badge', badgeId } or { kind: 'points' | 'streak', target }. null goes back to the next badge.
+    // goal is { kind: 'badge', badgeId } or { kind: 'round' | 'points' | 'streak', target }. null goes back to the next badge.
     function saveClassGoal(classId, goal) {
       if (!canSetClassGoal() || !CLASS_MAP[classId]) return;
+      if (goal && goal.kind === 'round') {
+        const round = getCurrentLiveRound();
+        if (!round || round.completed) return; // it finished while the box was open
+        goal = { ...goal, roundId: round.id };
+      }
       const change = () => {
         if (!state.classGoals) state.classGoals = {}; // Firebase leaves out empty lists
         const old = state.classGoals[classId];
-        if (goal ? old && old.kind === goal.kind && old.badgeId === goal.badgeId && old.target === goal.target : !old) return false;
+        if (goal ? old && old.kind === goal.kind && old.badgeId === goal.badgeId && old.target === goal.target && old.roundId === goal.roundId : !old) return false;
         if (goal) state.classGoals[classId] = { ...goal };
         else delete state.classGoals[classId];
         return true;
@@ -9961,7 +9980,11 @@
     function openClassGoalPicker(classId) {
       const cls = CLASS_MAP[classId];
       if (!cls || !canSetClassGoal()) return;
-      const saved = (state.classGoals && state.classGoals[classId]) || null;
+      const round = getCurrentLiveRound();
+      const roundResult = round && !round.completed ? getClassRoundResult(classId) : undefined;
+      const roundPoints = roundResult ? Number(roundResult.points) || 0 : 0;
+      const current = (state.classGoals && state.classGoals[classId]) || null;
+      const saved = current && current.kind === 'round' && !getClassGoal(classId) ? null : current; // an old round's goal is over
       const { pointGoals, streakGoals } = getClassGoals(classId);
       const points = getClassAllTimePoints(classId);
       const days = Number(ensureBadgeProgress().streaks[classId]) || 0;
@@ -10000,6 +10023,7 @@
             <p class="text-base font-extrabold text-white">${escapeHTML(cls.name)}</p>
           </div>
           ${group('Earn a Badge', baseline ? 'Counts Newer Points' : '', badges, 'grid-cols-3')}
+          ${roundResult ? group('This Round', `${roundPoints} So Far`, numbers('round', ROUND_CHOICES, roundPoints), 'grid-cols-[repeat(4,1fr)_auto]', customForm('round', roundPoints, 'Points This Round')) : ''}
           ${group('Season Points', `${points} So Far`, numbers('points', POINT_CHOICES, points), 'grid-cols-[repeat(4,1fr)_auto]', customForm('points', points, 'Point Total'))}
           ${group('Days in a Row', `${days} So Far`, numbers('streak', DAY_CHOICES, days), 'grid-cols-[repeat(4,1fr)_auto]', customForm('streak', days, 'Number of Days'))}
           ${saved ? `<button type="button" onclick="askToClearClassGoal('${classId}')" class="w-full min-h-[3rem] rounded-xl border border-emerald-400/50 bg-[#0E6B38] hover:bg-emerald-600 text-base font-extrabold text-white cursor-pointer">Go Back to Next Badge</button>` : ''}
@@ -10037,7 +10061,7 @@
 
     function getGoalLeftText(goal) {
       const one = goal.left === 1;
-      return goal.kind === 'points'
+      return goal.kind !== 'streak'
         ? `${goal.left} more point${one ? '' : 's'}`
         : `${goal.left} more ${one ? 'day' : 'days'} in a row`;
     }
@@ -10072,11 +10096,11 @@
       // Until the goal is reached, the runner stays just clear of the finish line instead of half covering it.
       const [x, y, facing] = getGoalTrackSpot(done < 1 ? Math.min(0.955, Math.max(0.045, done)) : 1);
       // A big number with two short lines beside it, centered together on the grass.
-      const [topLine, bottomLine] = goal.kind === 'points'
+      const [topLine, bottomLine] = goal.kind !== 'streak'
         ? ['more', goal.left === 1 ? 'point' : 'points']
         : [goal.left === 1 ? 'more day' : 'more days', 'in a row'];
       const numberWidth = 40 * String(goal.left).length;
-      const textLeft = 210 - (numberWidth + 12 + (goal.kind === 'points' ? 80 : 124)) / 2;
+      const textLeft = 210 - (numberWidth + 12 + (goal.kind !== 'streak' ? 80 : 124)) / 2;
       const finishLine = Array.from({ length: 10 }, (_, i) => {
         const row = Math.floor(i / 2);
         return `<rect x="${right - 5 + (i % 2) * 5}" y="${middle + radius - 14 + row * 5.6}" width="5" height="5.6" fill="${(i + row) % 2 ? '#04160e' : '#fff'}"/>`;
@@ -10305,7 +10329,7 @@
           <p class="text-sm font-extrabold text-emerald-100">${label}</p>
           <p class="font-extrabold text-white"><strong class="font-broadcast text-3xl leading-tight">${number}</strong> <span class="text-sm">${unit}</span></p>
         </div>`;
-      const roundResult = standing && standing.entry.classes.find(c => c.classId === cls.id);
+      const roundResult = getClassRoundResult(cls.id);
       const streak = Number(ensureBadgeProgress().streaks[cls.id]) || 0;
       const roundPoints = roundResult ? Number(roundResult.points) || 0 : 0;
       const nowBoxes = [
@@ -10324,7 +10348,7 @@
               ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
             </div>` : ''}
           </div>
-          <section class="glass-card goal-next relative rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? (classGoal.kind === 'points' ? 'Our Season Goal' : 'Our Class Goal') : undefined)}${goalButton}</section>
+          <section class="glass-card goal-next relative rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</section>
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
