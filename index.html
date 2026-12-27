@@ -1444,6 +1444,8 @@
     @media (min-width: 768px) {
       #home-board, #ql-mini-timer { display: none; }
     }
+    /* The small thread through every round on phones: Season '26-'27, just above the round's name. */
+    .season-label { color: #94efcc; font: 800 0.68rem/1.5 Inter, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
     .timer-ring { transform: rotate(-90deg); }
     .timer-ring circle { fill: none; stroke: #1e3a2f; stroke-width: 15; }
     .timer-ring circle[data-timer-ring] { stroke-linecap: round; }
@@ -1494,7 +1496,7 @@
     /* The coach's remote: the timer never moves, and the leaderboard scrolls under it. */
     #home-remote,
     .home-remote-phase,
-    #home-board.is-remote #home-board-title { display: none; }
+    #home-board.is-remote #home-board-name { display: none; }
     #home-board.is-remote .home-remote-phase { display: block; }
     #home-board.is-remote {
       padding: 0;
@@ -1570,6 +1572,7 @@
     .home-points button { flex: 1 1 auto; }
     .home-board-end { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
     .home-board-end button { flex: 1; }
+    .home-board-end .is-delete { border-color: rgba(244, 63, 94, 0.4); background: rgba(76, 5, 25, 0.8); color: #fecdd3; }
     .home-board-end .is-finish { border-color: rgba(251, 191, 36, 0.5); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
@@ -2633,7 +2636,10 @@
   <div id="home-board" role="dialog" aria-labelledby="home-board-title" class="hidden">
     <div class="home-board-panel glass-card">
       <div class="home-board-top flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
-        <h2 id="home-board-title" class="min-w-0 font-broadcast text-xl leading-tight text-white uppercase"></h2>
+        <div id="home-board-name" class="min-w-0">
+          <div id="home-board-season" class="season-label"></div>
+          <h2 id="home-board-title" class="font-broadcast text-xl leading-tight text-white uppercase"></h2>
+        </div>
         <div data-timer-label class="home-remote-phase font-broadcast text-2xl uppercase"></div>
         <button id="home-board-close" type="button" onclick="showHomeBoard(false)" class="shrink-0 min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close Leaderboard</button>
       </div>
@@ -2820,6 +2826,7 @@
       <div id="ql-my-class" class="hidden space-y-4"></div>
       <!-- Big screens open the round page. Phones open the leaderboard over Home. -->
       <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
+        <div id="ql-season" class="season-label md:hidden w-full -mb-2.5"></div>
         <h2 id="ql-active-round-title" class="w-full md:w-auto md:flex-1 min-w-0 font-broadcast text-2xl sm:text-4xl text-white uppercase">ROUND 2 • BIG CAT TEAMS</h2>
         <!-- The coach's mini timer, phones only. It is the same shared timer as the remote. -->
         <div id="ql-mini-timer" class="mini-timer hidden">
@@ -5557,8 +5564,8 @@
       if (action && !state.projectorMode) action();
     }
 
-    function deleteCurrentRound() {
-      const round = getRoundById(state.activeRoundId);
+    function deleteCurrentRound(roundId = state.activeRoundId) {
+      const round = getRoundById(roundId);
       if (!round || state.projectorMode || state.rounds.length <= 1) return;
       askBeforeDanger({
         title: 'Delete this round?',
@@ -9689,7 +9696,10 @@
       const card = round => `
         <button type="button" onclick="switchTab('${round.id}')" class="${round === homeRound ? 'hidden md:block ' : ''}glass-card rounded-2xl p-5 w-full text-left space-y-4 cursor-pointer active:scale-[0.99] transition border-2 ${round.completed ? 'hover:border-emerald-300' : 'border-amber-400'}">
           <span class="flex items-center justify-between gap-3">
-            <span class="font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(shownRoundName(round))}</span>
+            <span class="min-w-0">
+              <span class="season-label block md:hidden">${getNonRedundantRoundPill(round)}</span>
+              <span class="block font-broadcast text-2xl lg:text-3xl text-white uppercase">${escapeHTML(shownRoundName(round))}</span>
+            </span>
             <span class="px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ${round.completed ? 'bg-slate-900 text-slate-200' : 'bg-amber-400 text-slate-950'}">${round.completed ? 'Finished' : 'Live Now'}</span>
           </span>
           <span class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -9832,6 +9842,9 @@
       board.classList.toggle('hidden', !homeBoardOpen);
       board.classList.toggle('is-remote', coaching);
       document.documentElement.classList.toggle('home-board-open', homeBoardOpen);
+      const season = getNonRedundantRoundPill(round);
+      document.getElementById('ql-season').textContent = season;
+      document.getElementById('home-board-season').textContent = season;
       document.getElementById('home-board-title').textContent = shownRoundName(round);
       document.getElementById('home-board-close').textContent = coaching ? 'Close' : 'Close Leaderboard';
 
@@ -9840,14 +9853,24 @@
         const spot = item => (homeRowOrder.indexOf(item.entry.id) + 1) || rows.length + 1;
         rows.sort((a, b) => spot(a) - spot(b));
       }
+      // Coaches can finish, reopen or delete the round here. Finishing and deleting ask first.
+      const coachView = isFirebaseSignedIn() && !state.projectorMode;
+      const endButtons = !coachView ? '' : `
+            <div class="home-board-end">
+              ${state.rounds.length > 1 ? `<button type="button" class="is-delete" onclick="deleteCurrentRound('${round.id}')">${drawnIcon('trash', 'is-text')} Delete Round</button>` : ''}
+              ${round.completed
+                ? `<button type="button" class="is-finish" onclick="toggleRoundCompleted('${round.id}')">${drawnIcon('unlock', 'is-text')} Reopen Round</button>`
+                : `<button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>`}
+            </div>`;
+      // A Landmark Expedition keeps its journey card above the classes.
+      const map = round.formatId === 'landmark-expedition'
+        ? `<div>${renderLandmarkExpedition(round).replaceAll('landmark-expedition-title', 'home-landmark-title')}</div>` : '';
       const listHTML = !homeBoardOpen ? '' : coaching
-        ? `<h3 class="font-broadcast text-xl text-white uppercase">${escapeHTML(shownRoundName(round))}</h3>`
+        ? `<div><div class="season-label">${season}</div><h3 class="font-broadcast text-xl leading-tight text-white uppercase">${escapeHTML(shownRoundName(round))}</h3></div>`
+          + map
           + rows.map((item, index) => renderHomeCoachRow(round, item, index)).join('')
-          + `<div class="home-board-end">
-              <button type="button" onclick="switchTab('${round.id}')">Round Details</button>
-              <button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>
-            </div>`
-        : ranked.map((item, index) => index < 3
+          + endButtons
+        : map + ranked.map((item, index) => index < 3
         ? renderHomeTopCard(round, item)
         : `
         <button type="button" onclick="openTeamProfile('${round.id}', '${item.entry.id}')" class="w-full min-h-[2.75rem] rounded-xl px-3 py-2 bg-slate-950/75 border border-emerald-500/30 flex items-center gap-2.5 text-left cursor-pointer transition">
@@ -9856,7 +9879,7 @@
           <span class="fit-name-box font-broadcast text-xl text-white leading-tight">${renderNameWithGrade(item.entry)}</span>
           <span class="font-broadcast text-lg ${item.rank === 1 ? 'text-amber-300' : 'text-cool'} leading-tight shrink-0">${getEntryTotalPoints(item.entry)} PTS</span>
         </button>`).join('')
-          + `<div class="home-board-end"><button type="button" onclick="switchTab('${round.id}')">Round Details</button></div>`;
+          + endButtons;
       // Leave the buttons alone when nothing changed, so another coach's save can't swallow a tap.
       if (listHTML === homeListHTML) return;
       homeListHTML = listHTML;

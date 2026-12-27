@@ -21,9 +21,11 @@ function makeHome(classCount, { coach = false } = {}) {
   const getElementById = id => (elements[id] ||= makeElement());
   const ranked = Array.from({ length: classCount }, (_, i) => ({ rank: i + 1, entry: { id: `e${i + 1}`, teamName: `Class ${i + 1}`, classes: [{ classId: `c${i + 1}`, points: 5, status: 'Please Update' }] } }));
   const context = vm.createContext({
-    state: { activeTab: 'quicklook' },
+    state: { activeTab: 'quicklook', rounds: [{}, {}] },
     document: { getElementById, documentElement: makeElement(), querySelectorAll: () => [...getElementById('home-board-list').innerHTML.matchAll(/data-entry-id="(\w+)"/g)].map(match => ({ dataset: { entryId: match[1] } })) },
-    canCoachLiveRound: () => coach,
+    canCoachLiveRound: () => coach && !context.finished,
+    isFirebaseSignedIn: () => coach,
+    getNonRedundantRoundPill: () => 'Season ’26–’27',
     setPhoneZoomLock: locked => { context.zoomLocked = locked; },
     escapeHTML: text => text,
     drawnIcon: () => '',
@@ -42,7 +44,7 @@ function makeHome(classCount, { coach = false } = {}) {
     getEntryTotalPoints: () => 5
   });
   vm.runInContext(code, context);
-  context.renderQuickLook = () => context.renderHomeBoard({ id: 'round-3', name: 'Round 3' }, ranked);
+  context.renderQuickLook = () => context.renderHomeBoard({ id: 'round-3', name: 'Round 3', completed: Boolean(context.finished) }, ranked);
   context.renderQuickLook();
   return { context, expand: getElementById('ql-expand-btn'), ranked, board: getElementById('home-board'), list: getElementById('home-board-list') };
 }
@@ -137,4 +139,24 @@ test('Home keeps the newest finished round, even after someone looks at an older
 test('opening it never changes the page or saves anything', () => {
   const opening = code.slice(code.indexOf('    function showHomeBoard('), code.indexOf('    function holdHomeRows('));
   assert.doesNotMatch(opening, /switchTab|saveState|state\.\w+ = |localStorage|DeviceSetting/);
+});
+
+test('coaches can finish, reopen or delete the round from Home, and students cannot', () => {
+  const { context, list } = makeHome(12, { coach: true });
+  context.showHomeBoard(true);
+  assert.match(list.innerHTML, /deleteCurrentRound\('round-3'\)[\s\S]*completeHomeRound\('round-3'\)/);
+  context.finished = true;
+  context.renderQuickLook();
+  assert.match(list.innerHTML, /deleteCurrentRound\('round-3'\)[\s\S]*toggleRoundCompleted\('round-3'\)/);
+
+  const student = makeHome(12);
+  student.context.showHomeBoard(true);
+  assert.doesNotMatch(student.list.innerHTML, /Round Details|deleteCurrentRound|toggleRoundCompleted/);
+});
+
+test('the season shows on Home, in the leaderboard and on Past Rounds', () => {
+  const { context } = makeHome(12);
+  assert.equal(context.document.getElementById('ql-season').textContent, 'Season ’26–’27');
+  assert.equal(context.document.getElementById('home-board-season').textContent, 'Season ’26–’27');
+  assert.match(source, /class="season-label block md:hidden">\$\{getNonRedundantRoundPill\(round\)\}/);
 });
