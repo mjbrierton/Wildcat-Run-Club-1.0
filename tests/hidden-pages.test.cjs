@@ -25,6 +25,7 @@ function setup({ signedIn = true, student = false, readHeadCoach = async () => t
     let state = { projectorMode: ${student}, activeTab: 'goals', previousTab: 'goals' };
     const isFirebaseSignedIn = () => Boolean(firebaseCurrentUser);
     const renderNavigation = () => renderHiddenPages();
+    const renderAll = renderNavigation;
     ${slice('    const HIDDEN_PAGES', '    function updateFirebaseAuthButton(')}
   `, context);
   const run = code => vm.runInContext(code, context);

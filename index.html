@@ -1572,6 +1572,7 @@
     .home-points button { flex: 1 1 auto; }
     .home-board-end { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
     .home-board-end button { flex: 1; }
+    .home-board-delete { display: block; min-height: 2.75rem; margin: 0 auto; padding: 0 1rem; color: #cbd5e1; font: 700 0.75rem Inter, sans-serif; cursor: pointer; }
     .home-board-end .is-finish { border-color: rgba(251, 191, 36, 0.5); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
@@ -5537,6 +5538,7 @@
         const target = getRoundById(round.id);
         if (!target || target.completed === completed) return false;
         target.completed = completed;
+        target.everCompleted = true; // finishing or reopening both mean it was finished once; see canDeleteRound
         return true;
       };
       change();
@@ -5563,9 +5565,16 @@
       if (action && !state.projectorMode) action();
     }
 
-    function deleteCurrentRound() {
-      const round = getRoundById(state.activeRoundId);
-      if (!round || state.projectorMode || state.rounds.length <= 1) return;
+    // Any coach can delete a round that was never finished. Once a round has been finished,
+    // only a Head Coach can delete it, even after it is reopened.
+    function canDeleteRound(round) {
+      return Boolean(round) && isFirebaseSignedIn() && !state.projectorMode && state.rounds.length > 1
+        && (headCoachVerified || !(round.completed || round.everCompleted));
+    }
+
+    function deleteCurrentRound(roundId = state.activeRoundId) {
+      const round = getRoundById(roundId);
+      if (!canDeleteRound(round)) return;
       askBeforeDanger({
         title: 'Delete this round?',
         text: `${shownRoundName(round)} and all of its points will be gone from every device. This cannot be undone.`,
@@ -5575,9 +5584,13 @@
     }
 
     function deleteRound(roundId) {
-      if (state.projectorMode || state.rounds.length <= 1) return;
       const idx = state.rounds.findIndex(r => r.id === roundId);
       if (idx === -1) return;
+      if (!canDeleteRound(state.rounds[idx])) {
+        // Another coach finished it while this one was deciding.
+        if (state.rounds[idx].completed) showToast('Only a Head Coach can delete a round that has been finished.', 'amber', { icon: 'trash' });
+        return;
+      }
       const removed = state.rounds.splice(idx, 1)[0];
       const nextRound = state.rounds[Math.max(0, idx - 1)] || state.rounds[0];
       const wasViewingDeletedRound = state.activeTab === removed.id;
@@ -5585,9 +5598,10 @@
       if (wasViewingDeletedRound) {
         state.activeTab = nextRound.id;
       }
+      homeBoardOpen = false; // back to Home, not into an older round's leaderboard
       saveState(() => {
         const index = state.rounds.findIndex(r => r.id === removed.id);
-        if (index === -1 || state.rounds.length <= 1) return false;
+        if (index === -1 || !canDeleteRound(state.rounds[index])) return false;
         state.rounds.splice(index, 1);
         return true;
       });
@@ -6503,7 +6517,7 @@
       }
       if (!firebaseCurrentUser || firebaseCurrentUser.uid !== user.uid) return;
       headCoachVerified = verified;
-      if (verified) renderNavigation();
+      if (verified) renderAll(); // hidden pages and Delete Round
     }
 
     function renderHiddenPages() {
@@ -8218,7 +8232,7 @@
 
       const deleteBtn = document.getElementById('delete-round-btn');
       if (deleteBtn) {
-        deleteBtn.classList.toggle('hidden', state.rounds.length <= 1);
+        deleteBtn.classList.toggle('hidden', !canDeleteRound(round));
       }
 
       const completedBanner = document.getElementById('round-completed-banner');
@@ -9860,7 +9874,8 @@
               ${!coachView ? topButton : round.completed
                 ? `<button type="button" class="is-finish" onclick="toggleRoundCompleted('${round.id}')">${drawnIcon('unlock', 'is-text')} Reopen Round</button>`
                 : `${topButton}<button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>`}
-            </div>`;
+            </div>${canDeleteRound(round) ? `
+            <button type="button" class="home-board-delete" onclick="deleteCurrentRound('${round.id}')">${drawnIcon('trash', 'is-text')} Delete Round</button>` : ''}`;
       // A Landmark Expedition keeps its journey card above the classes.
       const map = round.formatId === 'landmark-expedition'
         ? `<div>${renderLandmarkExpedition(round).replaceAll('landmark-expedition-title', 'home-landmark-title')}</div>` : '';
