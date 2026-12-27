@@ -1053,8 +1053,10 @@
       vertical-align: -0.32em;
       overflow: visible;
     }
-    .why-wiley { width: 33%; max-width: 8rem; flex: none; }
-    @media (min-width: 768px) { .why-wiley { width: 11rem; max-width: none; } }
+    .why-crest { width: 33%; max-width: 8rem; flex: none; }
+    @media (min-width: 768px) { .why-crest { width: 11rem; max-width: none; } }
+    .crest-icon { --crest-trim: #94efcc; }
+    .is-active .crest-icon { --crest-trim: #f2c14e; }
     .drawn-icon.why-icon { width: 3.25rem; height: 3.25rem; margin-left: 0.125rem; }
     .remi-settings-box { margin-bottom: 14px; }
     .remi-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1136,14 +1138,12 @@
       #bottom-nav-classes { order: 2; }
       #bottom-nav-rounds { order: 3; }
       #bottom-nav-badges { order: 4; }
-      #bottom-nav-trends { order: 5; }
       #bottom-nav-whywerun { order: 6; }
       #bottom-nav-more { order: 7; }
       /* These have their own buttons on the bar, so the More menu leaves them out. */
       #tab-btn-quicklook,
       #tab-btn-whywerun,
       #tab-btn-badges,
-      #tab-btn-trends,
       #tab-btn-rounds,
       #tab-btn-classes {
         display: none;
@@ -1176,10 +1176,6 @@
         }
         #mobile-bottom-dock .paw-lit-active .paw-shape {
           stroke-width: 1.95;
-        }
-        #mobile-bottom-dock #bottom-nav-whywerun.is-active .dock-icon {
-          width: 5.8vh;
-          height: 5.8vh;
         }
       }
       /* With the bar on the right, the paw leans the other way, so it still points into the page. */
@@ -2386,125 +2382,22 @@
         <ellipse cx="84" cy="47.5" rx="9.9" ry="13.9" transform="rotate(20 84 47.5)"/>
         <path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z"/>
       </g>
-      <!-- Light and shading for Wiley's two faces on the Why We Run button. -->
-      <radialGradient id="wiley-think-head" gradientUnits="userSpaceOnUse" cx="-17" cy="-24" r="78">
-      <stop offset="0" stop-color="#b9fbdc"/>
-      <stop offset="0.35" stop-color="#84f2c6"/>
-      <stop offset="0.7" stop-color="#62dcae"/>
-      <stop offset="1" stop-color="#3fb98b"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-muz" gradientUnits="userSpaceOnUse" cx="-8" cy="13" r="30">
-      <stop offset="0" stop-color="#f2fff9"/>
-      <stop offset="0.45" stop-color="#c3f8df"/>
-      <stop offset="0.8" stop-color="#8fe5bf"/>
-      <stop offset="1" stop-color="#5fc79c"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-inner" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">
-      <stop offset="0" stop-color="#1f7f5b"/>
-      <stop offset="1" stop-color="#1f7f5b"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-dark">
-      <stop offset="0" stop-color="#05382a"/>
-      <stop offset="0.45" stop-color="#05382a" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#05382a" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-light">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.45" stop-color="#eafff5" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#d9fbea" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-eye" gradientUnits="userSpaceOnUse" cx="-2" cy="-3" r="11.34">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#e6fdf2"/>
-      <stop offset="1" stop-color="#8fcfb3"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-iris" gradientUnits="userSpaceOnUse" cx="1.8" cy="0.5" r="6.25">
-      <stop offset="0" stop-color="#1c8a64"/>
-      <stop offset="0.45" stop-color="#0b513b"/>
-      <stop offset="1" stop-color="#04281d"/>
-      </radialGradient>
-      <radialGradient id="wiley-think-nose" gradientUnits="userSpaceOnUse" cx="-2.5" cy="9.5" r="10">
-      <stop offset="0" stop-color="#3c8a6d"/>
-      <stop offset="0.4" stop-color="#0f5640"/>
-      <stop offset="1" stop-color="#052c20"/>
-      </radialGradient>
-      <clipPath id="wiley-think-ears">
-      <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z"/>
-      <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" transform="scale(-1,1)"/>
-      </clipPath>
-      <clipPath id="wiley-think-clip">
-      <path d="M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z"/>
-      </clipPath>
-      <radialGradient id="wiley-think-hand" gradientUnits="userSpaceOnUse" cx="-26" cy="12" r="46">
-      <stop offset="0" stop-color="#c9fde4"/>
-      <stop offset="0.4" stop-color="#6ee7b7"/>
-      <stop offset="1" stop-color="#2c9a72"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-bulb" gradientUnits="userSpaceOnUse" cx="5" cy="-10" r="25">
-      <stop offset="0" stop-color="#fffbe0"/>
-      <stop offset="0.3" stop-color="#ffe27a"/>
-      <stop offset="0.65" stop-color="#fbbf24"/>
-      <stop offset="1" stop-color="#dd8d08"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-head" gradientUnits="userSpaceOnUse" cx="17" cy="-24" r="78">
-      <stop offset="0" stop-color="#b9fbdc"/>
-      <stop offset="0.35" stop-color="#84f2c6"/>
-      <stop offset="0.7" stop-color="#62dcae"/>
-      <stop offset="1" stop-color="#3fb98b"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-muz" gradientUnits="userSpaceOnUse" cx="8" cy="13" r="30">
-      <stop offset="0" stop-color="#f2fff9"/>
-      <stop offset="0.45" stop-color="#c3f8df"/>
-      <stop offset="0.8" stop-color="#8fe5bf"/>
-      <stop offset="1" stop-color="#5fc79c"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-inner" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">
-      <stop offset="0" stop-color="#1f7f5b"/>
-      <stop offset="1" stop-color="#1f7f5b"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-dark">
-      <stop offset="0" stop-color="#05382a"/>
-      <stop offset="0.45" stop-color="#05382a" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#05382a" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-light">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.45" stop-color="#eafff5" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#d9fbea" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-eye" gradientUnits="userSpaceOnUse" cx="2" cy="-3" r="11.61">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#e6fdf2"/>
-      <stop offset="1" stop-color="#8fcfb3"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-iris" gradientUnits="userSpaceOnUse" cx="2" cy="0.9" r="6.25">
-      <stop offset="0" stop-color="#1c8a64"/>
-      <stop offset="0.45" stop-color="#0b513b"/>
-      <stop offset="1" stop-color="#04281d"/>
-      </radialGradient>
-      <radialGradient id="wiley-aha-nose" gradientUnits="userSpaceOnUse" cx="2.5" cy="7.5" r="10">
-      <stop offset="0" stop-color="#fff0a8"/>
-      <stop offset="0.35" stop-color="#ffd24a"/>
-      <stop offset="1" stop-color="#d98a06"/>
-      </radialGradient>
-      <clipPath id="wiley-aha-ears">
-      <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z"/>
-      <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" transform="scale(-1,1)"/>
-      </clipPath>
-      <clipPath id="wiley-aha-clip">
-      <path d="M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z"/>
-      </clipPath>
-      <clipPath id="wiley-aha-ch1">
-      <circle cx="15" cy="-5" r="10.2"/>
-      </clipPath>
-      <clipPath id="wiley-aha-ch-1">
-      <circle cx="-15" cy="-5" r="10.2"/>
-      </clipPath>
-      <radialGradient id="wiley-aha-hand" gradientUnits="userSpaceOnUse" cx="8" cy="-14" r="46">
-      <stop offset="0" stop-color="#c9fde4"/>
-      <stop offset="0.4" stop-color="#6ee7b7"/>
-      <stop offset="1" stop-color="#2c9a72"/>
-      </radialGradient>
+      <!-- The crest's varsity W, drawn as a shape so it never waits on a web font. 64 wide and 46 tall. -->
+      <path id="crest-w" d="M0 0 H22 V6 H19.5 L20.7 25.5 L29 6 H27 V0 H37 V6 H35 L43.3 25.5 L44.5 6 H42 V0 H64 V6 H61 L52 46 H42 L32 14 L22 46 H12 L3 6 H0 Z"/>
+      <!-- The crest icon on the Why? button. The ring, the W's outline and the paw use --crest-trim:
+           mint, and yellow once Why We Run is open. -->
+      <symbol id="crest-icon-full" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="#0c3723"/>
+        <circle cx="50" cy="50" r="44" fill="#115e3e" stroke-width="4" style="stroke:var(--crest-trim, #94efcc)"/>
+        <use href="#crest-w" transform="translate(26 22) scale(.75)" fill="#f6f8f7" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" style="stroke:var(--crest-trim, #94efcc)"/>
+        <use href="#small-paw" transform="translate(42 61) scale(.16)" style="fill:var(--crest-trim, #94efcc)"/>
+      </symbol>
+      <!-- At small sizes (about 28px) the paw and outline go, so the W stays easy to read. -->
+      <symbol id="crest-icon-small" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="#0c3723"/>
+        <circle cx="50" cy="50" r="43.5" fill="#115e3e" stroke-width="5" style="stroke:var(--crest-trim, #94efcc)"/>
+        <use href="#crest-w" transform="translate(21.2 30.5) scale(.9)" fill="#f6f8f7"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -2597,219 +2490,9 @@
   <nav id="mobile-bottom-dock" aria-label="Main pages" style="bottom: calc(0.1875rem + env(safe-area-inset-bottom, 0px)); touch-action: manipulation;" class="fixed inset-x-3.5 z-40 rounded-2xl bg-[#082417]/95 backdrop-blur-xl border border-emerald-400/35 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.88)] px-2 py-1.5 transition-all duration-200 ease-out will-change-transform">
     <div class="grid grid-cols-5 items-center gap-1">
       <button id="bottom-nav-whywerun" type="button" onclick="switchTab('whywerun')" aria-label="Why We Run" class="dock-btn">
-        <!-- Wiley thinks about why we run, then gets the idea when the page is open. -->
-        <svg viewBox="10.7 4.7 125 125" class="dock-icon" aria-hidden="true">
-          <g class="wiley-thinking">
-            <g transform="translate(72.5,59.5) scale(1.27)">
-              <g transform="translate(0,0)">
-              <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="#6ee7b7"/>
-              <g transform="scale(-1,1)">
-              <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="#6ee7b7"/>
-              </g>
-              <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="url(#wiley-think-head)" stroke="url(#wiley-think-head)" stroke-width="3" stroke-linejoin="round"/>
-              <g transform="scale(-1,1)">
-              <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="url(#wiley-think-head)" stroke="url(#wiley-think-head)" stroke-width="3" stroke-linejoin="round"/>
-              </g>
-              <g clip-path="url(#wiley-think-ears)">
-              <ellipse cx="28" cy="-36" rx="8" ry="5" fill="url(#wiley-think-light)" opacity="0.55"/>
-              <ellipse cx="-36" cy="-36" rx="8" ry="5" fill="url(#wiley-think-light)" opacity="0.55"/>
-              <path d="M32 -35.5 A6.5 6.5 0 1 1 31.99 -35.5 Z" fill="#1f7f5b"/>
-              <g transform="scale(-1,1)">
-              <path d="M32 -35.5 A6.5 6.5 0 1 1 31.99 -35.5 Z" fill="#1f7f5b"/>
-              </g>
-              <ellipse cx="28" cy="-22" rx="12" ry="11" fill="url(#wiley-think-dark)" opacity="0.38"/>
-              <ellipse cx="-28" cy="-22" rx="12" ry="11" fill="url(#wiley-think-dark)" opacity="0.38"/>
-              </g>
-              <path d="M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z" fill="url(#wiley-think-head)" stroke="url(#wiley-think-head)" stroke-width="3" stroke-linejoin="round"/>
-              <g clip-path="url(#wiley-think-clip)">
-              <path d="M0 -38 V-27" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <g transform="scale(-1,1)">
-              <path d="M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-              <ellipse cx="46" cy="14" rx="24" ry="46" fill="url(#wiley-think-dark)" opacity="0.28"/>
-              <ellipse cx="0" cy="48" rx="40" ry="14" fill="url(#wiley-think-dark)" opacity="0.3"/>
-              <ellipse cx="-13" cy="-31" rx="20" ry="8" fill="url(#wiley-think-light)" opacity="0.55"/>
-              <ellipse cx="-29" cy="8" rx="9" ry="11" fill="url(#wiley-think-light)" opacity="0.4"/>
-              <ellipse cx="28" cy="9" rx="7" ry="9" fill="url(#wiley-think-light)" opacity="0.22"/>
-              <ellipse cx="15" cy="-4" rx="13.9" ry="13.6" fill="url(#wiley-think-dark)" opacity="0.25"/>
-              <ellipse cx="-15" cy="-4" rx="13.9" ry="13.6" fill="url(#wiley-think-dark)" opacity="0.25"/>
-              <ellipse cx="-1.2" cy="-3" rx="5.5" ry="15" fill="url(#wiley-think-light)" opacity="0.6"/>
-              <ellipse cx="3" cy="25" rx="29" ry="24" fill="url(#wiley-think-dark)" opacity="0.38"/>
-              </g>
-              <g transform="translate(15,-5)">
-              <g transform="scale(1,1)">
-              <path d="M-8.4 -0.86 C-8.4 -6.45 -3.78 -7.4 0 -8 C4.62 -8.94 8.4 -6.45 8.4 -0.43 C8.4 5.59 4.2 8.6 0 8.6 C-4.2 8.6 -8.4 5.16 -8.4 -0.86 Z" fill="url(#wiley-think-eye)" stroke="#1d7d5a" stroke-width="1.3"/>
-              </g>
-              <circle cx="1.8" cy="-2" r="5" fill="url(#wiley-think-iris)"/>
-              <ellipse cx="0" cy="-8.17" rx="7.98" ry="4.73" fill="url(#wiley-think-dark)" opacity="0.25"/>
-              <circle cx="2.22e-16" cy="-4" r="1.7" fill="#fff"/>
-              <circle cx="3.8" cy="0.25" r="0.75" fill="#b9fbdc"/>
-              </g>
-              <g transform="translate(-15,-5)">
-              <g transform="scale(-1,1)">
-              <path d="M-8.4 -0.86 C-8.4 -6.45 -3.78 -7.4 0 -8 C4.62 -8.94 8.4 -6.45 8.4 -0.43 C8.4 5.59 4.2 8.6 0 8.6 C-4.2 8.6 -8.4 5.16 -8.4 -0.86 Z" fill="url(#wiley-think-eye)" stroke="#1d7d5a" stroke-width="1.3"/>
-              </g>
-              <circle cx="1.8" cy="-2" r="5" fill="url(#wiley-think-iris)"/>
-              <ellipse cx="0" cy="-8.17" rx="7.98" ry="4.73" fill="url(#wiley-think-dark)" opacity="0.25"/>
-              <circle cx="2.22e-16" cy="-4" r="1.7" fill="#fff"/>
-              <circle cx="3.8" cy="0.25" r="0.75" fill="#b9fbdc"/>
-              </g>
-              <ellipse cx="0" cy="21" rx="20" ry="15" fill="url(#wiley-think-muz)"/>
-              <ellipse cx="-9" cy="15" rx="7" ry="4.5" fill="url(#wiley-think-light)" opacity="0.9" transform="rotate(20 -9 15)"/>
-              <g transform="translate(0.6,2)">
-              <path d="M-26 -14 Q-16 -18 -7 -14.5" fill="none" stroke="#05382a" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-              </g>
-              <path d="M-26 -14 Q-16 -18 -7 -14.5" fill="none" stroke="#0a4a36" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <g transform="translate(-0.4,-1.1)">
-              <path d="M-26 -14 Q-16 -18 -7 -14.5" fill="none" stroke="#3f9c78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-              </g>
-              <g transform="translate(0.6,2)">
-              <path d="M6 -18 Q15 -26 26 -19" fill="none" stroke="#05382a" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-              </g>
-              <path d="M6 -18 Q15 -26 26 -19" fill="none" stroke="#0a4a36" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <g transform="translate(-0.4,-1.1)">
-              <path d="M6 -18 Q15 -26 26 -19" fill="none" stroke="#3f9c78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-              </g>
-              <g transform="translate(0.6,1.8)" opacity=".35">
-              <path d="M-6 9 H6 L0 15 Z" fill="#05382a" stroke="#05382a" stroke-width="3.4" stroke-linejoin="round"/>
-              </g>
-              <path d="M-6 9 H6 L0 15 Z" fill="url(#wiley-think-nose)" stroke="url(#wiley-think-nose)" stroke-width="3" stroke-linejoin="round"/>
-              <ellipse cx="-2.6" cy="9.3" rx="2.7" ry="1.2" fill="#fff" opacity=".8"/>
-              <g transform="translate(0,2)">
-              <path d="M-8 25 Q2 20.5 12 22" fill="none" stroke="#f2fff9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-              </g>
-              <path d="M-8 25 Q2 20.5 12 22" fill="none" stroke="#0a4a36" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-              <g transform="rotate(-12 -14 41) translate(0,17) scale(.72)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-30 26 L-27 14 M-24 32 L8 29 M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="#0a4a36" stroke-width="18"/>
-              <path d="M-30 26 L-27 14 M-24 32 L8 29" stroke="url(#wiley-think-hand)" stroke-width="10"/>
-              <path d="M-26 34 H-10 M-26 41 H-11 M-24 47 H-12" stroke="url(#wiley-think-hand)" stroke-width="10"/>
-              <path d="M-31 24 L-28.6 14" fill="none" stroke="#f2fff9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
-              <path d="M-14 29 L7 26.8" fill="none" stroke="#f2fff9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
-              </g>
-            </g>
-          </g>
-          <g class="wiley-aha">
-            <g id="wiley-aha-face" transform="translate(145,0) scale(-1,1)">
-              <g class="lit-part">
-              <g transform="translate(113,18) scale(0.98)">
-              <path d="M-6 12 C-6 7 -13 4 -13 -5 A13 13 0 0 1 13 -5 C13 4 6 7 6 12 Z" fill="url(#wiley-aha-bulb)" stroke="url(#wiley-aha-bulb)" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M-3 10 V2 L-6.5 -4 M3 10 V2 L6.5 -4 M-3 2 H3" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <ellipse cx="6" cy="-10.5" rx="3.6" ry="2.3" fill="#fff" opacity=".85" transform="rotate(35 6 -10.5)"/>
-              <path d="M-5 17 H5 M-3 21.5 H3" fill="none" stroke="#d1fae5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M-21 -5 H-25 M21 -5 H25 M-15 -20 L-18 -23 M15 -20 L18 -23 M0 -25 V-28" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-              </g>
-              <g transform="translate(60,82) scale(1.24)">
-                <g transform="translate(0,0)">
-                <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="#6ee7b7"/>
-                <g transform="scale(-1,1)">
-                <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="#6ee7b7"/>
-                </g>
-                <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="url(#wiley-aha-head)" stroke="url(#wiley-aha-head)" stroke-width="3" stroke-linejoin="round"/>
-                <g transform="scale(-1,1)">
-                <path d="M32 -41.5 A12.5 12.5 0 1 1 31.99 -41.5 Z" fill="url(#wiley-aha-head)" stroke="url(#wiley-aha-head)" stroke-width="3" stroke-linejoin="round"/>
-                </g>
-                <g clip-path="url(#wiley-aha-ears)">
-                <ellipse cx="36" cy="-36" rx="8" ry="5" fill="url(#wiley-aha-light)" opacity="0.55"/>
-                <ellipse cx="-28" cy="-36" rx="8" ry="5" fill="url(#wiley-aha-light)" opacity="0.55"/>
-                <path d="M32 -35.5 A6.5 6.5 0 1 1 31.99 -35.5 Z" fill="#1f7f5b"/>
-                <g transform="scale(-1,1)">
-                <path d="M32 -35.5 A6.5 6.5 0 1 1 31.99 -35.5 Z" fill="#1f7f5b"/>
-                </g>
-                <ellipse cx="28" cy="-22" rx="12" ry="11" fill="url(#wiley-aha-dark)" opacity="0.38"/>
-                <ellipse cx="-28" cy="-22" rx="12" ry="11" fill="url(#wiley-aha-dark)" opacity="0.38"/>
-                </g>
-                <path d="M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z" fill="url(#wiley-aha-head)" stroke="url(#wiley-aha-head)" stroke-width="3" stroke-linejoin="round"/>
-                <g clip-path="url(#wiley-aha-clip)">
-                <path d="M0 -38 V-27" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <g transform="scale(-1,1)">
-                <path d="M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12" fill="none" stroke="#1f8a63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-                <ellipse cx="-46" cy="14" rx="24" ry="46" fill="url(#wiley-aha-dark)" opacity="0.28"/>
-                <ellipse cx="0" cy="48" rx="40" ry="14" fill="url(#wiley-aha-dark)" opacity="0.3"/>
-                <ellipse cx="13" cy="-31" rx="20" ry="8" fill="url(#wiley-aha-light)" opacity="0.55"/>
-                <ellipse cx="29" cy="8" rx="9" ry="11" fill="url(#wiley-aha-light)" opacity="0.4"/>
-                <ellipse cx="-28" cy="9" rx="7" ry="9" fill="url(#wiley-aha-light)" opacity="0.22"/>
-                <ellipse cx="1.2" cy="-3" rx="5.5" ry="15" fill="url(#wiley-aha-light)" opacity="0.6"/>
-                <ellipse cx="-3" cy="25" rx="29" ry="24" fill="url(#wiley-aha-dark)" opacity="0.38"/>
-                </g>
-                <g transform="translate(15,-5)">
-                <g transform="scale(1,1)">
-                <path d="M-8.6 -0.86 C-8.6 -6.45 -3.87 -7.4 0 -8 C4.73 -8.94 8.6 -6.45 8.6 -0.43 C8.6 5.59 4.3 8.6 0 8.6 C-4.3 8.6 -8.6 5.16 -8.6 -0.86 Z" fill="url(#wiley-aha-eye)" stroke="#1d7d5a" stroke-width="1.3"/>
-                </g>
-                <circle cx="2" cy="-1.6" r="5" fill="url(#wiley-aha-iris)"/>
-                <ellipse cx="0" cy="-8.17" rx="8.17" ry="4.73" fill="url(#wiley-aha-dark)" opacity="0.25"/>
-                <circle cx="3.8" cy="-3.6" r="1.7" fill="#fff"/>
-                <circle cx="0" cy="0.65" r="0.75" fill="#b9fbdc"/>
-                </g>
-                <g transform="translate(-15,-5)">
-                <g transform="scale(-1,1)">
-                <path d="M-8.6 -0.86 C-8.6 -6.45 -3.87 -7.4 0 -8 C4.73 -8.94 8.6 -6.45 8.6 -0.43 C8.6 5.59 4.3 8.6 0 8.6 C-4.3 8.6 -8.6 5.16 -8.6 -0.86 Z" fill="url(#wiley-aha-eye)" stroke="#1d7d5a" stroke-width="1.3"/>
-                </g>
-                <circle cx="2" cy="-1.6" r="5" fill="url(#wiley-aha-iris)"/>
-                <ellipse cx="0" cy="-8.17" rx="8.17" ry="4.73" fill="url(#wiley-aha-dark)" opacity="0.25"/>
-                <circle cx="3.8" cy="-3.6" r="1.7" fill="#fff"/>
-                <circle cx="0" cy="0.65" r="0.75" fill="#b9fbdc"/>
-                </g>
-                <g clip-path="url(#wiley-aha-ch1)">
-                <ellipse cx="16" cy="7.8" rx="12" ry="6.6" fill="url(#wiley-aha-head)" stroke="#1d7d5a" stroke-width="1.2"/>
-                <path transform="translate(15,-5) scale(1,1)" d="M-13 -13.6 H13 V-3.7 Q0 -9.3 -13 -3.7 Z" fill="url(#wiley-aha-head)" stroke="#0a4a36" stroke-width="1.7"/>
-                </g>
-                <ellipse cx="19.5" cy="8.1" rx="8" ry="4.5" fill="url(#wiley-aha-light)" opacity="0.6"/>
-                <g clip-path="url(#wiley-aha-ch-1)">
-                <ellipse cx="-16" cy="6.6" rx="12" ry="6.6" fill="url(#wiley-aha-head)" stroke="#1d7d5a" stroke-width="1.2"/>
-                <path transform="translate(-15,-5) scale(-1,1)" d="M-13 -13.6 H13 V-4.5 Q0 -10.1 -13 -4.5 Z" fill="url(#wiley-aha-head)" stroke="#0a4a36" stroke-width="1.7"/>
-                </g>
-                <ellipse cx="-16.5" cy="8.1" rx="8" ry="4.5" fill="url(#wiley-aha-light)" opacity="0.6"/>
-                <ellipse cx="0" cy="21" rx="20" ry="15" fill="url(#wiley-aha-muz)"/>
-                <ellipse cx="9" cy="15" rx="7" ry="4.5" fill="url(#wiley-aha-light)" opacity="0.9" transform="rotate(-20 9 15)"/>
-                <g transform="translate(-0.6,2)">
-                <path d="M-25 -20 Q-16.5 -28 -7.5 -22.5" fill="none" stroke="#05382a" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-                </g>
-                <path d="M-25 -20 Q-16.5 -28 -7.5 -22.5" fill="none" stroke="#0a4a36" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-                <g transform="translate(0.4,-1.1)">
-                <path d="M-25 -20 Q-16.5 -28 -7.5 -22.5" fill="none" stroke="#3f9c78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                </g>
-                <g transform="translate(-0.6,2)">
-                <path d="M7.5 -19.5 Q16 -25 25 -17.5" fill="none" stroke="#05382a" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-                </g>
-                <path d="M7.5 -19.5 Q16 -25 25 -17.5" fill="none" stroke="#0a4a36" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-                <g transform="translate(0.4,-1.1)">
-                <path d="M7.5 -19.5 Q16 -25 25 -17.5" fill="none" stroke="#3f9c78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                </g>
-                <g transform="translate(-0.6,1.8)" opacity=".35">
-                <path d="M-6 7 H6 L0 13 Z" fill="#05382a" stroke="#05382a" stroke-width="3.4" stroke-linejoin="round"/>
-                </g>
-                <path d="M-6 7 H6 L0 13 Z" fill="url(#wiley-aha-nose)" stroke="url(#wiley-aha-nose)" stroke-width="3" stroke-linejoin="round"/>
-                <ellipse cx="2.6" cy="7.3" rx="2.7" ry="1.2" fill="#fff" opacity=".8"/>
-                <g transform="translate(0,2)">
-                <path d="M-14 18 Q-3 31 12 22.5 M-16 16.6 Q-14 16 -13 19" fill="none" stroke="#f2fff9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-                </g>
-                <path d="M-14 18 Q-3 31 12 22.5 M-16 16.6 Q-14 16 -13 19" fill="none" stroke="#0a4a36" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-              </g>
-              <g transform="translate(124,104) scale(1)">
-              <g fill="none" stroke="#0a4a36" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-7 8 V-19" stroke-width="17"/>
-              <path d="M1.5 3 V12 M9 5 V13" stroke-width="15.5"/>
-              <path d="M-5 14 H7 M-3 22 H6" stroke-width="21"/>
-              </g>
-              <g fill="none" stroke="url(#wiley-aha-hand)" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-7 8 V-19" stroke-width="10"/>
-              <path d="M1.5 3 V12 M9 5 V13" stroke-width="8.5"/>
-              <path d="M-5 14 H7 M-3 22 H6" stroke-width="14"/>
-              </g>
-              <path d="M-2.5 1 V8 M5.2 2 V9" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M-8 13 Q-1 10 5 14" fill="none" stroke="#0a4a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M-4.8 -19 V-6" fill="none" stroke="#f2fff9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
-              <path d="M10.5 4 V7" fill="none" stroke="#f2fff9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
-              </g>
-            </g>
-          </g>
-        </svg>
+        <!-- The Woodland crest, mint until Why We Run is open, then yellow. Phones get the small version. -->
+        <svg viewBox="0 0 100 100" class="dock-icon crest-icon md:hidden" aria-hidden="true"><use href="#crest-icon-small"/></svg>
+        <svg viewBox="0 0 100 100" class="dock-icon crest-icon hidden md:block" aria-hidden="true"><use href="#crest-icon-full"/></svg>
         <span class="dock-label"><span class="wiley-thinking">Why?</span><span class="wiley-aha">Aha!</span></span>
       </button>
 
@@ -2877,15 +2560,16 @@
         <span class="dock-label relative z-10">Home</span>
       </button>
 
-      <button id="bottom-nav-trends" type="button" onclick="switchTab('trends')" class="dock-btn">
-        <svg viewBox="-5.2 -4.9 109.9 109.9" class="dock-icon" aria-hidden="true">
-          <path fill="#6ee7b7" d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z"/>
-          <g class="lit-part" fill="#6ee7b7">
-            <path class="lit-line" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" d="M12 51 C36 48, 58 36, 76 18"/>
-            <path class="lit-line" stroke="#6ee7b7" stroke-width="4" stroke-linejoin="round" d="M64 9 L89 5 L86 30 Z"/>
+      <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn">
+        <svg viewBox="-3.2 -3.7 106.4 106.4" class="dock-icon" aria-hidden="true">
+          <g class="lit-part" fill="#6ee7b7"><circle cx="50" cy="19" r="16"/><path d="M20 92 V68 A30 28 0 0 1 80 68 V92 Z"/></g>
+          <g fill="#6ee7b7" stroke="#0a3a27" stroke-width="6" paint-order="stroke">
+            <g transform="translate(17 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
+            <g transform="translate(83 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
+            <g transform="translate(50 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
           </g>
         </svg>
-        <span class="dock-label">Trends</span>
+        <span class="dock-label">Classes</span>
       </button>
 
       <button id="bottom-nav-more" data-tour="more-menu" type="button" onclick="toggleSidebar(true)" class="dock-btn">
@@ -2896,18 +2580,6 @@
         <span class="dock-label">More</span>
         <!-- Phones only: bigger screens show the view in the header. -->
         <span class="coach-only coach-light md:hidden" role="img" aria-label="Coach Mode On"></span>
-      </button>
-
-      <button id="bottom-nav-classes" type="button" onclick="switchTab('classes')" class="dock-btn bar-wide-btn">
-        <svg viewBox="-3.2 -3.7 106.4 106.4" class="dock-icon" aria-hidden="true">
-          <g class="lit-part" fill="#6ee7b7"><circle cx="50" cy="19" r="16"/><path d="M20 92 V68 A30 28 0 0 1 80 68 V92 Z"/></g>
-          <g fill="#6ee7b7" stroke="#0a3a27" stroke-width="6" paint-order="stroke">
-            <g transform="translate(17 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
-            <g transform="translate(83 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
-            <g transform="translate(50 60) scale(.88)"><path d="M-17 40 V31 A17 17 0 0 1 17 31 V40 Z"/><circle r="11.5"/></g>
-          </g>
-        </svg>
-        <span class="dock-label">Classes</span>
       </button>
 
       <button id="bottom-nav-rounds" type="button" onclick="switchTab('rounds')" class="dock-btn bar-wide-btn">
@@ -3072,7 +2744,7 @@
           <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <span>Home</span>
         </button>
-        <!-- Phones only: big screens have Classes on the side bar. -->
+        <!-- Phones only: big screens leave it to the side bar. -->
         <button id="tab-btn-classes" type="button" onclick="switchTab('classes')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-classes"/></svg>
           <span>Classes</span>
@@ -3088,10 +2760,6 @@
             <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-badge"/></svg>
             <span>Badges &amp; Milestones</span>
           </button>
-          <button id="tab-btn-trends" type="button" onclick="switchTab('trends')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-            <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-trends"/></svg>
-            <span>Trends &amp; Progress</span>
-          </button>
           <!-- Phones only: big screens have Rounds on the side bar. The current round lives on Home. -->
           <button id="tab-btn-rounds" type="button" onclick="switchTab('rounds')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
             <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-flag"/></svg>
@@ -3102,7 +2770,7 @@
             <span>Round Formats</span>
           </button>
           <button id="tab-btn-whywerun" type="button" onclick="switchTab('whywerun')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
-            <svg viewBox="0 -10 140 140" class="drawn-icon text-xl" aria-hidden="true"><use href="#wiley-aha-face"/></svg>
+            <svg viewBox="0 0 100 100" class="drawn-icon crest-icon text-xl" aria-hidden="true"><use href="#crest-icon-small"/></svg>
             <span>Why We Run</span>
           </button>
         </div>
@@ -3245,7 +2913,23 @@
           ← Home
         </button>
         <div class="flex items-center gap-3 lg:gap-7">
-          <svg viewBox="2 -12 148 152" class="why-wiley" role="img" aria-label="Wiley has an idea"><use href="#wiley-aha-face"/></svg>
+          <!-- The Woodland crest. The W is a drawn shape; the curved words use Oswald, or Impact while it loads. -->
+          <svg viewBox="-90 -90 180 180" class="why-crest" role="img" aria-label="Woodland Wildcats crest">
+            <defs>
+              <path id="why-crest-top" d="M-59 0 A59 59 0 0 1 59 0" fill="none"/>
+              <path id="why-crest-bottom" d="M-72 0 A72 72 0 0 0 72 0" fill="none"/>
+            </defs>
+            <circle r="88" fill="#0c3723"/>
+            <circle r="85" fill="#115e3e" stroke="#94efcc" stroke-width="3"/>
+            <circle r="50" fill="#0c3723" stroke="#94efcc" stroke-width="2"/>
+            <use href="#small-paw" transform="translate(-71.5 -5.8) scale(.13)" fill="#f2c14e"/>
+            <use href="#small-paw" transform="translate(58.5 -5.8) scale(.13)" fill="#f2c14e"/>
+            <g fill="#f6f8f7" font-family="Oswald, Impact, 'Arial Narrow', sans-serif" font-weight="700" font-size="19" letter-spacing="3" text-anchor="middle">
+              <text><textPath href="#why-crest-top" startOffset="50%">WOODLAND</textPath></text>
+              <text><textPath href="#why-crest-bottom" startOffset="50%">WILDCATS</textPath></text>
+            </g>
+            <use href="#crest-w" transform="translate(-25.6 -18.4) scale(.8)" fill="#f6f8f7" stroke="#94efcc" stroke-width="3.75" stroke-linejoin="round" paint-order="stroke"/>
+          </svg>
           <div class="min-w-0 space-y-2 lg:space-y-3">
             <h2 class="title-in-header font-broadcast text-5xl lg:text-6xl text-white leading-none uppercase">WHY WE RUN</h2>
             <p class="font-broadcast text-[clamp(1.2rem,6.2vw,1.65rem)] lg:text-4xl text-white leading-[1.25] whitespace-nowrap">
@@ -7244,7 +6928,8 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' }
+      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' },
+      { tab: 'trends', name: 'Trends & Progress', icon: 'trends', before: 'walkthrough' }
     ];
 
     function isHiddenPage(tabName) {
@@ -7942,7 +7627,7 @@
       },
       {
         title: 'Find your way around',
-        location: mobile => mobile ? 'Bottom of the Screen: Why? · Badges · Home · Trends · More' : 'Side of the Screen: Home · Classes · Rounds · Badges · Trends · Why? · More',
+        location: mobile => mobile ? 'Bottom of the Screen: Why? · Badges · Home · Classes · More' : 'Side of the Screen: Home · Classes · Rounds · Badges · Why? · More',
         description: mobile => mobile
           ? 'Use the bottom dock to move between main pages. Tap More to open the full menu. You can also swipe left or right between the main pages.'
           : 'Use the side bar to move between main pages. Tap More for round formats, or for Switch Side, which moves the bar to your other hand.'
@@ -7963,8 +7648,8 @@
       },
       {
         title: 'Progress and more',
-        location: mobile => mobile ? 'Bottom Dock → Trends or Badges; More → Other Pages' : 'Side Bar → Trends or Badges',
-        description: 'Explore standings and achievements. The More menu also has Round Formats.'
+        location: mobile => mobile ? 'Bottom Dock → Badges; More → Other Pages' : 'Side Bar → Badges',
+        description: 'Explore badges and milestones. The More menu also has Round Formats.'
       },
       {
         title: 'Coach tools',
@@ -8071,7 +7756,7 @@
 
     // The Run Club folder in the More menu. Open or closed is remembered on this device only.
     const RUN_CLUB_FOLDER_KEY = 'wildcat_run_club_menu_folder_v1';
-    const RUN_CLUB_PAGES = ['badges', 'trends', 'rounds', 'formats', 'whywerun'];
+    const RUN_CLUB_PAGES = ['badges', 'rounds', 'formats', 'whywerun'];
 
     function showRunClubFolder() {
       const open = readDeviceSetting(RUN_CLUB_FOLDER_KEY) !== 'closed';
@@ -8264,10 +7949,10 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so More lights up there.
+      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
       if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab)
-        || (['classes', 'rounds'].includes(barTab) && window.innerWidth < 768));
+        || (barTab === 'rounds' && window.innerWidth < 768));
 
       updateBackButtons();
     }
@@ -8489,10 +8174,10 @@
     let scrollDockHiddenByDirection = false;
     let dockScrollTicking = false;
 
-    // Swipes follow the bottom bar, left to right. More (the menu) sits after Trends.
-    const SWIPE_PAGE_SEQUENCE = ['whywerun', 'badges', 'quicklook', 'trends'];
+    // Swipes follow the bottom bar, left to right. More (the menu) sits after Classes.
+    const SWIPE_PAGE_SEQUENCE = ['whywerun', 'badges', 'quicklook', 'classes'];
     // On big screens they follow the side bar, top to bottom.
-    const SIDE_BAR_SEQUENCE = ['quicklook', 'classes', 'rounds', 'badges', 'trends', 'whywerun'];
+    const SIDE_BAR_SEQUENCE = ['quicklook', 'classes', 'rounds', 'badges', 'whywerun'];
     let pageSwipeStartX = 0;
     let pageSwipeStartY = 0;
     let pageSwipeIgnored = false;
