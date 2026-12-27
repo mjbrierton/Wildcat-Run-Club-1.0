@@ -57,3 +57,10 @@ test('the folder holds the Run Club pages in order, and each button is in the me
     assert.equal(source.split(`id="tab-btn-${tab}"`).length, 2);
   });
 });
+
+test('Classroom Profiles sits right under Home, and its list has no small scrolling window', () => {
+  const order = ['id="tab-btn-quicklook"', 'id="menu-classes-section"', 'id="run-club-folder-btn"'].map(id => source.indexOf(id));
+  assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2]);
+  assert.equal(source.split('id="classprofile-dropdown-list"').length, 2);
+  assert.doesNotMatch(source.match(/<div id="classprofile-dropdown-list"[^>]*>/)[0], /max-h|overflow/);
+});
