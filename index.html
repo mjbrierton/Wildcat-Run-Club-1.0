@@ -1308,6 +1308,10 @@
       background: #2ea872;
     }
     .school-bar.is-first { background: #fbbf24; }
+    /* Under the school total: how the season points split between Fifth and Fourth, in the grade colors. */
+    .grade-split-bar { display: flex; gap: 3px; height: 0.5rem; }
+    .grade-split-bar span { min-width: 0.5rem; border-radius: 999px; background: rgb(var(--grade-rgb)); }
+    .grade-split-count { color: rgb(var(--grade-rgb)); }
     .school-soon {
       border: 2px dashed rgba(148, 239, 204, 0.25);
       background: radial-gradient(50% 60% at 50% 38%, #0f3a28, #05140d);
@@ -10291,11 +10295,23 @@
       const sides = canSeeSides
         ? `<div class="school-side order-2 md:w-[25rem]" role="group" aria-label="Side of the Building">${sideButton(false, 'West Side')}${sideButton(true, `${LOCK_DRAWING}East Side`)}</div>` : '';
       const total = `<strong class="font-broadcast text-5xl lg:text-8xl leading-none lg:leading-[1.05] text-amber-300">${sumClassPoints(ALL_CLASSES)}</strong>`;
+      // The whole school's season points, split by grade (Fifth first, as on the rest of the page).
+      const gradePoints = { fifth: sumClassPoints(ALL_CLASSES.filter(c => c.grade === '5th')), fourth: sumClassPoints(ALL_CLASSES.filter(c => c.grade === '4th')) };
+      const share = word => (gradePoints.fifth + gradePoints.fourth ? gradePoints[word] / (gradePoints.fifth + gradePoints.fourth) : 0.5) * 100;
+      const gradeCount = (word, label, end) => `<span class="grade-split-count is-${word}-grade flex items-baseline gap-1.5 ${end ? 'flex-row-reverse' : ''}"><span class="text-xs lg:text-base font-extrabold uppercase tracking-wide opacity-80">${label}</span><span class="font-broadcast text-lg lg:text-2xl leading-none">${gradePoints[word]}</span></span>`;
+      const gradeSplit = `
+        <div class="grade-split space-y-1.5" role="group" aria-label="Season points by grade">
+          <div class="grade-split-bar" aria-hidden="true"><span class="is-fifth-grade" style="width:${share('fifth')}%"></span><span class="is-fourth-grade" style="width:${share('fourth')}%"></span></div>
+          <div class="flex items-center justify-between gap-3">${gradeCount('fifth', 'Fifth')}${gradeCount('fourth', 'Fourth', true)}</div>
+        </div>`;
       const top = `
         <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Woodland Intermediate</h2>
-        <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-          <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Season Point Total</p></div>
-          ${total}
+        <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Season Point Total</p></div>
+            ${total}
+          </div>
+          ${gradeSplit}
         </section>
         ${sides}`;
       const page = body => `<div class="space-y-3 lg:space-y-3.5"><div class="grid gap-3 md:flex md:items-center md:justify-between">${top}</div>${body}</div>`;
@@ -10345,7 +10361,7 @@
             ${[['5th', 'Fifth'], ['4th', 'Fourth']].map(([grade, word]) => `${gradeLabel(word)}<div class="grid grid-cols-2 lg:grid-cols-3 gap-2">${tiles(grade)}</div>`).join('')}
           </section>
           <div class="grid gap-3 lg:gap-3.5 lg:grid-rows-[auto_1fr] min-w-0">
-            <section class="hidden md:block glass-card rounded-2xl px-5 py-3 text-center">${total}<p class="text-lg font-extrabold text-emerald-100">Season Point Total</p></section>
+            <section class="hidden md:block glass-card rounded-2xl px-5 py-3 text-center">${total}<p class="text-lg font-extrabold text-emerald-100">Season Point Total</p><div class="mt-2.5 text-left">${gradeSplit}</div></section>
             ${round ? `
             <section class="glass-card rounded-2xl p-3.5 lg:px-5 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-2.5">

@@ -59,6 +59,16 @@ test('the school page adds up every class and marks who ran today', () => {
   assert.doesNotMatch(html, /Whole School|Points Together|Who Ran Today/);
 });
 
+test('the school total splits into Fifth and Fourth, sized by each grade\'s share', () => {
+  const html = setup()('renderWoodlandSchool()');
+  assert.match(html, /Season points by grade/);
+  assert.match(html, /is-fifth-grade" style="width:95.23809523809523%"[\s\S]*is-fourth-grade" style="width:4.761904761904762%"/);
+  assert.match(html, />Fifth<\/span><span[^>]*>200</);
+  assert.match(html, />Fourth<\/span><span[^>]*>10</);
+  const empty = setup({ points: { a: 0, b: 0, c: 0 } })('renderWoodlandSchool()');
+  assert.match(empty, /is-fifth-grade" style="width:50%"[\s\S]*is-fourth-grade" style="width:50%"/);
+});
+
 test('a finished round does not count as running today', () => {
   assert.match(setup({ completed: true })('renderWoodlandSchool()'), /0 of 3 Classes/);
 });
