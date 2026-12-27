@@ -1572,7 +1572,6 @@
     .home-points button { flex: 1 1 auto; }
     .home-board-end { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
     .home-board-end button { flex: 1; }
-    .home-board-end .is-delete { border-color: rgba(244, 63, 94, 0.4); background: rgba(76, 5, 25, 0.8); color: #fecdd3; }
     .home-board-end .is-finish { border-color: rgba(251, 191, 36, 0.5); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
     /* Live Round, like a live broadcast: a pulsing dot, the round's name, and a runner with moving speed lines. */
     .live-round-btn {
@@ -5564,8 +5563,8 @@
       if (action && !state.projectorMode) action();
     }
 
-    function deleteCurrentRound(roundId = state.activeRoundId) {
-      const round = getRoundById(roundId);
+    function deleteCurrentRound() {
+      const round = getRoundById(state.activeRoundId);
       if (!round || state.projectorMode || state.rounds.length <= 1) return;
       askBeforeDanger({
         title: 'Delete this round?',
@@ -9853,14 +9852,14 @@
         const spot = item => (homeRowOrder.indexOf(item.entry.id) + 1) || rows.length + 1;
         rows.sort((a, b) => spot(a) - spot(b));
       }
-      // Coaches can finish, reopen or delete the round here. Finishing and deleting ask first.
+      // Coaches finish an open round here (it asks first) or reopen a finished one.
       const coachView = isFirebaseSignedIn() && !state.projectorMode;
-      const endButtons = !coachView ? '' : `
+      const topButton = '<button type="button" id="home-board-to-top" onclick="scrollHomeBoardToTop()">Back to Top</button>';
+      const endButtons = `
             <div class="home-board-end">
-              ${state.rounds.length > 1 ? `<button type="button" class="is-delete" onclick="deleteCurrentRound('${round.id}')">${drawnIcon('trash', 'is-text')} Delete Round</button>` : ''}
-              ${round.completed
+              ${!coachView ? topButton : round.completed
                 ? `<button type="button" class="is-finish" onclick="toggleRoundCompleted('${round.id}')">${drawnIcon('unlock', 'is-text')} Reopen Round</button>`
-                : `<button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>`}
+                : `${topButton}<button type="button" class="is-finish" onclick="completeHomeRound('${round.id}')">${drawnIcon('flag', 'is-text')} Complete Round</button>`}
             </div>`;
       // A Landmark Expedition keeps its journey card above the classes.
       const map = round.formatId === 'landmark-expedition'
@@ -9884,6 +9883,21 @@
       if (listHTML === homeListHTML) return;
       homeListHTML = listHTML;
       document.getElementById('home-board-list').innerHTML = listHTML;
+      fitBackToTop();
+    }
+
+    // Back to Top only shows when the list is long enough to scroll.
+    function fitBackToTop() {
+      const button = document.getElementById('home-board-to-top');
+      if (!button) return;
+      const list = document.getElementById('home-board-list');
+      button.classList.remove('hidden');
+      button.classList.toggle('hidden', list.scrollHeight <= list.clientHeight);
+    }
+    window.addEventListener('resize', fitBackToTop);
+
+    function scrollHomeBoardToTop() {
+      document.getElementById('home-board-list').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderQuickLook() {

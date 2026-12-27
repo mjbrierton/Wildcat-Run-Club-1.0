@@ -14,7 +14,7 @@ function makeHome(classCount, { coach = false } = {}) {
     const classes = new Set(['hidden']);
     return {
       style: {}, innerHTML: '', textContent: '', scrollTop: 50, classes,
-      classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) },
+      classList: { remove: name => classes.delete(name), toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) },
       focus() {}
     };
   };
@@ -30,6 +30,7 @@ function makeHome(classCount, { coach = false } = {}) {
     escapeHTML: text => text,
     drawnIcon: () => '',
     CLASS_MAP: {},
+    window: { addEventListener() {} },
     clearTimeout() {},
     setTimeout: action => { context.later = action; },
     setClassResultStatus: (...args) => { context.checkedIn = args; },
@@ -141,17 +142,19 @@ test('opening it never changes the page or saves anything', () => {
   assert.doesNotMatch(opening, /switchTab|saveState|state\.\w+ = |localStorage|DeviceSetting/);
 });
 
-test('coaches can finish, reopen or delete the round from Home, and students cannot', () => {
+test('the buttons at the end of the list match the round and the person', () => {
   const { context, list } = makeHome(12, { coach: true });
   context.showHomeBoard(true);
-  assert.match(list.innerHTML, /deleteCurrentRound\('round-3'\)[\s\S]*completeHomeRound\('round-3'\)/);
+  assert.match(list.innerHTML, /Back to Top[\s\S]*completeHomeRound\('round-3'\)/);
   context.finished = true;
   context.renderQuickLook();
-  assert.match(list.innerHTML, /deleteCurrentRound\('round-3'\)[\s\S]*toggleRoundCompleted\('round-3'\)/);
+  assert.match(list.innerHTML, /toggleRoundCompleted\('round-3'\)/);
+  assert.doesNotMatch(list.innerHTML, /completeHomeRound|Back to Top/);
 
   const student = makeHome(12);
   student.context.showHomeBoard(true);
-  assert.doesNotMatch(student.list.innerHTML, /Round Details|deleteCurrentRound|toggleRoundCompleted/);
+  assert.match(student.list.innerHTML, /Back to Top/);
+  assert.doesNotMatch(student.list.innerHTML, /Round Details|Delete Round|toggleRoundCompleted|completeHomeRound/);
 });
 
 test('the season shows on Home, in the leaderboard and on Past Rounds', () => {
