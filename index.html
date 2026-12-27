@@ -245,6 +245,7 @@
       align-items: center !important;
     }
     body.timer-fullscreen-mode #view-round > div:first-child,
+    body.timer-fullscreen-mode #round-back-btn,
     body.timer-fullscreen-mode #round-header-card,
     body.timer-fullscreen-mode #round-completed-banner,
     body.timer-fullscreen-mode #round-champions,
@@ -3046,6 +3047,9 @@
 
     <!-- VIEW 2: ACTIVE ROUND LEADERBOARD -->
     <div id="view-round" class="hidden space-y-4 w-full max-w-full overflow-x-clip min-w-0">
+      <button id="round-back-btn" type="button" onclick="switchTab('rounds')" class="min-h-[2.75rem] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-sm font-extrabold text-white cursor-pointer transition">
+        ← <span class="md:hidden">Past </span>Rounds
+      </button>
       <div id="round-header-card" class="glass-card rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 space-y-3 w-full max-w-full min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="round-format-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-[#0E6B38] text-emerald-100 border border-emerald-400/55 shadow-sm">
@@ -8218,8 +8222,10 @@
     let pageSwipeTracking = false;
 
     function navigateSwipePage(direction) {
-      if (getRoundById(state.activeTab)) {
-        switchTab('quicklook'); // rounds open from Home, so any swipe goes back there
+      const openRound = getRoundById(state.activeTab);
+      if (openRound) {
+        // On phones the current round lives on Home and the others open from Past Rounds. Any swipe goes back there.
+        switchTab(window.innerWidth < 768 && openRound !== getCurrentLiveRound() ? 'rounds' : 'quicklook');
         return;
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
