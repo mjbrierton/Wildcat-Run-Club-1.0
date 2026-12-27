@@ -19,6 +19,8 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
     ALL_CLASSES: classes,
     CLASS_MAP: Object.fromEntries(classes.map(cls => [cls.id, cls])),
     BADGE_MAP: new Proxy({}, { get: (_, id) => ({ id, name: id }) }),
+    myClassId: 'b',
+    getBackTargetInfo: () => ({ tab: 'classes', label: '← All Classes' }),
     canSeeHiddenPages: () => headCoach,
     drawnIcon: (name, className, label = '') => `[${name}:${label}]`,
     escapeHTML: text => text.replace(/&/g, '&amp;'),
@@ -40,7 +42,7 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
     renderNextBadge: (shown, id, heading = 'NEXT BADGE') => heading,
     resolveBigCatKey: () => ''
   });
-  vm.runInContext(slice("    let woodlandClassId = ''", '    function renderClassesPage('), context);
+  vm.runInContext(slice("    let woodlandEastSide = false", '    // Live round first'), context);
   return code => vm.runInContext(code, context);
 }
 
@@ -48,6 +50,7 @@ test('the school page adds up every class and marks who ran today', () => {
   const html = setup()('renderWoodlandSchool()');
   assert.match(html, /Woodland Intermediate/);
   assert.match(html, /Today's Progress/);
+  assert.equal(html.match(/is-mine/g).length, 1);
   assert.match(html, />210</);
   assert.match(html, /Season Point Total/);
   assert.match(html, /Fifth[\s\S]*Fourth/); // their classes come first in the school day
@@ -105,5 +108,5 @@ test('the #LifeintheW ring shows our class, the rest of our grade and the other 
 });
 
 test('the page only reads: it never saves to the shared scores', () => {
-  assert.doesNotMatch(slice("    let woodlandClassId = ''", '    function renderClassesPage('), /saveState|firebase\.|\.points\s*=[^=]/);
+  assert.doesNotMatch(slice("    let woodlandEastSide = false", '    // Live round first'), /saveState|firebase\.|\.points\s*=[^=]/);
 });

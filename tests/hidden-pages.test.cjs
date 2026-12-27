@@ -39,10 +39,9 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   await s.context.checkHeadCoach(s.user);
   assert.equal(s.shown(), true);
   s.run('renderHiddenPages()');
-  assert.equal(s.buttons().length, 2); // Schedule and New Classes; drawing the menu again never doubles it
+  assert.equal(s.buttons().length, 1); // Schedule; drawing the menu again never doubles it
   assert.equal(s.buttons()[0][0], 'tab-btn-walkthrough'); // right below the Run Club folder
   assert.match(s.buttons()[0][1], /switchTab\('schedule'\)[\s\S]*hidden/);
-  assert.match(s.buttons()[1][1], /switchTab\('woodland'\)/);
   assert.equal(s.run('state.activeTab'), 'schedule');
 });
 
@@ -81,4 +80,8 @@ test('every new sign-in starts without Head Coach', () => {
 
 test('goals live on the class page, with no Goals page left behind', () => {
   assert.doesNotMatch(source, /view-goals|'goals'|renderGoalsPage/);
+});
+
+test('Classes is open to everyone', () => {
+  assert.equal(setup({ signedIn: false, student: true }).run("isHiddenPage('classes') || isHiddenPage('classprofile')"), false);
 });

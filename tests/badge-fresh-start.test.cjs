@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
 const keepsakeCode = slice('    const BADGE_HUNT_START', '    function getCoinColors(');
-const trophyCode = slice('    function renderBadgeHuntCard(', '    function renderClassroomProfile(');
+const trophyCode = slice('    function renderBadgeHuntCard(', '    function renderTeamProfile(');
 const championsCode = slice('    function renderRoundChampions(', '    function renderActiveRound(');
 
 const round = (id, completed, teams) => ({
