@@ -77,3 +77,11 @@ test('a round with only two teams has nothing to expand', () => {
 test('opening it never changes the page or saves anything', () => {
   assert.doesNotMatch(code, /switchTab|saveState|state\.\w+ = |localStorage|DeviceSetting/);
 });
+
+test('coaches can still open the timer from the leaderboard', () => {
+  const start = source.indexOf('id="home-board-timer"');
+  const button = source.slice(start, source.indexOf('</button>', start));
+  assert.match(button, /onclick="openMobileTimerPopup\(\)"/);
+  assert.match(button, /coach-only/);
+  assert.match(source, /getElementById\('home-board-timer'\)\.classList\.toggle\('hidden', !visible\)/);
+});
