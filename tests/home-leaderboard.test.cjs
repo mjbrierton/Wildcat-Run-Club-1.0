@@ -222,3 +222,16 @@ test('a round that was finished once stays Head Coach only to delete, even after
   context.headCoachVerified = true;
   assert.equal(context.canDeleteRound(oldRound), true);
 });
+
+test('Only a finished round offers its report, to coaches and students', () => {
+  for (const coach of [true, false]) {
+    const { context, list } = makeHome(12, { coach });
+    context.showHomeBoard(true);
+    assert.ok(!list.innerHTML.includes('Download Round Report'));
+    context.finished = true;
+    context.renderQuickLook();
+    assert.ok(list.innerHTML.includes("downloadRoundReport('round-3')"));
+    assert.equal(list.innerHTML.includes('Reopen Round'), coach);
+    assert.equal(list.innerHTML.includes('Back to Top'), !coach);
+  }
+});

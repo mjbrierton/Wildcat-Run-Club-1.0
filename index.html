@@ -6453,6 +6453,253 @@
       return handheld && Boolean(navigator.canShare) && navigator.canShare({ files: [file] });
     }
 
+    // The report's look, shared by every report: white paper to save ink, Woodland green, gold only for the winner.
+    const REPORT_COLORS = { ink: '#0c3723', green: '#115e3e', leaf: '#8cc4a6', mist: '#e8f3ed', soft: '#456455', line: '#bcd8c9' };
+    // All 12 classes here have West Side PE. When East Side joins, read the side from the class instead.
+    const REPORT_SIDE = 'West Side PE';
+    const REPORT_ROAR = ROAR_LETTER_BADGES.map(badge => [badge.name.split('• ')[1], badge.description]);
+
+    // A blank Letter page at 300 dots per inch, measured in points (612 x 792), with a few drawing helpers.
+    async function startReportPage() {
+      const fonts = ['600 20px Oswald', '700 20px Oswald', '600 20px Inter', '800 20px Inter'];
+      await Promise.all(fonts.map(font => document.fonts.load(font).catch(() => {})));
+      const canvas = document.createElement('canvas');
+      canvas.width = 2550;
+      canvas.height = 3300;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2550 / 612, 2550 / 612);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 612, 792);
+      const fontOf = (size, weight, display) => `${weight} ${size}px ${display ? 'Oswald, Impact' : 'Inter, system-ui'}, sans-serif`;
+
+      // One line of text. It shrinks to fit maxWidth, so a long class name is never cut off.
+      const text = (words, x, y, { size = 10, weight = 600, display = false, color = REPORT_COLORS.ink, align = 'left', maxWidth = Infinity } = {}) => {
+        ctx.font = fontOf(size, weight, display);
+        const width = ctx.measureText(words).width;
+        if (width > maxWidth) ctx.font = fontOf(size * maxWidth / width, weight, display);
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.fillText(words, x, y);
+        return Math.min(width, maxWidth);
+      };
+      // Wrapped text. Returns the height it used.
+      const paragraph = (words, x, y, width, { lineHeight = 11, ...style } = {}) => {
+        ctx.font = fontOf(style.size || 10, style.weight || 600, style.display);
+        const lines = [''];
+        words.split(' ').forEach(word => {
+          const longer = `${lines[lines.length - 1]} ${word}`.trim();
+          if (lines[lines.length - 1] && ctx.measureText(longer).width > width) lines.push(word);
+          else lines[lines.length - 1] = longer;
+        });
+        lines.forEach((line, index) => text(line, x, y + index * lineHeight, { ...style, maxWidth: width }));
+        return lines.length * lineHeight;
+      };
+      const box = (x, y, width, height, radius, color) => {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+      const line = (x1, y1, x2, y2, width = 0.75, color = REPORT_COLORS.line) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      };
+      // Draws one of the app's own SVG drawings inside a square, centered on x, y.
+      const drawing = async (svg, x, y, size) => {
+        const image = new Image();
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        try {
+          await image.decode();
+        } catch (error) {
+          return; // a missing picture should never stop the report
+        }
+        ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
+      };
+      return { canvas, text, paragraph, box, line, drawing };
+    }
+
+    // An app drawing as a picture that stands on its own. Outside the page it can't see the page's styles or shared paws.
+    function getReportDrawing(name, main = REPORT_COLORS.green, accent = '#f2b705', gap = '#ffffff') {
+      const symbol = document.getElementById(`icon-${name}`);
+      const copy = node => new XMLSerializer().serializeToString(node);
+      const shared = ['small-paw', 'home-paw'].map(id => copy(document.getElementById(id))).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="${symbol.getAttribute('viewBox')}" style="--icon-main:${main};--icon-accent:${accent};--icon-gap:${gap}"><defs>${shared}</defs>${[...symbol.childNodes].map(copy).join('')}</svg>`;
+    }
+
+    function getReportCrest(entry) {
+      const key = resolveBigCatKey(entry);
+      return key ? renderBigCatLogoSVG(key, 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') : '';
+    }
+
+    async function drawReportHeader(page, title, season) {
+      const { text, line, drawing } = page;
+      const logo = await fetch('./assets/wildcat-icon.svg').then(reply => reply.text()).catch(() => '');
+      if (logo) {
+        await drawing(logo.replace('<rect width="180" height="180"', '<rect width="180" height="180" rx="38"'), 63, 63, 54);
+      }
+      text('Wildcat Run Club', 102, 50, { size: 12, weight: 800, color: REPORT_COLORS.green });
+      text('Woodland Intermediate', 576, 50, { size: 10, weight: 600, color: REPORT_COLORS.soft, align: 'right' });
+      text(title, 102, 84, { size: 32, weight: 700, display: true, maxWidth: 330 });
+      text(season, 576, 68, { size: 11, weight: 800, align: 'right' });
+      text(REPORT_SIDE, 576, 84, { size: 11, weight: 800, color: REPORT_COLORS.green, align: 'right' });
+      line(36, 102, 576, 102, 2.5, REPORT_COLORS.green);
+    }
+
+    function drawReportFooter(page) {
+      const { text, paragraph, box } = page;
+      const top = 664;
+      const width = 112;
+      box(36, top, 540, 72, 10, REPORT_COLORS.mist);
+      text('R.O.A.R.', 50, top + 46, { size: 26, weight: 700, display: true, color: REPORT_COLORS.green, maxWidth: 74 });
+      REPORT_ROAR.forEach(([word, meaning], index) => {
+        const x = 136 + index * width;
+        text(word, x, top + 24, { size: 17, weight: 700, display: true, color: REPORT_COLORS.green });
+        paragraph(meaning, x, top + 37, width - 14, { size: 7, color: REPORT_COLORS.ink, lineHeight: 8.8 });
+      });
+      text('#LifeintheW', 306, 763, { size: 18, weight: 700, display: true, color: REPORT_COLORS.green, align: 'center' });
+    }
+
+    // What the round report says, worked out from the saved scores.
+    function getRoundReport(round) {
+      const ranked = getStandingsRanks(round.entries || []);
+      const className = result => (CLASS_MAP[result.classId] || { name: result.classId }).name;
+      const isTeams = ranked.some(({ entry }) => (entry.classes || []).length > 1);
+      const bigTeams = ranked.some(({ entry }) => (entry.classes || []).length > 2);
+      const champions = ranked.filter(item => item.rank === 1).map(item => item.entry);
+      const results = ranked.flatMap(({ entry }) => entry.classes || []);
+      const pointsOf = result => Number(result.points) || 0;
+      const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+      const highlights = [
+        ['Points Together', String(results.reduce((sum, result) => sum + pointsOf(result), 0)), `Earned by ${results.length} class${results.length === 1 ? '' : 'es'}`]
+      ];
+      const next = ranked.find(item => item.rank > 1);
+      const tied = champions.length > 1;
+      if (next) {
+        const gap = getEntryTotalPoints(champions[0]) - getEntryTotalPoints(next.entry);
+        highlights.push([tied ? 'Lead Over the Rest' : 'Winning Margin', count(gap, 'Point'), `Ahead of ${next.entry.teamName}`]);
+      }
+      if (isTeams) {
+        const best = Math.max(...results.map(pointsOf));
+        const names = results.filter(result => pointsOf(result) === best).map(className);
+        highlights.push([names.length > 1 ? 'Top Classes' : 'Top Class', count(best, 'Point') + (names.length > 1 ? ' Each' : ''), names.length > 4 ? `${names.length} classes tied` : names.join(', ')]);
+      }
+      // Climbs are only known for rounds that recorded their standings along the way (round 3 and later).
+      const records = round.meta && round.meta.standingsTracking && round.meta.standingsTracking.entries;
+      const climb = Math.max(0, ...(Array.isArray(records) ? records : []).map(item => Number(item.biggestRise) || 0));
+      if (climb) {
+        const names = records.filter(item => Number(item.biggestRise) === climb)
+          .map(item => ranked.find(({ entry }) => entry.id === item.id)).filter(Boolean).map(({ entry }) => entry.teamName);
+        if (names.length) highlights.push(['Biggest Climb', count(climb, 'Place'), names.length > 4 ? `${names.length} tied` : names.join(', ')]);
+      }
+      return {
+        title: shownRoundName(round),
+        season: getNonRedundantRoundPill(round).replace('SEASON', 'Season'),
+        championTitle: tied ? 'Co-Champions' : 'Champions',
+        champions: champions.length > 4 ? [`${champions.length} Tied for First`] : champions.map(entry => entry.teamName),
+        crest: tied ? '' : getReportCrest(champions[0]),
+        winningPoints: count(getEntryTotalPoints(champions[0]), 'Point'),
+        teammates: !tied && isTeams && champions[0].classes.length < 4 ? (champions[0].classes || []).map(className).join('  +  ') : '',
+        highlights,
+        bigTeams,
+        standings: ranked.map(({ entry, rank }) => ({
+          rank,
+          name: entry.teamName,
+          detail: isTeams ? (entry.classes || []).map(result => `${className(result)} ${pointsOf(result)}`).join(bigTeams ? ', ' : '   ')
+            : getEntryGrade(entry) ? `${getEntryGrade(entry)}th Grade` : '',
+          crest: getReportCrest(entry),
+          points: getEntryTotalPoints(entry)
+        }))
+      };
+    }
+
+    async function drawRoundReport(round) {
+      const report = getRoundReport(round);
+      const page = await startReportPage();
+      const { text, paragraph, box, line, drawing } = page;
+      await drawReportHeader(page, report.title, report.season);
+
+      // The standings are a running track: one lane each, and the more points, the farther the paw has run.
+      const { standings: rows, bigTeams } = report;
+      // Big teams, like a whole grade, get tall lanes with room to list every class.
+      const lane = Math.min(bigTeams ? 96 : 44, 288 / rows.length);
+      const standingsTop = 652 - lane * rows.length;
+      const highlightsTop = standingsTop - 88;
+
+      // Champions sit in the middle of whatever room is left above.
+      const middle = (102 + highlightsTop) / 2;
+      const names = report.champions;
+      const nameSize = names.length === 1 ? 50 : names.length === 2 ? 34 : 24;
+      const nameHeight = nameSize * 1.16;
+      const blockHeight = 20 + names.length * nameHeight + 20;
+      let y = middle - blockHeight / 2;
+      await drawing(report.crest || getReportDrawing('trophy'), 100, middle, 92);
+      text(report.championTitle, 166, y + 14, { size: 15, weight: 800, color: REPORT_COLORS.green });
+      y += 20;
+      names.forEach(name => {
+        text(name, 166, y + nameSize * 0.98, { size: nameSize, weight: 700, display: true, maxWidth: 410 });
+        y += nameHeight;
+      });
+      const winLine = [report.winningPoints, report.teammates].filter(Boolean).join('   •   ');
+      text(winLine, 166, y + 15, { size: 13, weight: 600, maxWidth: 410 });
+
+      const column = 540 / report.highlights.length;
+      report.highlights.forEach(([label, value, note], index) => {
+        const x = 36 + index * column + (index ? 14 : 0);
+        if (index) line(x - 14, highlightsTop + 4, x - 14, highlightsTop + 62);
+        text(label, x, highlightsTop + 13, { size: 10, weight: 800, color: REPORT_COLORS.green });
+        text(value, x, highlightsTop + 37, { size: 22, weight: 700, display: true, maxWidth: column - 28 });
+        paragraph(note, x, highlightsTop + 51, column - 28, { size: 9, color: REPORT_COLORS.soft });
+      });
+
+      const start = 252;
+      const finish = 520;
+      const most = Math.max(1, ...rows.map(row => row.points));
+      line(36, standingsTop, 576, standingsTop);
+      for (const [index, row] of rows.entries()) {
+        const top = standingsTop + index * lane;
+        const center = top + lane / 2;
+        const roomy = lane > 34;
+        if (row.rank <= 3) await drawing(getReportDrawing(['gold', 'silver', 'bronze'][row.rank - 1]), 48, center, Math.min(38, lane * 0.86));
+        else text(String(row.rank), 48, center + 5, { size: 14, weight: 700, display: true, color: REPORT_COLORS.soft, align: 'center' });
+        if (row.crest) await drawing(row.crest, 80, center, Math.min(33, lane * 0.74));
+        const nameX = row.crest ? 100 : 68;
+        if (roomy && bigTeams) {
+          text(row.name, nameX, top + 20, { size: 17, weight: 600, display: true, maxWidth: start - 10 - nameX });
+          paragraph(row.detail, nameX, top + 32, start - 10 - nameX, { size: lane > 80 ? 8.5 : 6.5, lineHeight: lane > 80 ? 11 : 8, color: REPORT_COLORS.soft });
+        } else if (roomy) {
+          text(row.name, nameX, center + (row.detail ? 0 : 6), { size: 17, weight: 600, display: true, maxWidth: start - 10 - nameX });
+          if (row.detail) text(row.detail, nameX, center + 13, { size: 8.5, color: REPORT_COLORS.soft, maxWidth: start - 10 - nameX });
+        } else {
+          const size = Math.min(14, lane * 0.6);
+          const used = text(row.name, nameX, center + size * 0.36, { size, weight: 600, display: true, maxWidth: 126 });
+          if (row.detail) text(row.detail, nameX + used + 6, center + size * 0.36, { size: 7.5, color: REPORT_COLORS.soft, maxWidth: start - 14 - nameX - used });
+        }
+        const bar = Math.min(12, lane * 0.42);
+        const reach = (finish - start) * row.points / most;
+        const color = row.rank === 1 ? REPORT_COLORS.green : REPORT_COLORS.leaf;
+        if (reach) {
+          box(start, center - bar / 2, reach, bar, bar / 2, color);
+          await drawing(getReportDrawing('paw', color), start + reach + bar * 0.95, center, bar * 1.7);
+        }
+        text(String(row.points), 576, center + 6, { size: Math.min(17, lane * 0.7), weight: 700, display: true, align: 'right' });
+        line(36, top + lane, 576, top + lane);
+      }
+      line(start, standingsTop, start, standingsTop + lane * rows.length, 1.5, REPORT_COLORS.green);
+
+      drawReportFooter(page);
+      return page.canvas;
+    }
+
     async function downloadRoundReport(roundId) {
       const round = getRoundById(roundId);
       if (!round || !round.completed || roundReportBusy) return;
