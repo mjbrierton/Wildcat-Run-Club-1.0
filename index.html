@@ -2921,7 +2921,7 @@
     <!-- VIEW 1B: WHY WE RUN -->
     <div id="view-whywerun" class="hidden space-y-3.5 lg:space-y-4">
       <div class="space-y-3 lg:space-y-4 pb-1 lg:pb-2">
-        <button id="whywerun-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
+        <button id="whywerun-back-btn" data-back-button="menu-page" type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 shrink-0 cursor-pointer">
           ← Home
         </button>
         <div class="flex items-center gap-3 lg:gap-7">
@@ -3342,7 +3342,7 @@
           <button id="formats-toggle-btn" type="button" onclick="toggleShowAllFormats()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-200 cursor-pointer">
             Show All Formats
           </button>
-          <button id="formats-back-btn" data-back-button type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 cursor-pointer">
+          <button id="formats-back-btn" data-back-button="menu-page" type="button" onclick="returnToHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 cursor-pointer">
             ← Home
           </button>
         </div>
@@ -7853,6 +7853,9 @@
       return getBackTargetInfo(isHomeRound ? 'quicklook' : 'rounds');
     }
 
+    // Pages with their own spot on the bar, the side bar or the More menu.
+    const MENU_PAGES = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds', 'schedule'];
+
     function updateBackButtons() {
       noteRoundOpenedFrom();
       const roundTarget = getRoundBackTarget();
@@ -7860,9 +7863,13 @@
       roundBack.textContent = roundTarget.label;
       roundBack.onclick = () => switchTab(roundTarget.tab);
       const target = getBackTargetInfo();
+      // A page on the menu (Why We Run, Round Formats) needs no Back button when it would only lead
+      // to another menu page. It shows one when the way back is a round, a class or a squad.
+      const toMenuPage = MENU_PAGES.includes(target.tab);
       document.querySelectorAll('[data-back-button]').forEach((backBtn) => {
         backBtn.textContent = target.label;
         backBtn.onclick = () => switchTab(target.tab);
+        backBtn.classList.toggle('hidden', backBtn.dataset.backButton === 'menu-page' && toMenuPage);
       });
     }
 
