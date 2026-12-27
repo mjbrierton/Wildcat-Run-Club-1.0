@@ -1321,37 +1321,14 @@
     }
     .class-shelf { border-bottom: 4px solid #8a6524; }
     .class-shelf svg { width: clamp(2.6rem, 3.9vw, 3.4rem); height: auto; display: block; }
-    .help-bar {
-      position: relative;
-      height: 1.9rem;
-      margin-right: 2rem; /* room for the paw on the longest bar */
-      border-radius: 0 0.35rem 0.35rem 0;
-      background: rgba(148, 239, 204, 0.08);
-    }
-    .help-bar-fill {
-      position: absolute;
-      inset: 0 auto 0 0;
-      display: flex;
-      border-radius: 0.35rem;
-      background: #2ea872;
-    }
-    .help-bar-ours { border-radius: 0.35rem; background: #fbbf24; }
-    .help-bar-fill svg {
-      position: absolute;
-      right: -2rem;
-      top: 50%;
-      width: 2.5rem;
-      height: 2.5rem;
-      transform: translateY(-50%);
-      overflow: visible;
-      fill: #f6f8f7;
-      stroke: #071a11;
-      stroke-width: 16;
-      paint-order: stroke;
-    }
+    .help-ring { width: 9.25rem; flex: none; }
+    .help-ring circle { fill: none; stroke-width: 15; }
+    .help-ring .is-ours { stroke-width: 21; } /* wider too, so it stands out without color */
+    .help-key { display: inline-flex; gap: 2px; width: 2.1rem; flex: none; }
+    .help-key i { width: 0.6rem; height: 0.9rem; border-radius: 0.2rem; }
     @media (min-width: 1024px) {
-      .help-bar { height: 1.2rem; margin-right: 1.3rem; }
-      .help-bar-fill svg { right: -1.3rem; width: 1.6rem; height: 1.6rem; }
+      .help-ring { width: 7.75rem; }
+      .help-key { width: auto; }
     }
     @media (min-width: 1024px) {
       .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
@@ -10160,7 +10137,6 @@
     let woodlandEastSide = false;
     let woodlandHTML = '';
 
-    const SMALL_PAW = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#small-paw"/></svg>';
     const LOCK_DRAWING = '<svg viewBox="0 0 24 24" class="w-[1.05em] h-[1.05em] shrink-0" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.8"/><rect x="4" y="10.5" width="16" height="11.5" rx="3" fill="currentColor"/></svg>';
     const TROPHY_SHELVES = [
       ['roar-r1', 'roar-o', 'roar-a', 'roar-r2', 'roar-status'],
@@ -10276,6 +10252,21 @@
         </div>`);
     }
 
+    // The ring's slices out of 100: our class, the rest of our grade, then the other grade.
+    const HELP_COLORS = ['#fbbf24', '#2ea872', '#1a6a47'];
+
+    function getHelpSlices(mine, gradeTotal, schoolTotal) {
+      if (!(schoolTotal > 0)) return [];
+      // A small score still gets a slice big enough to see. The numbers beside the ring stay exact.
+      const ours = mine > 0 ? Math.max(4, mine / schoolTotal * 100) : 0;
+      const grade = Math.max(ours, gradeTotal / schoolTotal * 100);
+      const parts = [[0, ours], [ours, grade], [grade, 100]]
+        .map(([start, end], i) => ({ start, length: end - start, color: HELP_COLORS[i], ours: i === 0 }))
+        .filter(part => part.length > 0);
+      const gap = parts.length > 1 ? 1.5 : 0;
+      return parts.map(part => ({ ...part, length: Math.max(0.5, part.length - gap) }));
+    }
+
     function renderWoodlandClass(cls) {
       const round = getCurrentLiveRound();
       const standing = round && getMyClassStanding(round, cls.id);
@@ -10301,17 +10292,16 @@
       const bestStreak = getClassBestStreak(cls.id);
       const gradeTotal = sumClassPoints(ALL_CLASSES.filter(c => c.grade === cls.grade));
       const schoolTotal = sumClassPoints(ALL_CLASSES);
-      // All three bars share one scale. The yellow start is this class's part, the same length each time.
-      const share = (part, whole) => whole > 0 ? Math.min(100, Math.max(0, part / whole * 100)) : 0;
-      // Phones put the name and number above each bar, so the bar gets the whole width.
-      const helpBar = (label, points) => `
-        <div class="grid grid-cols-[1fr_auto] items-center gap-y-1.5 lg:contents">
-          <span class="text-base font-extrabold text-cool">${label}</span>
-          <span class="help-bar order-last col-span-2 lg:order-none lg:col-span-1" aria-hidden="true">${points > 0 ? `<span class="help-bar-fill" style="width:${share(points, schoolTotal)}%"><span class="help-bar-ours" style="width:${share(mine, points)}%"></span>${SMALL_PAW}</span>` : ''}</span>
-          <span class="font-broadcast text-2xl lg:text-xl leading-none text-right ${label === 'Our Class' ? 'text-amber-300' : 'text-white'}">${points}</span>
+      const slices = getHelpSlices(mine, gradeTotal, schoolTotal);
+      const gradeName = cls.grade === '4th' ? 'Fourth' : 'Fifth';
+      // Each line's key shows the slices it adds up: ours, then our grade, then the whole school.
+      const helpLine = (label, points, keys) => `
+        <div class="flex items-center lg:flex-col lg:items-start gap-x-2">
+          <span class="flex items-center gap-2 text-base font-extrabold text-cool"><span class="help-key" aria-hidden="true">${HELP_COLORS.slice(0, keys).map(color => `<i style="background:${color}"></i>`).join('')}</span>${label}</span>
+          <strong class="ml-auto lg:ml-0 font-broadcast leading-tight ${keys === 1 ? 'text-4xl text-amber-300' : 'text-2xl lg:text-4xl text-white'}">${points}</strong>
         </div>`;
 
-      // The space at the end lets phones scroll the last bar clear of the Timer button.
+      // The space at the end lets phones scroll the report button clear of the Timer button.
       return `
         <div class="space-y-3 lg:space-y-3.5 pb-16 lg:pb-0">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
@@ -10331,21 +10321,25 @@
             <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
           </section>
           <div class="grid lg:grid-cols-[1fr_20rem] gap-3 lg:gap-3.5">
-          <section class="lg:order-2 glass-card rounded-2xl p-3.5 flex flex-col justify-center gap-3">
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div><strong class="block font-broadcast text-4xl leading-tight text-amber-300">${mine}</strong><span class="text-sm font-extrabold text-emerald-100">Season Points</span></div>
-              <div><strong class="block font-broadcast text-4xl leading-tight text-white">${bestStreak}</strong><span class="text-sm font-extrabold text-emerald-100">Best Streak (${bestStreak === 1 ? 'Day' : 'Days'})</span></div>
+          <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11] flex items-center gap-4 lg:gap-8">
+            <svg class="help-ring" viewBox="0 0 120 120" role="img" aria-label="Our class has ${mine} of Woodland's ${schoolTotal} points">
+              <circle cx="60" cy="60" r="47" stroke="rgba(148, 239, 204, 0.1)"/>
+              <g transform="rotate(-90 60 60)">${slices.map(slice => `<circle cx="60" cy="60" r="47" pathLength="100" ${slice.ours ? 'class="is-ours"' : ''} stroke="${slice.color}" stroke-dasharray="${slice.length} 100" stroke-dashoffset="${-slice.start}"/>`).join('')}</g>
+              <path transform="translate(60 60) scale(.44) translate(-60 -51)" d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#f6f8f7" stroke="#115e3e" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">How We Help</h3>
+              <p class="text-sm font-extrabold text-emerald-200">Season Points</p>
+              <div class="mt-1.5 lg:mt-1 lg:grid lg:grid-cols-3 lg:gap-4">
+                ${helpLine('Our Class', mine, 1)}${helpLine(gradeName, gradeTotal, 2)}${helpLine('Woodland', schoolTotal, 3)}
+              </div>
+            </div>
+          </section>
+          <section class="glass-card rounded-2xl p-3.5 flex flex-col justify-center gap-3">
+            <div class="flex items-center justify-center gap-3">
+              <strong class="font-broadcast text-4xl leading-tight text-white">${bestStreak}</strong><span class="text-base font-extrabold text-emerald-100">Best Streak (${bestStreak === 1 ? 'Day' : 'Days'})</span>
             </div>
             <button type="button" onclick="downloadClassReport('${cls.id}')" class="w-full min-h-[2.75rem] px-3 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">${drawnIcon('download', 'is-text')} Download Classroom Report</button>
-          </section>
-          <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11]">
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="font-broadcast text-xl leading-tight text-white uppercase">How We Help</h3>
-              <span class="flex items-center gap-2 text-sm font-extrabold text-amber-300"><span class="w-3.5 h-3.5 rounded bg-amber-400" aria-hidden="true"></span>Our Points</span>
-            </div>
-            <div class="mt-3 lg:mt-2 grid lg:grid-cols-[6.5rem_1fr_auto] lg:items-center gap-x-3 gap-y-4 lg:gap-y-2.5">
-              ${helpBar('Our Class', mine)}${helpBar(cls.grade === '4th' ? 'Fourth' : 'Fifth', gradeTotal)}${helpBar('Woodland', schoolTotal)}
-            </div>
           </section>
           </div>
         </div>`;
