@@ -70,7 +70,7 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
 
 test('the class page shows the next badge, then trophies, then the ring, with the report last', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
-  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*How We Help[\s\S]*Our Season[\s\S]*Fourth Grade Season[\s\S]*Woodland Season[\s\S]*Celebrate your progress![\s\S]*downloadClassReport\('a'\)/);
+  assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*#LifeintheW[\s\S]*Our Season[\s\S]*Fourth Grade Season[\s\S]*Woodland Season[\s\S]*Celebrate your progress![\s\S]*downloadClassReport\('a'\)/);
   assert.match(html, /← All Classes</);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
   assert.match(html, /help-ring/);
@@ -94,7 +94,7 @@ test('this round and a current streak show beside the season totals', () => {
   assert.doesNotMatch(page(), /Current Streak|Best Streak/);
 });
 
-test('the How We Help ring shows our class, the rest of our grade and the other grade', () => {
+test('the #LifeintheW ring shows our class, the rest of our grade and the other grade', () => {
   const slices = points => JSON.parse(setup({ points })('JSON.stringify(getHelpSlices(...[CLASS_MAP.a].map(cls => [getClassAllTimePoints("a"), sumClassPoints(ALL_CLASSES.filter(c => c.grade === cls.grade)), sumClassPoints(ALL_CLASSES)])[0]))'));
   const spans = points => slices(points).map(slice => [slice.start, slice.length]);
   assert.deepEqual(spans({ a: 25, b: 75, c: 100 }), [[0, 11], [12.5, 36], [50, 48.5]]);
