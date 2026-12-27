@@ -2674,7 +2674,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 flex items-center justify-center p-1">
-            <svg viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
+            <svg id="app-logo-w" viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
               <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
               <g transform="translate(76, 56) scale(0.9)">
                 <ellipse cx="20" cy="24" rx="11" ry="9" fill="#0E6B38" stroke="#ffffff" stroke-width="2.5"/>
@@ -5267,6 +5267,9 @@
             <h3 class="font-broadcast text-2xl text-white uppercase">TROPHY CASE</h3>
             ${renderTrophyCase(cls.id)}
           </div>
+          <button id="class-report-btn" type="button" onclick="downloadClassReport('${cls.id}')" class="w-full sm:w-auto min-h-[2.75rem] px-4 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">
+            ${drawnIcon('download', 'is-text')} Download Classroom Report
+          </button>
         `;
       }
     }
@@ -6403,11 +6406,11 @@
       URL.revokeObjectURL(url);
       showToast('Exported CSV!', 'emerald', { icon: 'download' });
     }
-    // ROUND REPORT: a one-page 8.5 x 11 PDF for a finished round. It is made on this device
+    // PRINTABLE REPORTS: a one-page 8.5 x 11 PDF for a finished round or a class. Made on this device
     // from the scores already on screen. Nothing is saved to the shared scores.
-    // drawRoundReport paints the page; the code here turns that picture into a PDF and hands it over.
-    let roundReport = null; // the last report made, so a second tap is instant
-    let roundReportBusy = false;
+    // drawRoundReport and drawClassReport paint the page; the code here turns that picture into a PDF and hands it over.
+    let lastReport = null; // so a second tap is instant
+    let reportBusy = false;
 
     // The least a PDF needs: one Letter page (612 x 792 points) filled by one JPEG picture.
     function wrapJpegInPDF(jpeg, width, height, title) {
@@ -6442,8 +6445,8 @@
       return new Blob(parts, { type: 'application/pdf' });
     }
 
-    function getRoundReportFileName(round) {
-      return `Wildcat Run Club - ${shownRoundName(round)}`.replace(/\s*•\s*/g, ' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
+    function getReportFileName(title) {
+      return `Wildcat Run Club - ${title}`.replace(/\s*•\s*/g, ' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
     }
 
     // Phones and tablets get the share menu (print, save to Files, send to Drive). An app opened from the
@@ -6528,25 +6531,32 @@
       return { canvas, text, paragraph, box, line, drawing };
     }
 
-    // An app drawing as a picture that stands on its own. Outside the page it can't see the page's styles or shared paws.
+    // Lets one of the page's drawings stand on its own as a picture, taking the shared paws along.
+    function getReportSVG(markup) {
+      const svg = new DOMParser().parseFromString(markup, 'text/html').querySelector('svg');
+      svg.setAttribute('width', 600);
+      svg.setAttribute('height', 600);
+      const shared = ['small-paw', 'home-paw'].map(id => document.getElementById(id).outerHTML).join('');
+      svg.insertAdjacentHTML('afterbegin', `<defs>${shared}</defs>`);
+      return new XMLSerializer().serializeToString(svg);
+    }
+
+    // One of the small icons, in the report's colors.
     function getReportDrawing(name, main = REPORT_COLORS.green, accent = '#f2b705', gap = '#ffffff') {
       const symbol = document.getElementById(`icon-${name}`);
       const copy = node => new XMLSerializer().serializeToString(node);
-      const shared = ['small-paw', 'home-paw'].map(id => copy(document.getElementById(id))).join('');
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="${symbol.getAttribute('viewBox')}" style="--icon-main:${main};--icon-accent:${accent};--icon-gap:${gap}"><defs>${shared}</defs>${[...symbol.childNodes].map(copy).join('')}</svg>`;
+      return getReportSVG(`<svg viewBox="${symbol.getAttribute('viewBox')}" style="--icon-main:${main};--icon-accent:${accent};--icon-gap:${gap}">${[...symbol.childNodes].map(copy).join('')}</svg>`);
     }
 
     function getReportCrest(entry) {
       const key = resolveBigCatKey(entry);
-      return key ? renderBigCatLogoSVG(key, 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') : '';
+      return key ? getReportSVG(renderBigCatLogoSVG(key)) : '';
     }
 
     async function drawReportHeader(page, title, season) {
-      const { text, line, drawing } = page;
-      const logo = await fetch('./assets/wildcat-icon.svg').then(reply => reply.text()).catch(() => '');
-      if (logo) {
-        await drawing(logo.replace('<rect width="180" height="180"', '<rect width="180" height="180" rx="38"'), 63, 63, 54);
-      }
+      const { text, box, line, drawing } = page;
+      box(36, 36, 54, 54, 12, REPORT_COLORS.green);
+      await drawing(getReportSVG(document.getElementById('app-logo-w').outerHTML), 63, 63, 43);
       text('Wildcat Run Club', 102, 50, { size: 12, weight: 800, color: REPORT_COLORS.green });
       text('Woodland Intermediate', 576, 50, { size: 10, weight: 600, color: REPORT_COLORS.soft, align: 'right' });
       text(title, 102, 84, { size: 32, weight: 700, display: true, maxWidth: 330 });
@@ -6610,6 +6620,7 @@
         winningPoints: count(getEntryTotalPoints(champions[0]), 'Point'),
         teammates: !tied && isTeams && champions[0].classes.length < 4 ? (champions[0].classes || []).map(className).join('  +  ') : '',
         highlights,
+        isTeams,
         bigTeams,
         standings: ranked.map(({ entry, rank }) => ({
           rank,
@@ -6622,55 +6633,54 @@
       };
     }
 
-    async function drawRoundReport(round) {
-      const report = getRoundReport(round);
-      const page = await startReportPage();
-      const { text, paragraph, box, line, drawing } = page;
-      await drawReportHeader(page, report.title, report.season);
-
-      // The standings are a running track: one lane each, and the more points, the farther the paw has run.
-      const { standings: rows, bigTeams } = report;
-      // Big teams, like a whole grade, get tall lanes with room to list every class.
-      const lane = Math.min(bigTeams ? 96 : 44, 288 / rows.length);
-      const standingsTop = 652 - lane * rows.length;
-      const highlightsTop = standingsTop - 88;
-
-      // Champions sit in the middle of whatever room is left above.
-      const middle = (102 + highlightsTop) / 2;
-      const names = report.champions;
-      const nameSize = names.length === 1 ? 50 : names.length === 2 ? 34 : 24;
+    // The big name at the top, centered between two heights, with a drawing beside it.
+    async function drawReportHero(page, { from, to, picture, label, names, note }) {
+      const { text, drawing } = page;
+      const middle = (from + to) / 2;
+      const nameSize = names.length === 1 ? 50 : names.length === 2 ? 34 : 22;
       const nameHeight = nameSize * 1.16;
-      const blockHeight = 20 + names.length * nameHeight + 20;
-      let y = middle - blockHeight / 2;
-      await drawing(report.crest || getReportDrawing('trophy'), 100, middle, 92);
-      text(report.championTitle, 166, y + 14, { size: 15, weight: 800, color: REPORT_COLORS.green });
+      let y = middle - (40 + names.length * nameHeight) / 2;
+      await drawing(picture, 100, middle, 92);
+      text(label, 166, y + 14, { size: 15, weight: 800, color: REPORT_COLORS.green });
       y += 20;
       names.forEach(name => {
         text(name, 166, y + nameSize * 0.98, { size: nameSize, weight: 700, display: true, maxWidth: 410 });
         y += nameHeight;
       });
-      const winLine = [report.winningPoints, report.teammates].filter(Boolean).join('   •   ');
-      text(winLine, 166, y + 15, { size: 13, weight: 600, maxWidth: 410 });
+      text(note, 166, y + 15, { size: 13, weight: 600, maxWidth: 410 });
+    }
 
-      const column = 540 / report.highlights.length;
-      report.highlights.forEach(([label, value, note], index) => {
+    function drawReportHighlights({ text, paragraph, line }, highlights, top) {
+      const column = 540 / highlights.length;
+      highlights.forEach(([label, value, note], index) => {
         const x = 36 + index * column + (index ? 14 : 0);
-        if (index) line(x - 14, highlightsTop + 4, x - 14, highlightsTop + 62);
-        text(label, x, highlightsTop + 13, { size: 10, weight: 800, color: REPORT_COLORS.green });
-        text(value, x, highlightsTop + 37, { size: 22, weight: 700, display: true, maxWidth: column - 28 });
-        paragraph(note, x, highlightsTop + 51, column - 28, { size: 9, color: REPORT_COLORS.soft });
+        if (index) line(x - 14, top + 4, x - 14, top + 62);
+        text(label, x, top + 13, { size: 10, weight: 800, color: REPORT_COLORS.green });
+        text(value, x, top + 37, { size: 22, weight: 700, display: true, maxWidth: column - 28 });
+        paragraph(note, x, top + 51, column - 28, { size: 9, color: REPORT_COLORS.soft });
       });
+    }
 
+    // Points as a running track: one lane each, and the more points, the farther the paw has run.
+    // Its title and column labels sit in the REPORT_TRACK_HEAD points above the first lane.
+    const REPORT_TRACK_HEAD = 38;
+    async function drawReportTrack(page, { title, nameLabel, rows, top: standingsTop, lane, bigTeams = false }) {
+      const { text, paragraph, box, line, drawing } = page;
       const start = 252;
       const finish = 520;
+      const label = { size: 9, weight: 800, color: REPORT_COLORS.soft };
+      text(title, 36, standingsTop - 20, { size: 16, weight: 700, display: true, color: REPORT_COLORS.green });
+      text('Place', 36, standingsTop - 5, label);
+      text(nameLabel, 68, standingsTop - 5, label);
+      text('Points', 576, standingsTop - 5, { ...label, align: 'right' });
       const most = Math.max(1, ...rows.map(row => row.points));
       line(36, standingsTop, 576, standingsTop);
       for (const [index, row] of rows.entries()) {
         const top = standingsTop + index * lane;
         const center = top + lane / 2;
         const roomy = lane > 34;
-        if (row.rank <= 3) await drawing(getReportDrawing(['gold', 'silver', 'bronze'][row.rank - 1]), 48, center, Math.min(38, lane * 0.86));
-        else text(String(row.rank), 48, center + 5, { size: 14, weight: 700, display: true, color: REPORT_COLORS.soft, align: 'center' });
+        if (row.rank && row.rank <= 3) await drawing(getReportDrawing(['gold', 'silver', 'bronze'][row.rank - 1]), 48, center, Math.min(38, lane * 0.86));
+        else if (row.rank) text(String(row.rank), 48, center + 5, { size: 14, weight: 700, display: true, color: REPORT_COLORS.soft, align: 'center' });
         if (row.crest) await drawing(row.crest, 80, center, Math.min(33, lane * 0.74));
         const nameX = row.crest ? 100 : 68;
         if (roomy && bigTeams) {
@@ -6682,7 +6692,7 @@
         } else {
           const size = Math.min(14, lane * 0.6);
           const used = text(row.name, nameX, center + size * 0.36, { size, weight: 600, display: true, maxWidth: 126 });
-          if (row.detail) text(row.detail, nameX + used + 6, center + size * 0.36, { size: 7.5, color: REPORT_COLORS.soft, maxWidth: start - 14 - nameX - used });
+          if (row.detail && start - 14 - nameX - used > 34) text(row.detail, nameX + used + 6, center + size * 0.36, { size: 7.5, color: REPORT_COLORS.soft, maxWidth: start - 14 - nameX - used });
         }
         const bar = Math.min(12, lane * 0.42);
         const reach = (finish - start) * row.points / most;
@@ -6695,25 +6705,148 @@
         line(36, top + lane, 576, top + lane);
       }
       line(start, standingsTop, start, standingsTop + lane * rows.length, 1.5, REPORT_COLORS.green);
+    }
 
+    async function drawRoundReport(round) {
+      const report = getRoundReport(round);
+      const { standings: rows, bigTeams } = report;
+      const page = await startReportPage();
+      await drawReportHeader(page, report.title, report.season);
+      // Big teams, like a whole grade, get tall lanes with room to list every class.
+      const lane = Math.min(bigTeams ? 96 : 44, 276 / rows.length);
+      const trackTop = 652 - lane * rows.length;
+      const highlightsTop = trackTop - REPORT_TRACK_HEAD - 78;
+      await drawReportHero(page, {
+        from: 102,
+        to: highlightsTop,
+        picture: report.crest || getReportDrawing('trophy'),
+        label: report.championTitle,
+        names: report.champions,
+        note: [report.winningPoints, report.teammates].filter(Boolean).join('   •   ')
+      });
+      drawReportHighlights(page, report.highlights, highlightsTop);
+      await drawReportTrack(page, { title: 'Final Standings', nameLabel: report.isTeams ? 'Team' : 'Class', rows, top: trackTop, lane, bigTeams });
       drawReportFooter(page);
       return page.canvas;
     }
 
-    async function downloadRoundReport(roundId) {
-      const round = getRoundById(roundId);
-      if (!round || !round.completed || roundReportBusy) return;
-      roundReportBusy = true;
-      try {
-        const scores = JSON.stringify([round.id, round.name, round.roundDate, round.entries]);
-        if (!roundReport || roundReport.scores !== scores) {
-          const canvas = await drawRoundReport(round);
-          const jpeg = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
-          const pdf = wrapJpegInPDF(new Uint8Array(await jpeg.arrayBuffer()), canvas.width, canvas.height, shownRoundName(round));
-          canvas.width = canvas.height = 0; // gives the memory back right away on iPhones
-          roundReport = { scores, file: new File([pdf], getRoundReportFileName(round), { type: 'application/pdf' }) };
+    // What a class's report says. Places only count once a round is finished.
+    function getClassReport(classId) {
+      const cls = CLASS_MAP[classId];
+      const ordinal = rank => `${rank}${rank % 100 > 10 && rank % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][rank % 10] || 'th'}`;
+      const rounds = (state.rounds || []).flatMap(round => {
+        const ranked = getStandingsRanks(round.entries || []);
+        const place = ranked.find(({ entry }) => (entry.classes || []).some(result => result.classId === classId));
+        if (!place) return [];
+        const { entry, rank } = place;
+        const points = Number(entry.classes.find(result => result.classId === classId).points) || 0;
+        if (!round.completed && !points) return []; // just launched, nothing to show yet
+        const isTeam = entry.classes.length > 1;
+        const tied = ranked.filter(item => item.rank === rank).length > 1;
+        return [{
+          name: shownRoundName(round),
+          shortName: shownRoundName(round).split(' • ')[0],
+          rank: round.completed ? rank : null,
+          points,
+          detail: [isTeam ? `With ${entry.teamName}` : '', !round.completed ? 'Still Running' : tied ? `Tied for ${ordinal(rank)}` : ''].filter(Boolean).join(' • '),
+          crest: getReportCrest(entry),
+          round
+        }];
+      });
+      const points = rounds.reduce((sum, item) => sum + item.points, 0);
+      const store = ensureClassBadgeStore(classId);
+      const badges = [
+        ...getClassKeepsakes(classId).map(keepsake => ({ name: keepsake.name, svg: renderKeepsakeSVG(keepsake) })),
+        ...BADGE_CATALOG.filter(badge => store[badge.id]).map(badge => ({ name: badge.shortName, svg: renderBadgeCoinSVG(badge) }))
+      ];
+      const highlights = [];
+      const listRounds = list => list.map(item => item.shortName).join(', ');
+      const finished = rounds.filter(item => item.rank);
+      if (finished.length) {
+        const best = Math.min(...finished.map(item => item.rank));
+        highlights.push(['Best Finish', `${ordinal(best)} Place`, listRounds(finished.filter(item => item.rank === best))]);
+      }
+      if (rounds.length) {
+        const most = Math.max(...rounds.map(item => item.points));
+        highlights.push(['Most Points in a Round', `${most} Point${most === 1 ? '' : 's'}`, listRounds(rounds.filter(item => item.points === most))]);
+      }
+      highlights.push(['Trophy Case', `${badges.length} Badge${badges.length === 1 ? '' : 's'}`, badges.length ? 'Earned together' : 'The first one is coming']);
+      return {
+        name: cls.name,
+        grade: `${cls.grade} Grade`,
+        season: getNonRedundantRoundPill(rounds.length ? rounds[rounds.length - 1].round : getCurrentLiveRound()).replace('SEASON', 'Season'),
+        pointsNote: rounds.length ? `${points} Point${points === 1 ? '' : 's'} in ${rounds.length} Round${rounds.length === 1 ? '' : 's'}` : 'Ready to run',
+        highlights,
+        rounds,
+        badges
+      };
+    }
+
+    async function drawClassReport(classId) {
+      const report = getClassReport(classId);
+      const { rounds, badges } = report;
+      const page = await startReportPage();
+      const { text, drawing } = page;
+      await drawReportHeader(page, 'Classroom Report', report.season);
+
+      // Built from the bottom up: badges, then the rounds, then the class's name in the room that's left.
+      const columns = badges.length > 6 ? 9 : 6;
+      const coin = columns === 9 ? 36 : 52;
+      const badgeRow = coin + 26;
+      const badgeTop = 650 - Math.ceil(badges.length / columns) * badgeRow;
+      if (badges.length) {
+        text('Trophy Case', 36, badgeTop - 10, { size: 16, weight: 700, display: true, color: REPORT_COLORS.green });
+        for (const [index, badge] of badges.entries()) {
+          const x = 36 + (index % columns + 0.5) * 540 / columns;
+          const y = badgeTop + Math.floor(index / columns) * badgeRow;
+          await drawing(getReportSVG(badge.svg), x, y + coin / 2, coin);
+          text(badge.name, x, y + coin + 13, { size: 8.5, weight: 800, align: 'center', maxWidth: 540 / columns - 6 });
         }
-        const file = roundReport.file;
+      }
+      const trackEnd = badges.length ? badgeTop - 42 : 650;
+      const lane = rounds.length ? Math.min(44, 150 / rounds.length) : 0;
+      const trackTop = trackEnd - lane * rounds.length;
+      const highlightsTop = trackTop - (rounds.length ? REPORT_TRACK_HEAD : 0) - 78;
+      await drawReportHero(page, {
+        from: 102,
+        to: highlightsTop,
+        picture: getReportDrawing('paw'),
+        label: report.grade,
+        names: [report.name],
+        note: report.pointsNote
+      });
+      drawReportHighlights(page, report.highlights, highlightsTop);
+      if (rounds.length) await drawReportTrack(page, { title: 'Round by Round', nameLabel: 'Round', rows: rounds, top: trackTop, lane });
+      drawReportFooter(page);
+      return page.canvas;
+    }
+
+    function downloadRoundReport(roundId) {
+      const round = getRoundById(roundId);
+      if (!round || !round.completed) return;
+      return deliverReport(shownRoundName(round), 'Download Round Report', [round.id, round.name, round.roundDate, round.entries], () => drawRoundReport(round));
+    }
+
+    function downloadClassReport(classId) {
+      if (!CLASS_MAP[classId]) return;
+      const report = getClassReport(classId);
+      return deliverReport(`${report.name} Classroom Report`, 'Download Classroom Report', [classId, report], () => drawClassReport(classId));
+    }
+
+    // contents is everything the report shows, so a report is only drawn again when something changed.
+    async function deliverReport(title, buttonLabel, contents, draw) {
+      if (reportBusy) return;
+      reportBusy = true;
+      try {
+        const key = JSON.stringify([title, contents]);
+        if (!lastReport || lastReport.key !== key) {
+          const canvas = await draw();
+          const jpeg = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
+          const pdf = wrapJpegInPDF(new Uint8Array(await jpeg.arrayBuffer()), canvas.width, canvas.height, title);
+          canvas.width = canvas.height = 0; // gives the memory back right away on iPhones
+          lastReport = { key, file: new File([pdf], getReportFileName(title), { type: 'application/pdf' }) };
+        }
+        const file = lastReport.file;
         if (shouldShareReport(file)) {
           await navigator.share({ files: [file] });
           return;
@@ -6725,14 +6858,14 @@
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-        showToast('Round Report Downloaded!', 'emerald', { icon: 'download' });
+        showToast('Report Downloaded!', 'emerald', { icon: 'download' });
       } catch (error) {
         if (error && error.name === 'AbortError') return; // closed the share menu
         // The phone only opens the share menu soon after a tap. The report is ready now, so one more tap works.
         const ready = error && error.name === 'NotAllowedError';
-        showToast(ready ? 'Your report is ready. Tap Download Round Report again.' : 'The report could not be made. Please try again.', ready ? 'emerald' : 'amber', { icon: 'download' });
+        showToast(ready ? `Your report is ready. Tap ${buttonLabel} again.` : 'The report could not be made. Please try again.', ready ? 'emerald' : 'amber', { icon: 'download' });
       } finally {
-        roundReportBusy = false;
+        reportBusy = false;
       }
     }
 

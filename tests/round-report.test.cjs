@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
-const code = slice('    let roundReport = null;', '    function closeMadLabReveal() {')
+const code = slice('    let lastReport = null;', '    function closeMadLabReveal() {')
   + slice('    function getEntryTotalPoints(entry) {', '    function getCompletedPodiumSlots(');
 
 function makeReports(overrides = {}) {
@@ -97,4 +97,26 @@ test('An iPhone opens the share menu, and a late one asks for one more tap witho
   assert.deepEqual(shared, ['application/pdf']);
   assert.equal(calls.drawn, 1);
   assert.equal(calls.downloads.length, 0);
+});
+
+test('A class report counts places only from finished rounds and skips a round with no points yet', () => {
+  const { context, rounds } = makeReports();
+  rounds.pop();
+  rounds.push({ id: 'r3', name: 'Round 3', completed: false, entries: [entry('A', 1), entry('B', 0)] });
+  Object.assign(context, {
+    state: { rounds }, BADGE_CATALOG: [{ id: 'first', shortName: '1st Pawprint' }],
+    ensureClassBadgeStore: () => ({ first: 1 }), getClassKeepsakes: () => [], renderBadgeCoinSVG: () => '<svg></svg>', getCurrentLiveRound: () => rounds[2]
+  });
+  context.CLASS_MAP.A0 = { name: 'Class A', grade: '4th' };
+  context.CLASS_MAP.B0 = { name: 'Class B', grade: '4th' };
+  const a = context.getClassReport('A0');
+  assert.equal(a.pointsNote, '17 Points in 2 Rounds');
+  assert.deepEqual([...a.rounds].map(round => [round.rank, round.detail]), [[1, 'Tied for 1st'], [null, 'Still Running']]);
+  assert.deepEqual([...a.highlights[0]], ['Best Finish', '1st Place', 'Round 1']);
+  assert.equal(context.getClassReport('B0').rounds.length, 1);
+});
+
+test('The report draws its logo from the page, so it never depends on a download', () => {
+  assert.equal(source.split('id="app-logo-w"').length, 2);
+  assert.ok(!code.includes('fetch('));
 });
