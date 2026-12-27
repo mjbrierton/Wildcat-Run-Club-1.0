@@ -3283,15 +3283,8 @@
 
     <!-- VIEW 3B: BADGES & MILESTONES COLLECTION -->
     <div id="view-badges" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-cool">Wildcat Trophy Case</span>
-          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white mt-0.5">BADGES &amp; MILESTONES</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Track how <strong>R.O.A.R.</strong> honors and automatic milestone badges grow alongside classroom points, streaks, and round progress.
-          </p>
-        </div>
-      </div>
+      <!-- The Wildcat Trophy Case card at the top comes from renderBadgeEmptyState. -->
+      <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white">BADGES &amp; MILESTONES</h2>
 
       <div id="badges-collection-grid" class="space-y-6"></div>
 
@@ -5261,15 +5254,19 @@
       }, 0);
     }
 
+    // The top of the Badges page: what the trophy case is, and how many badges the school has earned.
     function renderBadgeEmptyState(earnedBadgeCount) {
       if (!hasBadgeHuntStarted()) return `<div class="glass-card rounded-2xl">${renderBadgeHuntCard()}</div>`;
-      if (earnedBadgeCount !== 0) return '';
-      return `<div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35" role="status">
-        <div class="flex items-start gap-3">
-          <svg class="drawn-icon text-2xl" aria-hidden="true"><use href="#icon-paw"/></svg>
+      const status = earnedBadgeCount === 0
+        ? 'No badges yet. Every class starts fresh!'
+        : `${earnedBadgeCount} badge${earnedBadgeCount === 1 ? '' : 's'} earned so far`;
+      return `<div class="glass-card rounded-2xl p-4 sm:p-5 lg:px-6 border border-amber-400/35">
+        <div class="flex items-start gap-3 lg:gap-4">
+          <svg class="drawn-icon text-2xl lg:text-3xl" aria-hidden="true"><use href="#icon-paw"/></svg>
           <div>
-            <h3 class="font-broadcast text-xl sm:text-2xl text-amber-300 uppercase">No Badges Earned Yet</h3>
-            <p class="text-sm text-slate-200 mt-1">Every classroom starts fresh. Badges will unlock as new points, check-ins, and round milestones are earned from here on.</p>
+            <h3 class="font-broadcast text-xl sm:text-2xl lg:text-3xl text-amber-300 uppercase">Wildcat Trophy Case</h3>
+            <p class="text-sm lg:text-lg text-slate-200 mt-1">Earn <strong>R.O.A.R.</strong> honors and milestone badges through classroom points, streaks, and rounds.</p>
+            <p class="text-sm lg:text-lg font-extrabold text-emerald-300 mt-2" role="status">${status}</p>
           </div>
         </div>
       </div>`;

@@ -274,8 +274,9 @@ test('new badge season clears old awards and does not backfill old points, strea
   assert.equal(state.badgeProgress.pointBaselines.tiger, 40);
   assert.deepEqual(Array.from(state.badgeProgress.completedRoundIds), ['old-completed']);
   assert.equal(badgeContext.getTotalEarnedBadgeCount(), 0);
-  assert.match(badgeContext.renderBadgeEmptyState(0), /No Badges Earned Yet/);
-  assert.equal(badgeContext.renderBadgeEmptyState(1), '');
+  assert.match(badgeContext.renderBadgeEmptyState(0), /Wildcat Trophy Case[\s\S]*No badges yet\. Every class starts fresh!/);
+  assert.match(badgeContext.renderBadgeEmptyState(1), /Wildcat Trophy Case[\s\S]*>1 badge earned so far</);
+  assert.match(badgeContext.renderBadgeEmptyState(12), />12 badges earned so far</);
 
   state.rounds[0].entries[0].classes[0].points = 64;
   badgeContext.evaluateAllBadges();
