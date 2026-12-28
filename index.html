@@ -3307,6 +3307,11 @@
     <!-- VIEW: ROUNDS -->
     <div id="view-rounds" class="hidden space-y-5"></div>
 
+    <!-- VIEW: WORKOUTS (coaches only for now). The page lives in workouts/ and loads only when this opens. -->
+    <div id="view-workouts" class="hidden space-y-3">
+      <span class="title-in-header text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Workouts</span>
+    </div>
+
     <!-- VIEW 3C: TEAM PROFILE PAGE -->
     <!-- [LOCKED FEATURE: PROFILE TITLE DROPDOWN & COMPACT QUICK LOOK BUTTON] -->
     <div id="view-teamprofile" class="hidden space-y-6">
@@ -7768,6 +7773,59 @@
       }
     }
 
+    // Student workouts: coaches only for now. Its button sits in the More menu just above the hidden pages.
+    // The page and Wiley's pictures live in workouts/ and load only when Workouts opens. Nothing there reads or saves club data.
+    function canSeeWorkouts() {
+      return isFirebaseSignedIn() && !state.projectorMode;
+    }
+
+    function renderWorkoutsButton() {
+      const canSee = canSeeWorkouts();
+      // Student View, signing out or a student device never stays on (or goes back to) Workouts.
+      if (!canSee && state.activeTab === 'workouts') state.activeTab = 'quicklook';
+      if (!canSee && state.previousTab === 'workouts') state.previousTab = 'quicklook';
+      document.querySelectorAll('[data-coach-page]').forEach(button => button.remove());
+      if (!canSee) return;
+      const active = state.activeTab === 'workouts';
+      document.getElementById('tab-btn-walkthrough').insertAdjacentHTML('beforebegin', `
+        <button type="button" data-coach-page="workouts" onclick="switchTab('workouts')" ${active ? 'aria-current="page"' : ''} class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer ${active ? 'bg-[#0E6B38] text-white border border-emerald-400/50 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-900/90'}">
+          ${drawnIcon('stopwatch', 'text-xl')}
+          <span>Workouts</span>
+          <span class="ml-auto inline-flex" title="Only Coaches Can See This">${drawnIcon('coach', 'text-lg', 'Only Coaches Can See This')}</span>
+        </button>`);
+    }
+
+    // The page opens in a frame that fills the space between the header and the bottom bar.
+    // Leaving Workouts removes the frame, which stops its timer and sounds.
+    function showWorkouts() {
+      const view = document.getElementById('view-workouts');
+      if (!view) return;
+      const open = state.activeTab === 'workouts' && canSeeWorkouts();
+      let frame = view.querySelector('iframe');
+      if (!open) {
+        if (frame) frame.remove();
+        return;
+      }
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.title = 'Student workouts';
+        frame.src = './workouts/index.html?embed&v=1'; // raise v when workouts/index.html changes, or browsers can keep the old one for an hour
+        frame.className = 'block w-full rounded-2xl border border-emerald-400/35 bg-[#061b12]';
+        view.appendChild(frame);
+      }
+      sizeWorkoutsFrame();
+    }
+
+    function sizeWorkoutsFrame() {
+      const frame = document.querySelector('#view-workouts iframe');
+      if (!frame || document.getElementById('view-workouts').classList.contains('hidden')) return;
+      const dock = document.getElementById('mobile-bottom-dock');
+      const dockTop = dock && dock.offsetParent !== null ? dock.getBoundingClientRect().top : window.innerHeight;
+      const top = frame.getBoundingClientRect().top + window.scrollY;
+      frame.style.height = `${Math.max(420, Math.floor(Math.min(dockTop, window.innerHeight) - top - 10))}px`;
+    }
+    window.addEventListener('resize', sizeWorkoutsFrame);
+
     // The Run Club folder in the More menu. Open or closed is remembered on this device only.
     const RUN_CLUB_FOLDER_KEY = 'wildcat_run_club_menu_folder_v1';
     const RUN_CLUB_PAGES = ['badges', 'rounds', 'formats', 'whywerun'];
@@ -7854,7 +7912,7 @@
     }
 
     // Pages with their own spot on the bar, the side bar or the More menu.
-    const MENU_PAGES = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds', 'schedule'];
+    const MENU_PAGES = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds', 'schedule', 'workouts'];
 
     function updateBackButtons() {
       noteRoundOpenedFrom();
@@ -7886,7 +7944,8 @@
         teamprofile: 'Squad Profile',
         formats: 'Round Formats',
         classes: 'Classes',
-        rounds: 'Past Rounds'
+        rounds: 'Past Rounds',
+        workouts: 'Workouts'
       };
       if (tab in titles) return titles[tab];
       // "Round 3 • Big Cat Teams" is Round 3 in the header. The round's card has the rest of its name.
@@ -7905,6 +7964,7 @@
     function renderNavigation() {
       showHeaderTitle();
       showCalendarDay();
+      renderWorkoutsButton();
       renderHiddenPages();
       document.body.classList.toggle('projector-mode', Boolean(state.projectorMode));
 
@@ -7945,15 +8005,17 @@
         teamprofile: 'view-teamprofile',
         formats: 'view-formats',
         classes: 'view-classes',
-        rounds: 'view-rounds'
+        rounds: 'view-rounds',
+        workouts: 'view-workouts'
       };
       const activeViewId = viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-schedule', 'view-teamprofile', 'view-formats', 'view-classes', 'view-rounds'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-schedule', 'view-teamprofile', 'view-formats', 'view-classes', 'view-rounds', 'view-workouts'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
+      showWorkouts();
       // One class fills the whole screen, so the title bar steps aside.
       document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'classprofile');
 
@@ -7970,9 +8032,9 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
+      // Round Formats, Workouts, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
-      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || isHiddenPage(state.activeTab)
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab)
         || (barTab === 'rounds' && window.innerWidth < 768));
 
       updateBackButtons();
@@ -8215,7 +8277,7 @@
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
       // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so they sit just past the last page.
-      const curIdx = state.activeTab === 'formats' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
+      const curIdx = state.activeTab === 'formats' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
         ? pages.length
         : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
