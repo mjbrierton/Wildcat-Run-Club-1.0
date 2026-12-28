@@ -2388,11 +2388,12 @@
         <path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z"/>
       </g>
       <!-- The crest's varsity W, drawn as straight-edged shapes so it is sharp at any size and never waits on a web font.
-           100 wide and 70 tall, the same on both sides. Each use draws the outline first and the white W on top. -->
+           100 wide and 70 tall, the same on both sides. Serifs only on the two outer tops and a lower middle peak keep
+           the middle open, so it reads clearly even as a small icon. Each use draws the outline first and the white W on top. -->
       <g id="crest-w">
-        <rect x="0" y="0" width="28" height="8"/><rect x="37" y="0" width="26" height="8"/><rect x="72" y="0" width="28" height="8"/>
-        <polygon points="6,8 22,8 34,70 18,70"/><polygon points="18,70 42,8 58,8 34,70"/>
-        <polygon points="82,70 58,8 42,8 66,70"/><polygon points="94,8 78,8 66,70 82,70"/>
+        <rect x="0" y="0" width="26" height="8"/><rect x="74" y="0" width="26" height="8"/>
+        <polygon points="6,8 20,8 38,70 24,70"/><polygon points="24,70 38,70 57,22 43,22"/>
+        <polygon points="76,70 62,70 43,22 57,22"/><polygon points="94,8 80,8 62,70 76,70"/>
       </g>
       <!-- The crest icon on the Why? button: a simple version of the big Why We Run crest, with an outer ring,
            an inner ring and the varsity W centered in both directions (no paw). The rings and the W's outline use
@@ -2408,13 +2409,13 @@
           <use href="#crest-w" fill="#f6f8f7"/>
         </g>
       </symbol>
-      <!-- Phones (about 28px): the same crest, with the thin dark line inside the W's outline left out so it stays crisp. -->
+      <!-- Phones (about 28px): the same crest with a slightly bigger W, a thinner outline and no thin dark line, so it stays crisp. -->
       <symbol id="crest-icon-small" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="49" fill="#0c3723"/>
         <circle cx="50" cy="50" r="46" fill="#115e3e" stroke-width="3.5" style="stroke:var(--crest-trim, #94efcc)"/>
         <circle cx="50" cy="50" r="38" fill="#0c3723" stroke-width="3" style="stroke:var(--crest-trim, #94efcc)"/>
-        <g transform="translate(25 32.5) scale(.5)" stroke-linejoin="miter">
-          <use href="#crest-w" stroke-width="11.6" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
+        <g transform="translate(23 31.1) scale(.54)" stroke-linejoin="miter">
+          <use href="#crest-w" stroke-width="7" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
           <use href="#crest-w" fill="#f6f8f7"/>
         </g>
       </symbol>
