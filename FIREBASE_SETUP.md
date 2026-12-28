@@ -10,6 +10,14 @@ firebase deploy --only hosting
 
 The Firebase project is configured in `.firebaserc`, and the project already has a Hosting site named `wildcat-run-club`. A successful deployment prints the Hosting URL, `https://wildcat-run-club.web.app`.
 
+## App Check (monitor mode)
+
+The app turns on Firebase App Check with reCAPTCHA Enterprise (`APP_CHECK_SITE_KEY` in `index.html`). Each visit gets a quiet check that shows Firebase the request came from this site. Students never see a puzzle. **Enforcement stays off**, so requests without a check still work, including from a Chromebook whose filter or ad blocker stops reCAPTCHA, and the nightly backup.
+
+- After Jan 4, open **Firebase Console → App Check → APIs → Realtime Database** and look at the chart: most requests should show as **Verified**. Unverified ones are old app versions, blocked reCAPTCHA, or anything that isn't this site.
+- **Tell Claude before you select Enforce.** Enforcing blocks every request without a check, which today includes the nightly backup and any Chromebook where reCAPTCHA is blocked. The backup needs its own pass (a debug token) first.
+- To turn App Check off in the app, set `APP_CHECK_SITE_KEY` to `''` and deploy. Nothing else changes.
+
 ## Deploy from GitHub Actions
 
 After the `Deploy Firebase Hosting` workflow is merged to `main` and the one-time setup below is complete, deploy without the Firebase CLI:

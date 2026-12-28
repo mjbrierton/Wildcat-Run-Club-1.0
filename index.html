@@ -2328,6 +2328,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-24 md:bottom-4 left-4 right-4 sm:left-auto z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
@@ -3588,6 +3589,9 @@
       appId: '1:547385733388:web:51be2f39b005673ff71929',
       measurementId: 'G-DCG8EG7L7G'
     };
+    // App Check (reCAPTCHA Enterprise) shows Firebase which requests come from this site. The key ID is public, like the
+    // config above. While Enforcement is off in the Firebase console, requests without a check still work.
+    const APP_CHECK_SITE_KEY = '6LfdXFMuAAAAAGxhnqi8q-_N99wdTITtHqTJH29M';
 
     const ALL_CLASSES = [
       { id: 'staats-dombele',   name: 'Staats & Dombele',   grade: '4th' },
@@ -7114,12 +7118,26 @@
       );
     }
 
+    // Before any database call. If App Check or reCAPTCHA can't load (a school filter, an ad blocker),
+    // the app carries on and scores load as before, as long as Enforcement stays off.
+    function startAppCheck() {
+      try {
+        if (!APP_CHECK_SITE_KEY || typeof firebase.appCheck !== 'function') return false;
+        firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), true); // true: keeps its check fresh
+        return true;
+      } catch (error) {
+        console.info('App Check did not start; scores still load.', error);
+        return false;
+      }
+    }
+
     function initializeFirebaseSync() {
       try {
         if (typeof firebase === 'undefined') {
           throw new Error('Firebase SDK did not load.');
         }
         firebase.initializeApp(FIREBASE_CONFIG);
+        startAppCheck();
         firebaseAuth = firebase.auth();
         firebaseStateRef = firebase.database().ref('clubState');
         firebaseGoogleProvider = new firebase.auth.GoogleAuthProvider();
