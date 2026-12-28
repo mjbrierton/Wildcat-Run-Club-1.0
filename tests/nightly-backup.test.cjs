@@ -49,3 +49,11 @@ test('the nightly job only reads: no secrets, no repository writes, copies kept 
   assert.doesNotMatch(workflow, /secrets\.|contents: write|git push|firebase-tools/);
   assert.match(workflow, /TZ=America\/Chicago date \+%F/);
 });
+
+test('a keep-alive turns the schedule back on each night without a commit, using only the Actions permission', () => {
+  const keepalive = workflow.slice(workflow.indexOf('  keepalive:'));
+  assert.match(keepalive, /if: github\.event_name == 'schedule'/);
+  assert.match(keepalive, /permissions:\s*\n\s*actions: write/);
+  assert.match(keepalive, /gh api -X PUT "repos\/\$\{\{ github\.repository \}\}\/actions\/workflows\/nightly-backup\.yml\/enable"/);
+  assert.doesNotMatch(keepalive, /uses:|git push|contents: write/);
+});

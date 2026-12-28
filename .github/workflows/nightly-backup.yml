@@ -37,3 +37,17 @@ jobs:
           path: backup/
           retention-days: 90
           if-no-files-found: error
+
+  # GitHub pauses scheduled jobs in a public repository after 60 days without a commit.
+  # Turning this workflow on again through GitHub's own API restarts that count, with no commit.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # only to turn this workflow on; it can't change code or settings
+    steps:
+      - name: Keep the nightly schedule switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/nightly-backup.yml/enable"

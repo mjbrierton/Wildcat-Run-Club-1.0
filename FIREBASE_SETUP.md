@@ -69,7 +69,7 @@ Every night at 9 PM Chicago time (10 PM in summer), the **Nightly scoreboard bac
 - **Make one now:** on the same page, select **Run workflow** on `main`.
 - **If a night fails:** GitHub emails you. An empty scoreboard, or one without rounds, fails on purpose so a bad copy is never mistaken for a good one.
 - **Who can download them:** this repository is public, so any signed-in GitHub user could download a copy. That's the same scoreboard anyone can already read on the site. It holds class, team and teacher names and points, and no student names.
-- **Keep it running:** GitHub pauses scheduled jobs in a public repository after 60 days with no new commits. If that happens, the Actions page shows a button to turn it back on.
+- **Keep it running:** GitHub pauses scheduled jobs in a public repository after 60 days with no new commits. Each night's run also has a small **keepalive** step that switches the schedule on again through GitHub's own API, which restarts that count without a commit. If a pause ever happens anyway, the Actions page shows a button to turn it back on.
 - **If App Check is ever enforced on the Realtime Database**, this public read stops working and the job fails (and emails you). Tell Claude before enforcing, so the job can be switched to a signed-in read first.
 
 ### Restoring from a copy
