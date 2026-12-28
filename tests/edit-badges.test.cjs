@@ -157,3 +157,38 @@ test('a badge opened from the Badges page lists each class and its round, with n
   c.openBadgeInfo('pts-100');
   assert.match(c.html, /Not Earned Yet/);
 });
+
+test('after a coach removes old streak badges and the streak starts over, the next badge is the 3-day streak again', () => {
+  const c = club({ points: 26, streak: 6 });
+  assert.ok(c.has('streak-3') && c.has('streak-5'));
+  c.removeBadge('tiger', 'streak-3');
+  c.removeBadge('tiger', 'streak-5');
+  c.state.badgeProgress.streaks.tiger = 6;
+  c.evaluateAllBadges();
+  assert.ok(!c.has('streak-3') && !c.has('streak-5'), 'still past them: they stay off');
+  c.state.badgeProgress.streaks.tiger = 0; // a new streak
+  c.evaluateAllBadges();
+  assert.ok(!c.isBadgeRemoved('tiger', 'streak-3') && !c.isBadgeRemoved('tiger', 'streak-5'));
+  const next = c.getClassGoals('tiger').next;
+  assert.equal(next.badge.id, 'streak-3');
+  assert.equal(next.left, 3);
+  c.state.badgeProgress.streaks.tiger = 3; // earned again the normal way
+  c.evaluateAllBadges();
+  assert.ok(c.has('streak-3') && !c.has('streak-5'));
+});
+
+test('a removed points badge the class is still past stays off and is never the next badge', () => {
+  const c = club({ points: 26 });
+  c.removeBadge('tiger', 'pts-25');
+  c.evaluateAllBadges();
+  assert.ok(!c.has('pts-25') && c.isBadgeRemoved('tiger', 'pts-25'));
+  assert.notEqual(c.getClassGoals('tiger').next.badge.id, 'pts-25');
+});
+
+test('the class page shows the right next badge even before the shared copy drops the old removal', () => {
+  const c = club({ points: 26, streak: 0 });
+  c.state.removedBadges = { tiger: { 'streak-3': 1, 'streak-5': 1, 'pts-25': 1 } }; // removed earlier on another device
+  const next = c.getClassGoals('tiger').next;
+  assert.equal(next.badge.id, 'streak-3');
+  assert.equal(next.left, 3);
+});

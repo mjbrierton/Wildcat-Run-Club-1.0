@@ -39,8 +39,8 @@ test('there is no next badge once every running badge is earned', () => {
 test('the goals match the points and days that award badges', () => {
   const awards = slice('    function evaluateAllBadges(', '        const hasAllRoar');
   const goals = vm.runInContext('[...POINT_GOALS, ...STREAK_GOALS]', context);
-  goals.forEach(([id, target]) => assert.match(awards, new RegExp(`>= ${target}\\) award\\('${id}'\\)`)));
-  assert.equal(goals.length, awards.match(/\) award\('/g).length);
+  goals.forEach(([id, target]) => assert.match(awards, new RegExp(`\\['${id}', (totalPts|bestStreak) >= ${target}\\]`)));
+  assert.equal(goals.length, awards.match(/\['[\w-]+', (totalPts|bestStreak) >= \d+\]/g).length);
 });
 
 test('the runner starts and ends the lap at the finish line', () => {
