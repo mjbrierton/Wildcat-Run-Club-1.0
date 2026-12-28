@@ -762,7 +762,13 @@ function frame(ms) {
   }
   requestAnimationFrame(frame);
 }
-render();
+// Coaches only for now: inside the club app, only Coach View opens this page (the app's canSeeWorkouts).
+// Opened any other way, it says so kindly and points Home. This hides the page; it doesn't lock it.
+const forCoach = (() => { try { return window.parent !== window && window.parent.canSeeWorkouts() === true; } catch (e) { return false; } })();
+if (forCoach) render();
+else app.innerHTML = `<div class="wrap"><section class="card done"><h1>This page is for coaches</h1>
+<p>Coaches can open it after they sign in. Head back Home for the leaderboard, your class and badges.</p>
+<a class="btn go" href="../" target="_top" style="text-decoration:none">Go Home</a></section></div>`;
 requestAnimationFrame(frame);
 }
 </script>

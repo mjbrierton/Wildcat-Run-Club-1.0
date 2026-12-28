@@ -3307,6 +3307,19 @@
     <!-- VIEW: ROUNDS -->
     <div id="view-rounds" class="hidden space-y-5"></div>
 
+    <!-- VIEW: FOR COACHES. Shown in place of a coach-only page (Workouts, Trends, Schedule) for anyone who can't open it. -->
+    <div id="view-coaches-only" class="hidden">
+      <section class="max-w-xl mx-auto mt-4 sm:mt-10 rounded-3xl border border-emerald-400/35 bg-[#0b2a1b] px-6 py-8 text-center space-y-4">
+        <svg class="drawn-icon text-5xl mx-auto" aria-hidden="true"><use href="#icon-coach"/></svg>
+        <h2 class="font-broadcast text-3xl sm:text-4xl text-white">THIS PAGE IS FOR COACHES</h2>
+        <p class="text-base text-slate-300">Coaches can open it after they sign in. Head back Home for the leaderboard, your class and badges.</p>
+        <button type="button" onclick="switchTab('quicklook')" class="inline-flex items-center gap-2 min-h-[2.75rem] px-5 rounded-xl bg-[#0E6B38] hover:bg-emerald-600 border border-emerald-400/50 text-sm font-extrabold text-white cursor-pointer">
+          <svg class="drawn-icon is-yellow text-xl" aria-hidden="true"><use href="#icon-paw"/></svg>
+          <span>Go Home</span>
+        </button>
+      </section>
+    </div>
+
     <!-- VIEW: WORKOUTS (coaches only for now). The page lives in workouts/ and loads only when this opens. -->
     <div id="view-workouts" class="hidden space-y-3">
       <span class="title-in-header text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Workouts</span>
@@ -6974,8 +6987,8 @@
 
     function renderHiddenPages() {
       const canSee = canSeeHiddenPages();
-      // Leaving Coach View or signing out also leaves a hidden page.
-      if (!canSee && isHiddenPage(state.activeTab)) state.activeTab = 'quicklook';
+      // Leaving Coach View or signing out on a hidden page shows "This page is for coaches" (see isCoachOnlyBlocked),
+      // and Back never leads to one.
       if (!canSee && isHiddenPage(state.previousTab)) state.previousTab = 'quicklook';
       document.querySelectorAll('[data-hidden-page]').forEach(button => button.remove());
       if (!canSee) return;
@@ -7781,8 +7794,7 @@
 
     function renderWorkoutsButton() {
       const canSee = canSeeWorkouts();
-      // Student View, signing out or a student device never stays on (or goes back to) Workouts.
-      if (!canSee && state.activeTab === 'workouts') state.activeTab = 'quicklook';
+      // Student View or signing out on Workouts shows "This page is for coaches", and Back never leads there.
       if (!canSee && state.previousTab === 'workouts') state.previousTab = 'quicklook';
       document.querySelectorAll('[data-coach-page]').forEach(button => button.remove());
       if (!canSee) return;
@@ -7794,6 +7806,38 @@
           <span class="ml-auto inline-flex" title="Only Coaches Can See This">${drawnIcon('coach', 'text-lg', 'Only Coaches Can See This')}</span>
         </button>`);
     }
+
+    // A coach-only page (Workouts for coaches; Trends and Schedule for the Head Coach) that this device can't open.
+    function isCoachOnlyBlocked(tab) {
+      if (tab === 'workouts') return !canSeeWorkouts();
+      return isHiddenPage(tab) && !canSeeHiddenPages();
+    }
+
+    // Shared Chromebooks and projectors: Coach View signs out after this many minutes with no taps, clicks or keys.
+    // Set it to 0 to turn this off. It waits while the round timer is running.
+    const COACH_IDLE_MINUTES = 30;
+    let coachLastActiveAt = Date.now();
+
+    function noteCoachActive() {
+      coachLastActiveAt = Date.now();
+    }
+
+    function checkCoachIdle(now = Date.now()) {
+      if (!COACH_IDLE_MINUTES || !isFirebaseSignedIn() || timerRunning) {
+        coachLastActiveAt = now;
+        return false;
+      }
+      if (now - coachLastActiveAt < COACH_IDLE_MINUTES * 60000) return false;
+      coachLastActiveAt = now;
+      firebaseAuth.signOut()
+        .then(() => showToast(`Coach View signed out after ${COACH_IDLE_MINUTES} minutes without use.`, 'amber'))
+        .catch(error => console.error('Unable to sign out after idle time:', error));
+      return true;
+    }
+
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(type => window.addEventListener(type, noteCoachActive, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkCoachIdle(); });
+    setInterval(checkCoachIdle, 60000);
 
     // The page opens in a frame that fills the space between the header and the bottom bar.
     // Leaving Workouts removes the frame, which stops its timer and sounds.
@@ -7809,8 +7853,14 @@
       if (!frame) {
         frame = document.createElement('iframe');
         frame.title = 'Student workouts';
-        frame.src = './workouts/index.html?embed&v=1'; // raise v when workouts/index.html changes, or browsers can keep the old one for an hour
+        frame.src = './workouts/index.html?embed&v=2'; // raise v when workouts/index.html changes, or browsers can keep the old one for an hour
         frame.className = 'block w-full rounded-2xl border border-emerald-400/35 bg-[#061b12]';
+        // Taps inside the page keep Coach View signed in too.
+        frame.addEventListener('load', () => {
+          try {
+            ['pointerdown', 'keydown', 'touchstart'].forEach(type => frame.contentWindow.addEventListener(type, noteCoachActive, { capture: true, passive: true }));
+          } catch (error) { /* a page from elsewhere; nothing to watch */ }
+        });
         view.appendChild(frame);
       }
       sizeWorkoutsFrame();
@@ -8008,10 +8058,10 @@
         rounds: 'view-rounds',
         workouts: 'view-workouts'
       };
-      const activeViewId = viewMap[state.activeTab] || 'view-round';
+      const activeViewId = isCoachOnlyBlocked(state.activeTab) ? 'view-coaches-only' : viewMap[state.activeTab] || 'view-round';
       updateHeaderLiveRoundShortcut();
 
-      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-schedule', 'view-teamprofile', 'view-formats', 'view-classes', 'view-rounds', 'view-workouts'].forEach(vid => {
+      ['view-quicklook', 'view-whywerun', 'view-round', 'view-trends', 'view-badges', 'view-schedule', 'view-teamprofile', 'view-formats', 'view-classes', 'view-rounds', 'view-workouts', 'view-coaches-only'].forEach(vid => {
         const el = document.getElementById(vid);
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });

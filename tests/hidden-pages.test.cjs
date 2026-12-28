@@ -46,13 +46,13 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   assert.equal(s.run('state.activeTab'), 'schedule');
 });
 
-test('other coaches get no hidden pages, and a hidden page sends them Home', async () => {
+test('other coaches get no hidden pages, and Back never leads to one', async () => {
   for (const readHeadCoach of [() => null, () => false, () => 'true', () => { throw new Error('PERMISSION_DENIED'); }]) {
     const s = setup({ readHeadCoach });
     await s.context.checkHeadCoach(s.user);
     s.run('renderHiddenPages()');
     assert.equal(s.shown(), false);
-    assert.equal(s.run('state.activeTab'), 'quicklook');
+    assert.equal(s.run('state.activeTab'), 'schedule'); // the page shows "This page is for coaches" (tests/coaches-only.test.cjs)
     assert.equal(s.run('state.previousTab'), 'quicklook');
   }
 });
@@ -62,7 +62,7 @@ test('Student View and signing out hide the pages, even for the Head Coach', asy
   await s.context.checkHeadCoach(s.user);
   s.run('state.projectorMode = true; renderHiddenPages()');
   assert.equal(s.shown(), false);
-  assert.equal(s.run('state.activeTab'), 'quicklook');
+  assert.equal(s.run('state.previousTab'), 'quicklook');
   s.run('state.projectorMode = false; firebaseCurrentUser = null; renderHiddenPages()');
   assert.equal(s.shown(), false);
 });

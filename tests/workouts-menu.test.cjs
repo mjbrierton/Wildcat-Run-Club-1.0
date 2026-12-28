@@ -13,10 +13,13 @@ function setup({ signedIn = true, student = false, tab = 'workouts' } = {}) {
   let buttons = []; // Workouts buttons now in the menu, as [the button they sit before, html]
   const context = vm.createContext({
     document: {
+      addEventListener() {},
       getElementById: id => ({ insertAdjacentHTML: (where, html) => buttons.push([id, html]) }),
       querySelectorAll: () => buttons.map(button => ({ remove: () => { buttons = buttons.filter(b => b !== button); } }))
     },
-    drawnIcon: name => name
+    drawnIcon: name => name,
+    window: { addEventListener() {} },
+    setInterval() {}
   });
   vm.runInContext(`
     let state = { projectorMode: ${student}, activeTab: '${tab}', previousTab: '${tab}' };
@@ -36,12 +39,12 @@ test('a signed-in coach sees Workouts in the More menu, just above Walkthrough',
   assert.equal(s.run('state.activeTab'), 'workouts');
 });
 
-test('students, Student View and signed-out devices get no Workouts, and are sent Home from it', () => {
+test('students, Student View and signed-out devices get no Workouts, and Back never leads there', () => {
   for (const options of [{ signedIn: false }, { student: true }, { signedIn: false, student: true }]) {
     const s = setup(options);
     s.run('renderWorkoutsButton()');
     assert.equal(s.buttons().length, 0);
-    assert.equal(s.run('state.activeTab'), 'quicklook');
+    assert.equal(s.run('isCoachOnlyBlocked(state.activeTab)'), true); // shows "This page is for coaches"
     assert.equal(s.run('state.previousTab'), 'quicklook');
   }
 });
