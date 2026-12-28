@@ -1,0 +1,53 @@
+name: Nightly scoreboard backup
+
+# Every night, save a dated copy of the scoreboard (clubState), read the same public way the site reads it.
+# Copies are kept as downloads on each run for 90 days. Nothing is written to Firebase or to this repository.
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC: 9 PM in Chicago in winter, 10 PM in summer
+  workflow_dispatch: # "Run workflow" on the Actions tab makes a copy right now
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Read the scoreboard
+        run: |
+          DAY=$(TZ=America/Chicago date +%F)
+          echo "DAY=$DAY" >> "$GITHUB_ENV"
+          mkdir backup
+          curl --fail --silent --show-error --retry 3 --max-time 60 \
+            "https://wildcat-run-club-default-rtdb.firebaseio.com/clubState.json" \
+            -o "backup/wildcat-scoreboard-$DAY.json"
+
+      - name: Check it and make the spreadsheet copy
+        run: node tools/backup-scoreboard.cjs "backup/wildcat-scoreboard-$DAY.json" "backup/wildcat-scoreboard-$DAY.csv"
+
+      - name: Keep the copy for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildcat-scoreboard-${{ env.DAY }}
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
+
+  # GitHub pauses scheduled jobs in a public repository after 60 days without a commit.
+  # Turning this workflow on again through GitHub's own API restarts that count, with no commit.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # only to turn this workflow on; it can't change code or settings
+    steps:
+      - name: Keep the nightly schedule switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/nightly-backup.yml/enable"

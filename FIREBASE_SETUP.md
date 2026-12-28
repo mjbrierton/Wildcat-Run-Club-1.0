@@ -60,6 +60,30 @@ To keep Coach mode limited to the same email allowlist as database writes, add t
 }
 ```
 
+## Nightly scoreboard backup
+
+Every night at 9 PM Chicago time (10 PM in summer), the **Nightly scoreboard backup** workflow saves a copy of the scoreboard (`clubState`). It reads it the same public way the site does, so it needs no keys and writes nothing to Firebase or to this repository.
+
+- **Where the copies are:** **Actions → Nightly scoreboard backup**, then open a night's run. Under **Artifacts**, `wildcat-scoreboard-YYYY-MM-DD` downloads a zip with two files: a `.json` copy (the one you restore from) and a `.csv` spreadsheet (opens in Google Sheets or Excel).
+- **How long they last:** 90 days, then GitHub deletes them. Download any copy you want to keep longer.
+- **Make one now:** on the same page, select **Run workflow** on `main`.
+- **If a night fails:** GitHub emails you. An empty scoreboard, or one without rounds, fails on purpose so a bad copy is never mistaken for a good one.
+- **Who can download them:** this repository is public, so any signed-in GitHub user could download a copy. That's the same scoreboard anyone can already read on the site. It holds class, team and teacher names and points, and no student names.
+- **Keep it running:** GitHub pauses scheduled jobs in a public repository after 60 days with no new commits. Each night's run also has a small **keepalive** step that switches the schedule on again through GitHub's own API, which restarts that count without a commit. If a pause ever happens anyway, the Actions page shows a button to turn it back on.
+- **If App Check is ever enforced on the Realtime Database**, this public read stops working and the job fails (and emails you). Tell Claude before enforcing, so the job can be switched to a signed-in read first.
+
+### Restoring from a copy
+
+Only do this if the scoreboard got messed up. It replaces everything under `clubState` (scores, rounds, badges, class goals, the shared timer) with the copy.
+
+1. Download the night's artifact you want and unzip it.
+2. In Firebase Console, open **Realtime Database → Data**.
+3. First save today's data: open the menu (three dots) on `clubState` and choose **Export JSON**.
+4. Select `clubState`, open its menu and choose **Import JSON**. Pick the `wildcat-scoreboard-YYYY-MM-DD.json` file and confirm.
+5. Reload the app on each device. Everyone sees the restored scores.
+
+Anything coaches entered after that copy was made is lost, so pick the latest good night. To undo a restore, import the file you exported in step 3.
+
 ## Head Coach (hidden pages)
 
 Unfinished pages are listed in `HIDDEN_PAGES` in `index.html`. They show in the More menu, marked with a crossed-out eye, only for an account marked as Head Coach, and only in Coach View. Everyone else sees no sign of them. This keeps a page out of sight, not secret, because this repository is public.
