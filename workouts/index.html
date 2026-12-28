@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student workouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed');</script>
+<style>
+:root{color-scheme:dark;--bg1:#092819;--bg2:#061b12;--card:#115e3e;--deep:#0c3723;--ink:#f6f8f7;--soft:#d6f5e8;--mint:#94efcc;--mint2:#2f9e74;--gold:#f2c14e;--line:rgba(148,239,204,.45)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Oswald,Impact,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;text-transform:uppercase;letter-spacing:.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.embed .top{display:none}
+.top svg{width:46px;height:46px;flex:none}
+.top b{font:600 22px/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.top small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mint);margin-top:4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px}
+.hero{display:grid;gap:6px;padding:22px clamp(18px,3vw,30px);margin-bottom:18px;background:var(--deep)}
+.hero h1{font-size:clamp(36px,5vw,56px)}
+.hero p{font-size:clamp(17px,1.8vw,21px);color:var(--soft)}
+.picks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.pick{display:flex;flex-direction:column;gap:10px;padding:12px;text-align:left;transition:transform .15s,border-color .15s}
+.pick:hover{border-color:var(--mint);transform:translateY(-2px)}
+.stage{background:var(--deep);border-radius:16px;display:flex;justify-content:center;align-items:center}
+.stage svg{display:block;width:100%;height:auto}
+.pick .stage svg{max-width:220px}
+.pick .stage .wcard{width:auto;height:clamp(150px,20vw,210px);max-width:100%;padding:6px 0}
+.goal{font-size:14px;font-weight:800;color:var(--gold)}
+.pick h2{font-size:27px}
+.pick p{font-size:16px;color:var(--soft);line-height:1.4}
+.mins{font-size:15px;font-weight:800;color:var(--mint)}
+.note{margin-top:18px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;font-size:16px;color:var(--soft)}
+.note svg{flex:none;width:28px;height:28px;color:var(--mint)}
+.note strong{color:var(--ink)}
+.fine{margin-top:12px;font-size:14px;color:#a9d8c4;text-align:center}
+.btn{min-height:56px;border-radius:16px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 24px/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.go{background:var(--gold);color:#1d2a10}
+.quiet{background:var(--deep);border:2px solid var(--line);font:700 16px/1 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;min-height:48px;padding:0 16px}
+.btn svg{width:24px;height:24px;flex:none}
+.guide{display:grid;gap:16px}
+.gl,.gr{display:flex;flex-direction:column;gap:14px}
+.gl{padding:16px}
+.gl .stage svg{max-width:320px}
+.gl h1{font-size:clamp(34px,4vw,48px)}
+.about{font-size:18px;color:var(--ink)}
+.box{padding:16px;display:flex;flex-direction:column;gap:12px}
+.box h2{font-size:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:52px;height:52px;border-radius:14px;background:var(--deep);border:2px solid var(--line);font-size:28px;font-weight:700;line-height:1}
+.step span{min-width:110px;text-align:center;font-weight:800}
+.plan{display:flex;align-items:flex-end;gap:3px;height:80px}
+.plan i{border-radius:5px;display:block}
+.key{display:flex;align-items:center;gap:10px;font-size:16px}
+.key i{width:18px;border-radius:5px;flex:none}
+.safe{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;color:var(--ink);background:var(--deep);border-radius:14px;padding:12px 14px}
+.safe svg{flex:none;width:24px;height:24px;color:var(--gold)}
+.moves{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.moves li{display:flex;flex-direction:column;background:var(--deep);border-radius:12px;padding:10px 12px;font-size:16px}
+.moves b{font-weight:800}
+.moves span{color:var(--soft);font-size:15px}
+.check{max-width:680px;margin:0 auto;padding:clamp(20px,4vw,34px);display:flex;flex-direction:column;gap:18px;text-align:center}
+.check h1{font-size:clamp(34px,5vw,50px)}
+.checks{display:grid;gap:12px;text-align:left}
+.checks div{display:flex;align-items:center;gap:14px;background:var(--deep);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:700}
+.checks svg{width:44px;height:44px;flex:none;color:var(--mint)}
+.timer{min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:14px clamp(14px,3vw,40px) 18px;background:var(--bg2)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tbar h2{font-size:21px;color:var(--soft);text-align:center}
+.tmain{flex:1;display:grid;gap:10px clamp(10px,3vw,48px);align-items:center;justify-items:center}
+.tmain .stage{width:min(80vw,520px);background:none}
+.tinfo{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tname{font-size:clamp(40px,6vw,76px)}
+.cue{font-size:clamp(18px,1.9vw,24px);min-height:1.5em;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:0}
+.chips span{width:100%;font-size:15px;color:var(--mint);font-weight:700}
+.chip{font-family:inherit;font-weight:700;font-size:16px;line-height:1;padding:10px 16px;border-radius:999px;border:2px solid #2f9e74;background:#0c3723;color:#f6f8f7;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:#94efcc;color:#0c3723;border-color:#94efcc}
+.chip:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.easy{font-size:clamp(15px,1.5vw,19px);color:var(--mint);font-weight:700;min-height:1.4em}
+.clock{font:600 clamp(96px,15vw,220px)/1 Oswald,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.next{font-size:19px;font-weight:700;color:var(--mint)}
+.track{display:flex;align-items:flex-end;gap:3px;height:38px}
+.track i{border-radius:4px;display:block}
+.ctrl{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:10px;width:100%;max-width:660px;margin:0 auto}
+.ctrl .btn{min-height:70px}
+.ctrl .quiet{min-height:70px;padding:0}
+.tsafe{font-size:15px;text-align:center;color:var(--soft)}
+.done{max-width:720px;margin:0 auto;padding:clamp(22px,4vw,36px);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.done h1{font-size:clamp(34px,5vw,48px);text-wrap:balance}
+.done h2{font-size:clamp(24px,3vw,30px);margin-top:6px}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.face{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:18px;background:var(--deep);border:3px solid transparent;font-size:16px;font-weight:800;line-height:1.2}
+.face svg{width:64px;height:64px}
+.face[aria-pressed=true]{border-color:var(--gold)}
+.reply{min-height:58px;font-size:clamp(18px,2vw,21px);font-weight:600;text-wrap:balance}
+.moved{font-size:19px;color:var(--soft)}
+.moved b{color:var(--gold)}
+.fr{display:none}
+.scene{display:block;width:100%;height:auto;border-radius:18px}
+@media(min-width:768px){
+ .guide{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
+ .tmain{grid-template-columns:1fr 1fr}
+ .tmain .stage{width:min(42vw,560px)}
+}
+@media(max-width:520px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.top b{font-size:19px}}
+@media(max-height:560px){.clock{font-size:min(80px,15vw)}.track{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wrap">Loading workouts…</p></div>
+<script>
+{
+// ---------- Words and workouts ----------
+const SAFE = 'Stop and tell an adult you trust if something hurts or you feel dizzy.';
+const C = { rest: '#1f6b4d', walk: '#2f9e74', easy: '#94efcc', fast: '#f2c14e' };
+const HT = { rest: '22%', walk: '40%', easy: '68%', fast: '100%' };
+const s = (name, sec, kind, fig, cue, extra) => Object.assign({ name, sec, kind, fig, cue }, extra || {});
+const WALK = (sec, cue) => s('Walk', sec, 'walk', 'walk', cue);
+const WARM = () => WALK(120, 'Warm up. Walk and swing your arms.');
+const COOL = (sec) => WALK(sec || 60, 'Cool down. Slow, deep breaths.');
+const KEY = {
+  walk: { c: C.walk, h: 12, t: 'Walk:', d: 'you could sing a song.' },
+  easy: { c: C.easy, h: 20, t: 'Easy run:', d: 'you can talk with a friend.' },
+  fast: { c: C.fast, h: 28, t: 'Fast run:', d: 'you can only say a few words.' }
+};
+// Moves ready for future workouts (not in a routine yet).
+const EXTRA_MOVES = [
+  s('Burpees', 30, 'fast', 'burpee', 'Squat down, hands on the floor. Jump your feet back, do a push-up, jump your feet in, then jump up tall!', { easier: 'Easier: step your feet back instead of jumping, and skip the push-up.' }),
+  s('Mountain climbers', 30, 'fast', 'climbers', 'Start in a plank. Drive one knee toward your chest, then switch, like running in place.', { easier: 'Easier: step one knee in at a time, nice and slow.' }),
+  s('Skater hops', 30, 'fast', 'skaters', 'Hop side to side like a speed skater. Land softly on one foot and swing your arms.', { easier: 'Easier: step side to side instead of hopping.' }),
+  s('Inchworm', 30, 'easy', 'inchworm', 'Bend down, walk your hands out to a plank, then walk them back and stand up tall.', { easier: 'Easier: bend your knees as much as you need.' }),
+  s('Bear crawl', 30, 'easy', 'bearcrawl', 'Hands and feet on the floor, knees just off the ground. Crawl with small steps. Check you have space first.', { easier: 'Easier: crawl on your hands and knees.' }),
+  s('Toe touches', 30, 'easy', 'toetouch', 'Reach up tall, then reach down toward your toes. Come back up slowly.', { easier: 'Easier: reach for your knees or shins instead.' })
+];
+const MOVES = [
+  s('Squats', 30, 'easy', 'squat', 'Sit back like there is a chair, then stand up tall.', { easier: 'Easier: sit down on a real chair and stand back up.' }),
+  s('Push-ups', 30, 'easy', 'kneepush', '', { pick: 'push', easier: 'Pick knees down or full. Easier: wall push-ups.' }),
+  s('Jumping jacks', 30, 'fast', 'jack', 'Jump your feet out wide and your arms up. Land softly.', { easier: 'Easier: step one foot out at a time instead of jumping.' }),
+  s('Plank', 30, 'easy', 'plank', '', { pick: 'plank', easier: 'Pick straight arms, forearms or a side plank. Easier: knees down.' }),
+  s('Airplane balance', 30, 'easy', 'airplane', 'Stand on one foot and tip forward like an airplane, back leg straight and arms out wide. Switch sides halfway. Wobbles are part of learning!', { easier: 'Easier: tap your back toe down, or hold a wall.' }),
+  s('Step-back lunges', 30, 'easy', 'lunge', 'Step one foot back and bend both knees. Step back in and switch.', { easier: 'Easier: hold a wall or a chair for balance.' })
+];
+// Moves with versions to pick on the timer. The first one is where everyone starts; nothing is saved.
+const PICKS = {
+  push: [
+    { id: 'knee', label: 'Knees down', fig: 'kneepush', cue: 'Knees down, hands under your shoulders. Lower slowly, then push up.', easier: 'Easier: wall push-ups. Hands on a wall, lean in and push away.' },
+    { id: 'full', label: 'Full', fig: 'pushup', cue: 'Toes and hands down, body in a straight line. Lower slowly, then push up.', easier: 'Easier: switch to knees down any time.' }
+  ],
+  plank: [
+    { id: 'straight', label: 'Straight arms', fig: 'plank', cue: 'Hands under your shoulders. Make a straight line and hold it.', easier: 'Easier: hold your plank with your knees down.' },
+    { id: 'forearm', label: 'Forearms', fig: 'forearm', cue: 'Elbows under your shoulders, forearms flat. Make a straight line and hold it.', easier: 'Easier: hold it with your knees down.' },
+    { id: 'side', label: 'Side plank', fig: 'sideplank', cue: 'Lie on one side, elbow or hand under your shoulder. Lift your hips and hold. Switch sides halfway.', easier: 'Easier: keep your bottom knee down.' }
+  ]
+};
+const CATS = [
+  s('Run easy', 45, 'easy', 'jog', 'Run easy. Save some energy.', { cat: 1 }),
+  s('Run fast', 15, 'fast', 'sprint', 'Run fast! Show your speed.', { cat: 1 }),
+  s('Walk', 40, 'walk', 'walk', 'Walk and catch your breath.', { cat: 1 }),
+  s('Run fast', 20, 'fast', 'sprint', 'Run fast! Show your speed.', { cat: 1 })
+];
+const W = {
+  intervals: { name: 'Intervals', goal: 'Get faster', fig: 'sprint', n: 4, min: 2, max: 8, unit: 'round',
+    short: 'Short, fast runs with a walk after each one.',
+    about: 'Run fast for 30 seconds, then walk for one minute so you are ready to go again. Every fast run is a win.',
+    key: [KEY.walk, KEY.easy, KEY.fast],
+    steps: n => [WARM(), s('Easy run', 60, 'easy', 'jog', 'Wake up your legs.'),
+      ...Array.from({ length: n }, () => [s('Run fast', 30, 'fast', 'sprint', 'Quick feet! Pump your arms. Stay in control.'), WALK(60, 'Walk and catch your breath.')]).flat(), COOL()] },
+  steady: { name: 'Steady run', goal: 'Run longer', fig: 'jog', n: 5, min: 2, max: 15, unit: 'minute',
+    short: 'One easy run at a pace you can keep going.',
+    about: 'Find a pace you could keep going and still talk with a friend. When it starts to feel easy, add one more minute.',
+    key: [KEY.walk, KEY.easy],
+    steps: n => [WARM(), s('Steady run', n * 60, 'easy', 'jog', 'Nice and steady. You can still talk.'), COOL()] },
+  fartlek: { name: 'Speed play', goal: 'Make it a game', fig: 'jog', n: 4, min: 2, max: 8, unit: 'round',
+    short: 'Mix fast running, easy running and walking. The timer tells you when to switch.',
+    about: 'The timer mixes up fast running, easy running and walking, and the next change is a surprise. Switch your speed each time the timer changes.',
+    key: [KEY.walk, KEY.easy, KEY.fast],
+    steps: (n, mix) => [WARM(), ...Array.from({ length: n }, (_, i) => { const k = (mix ? Math.random() < 0.5 : i % 2) ? 2 : 0; return [...CATS.slice(k), ...CATS.slice(0, k)]; }).flat(), COOL(120)] },
+  strength: { name: 'Strength moves', goal: 'Get stronger', fig: 'squat', n: 2, min: 1, max: 3, unit: 'round',
+    short: 'Six bodyweight moves for a small space.',
+    about: 'Do each move for 30 seconds. Go slowly and do each one well. Every move has an easier option, and both count.',
+    key: [{ c: C.easy, h: 20, t: 'Strong moves:', d: 'slow and steady.' }, { c: C.fast, h: 28, t: 'Heart moves:', d: 'you breathe harder.' }],
+    steps: n => [s('Shoulder circles', 30, 'walk', 'circles', 'Warm up. Arms out wide. Make small circles, then big ones. Switch directions halfway.'),
+      s('Side lunges', 30, 'walk', 'sidelunge', 'Step wide to one side, bend that knee, push back to the middle. Switch sides.', { easier: 'Easier: take smaller steps and hold a chair.' }),
+      ...Array.from({ length: n }, () => MOVES.flatMap(m => [s('Get ready', 15, 'rest', 'stand', 'Next up: ' + m.name + '. Take a breath.'), m])).flat(),
+      s('Slow march', 60, 'walk', 'march', 'Cool down. Slow, deep breaths.')] }
+};
+const REPLIES = {
+  energized: 'That\u2019s your heart getting stronger!',
+  good: 'Moving helps your focus and mood.',
+  tired: 'That\u2019s OK, a good workout should challenge you. Grab some water and be proud of your effort.',
+  hurts: 'Stop and rest. Tell an adult you trust how you feel.'
+};
+
+// ---------- The stick figure ----------
+// Side view, facing right, in a 120 by 120 box. Ground at y = 112.
+const G = 112, TH = 21, SH = 21, UA = 15, FA = 14, TORSO = 28, rad = d => d * Math.PI / 180;
+const lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
+// Gait keys for one leg: [phase, thigh angle, knee bend]. Angles in degrees, thigh forward is +.
+// Arms: [phase, shoulder angle, elbow bend]. The other side runs half a cycle later.
+const GAITS = {
+  // Sprint: forward lean, high knees, heel tucked under, strong arm drive, and both feet in the air twice a cycle.
+  sprint: { dur: 0.52, lean: 17, stance: 0.34, lift: 7.5,
+    leg: [[0, 24, 12], [0.14, 2, 34], [0.34, -34, 24], [0.48, -14, 128], [0.62, 52, 124], [0.76, 84, 98], [0.89, 58, 42], [1, 24, 12]],
+    arm: [[0, -28, 88], [0.34, 62, 104], [0.52, 40, 100], [0.78, -62, 76], [1, -28, 88]] },
+  jog: { dur: 0.74, lean: 8, stance: 0.4, lift: 2.6,
+    leg: [[0, 16, 10], [0.2, -4, 30], [0.4, -26, 22], [0.56, -6, 92], [0.76, 40, 82], [0.9, 30, 30], [1, 16, 10]],
+    arm: [[0, -24, 86], [0.4, 32, 94], [0.76, -32, 82], [1, -24, 86]] },
+  walk: { dur: 1.12, lean: 2, stance: 0.62, lift: 0,
+    leg: [[0, 24, 4], [0.25, 6, 14], [0.5, -18, 10], [0.62, -16, 42], [0.8, 14, 54], [0.92, 28, 14], [1, 24, 4]],
+    arm: [[0, -18, 14], [0.5, 18, 26], [1, -18, 14]] },
+  march: { dur: 1.0, lean: 0, stance: 0.5, lift: 0, fixedFeet: true,
+    leg: [[0, 0, 0], [0.25, 58, 76], [0.5, 0, 0], [1, 0, 0]],
+    arm: [[0, 0, 12], [0.25, -30, 30], [0.5, 0, 12], [0.75, 34, 40], [1, 0, 12]] }
+};
+const key = (keys, p) => {
+  p = ((p % 1) + 1) % 1;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (p >= a[0] && p <= b[0]) { const k = ease((p - a[0]) / (b[0] - a[0] || 1)); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
+  }
+  return [keys[0][1], keys[0][2]];
+};
+const down = (a, len) => [Math.sin(rad(a)) * len, Math.cos(rad(a)) * len];
+const add = (p, v) => [p[0] + v[0], p[1] + v[1]];
+function legFK(hip, t, k) { const K = add(hip, down(t, TH)), sa = t - k, F = add(K, down(sa, SH)); const T = add(F, [Math.cos(rad(sa)) * 6, -Math.sin(rad(sa)) * 6]); return { K, F, T }; }
+function armFK(sh, a, e) { const E = add(sh, down(a, UA)); return { E, Wr: add(E, down(a + e, FA)) }; }
+function gaitPose(name, p) {
+  const g = GAITS[name], legs = [0, 0.5].map(o => key(g.leg, p + o)), arms = [0.5, 0].map(o => key(g.arm, p + o));
+  // How far the lowest foot sits below the hip decides how high the hip rides.
+  const local = legs.map(([t, k]) => legFK([0, 0], t, k));
+  let low = 0; local.forEach(l => { low = Math.max(low, l.F[1] + 3, l.T[1] + 3); });
+  let lift = 0;
+  if (g.lift) { for (const start of [g.stance, 0.5 + g.stance]) { const q = (((p - start) % 1) + 1) % 1, gap = 0.5 - g.stance; if (q < gap) lift = g.lift * Math.sin(Math.PI * q / gap); } }
+  if (g.fixedFeet) low = TH + SH + 3;
+  const hip = [57, G - low - lift], u = [Math.sin(rad(g.lean)), -Math.cos(rad(g.lean))], sh = add(hip, [u[0] * TORSO, u[1] * TORSO]);
+  const L = legs.map(([t, k]) => legFK(hip, t, k)), A = arms.map(([a, e]) => armFK(sh, a, e));
+  return { hip, sh, head: add(sh, [u[0] * 12, u[1] * 12]), knee: L.map(l => l.K), foot: L.map(l => l.F), toe: L.map(l => l.T), elbow: A.map(a => a.E), hand: A.map(a => a.Wr), front: false };
+}
+// Two-bone reach: the joint goes on the side that `bend` picks (-1 knees forward, +1 elbows back).
+function reach(root, target, a, b, bend) {
+  let dx = target[0] - root[0], dy = target[1] - root[1], d = Math.hypot(dx, dy) || 0.001;
+  const dc = Math.min(d, a + b - 0.01), ux = dx / d, uy = dy / d;
+  const ang = Math.acos(Math.max(-1, Math.min(1, (a * a + dc * dc - b * b) / (2 * a * dc))));
+  const pick = sgn => { const c = Math.cos(ang * sgn), sn = Math.sin(ang * sgn); return [root[0] + (ux * c - uy * sn) * a, root[1] + (ux * sn + uy * c) * a]; };
+  let j = pick(1); const cross = ux * (j[1] - root[1]) - uy * (j[0] - root[0]);
+  if (Math.sign(cross) !== Math.sign(bend)) j = pick(-1);
+  const end = [root[0] + ux * dc, root[1] + uy * dc];
+  return { j, end };
+}
+// Each strength move swings between two poses: hip, torso angle, foot and hand targets, and which way joints bend.
+const P = (hip, t, feet, hands, extra) => Object.assign({ hip, t, feet, hands, kb: [-1, -1], eb: [1, 1] }, extra || {});
+const MOVE_POSES = {
+  // Ready: standing, breathing, shifting weight from foot to foot.
+  ready: { dur: 3.4, hold: true, a: P([56.2, 68.5], -1, [[56, 109], [60, 109]], [[57, 69], [60, 69]]), b: P([57.8, 67.8], 1.5, [[56, 109], [60, 109]], [[58.5, 68], [61.5, 68]]) },
+  stand: { dur: 2.4, hold: true, a: P([57, 68], 0, [[57, 109], [59, 109]], [[58, 68], [60, 68]]), b: P([57, 68.6], 0, [[57, 109], [59, 109]], [[58, 68.6], [60, 68.6]]) },
+  squat: { dur: 2.6, a: P([56, 68], 2, [[60, 109], [62, 109]], [[59, 68], [61, 68]]), b: P([43, 88], 36, [[60, 109], [62, 109]], [[85, 63], [87, 64]]) },
+  pushup: { dur: 2.6, a: P([44, 90], 66, [[18, 93], [16, 93]], [[70, 108], [72, 108]]), b: P([44, 93.5], 77, [[18, 94], [16, 94]], [[70, 108], [72, 108]]) },
+  plank: { dur: 3.2, hold: true, a: P([46, 90], 66, [[8, 109], [10, 109]], [[71, 108], [73, 108]]), b: P([46, 89.2], 66, [[8, 109], [10, 109]], [[71, 108], [73, 108]]) },
+  // Push-up on the knees, forearm plank and side plank (the stick figure only shows when Wiley's art can't load).
+  kneepush: { dur: 2.6, a: P([44, 97], 70, [[22, 106], [20, 106]], [[70, 108], [72, 108]], { kb: [1, 1] }), b: P([44, 100], 80, [[22, 106], [20, 106]], [[70, 108], [72, 108]], { kb: [1, 1] }) },
+  forearm: { dur: 3.2, hold: true, a: P([44, 97], 74, [[8, 109], [10, 109]], [[86, 108], [88, 108]], { eb: [-1, -1] }), b: P([44, 96.3], 74, [[8, 109], [10, 109]], [[86, 108], [88, 108]], { eb: [-1, -1] }) },
+  burpee: null, // set below: the squat's stick figure stands in
+  // Airplane balance (single-leg RDL): tip forward on one leg, the other leg reaching straight back, arms out.
+  airplane: { dur: 4.4, a: P([57, 68], 0, [[57, 109], [59, 104]], [[60, 66], [62, 66]]), b: P([58, 69], 78, [[58, 109], [17, 64]], [[86, 84], [88, 86]], { eb: [-1, -1] }) },
+  bridge: { dur: 2.8, a: P([52, 101], -92, [[78, 109], [80, 109]], [[50, 108], [52, 108]], { head: [13, 101] }), b: P([51, 84], -122, [[78, 109], [80, 109]], [[50, 108], [52, 108]], { head: [14, 101] }) },
+  jack: { dur: 0.95, front: true, a: P([60, 68], 0, [[55, 109], [65, 109]], [[53, 69], [67, 69]], { kb: [1, -1], eb: [1, -1] }), b: P([60, 63], 0, [[40, 106], [80, 106]], [[37, 15], [83, 15]], { kb: [1, -1], eb: [-1, 1] }) },
+  // Warm-up moves, seen from the front: arms circling out wide, and a side lunge that switches sides each time.
+  circles: { dur: 1.4, front: true, circle: 12, a: P([60, 68], 0, [[54, 109], [66, 109]], [[0, 40], [120, 40]], { kb: [1, -1], eb: [1, -1] }), b: P([60, 68], 0, [[54, 109], [66, 109]], [[0, 40], [120, 40]], { kb: [1, -1], eb: [1, -1] }) },
+  sidelunge: { dur: 5, front: true, alt: true, a: P([60, 73.4], 0, [[38, 109], [82, 109]], [[56, 56], [64, 56]], { kb: [1, -1], eb: [1, -1] }), b: P([72, 86], 4, [[38, 109], [82, 109]], [[71, 66], [79, 66]], { kb: [1, -1], eb: [1, -1] }) },
+  lunge: { dur: 3, a: P([58, 68], 1, [[57, 109], [61, 109]], [[59, 68], [62, 68]]), b: P([50, 85], 3, [[27, 106], [63, 109]], [[52, 86], [55, 86]]) }
+};
+MOVE_POSES.burpee = MOVE_POSES.squat; MOVE_POSES.toetouch = MOVE_POSES.squat;
+MOVE_POSES.climbers = MOVE_POSES.inchworm = MOVE_POSES.bearcrawl = MOVE_POSES.plank; MOVE_POSES.skaters = MOVE_POSES.jack;
+function movePose(name, p, mixAt) {
+  const m = MOVE_POSES[name], A = m.a, B = m.b, q = m.alt ? (p * 2) % 1 : p, k = mixAt ?? ease(0.5 - 0.5 * Math.cos(2 * Math.PI * q));
+  const mix = (x, y) => [lerp(x[0], y[0], k), lerp(x[1], y[1], k)];
+  const hip = mix(A.hip, B.hip), t = lerp(A.t, B.t, k), u = [Math.sin(rad(t)), -Math.cos(rad(t))], sh = add(hip, [u[0] * TORSO, u[1] * TORSO]);
+  const kb = k < 0.5 ? A.kb : B.kb, eb = k < 0.5 ? A.eb : B.eb;
+  const legs = [0, 1].map(i => reach(hip, mix(A.feet[i], B.feet[i]), TH, SH, kb[i]));
+  const ang = 2 * Math.PI * p, spin = i => m.circle ? [m.circle * Math.cos(ang) * (i ? 1 : -1), m.circle * Math.sin(ang)] : [0, 0]; // hands trace circles
+  const arms = [0, 1].map(i => reach(sh, add(mix(A.hands[i], B.hands[i]), spin(i)), UA, FA, eb[i]));
+  const head = A.head ? mix(A.head, B.head) : add(sh, [u[0] * 12, u[1] * 12]);
+  const f = { hip, sh, head, knee: legs.map(l => l.j), foot: legs.map(l => l.end), toe: legs.map(l => [l.end[0] + (m.front ? 0 : 6), l.end[1]]), elbow: arms.map(a => a.j), hand: arms.map(a => a.end), front: !!m.front };
+  if (m.alt && p >= 0.5) { const fx = pt => [120 - pt[0], pt[1]]; ['hip', 'sh', 'head'].forEach(key => f[key] = fx(f[key])); ['knee', 'foot', 'toe', 'elbow', 'hand'].forEach(key => f[key] = f[key].map(fx)); } // second half: the other side
+  return f;
+}
+// High five: a small crouch, a hop with one hand up high, then a held finish. Played once.
+const HIGH_FIVE = { dur: 1.3, keys: [
+  [0, P([57, 68], 0, [[56, 109], [60, 109]], [[58, 68], [60, 68]])],
+  [0.3, P([57, 75], 8, [[56, 109], [60, 109]], [[48, 82], [51, 82]])],
+  [0.62, P([58, 61], -4, [[56, 103], [61, 103]], [[55, 70], [79, 13]])],
+  [1, P([57, 68], -2, [[56, 109], [60, 109]], [[56, 70], [77, 15]])]
+] };
+function highFivePose(p) {
+  const ks = HIGH_FIVE.keys; let i = 0; while (i < ks.length - 2 && p > ks[i + 1][0]) i++;
+  const [t0, A] = ks[i], [t1, B] = ks[i + 1], k = ease(Math.max(0, Math.min(1, (p - t0) / (t1 - t0))));
+  MOVE_POSES._hf = { dur: 1, a: A, b: B };
+  return movePose('_hf', 0, k);
+}
+const pose = (name, p) => name === 'highFive' ? highFivePose(p) : GAITS[name] ? gaitPose(name, p) : movePose(name, p);
+const blendPose = (A, B, k) => {
+  const m = (a, b) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], m2 = (a, b) => [m(a[0], b[0]), m(a[1], b[1])];
+  return { hip: m(A.hip, B.hip), sh: m(A.sh, B.sh), head: m(A.head, B.head), knee: m2(A.knee, B.knee), foot: m2(A.foot, B.foot), toe: m2(A.toe, B.toe), elbow: m2(A.elbow, B.elbow), hand: m2(A.hand, B.hand), front: k < 0.5 ? A.front : B.front };
+};
+const duration = name => (GAITS[name] || MOVE_POSES[name]).dur;
+const pt = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+const line = (...ps) => 'M' + ps.map(pt).join('L');
+function figureSVG(name) {
+  return `<svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-fig="${name}">
+<path d="M10 113H110" stroke="#2a7a58" stroke-width="3"/><path class="dash" stroke="#2a7a58" stroke-width="3" stroke-dasharray="6 14"/>
+<path class="speed" stroke="#94efcc" stroke-width="3" opacity=".55"/>
+<path class="fa" stroke="#2f9e74" stroke-width="6.5"/><path class="fl" stroke="#2f9e74" stroke-width="8"/><path class="fs" stroke="#c99a1c" stroke-width="6.5"/>
+<path class="bd" stroke="#94efcc" stroke-width="13"/><circle class="hd" r="9.5" fill="#94efcc"/>
+<path class="nl" stroke="#94efcc" stroke-width="8"/><path class="ns" stroke="#f2c14e" stroke-width="6.5"/><path class="gap" stroke="#0c3723" stroke-width="10"/><path class="na" stroke="#94efcc" stroke-width="6.5"/></svg>`;
+}
+const FIG_PARTS = `<path class="fa" stroke="#2f9e74" stroke-width="6.5"/><path class="fl" stroke="#2f9e74" stroke-width="8"/><path class="fs" stroke="#c99a1c" stroke-width="6.5"/>
+<path class="bd" stroke="#94efcc" stroke-width="13"/><circle class="hd" r="9.5" fill="#94efcc"/>
+<path class="nl" stroke="#94efcc" stroke-width="8"/><path class="ns" stroke="#f2c14e" stroke-width="6.5"/><path class="gap" stroke="#0c3723" stroke-width="10"/><path class="na" stroke="#94efcc" stroke-width="6.5"/>`;
+function drawPose(el, f) {
+  const q = sel => el.querySelector(sel), set = (sel, d) => q(sel).setAttribute('d', d);
+  const far = f.front ? '#94efcc' : '#2f9e74';
+  set('.fa', line(f.sh, f.elbow[0], f.hand[0])); q('.fa').setAttribute('stroke', far);
+  set('.fl', line(f.hip, f.knee[0], f.foot[0])); q('.fl').setAttribute('stroke', far);
+  set('.fs', line(f.foot[0], f.toe[0])); q('.fs').setAttribute('stroke', f.front ? '#f2c14e' : '#c99a1c');
+  set('.bd', line(f.hip, f.sh));
+  q('.hd').setAttribute('cx', f.head[0].toFixed(1)); q('.hd').setAttribute('cy', f.head[1].toFixed(1));
+  set('.nl', line(f.hip, f.knee[1], f.foot[1])); set('.ns', line(f.foot[1], f.toe[1]));
+  set('.gap', f.front ? 'M0 0' : line(f.sh, f.elbow[1])); set('.na', line(f.sh, f.elbow[1], f.hand[1]));
+}
+function draw(svg, name, p, moving, time) {
+  const f = pose(name, p), q = sel => svg.querySelector(sel), set = (sel, d) => q(sel).setAttribute('d', d);
+  const far = f.front ? '#94efcc' : '#2f9e74';
+  set('.fa', line(f.sh, f.elbow[0], f.hand[0])); q('.fa').setAttribute('stroke', far);
+  set('.fl', line(f.hip, f.knee[0], f.foot[0])); q('.fl').setAttribute('stroke', far);
+  set('.fs', line(f.foot[0], f.toe[0])); q('.fs').setAttribute('stroke', f.front ? '#f2c14e' : '#c99a1c');
+  set('.bd', line(f.hip, f.sh));
+  q('.hd').setAttribute('cx', f.head[0].toFixed(1)); q('.hd').setAttribute('cy', f.head[1].toFixed(1));
+  set('.nl', line(f.hip, f.knee[1], f.foot[1])); set('.ns', line(f.foot[1], f.toe[1]));
+  set('.gap', f.front ? 'M0 0' : line(f.sh, f.elbow[1])); set('.na', line(f.sh, f.elbow[1], f.hand[1]));
+  // Ground marks slide back under a runner, faster for a sprint. Speed lines only on a sprint.
+  const g = GAITS[name], speed = g && !g.fixedFeet ? { walk: 22, jog: 48, sprint: 92 }[name] : 0;
+  const off = moving && speed ? (time * speed) % 20 : 0;
+  set('.dash', speed ? `M${(118 - off).toFixed(1)} 117H2` : 'M0 0');
+  set('.speed', name === 'sprint' ? `M${(f.hip[0] - 30).toFixed(1)} ${(f.hip[1] - 14).toFixed(1)}h14M${(f.hip[0] - 36).toFixed(1)} ${(f.hip[1] - 2).toFixed(1)}h14M${(f.hip[0] - 30).toFixed(1)} ${(f.hip[1] + 10).toFixed(1)}h12` : 'M0 0');
+}
+// A still picture uses the pose that shows the move best.
+const STILL = { sprint: 0.76, jog: 0.76, walk: 0.62, march: 0.25, stand: 0, squat: 0.5, pushup: 0, plank: 0, bridge: 0.5, jack: 0.5, lunge: 0.5, circles: 0, sidelunge: 0.25, airplane: 0.5, kneepush: 0, forearm: 0, sideplank: 0, burpee: 0.5, climbers: 0, skaters: 0.5, inchworm: 0.5, bearcrawl: 0, toetouch: 0.5 };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------- Wiley: the runner on the timer screen ----------
+// Art: each state lists Mike's Wiley poses, files in the wiley folder beside this page. All of them share one
+// canvas (381 by 480 px) with the feet on the same ground line, 477 px down. Single poses come alive with motion
+// (bob, sway, squash, shadow) instead of frame-by-frame drawing. A state without art, or whose files fail to
+// load, falls back to the stick figure. A state can also take a sprite sheet: one row of frames on the same
+// canvas and ground line, played at its own frames per second (jog and sprint come from Mike's run clips).
+const ART = {
+  box: { w: 381, h: 480, feet: 477, show: 118, center: 0.44 }, // canvas px, ground line px, height in the scene, body's center
+  states: {
+    ready: { poses: ['wiley/ready-flat.webp', 'wiley/ready-flat.webp'], motion: 'idle', w: 240, h: 481, cx: 142 }, // standing, from Mike's cheer row
+    getReady: { poses: ['wiley/ready-flat.webp'], motion: 'idle', w: 240, h: 481, cx: 142 },
+    squat: { poses: ['wiley/squat8-0.webp', 'wiley/squat8-1.webp', 'wiley/squat8-2.webp', 'wiley/squat8-3.webp', 'wiley/squat8-4.webp', 'wiley/squat8-5.webp', 'wiley/squat8-6.webp', 'wiley/squat8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.3, stillStep: 3, w: 368, cx: 189 }, // 8 squat stills, down and up
+    walk: { sheet: 'wiley/walk-sheet.webp', frames: 13, fps: 9, still: 6, motion: 'sheet', bob: 0, lean: 0 },          // walking clip, 13 frames
+    jog: { sheet: 'wiley/jog-sheet.webp', frames: 12, fps: 11, still: 3, motion: 'sheet', bob: 0, lean: 1 },      // first clip, 12 frames
+    sprint: { sheet: 'wiley/sprint-sheet.webp', frames: 11, fps: 17, still: 3, motion: 'sheet', bob: 0.8, lean: 3 }, // second clip, 11 frames
+    // Strength moves from Mike's exercise clips. Grid sheets (cols across), stored at 3/4 size; seq is the play order,
+    // so held moments reuse a frame. w, h and cx: canvas size and the body's center when it differs from the box.
+    // Loaded when a timer starts, not with the page.
+    sideplank: { poses: ['wiley/sideplank.webp'], motion: 'idle', w: 464, cx: 194, lazy: true }, // forearm side plank still, breathing gently
+    forearm: { poses: ['wiley/forearm.webp'], motion: 'idle', w: 418, cx: 209, lazy: true }, // forearm plank, one still from Mike's montage video, breathing gently
+    lunge: { poses: ['wiley/lunge8-0.webp', 'wiley/lunge8-1.webp', 'wiley/lunge8-2.webp', 'wiley/lunge8-3.webp', 'wiley/lunge8-4.webp', 'wiley/lunge8-5.webp', 'wiley/lunge8-6.webp', 'wiley/lunge8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.35, stillStep: 3, w: 298, h: 488, cx: 166, lazy: true }, // 8 step-back lunge stills
+    // Strength moves in the flat style of Mike's guide sheets: stills that take turns ('cycle'), [pose, mirrored] steps.
+    circles: { poses: ['wiley/circles8-0.webp', 'wiley/circles8-1.webp', 'wiley/circles8-2.webp', 'wiley/circles8-3.webp', 'wiley/circles8-4.webp', 'wiley/circles8-5.webp', 'wiley/circles8-6.webp', 'wiley/circles8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.25, stillStep: 0, w: 387, cx: 203, lazy: true }, // 8 shoulder circle stills
+    sidelunge: { poses: ['wiley/sidelunge8-0.webp', 'wiley/sidelunge8-1.webp', 'wiley/sidelunge8-2.webp', 'wiley/sidelunge8-3.webp', 'wiley/sidelunge8-4.webp', 'wiley/sidelunge8-5.webp', 'wiley/sidelunge8-6.webp', 'wiley/sidelunge8-7.webp'], motion: 'cycle', order: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1]], hold: 0.3, stillStep: 3, w: 321, cx: 173, lazy: true }, // 8 side lunge stills, then the same mirrored for the other side
+    kneepush: { poses: ['wiley/kneepush8-0.webp', 'wiley/kneepush8-1.webp', 'wiley/kneepush8-2.webp', 'wiley/kneepush8-3.webp', 'wiley/kneepush8-4.webp', 'wiley/kneepush8-5.webp', 'wiley/kneepush8-6.webp', 'wiley/kneepush8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.3, stillStep: 0, w: 324, cx: 162, lazy: true }, // 8 knee push-up stills
+    pushup: { poses: ['wiley/push8-0.webp', 'wiley/push8-1.webp', 'wiley/push8-2.webp', 'wiley/push8-3.webp', 'wiley/push8-4.webp', 'wiley/push8-5.webp', 'wiley/push8-6.webp', 'wiley/push8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.3, stillStep: 0, w: 341, cx: 170, lazy: true }, // 8 full push-up stills, down and up
+    jack: { poses: ['wiley/jack8-0.webp', 'wiley/jack8-1.webp', 'wiley/jack8-2.webp', 'wiley/jack8-3.webp'], motion: 'cycle', order: [0, 1, 2, 3, 2, 1], hold: 0.17, hop: 5, stillStep: 3, w: 330, h: 489, cx: 178, lazy: true }, // the first four cheer frames, out and back, with a small hop
+    plank: { poses: ['wiley/plank-0.webp'], motion: 'idle', w: 404, cx: 202, lazy: true }, // straight-arm plank hold, breathing
+    airplane: { poses: ['wiley/airplane-0.webp', 'wiley/airplane-1.webp', 'wiley/airplane-2.webp'], motion: 'cycle', order: [0, 1, 2, 1], holds: [0.9, 0.5, 1.6, 0.5], stillStep: 2, flipAfter: 15, w: 595, h: 482, cx: 284, lazy: true }, // stand, tip forward, airplane hold (guide sheet); other leg (mirrored) after 15 seconds
+    march: { poses: ['wiley/march8-0.webp', 'wiley/march8-1.webp', 'wiley/march8-2.webp', 'wiley/march8-3.webp', 'wiley/march8-4.webp', 'wiley/march8-5.webp', 'wiley/march8-6.webp', 'wiley/march8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.3, stillStep: 0, w: 418, h: 496, cx: 211, lazy: true }, // 8 high-knee march stills for the cool-down
+    burpee: { poses: ['wiley/burpee-0.webp', 'wiley/burpee-1.webp', 'wiley/burpee-2.webp', 'wiley/burpee-3.webp', 'wiley/burpee-4.webp', 'wiley/burpee-5.webp', 'wiley/burpee-6.webp', 'wiley/burpee-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.35, stillStep: 0, w: 400, h: 557, cx: 190, lazy: true }, // for future workouts: stand, squat, plank, push-up, squat, jump, stand
+    climbers: { poses: ['wiley/climbers8-0.webp', 'wiley/climbers8-1.webp', 'wiley/climbers8-2.webp', 'wiley/climbers8-3.webp', 'wiley/climbers8-4.webp', 'wiley/climbers8-5.webp', 'wiley/climbers8-6.webp', 'wiley/climbers8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.22, stillStep: 0, w: 311, cx: 155, lazy: true }, // for future workouts: mountain climbers
+    skaters: { poses: ['wiley/skaters8-0.webp', 'wiley/skaters8-1.webp', 'wiley/skaters8-2.webp', 'wiley/skaters8-3.webp', 'wiley/skaters8-4.webp', 'wiley/skaters8-5.webp', 'wiley/skaters8-6.webp', 'wiley/skaters8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.28, stillStep: 0, w: 403, h: 530, cx: 201, lazy: true }, // for future workouts: skater hops
+    inchworm: { poses: ['wiley/inchworm8-0.webp', 'wiley/inchworm8-1.webp', 'wiley/inchworm8-2.webp', 'wiley/inchworm8-3.webp', 'wiley/inchworm8-4.webp', 'wiley/inchworm8-5.webp', 'wiley/inchworm8-6.webp', 'wiley/inchworm8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.45, stillStep: 4, w: 432, h: 487, cx: 216, lazy: true }, // for future workouts: inchworm
+    bearcrawl: { poses: ['wiley/bearcrawl8-0.webp', 'wiley/bearcrawl8-1.webp', 'wiley/bearcrawl8-2.webp', 'wiley/bearcrawl8-3.webp', 'wiley/bearcrawl8-4.webp', 'wiley/bearcrawl8-5.webp', 'wiley/bearcrawl8-6.webp', 'wiley/bearcrawl8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.28, stillStep: 0, w: 351, cx: 175, lazy: true }, // for future workouts: bear crawl
+    toetouch: { poses: ['wiley/toetouch8-0.webp', 'wiley/toetouch8-1.webp', 'wiley/toetouch8-2.webp', 'wiley/toetouch8-3.webp', 'wiley/toetouch8-4.webp', 'wiley/toetouch8-5.webp', 'wiley/toetouch8-6.webp', 'wiley/toetouch8-7.webp'], motion: 'cycle', order: [0, 1, 2, 3, 4, 5, 6, 7], hold: 0.35, stillStep: 4, w: 378, h: 564, cx: 185, lazy: true }, // for future workouts: toe touches
+    highFive: { poses: ['wiley/bound-1.webp', 'wiley/ready-flat.webp', 'wiley/bound-2.webp', 'wiley/bound-3.webp', 'wiley/bound-4.webp', 'wiley/bound-5.webp'], sheet: 'wiley/cheer-sheet.webp', frames: 8, cols: 4, w: 330, h: 489, cx: 178, fps: 6, motion: 'finish', lead: 1.24,
+      bound: ['wiley/bound-1.webp', 'wiley/bound-2.webp', 'wiley/bound-3.webp', 'wiley/bound-4.webp', 'wiley/bound-1.webp', 'wiley/bound-2.webp', 'wiley/bound-3.webp', 'wiley/bound-4.webp', 'wiley/bound-5.webp'], sizes: { bound: { w: 518, h: 481, cx: 259 } } } // two bounds on all fours (Mike's bounding sheet), rising upright, then the cheer row once
+  }
+};
+const RUN_SPEED = { walk: 30, jog: 62, sprint: 120 }; // how fast the track scrolls, in scene units a second
+const BLEND = 0.4; // seconds to ease from one state into the next
+const FEET = [120, 131]; // where Wiley stands in the scene
+const art = {};
+const loadArt = (k, v) => {
+  if (v.asked) return; v.asked = true;
+  const list = [...(v.poses || []), ...(v.sheet ? [v.sheet] : [])]; let left = list.length;
+  list.forEach(src => { const im = new Image(); im.onload = () => { if (--left === 0) art[k] = v; }; im.src = src; });
+};
+// Only what this workout needs loads, when it starts, so the menu opens fast on school Wi-Fi.
+// Any other state loads the moment Wiley needs it, and the stick figure covers until it arrives.
+const loadState = k => { if (ART.states[k]) loadArt(k, ART.states[k]); };
+const loadLazyArt = () => {
+  ['ready', 'getReady', 'highFive'].forEach(loadState);
+  let steps = [];
+  try { steps = st.steps || []; } catch (e) { steps = []; } // no workout picked yet
+  steps.forEach(step => {
+    if (step.pick) PICKS[step.pick].forEach(o => loadState(o.fig)); // every version, so a switch is instant
+    else loadState(WileyAnimator.stateFor(step));
+  });
+};
+function sceneSVG() {
+  const trees = Array.from({ length: 6 }, (_, i) => `<path d="M${i * 48 + 8} 104l14 -34l14 34z" fill="#0f4a30"/><path d="M${i * 48 + 30} 104l10 -24l10 24z" fill="#0d4029"/>`).join('');
+  const b = ART.box, k = b.show / b.h, w = (b.w * k).toFixed(1), x = (FEET[0] - b.w * k * b.center).toFixed(1), y = (FEET[1] - b.feet * k).toFixed(1);
+  const layer = c => `<g class="art ${c}" style="display:none"><image x="${x}" y="${y}" width="${w}" height="${b.show}" preserveAspectRatio="xMidYMid meet"/><svg class="sh" x="${x}" y="${y}" width="${w}" height="${b.show}" viewBox="0 0 ${b.w} ${b.h}" style="display:none"><image height="${b.h}"/></svg></g>`;
+  return `<svg class="scene" viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c3723"/><stop offset="1" stop-color="#092819"/></linearGradient></defs>
+<rect width="240" height="150" fill="url(#sky)"/>
+<g class="far">${trees}<g transform="translate(288 0)">${trees}</g></g>
+<rect y="104" width="240" height="46" fill="#115e3e"/><path d="M0 104H240" stroke="#2f9e74" stroke-width="2"/>
+<g class="near"><path d="M0 121H576" stroke="#94efcc" stroke-width="2" stroke-dasharray="18 14" opacity=".55"/><path d="M0 144H576" stroke="#94efcc" stroke-width="2" stroke-dasharray="18 14" opacity=".35"/></g>
+<ellipse class="shadow" cx="${FEET[0]}" cy="${FEET[1] + 1}" rx="24" ry="3.6" fill="#04150e" opacity="0"/>
+<path class="speed" stroke="#94efcc" stroke-width="3" opacity="0"/>
+${layer('prev')}${layer('cur')}
+<g class="wiley" transform="translate(63 20)"><g class="stick">${FIG_PARTS}<path class="burst" stroke="#f2c14e" stroke-width="3"/></g></g></svg>`;
+}
+// The controller only knows states. The timer tells it the step, pause and finish; it never reads the clock.
+class WileyAnimator {
+  constructor(svg) { this.svg = svg; this.reset(); loadLazyArt(); }
+  reset() { Object.assign(this, { want: 'ready', state: 'ready', prev: 'ready', k: 1, phase: 0, frameF: 0, mt: 0, pmt: 0, hf: 0, speed: 0, scroll: 0, paused: false, locked: false, decel: false, onDone: null, doneAt: 0 }); this.draw(); }
+  static stateFor(step) {
+    if (!step || step.fig === 'stand') return 'getReady';
+    return step.fig; // walk, jog, sprint, march or a strength move such as squat
+  }
+  setStep(step) { this.want = WileyAnimator.stateFor(step); this.apply(); }
+  setPaused(on) { this.paused = on; this.apply(); }
+  apply() { if (!this.locked) this.go(this.paused ? 'ready' : this.want); }
+  go(next) { if (next === this.state) return; loadState(next); this.prev = this.state; this.state = next; this.k = calm.matches ? 1 : 0; this.pmt = this.mt; this.mt = 0; if (next === 'highFive') this.hf = 0; }
+  // Finishing wins over everything after it: the track slows to a stop, then the high five plays once and holds.
+  complete(onDone) {
+    if (this.locked) return; this.locked = true; this.onDone = onDone;
+    if (calm.matches) { this.go('highFive'); this.hf = HIGH_FIVE.dur; this.doneAt = 0.9; return; }
+    if (RUN_SPEED[this.state]) this.decel = true; else this.go('highFive');
+  }
+  get finishLen() { const a = art.highFive; return a ? (a.lead || 0.6) + a.frames / a.fps : HIGH_FIVE.dur; }
+  update(dt) {
+    const run = RUN_SPEED[this.state] || 0, still = calm.matches;
+    const target = this.locked || this.paused ? 0 : run;
+    this.speed += (target - this.speed) * (1 - Math.exp(-dt * (this.decel ? 2.2 : 2.6)));
+    if (still) this.speed = 0;
+    this.scroll += this.speed * dt;
+    if (this.decel && this.speed < run * 0.12) { this.decel = false; this.go('highFive'); }
+    if (this.k < 1) this.k = Math.min(1, this.k + dt / BLEND);
+    // Legs keep step with the track, so they slow down together before the high five.
+    const rate = this.decel && run ? Math.max(0.25, this.speed / run) : 1;
+    this.phase = (this.phase + dt * rate / lerp(durOf(this.prev), durOf(this.state), this.k)) % 1;
+    const fps = n => (art[n] && art[n].fps) || 0; // sprite sheets step through frames, slowing with the track at the finish
+    this.frameF += dt * rate * lerp(fps(this.prev) || fps(this.state), fps(this.state) || fps(this.prev), this.k);
+    this.mt += dt; this.pmt += dt;
+    if (this.state === 'highFive') { this.hf = Math.min(this.finishLen, this.hf + dt); if (this.hf >= this.finishLen && this.onDone) { this.doneAt = (this.doneAt || 1.1) - dt; if (this.doneAt <= 0) { const f = this.onDone; this.onDone = null; f(); } } }
+    this.draw();
+  }
+  stickOf(name, own) {
+    if (name === 'getReady') name = 'ready';
+    if (name !== 'highFive' && !GAITS[name] && !MOVE_POSES[name]) name = 'stand'; // a move with no stick pose waits standing while its picture loads
+    if (calm.matches) return pose(name, name === 'highFive' ? 1 : STILL[name] ?? 0);
+    if (name === 'highFive') return pose(name, Math.min(1, this.hf / HIGH_FIVE.dur));
+    if (GAITS[name]) return pose(name, this.phase);
+    return pose(name, ((own ? this.mt : 0) / MOVE_POSES[name].dur) % 1);
+  }
+  // One pose image and how it moves right now: which file, how high, how tilted, how squashed.
+  artOf(name, t) {
+    const a = art[name], still = calm.matches;
+    let src = a.poses ? a.poses[0] : a.sheet, lift = 0, rot = 0, sx = 1, sy = 1, dy = 0, frame = -1, flip = false;
+    if (a.motion === 'sheet') {
+      const n = a.seq ? a.seq.length : a.frames, i = Math.floor(a.fromStart ? t * a.fps : this.frameF) % n; // fromStart: play from the move's first second
+      frame = still ? a.still : a.seq ? a.seq[i] : i;
+      const q = ((this.frameF % n) / (n / 2)) % 1; // two strides a loop
+      rot = a.lean; if (!still) lift = a.bob * Math.sin(Math.PI * q);
+    } else if (a.motion === 'idle') {
+      if (name === 'ready' && !still && t % 3.2 > 2.9) src = a.poses[1];
+      const br = still ? 0 : Math.sin(2 * Math.PI * t / 2.6); sy = 1 + 0.012 * br; sx = 1 - 0.006 * br;
+    } else if (a.motion === 'cycle') {
+      // stills taking turns in a set order, each step [pose, mirrored]; flipAfter mirrors everything after that many seconds
+      const ord = a.order, hs = ord.map((_, i) => (a.holds && a.holds[i]) || a.hold), loop = hs.reduce((x, y) => x + y, 0);
+      let u = t % loop, j = 0; while (j < ord.length - 1 && u >= hs[j]) { u -= hs[j]; j++; }
+      const st = ord[still ? (a.stillStep ?? 0) : j], [pi, fl] = Array.isArray(st) ? st : [st, 0];
+      src = a.poses[pi]; flip = !!fl !== (!!a.flipAfter && t >= a.flipAfter);
+      const br = still ? 0 : Math.sin(2 * Math.PI * t / 2.6); sy = 1 + 0.008 * br; sx = 1 - 0.004 * br;
+      if (!still) { const land = Math.max(0, 1 - u / Math.min(0.15, hs[j] * 0.5)); sy -= 0.02 * land; sx += 0.015 * land; }
+      if (!still && a.hop) lift = a.hop * Math.sin(Math.PI * (t % loop) / loop); // a little jump each time round
+    } else if (a.motion === 'pair') {
+      // two stills that take turns (up, then down), with a small settle on each switch and gentle breathing
+      const n = Math.floor(t / a.hold), q = (t % a.hold) / a.hold;
+      src = still ? a.poses[a.stillPose ?? 0] : a.poses[n % 2];
+      const br = still ? 0 : Math.sin(2 * Math.PI * t / 2.6); sy = 1 + 0.01 * br; sx = 1 - 0.005 * br;
+      if (!still) { const land = Math.max(0, 1 - q / 0.18); sy -= 0.03 * land; sx += 0.02 * land; }
+    } else if (a.motion === 'squat') {
+      const u = still ? 0 : 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 2.6); // a slow rise and sink, feet planted
+      sy = 1 + 0.06 * u; sx = 1 - 0.025 * u;
+    } else if (a.motion === 'step') {
+      const steps = this.phase * 2, q = steps % 1; // two steps a cycle
+      src = still ? a.poses[0] : a.poses[Math.floor(steps) % a.poses.length];
+      rot = a.lean + (still ? 0 : a.sway * Math.sin(2 * Math.PI * this.phase));
+      if (!still) { lift = a.bob * Math.sin(Math.PI * q); const land = Math.max(0, 1 - q / 0.2); sy = 1 - a.squash * land; sx = 1 + a.squash * 0.6 * land; }
+    } else if (a.motion === 'finish') {
+      const b = ART.box, k = b.show / b.h, low = (b.feet - 365) * k; // the leap pose's feet sit higher on its canvas
+      const p = still ? this.finishLen : this.hf;
+      const lead = a.lead || 0.6;
+      if (p < lead && a.bound) { // frames 1-4 of the bounding leap, then frame 5 rising upright
+        const n = a.bound.length - 1, run = lead - 0.28;
+        src = p < run ? a.bound[Math.min(n - 1, Math.floor(p / run * n))] : a.bound[n];
+      } else if (p < lead) { src = a.poses[0]; dy = low; lift = 24 * Math.sin(Math.PI * p / lead); rot = lerp(-6, 4, p / lead); }
+      else {
+        const land = still ? 0 : Math.max(0, 1 - (p - lead) / 0.22); sy = 1 - 0.08 * land; sx = 1 + 0.05 * land;
+        if (a.sheet) { src = a.sheet; frame = Math.min(a.frames - 1, Math.floor((p - lead) * a.fps)); } else src = a.poses[1];
+      }
+    }
+    return { src, lift, rot, sx, sy, dy, frame, a, flip };
+  }
+  paintArt(layer, name, t, alpha) {
+    if (!art[name] || alpha <= 0.01) { layer.style.display = 'none'; return 0; }
+    const m = this.artOf(name, t), [fx, fy] = FEET, im = layer.firstElementChild, sh = layer.querySelector('.sh');
+    // Most art shares one canvas; a state can bring its own size (w, h) and body center (cx).
+    const z = (m.a.sizes && m.a.bound && m.a.bound.includes(m.src)) ? m.a.sizes.bound : m.a; // the finish leap frames have their own canvas
+    const b = ART.box, k = b.show / b.h, w = z.w || b.w, h = z.h || b.h;
+    const place = el => { el.setAttribute('x', (fx - (z.cx ?? b.w * b.center) * k).toFixed(1)); el.setAttribute('y', (fy - (h - (b.h - b.feet)) * k).toFixed(1)); el.setAttribute('width', (w * k).toFixed(1)); el.setAttribute('height', (h * k).toFixed(1)); };
+    if (m.frame >= 0) {
+      const si = sh.firstElementChild, cols = m.a.cols || m.a.frames;
+      if (si.getAttribute('href') !== m.src) { si.setAttribute('href', m.src); si.setAttribute('width', w * cols); si.setAttribute('height', h * Math.ceil(m.a.frames / cols)); place(sh); }
+      sh.setAttribute('viewBox', `${(m.frame % cols) * w} ${Math.floor(m.frame / cols) * h} ${w} ${h}`); sh.style.display = ''; im.style.display = 'none';
+    } else {
+      if (im.getAttribute('href') !== m.src) { im.setAttribute('href', m.src); place(im); }
+      im.style.display = ''; sh.style.display = 'none';
+    }
+    layer.setAttribute('transform', `translate(0 ${(m.dy - m.lift).toFixed(2)}) rotate(${m.rot.toFixed(2)} ${fx} ${fy}) translate(${fx} ${fy}) scale(${(m.flip ? -m.sx : m.sx).toFixed(3)} ${m.sy.toFixed(3)}) translate(${-fx} ${-fy})`);
+    layer.style.display = ''; layer.style.opacity = alpha.toFixed(3);
+    return m.lift - m.dy;
+  }
+  draw() {
+    const q = c => this.svg.querySelector(c); if (!q('.stick')) return;
+    const k = ease(this.k), artCur = !!art[this.state], artPrev = k < 1 && !!art[this.prev];
+    // Pose images for states that have them, crossfading on a change of state.
+    const lifts = [this.paintArt(q('.art.prev'), this.prev, this.pmt, artPrev ? 1 - k : 0), this.paintArt(q('.art.cur'), this.state, this.state === 'highFive' ? this.hf : this.mt, artCur ? k : 0)];
+    // The stick figure for everything else, such as the strength moves.
+    const stickCur = artCur ? 0 : k, stickPrev = k < 1 && !art[this.prev] ? 1 - k : 0;
+    const stick = q('.stick'); stick.style.opacity = Math.min(1, stickCur + stickPrev).toFixed(3);
+    if (stickCur + stickPrev > 0.01) {
+      const cur = this.stickOf(this.state, true), f = stickCur && stickPrev ? blendPose(this.stickOf(this.prev), cur, k) : stickCur ? cur : this.stickOf(this.prev);
+      drawPose(stick, f);
+      const h = f.hand[1], up = this.state === 'highFive' && !artCur && this.hf / HIGH_FIVE.dur > 0.6;
+      q('.burst').setAttribute('d', up ? `M${h[0] + 6} ${h[1] - 6}l5 -5M${h[0] + 8} ${h[1] + 1}h7M${h[0]} ${h[1] - 9}v-7` : 'M0 0');
+    }
+    // A soft shadow under the pose images that shrinks as Wiley rises.
+    const lift = Math.max(lifts[0] * (artPrev ? 1 - k : 0), lifts[1] * (artCur ? k : 0)), shown = (artCur ? k : 0) + (artPrev ? 1 - k : 0);
+    q('.shadow').setAttribute('rx', (24 * (1 - Math.min(0.5, lift / 50))).toFixed(1)); q('.shadow').setAttribute('opacity', (0.45 * Math.min(1, shown)).toFixed(2));
+    // Speed lines behind a sprint.
+    const fast = this.state === 'sprint' && !this.locked ? k : this.prev === 'sprint' ? 1 - k : 0;
+    q('.speed').setAttribute('d', fast > 0.05 && !calm.matches ? 'M44 62h16M36 76h16M44 90h14' : 'M0 0'); q('.speed').setAttribute('opacity', (0.55 * fast).toFixed(2));
+    // Background layers scroll right to left: trees slowly, lane lines at the runner's speed.
+    q('.far').setAttribute('transform', `translate(${(-(this.scroll * 0.3) % 288).toFixed(1)} 0)`);
+    q('.near').setAttribute('transform', `translate(${(-this.scroll % 32).toFixed(1)} 0)`);
+  }
+}
+const durOf = name => (GAITS[name] || MOVE_POSES[name] || { dur: name === 'getReady' ? 2.4 : 1 }).dur;
+let wiley = null;
+
+// ---------- Small drawings ----------
+const ic = (d, sw = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  back: ic('<path d="M15 5L8 12L15 19"/>', 3), play: ic('<path d="M8 5V19L19 12Z" fill="currentColor"/>'), pause: ic('<path d="M8 5V19M16 5V19"/>', 4),
+  next: ic('<path d="M6 6V18L14 12ZM18 6V18"/>'), prev: ic('<path d="M18 6V18L10 12ZM6 6V18"/>'),
+  on: ic('<path d="M4 9.5V14.5H8L13 19V5L8 9.5Z"/><path d="M16.5 9A4 4 0 0 1 16.5 15M19 6.5A8 8 0 0 1 19 17.5"/>', 2.2),
+  off: ic('<path d="M4 9.5V14.5H8L13 19V5L8 9.5Z"/><path d="M17 9.5L22 14.5M22 9.5L17 14.5"/>', 2.2),
+  shield: ic('<path d="M12 3L20 6V11.5C20 16 16.6 19.6 12 21C7.4 19.6 4 16 4 11.5V6Z"/><path d="M12 8V13M12 16.5V16.6"/>', 2.4),
+  sun: ic('<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V4.5M12 19.5V21.5M2.5 12H4.5M19.5 12H21.5M5.2 5.2L6.6 6.6M17.4 17.4L18.8 18.8M5.2 18.8L6.6 17.4M17.4 6.6L18.8 5.2"/>', 2.2),
+  space: ic('<path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>', 2.4),
+  warm: ic('<path d="M12 3C14 7 18 8.5 18 13.5A6 6 0 0 1 6 13.5C6 10.5 8 9 9 7C10 9.5 11 10 12 10.5C12 8 11.5 5.5 12 3Z"/>', 2.2),
+  water: ic('<path d="M12 3C15 7.5 18 10.5 18 14.5A6 6 0 0 1 6 14.5C6 10.5 9 7.5 12 3Z"/><path d="M9.5 15A2.5 2.5 0 0 0 12 17.5"/>', 2.2)
+};
+const crest = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0c3723"/><circle cx="50" cy="50" r="43.5" fill="#115e3e" stroke="#94efcc" stroke-width="5"/><g transform="translate(19 29.5) scale(.62)" fill="#f6f8f7"><rect x="0" y="0" width="28" height="8"/><rect x="37" y="0" width="26" height="8"/><rect x="72" y="0" width="28" height="8"/><polygon points="6,8 22,8 34,70 18,70"/><polygon points="18,70 42,8 58,8 34,70"/><polygon points="82,70 58,8 42,8 66,70"/><polygon points="94,8 78,8 66,70 82,70"/></g></svg>`;
+const face = (mouth, extra = '') => `<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#94efcc"/><circle cx="17" cy="20" r="2.8" fill="#0c3723"/><circle cx="31" cy="20" r="2.8" fill="#0c3723"/><path d="${mouth}" stroke="#0c3723" stroke-width="3.4"/>${extra}</svg>`;
+const FACES = [
+  ['energized', 'Energized', face('M14 27Q24 40 34 27Z', '<path d="M8 8L10 12M40 8L38 12M24 1V5" stroke="#f2c14e" stroke-width="3"/>').replace('stroke-width="3.4"', 'stroke-width="3.4" fill="#0c3723"')],
+  ['good', 'Good', face('M16 29Q24 36 32 29')],
+  ['tired', 'Tired', face('M17 31H31', '<path d="M13 16H20M28 16H35" stroke="#0c3723" stroke-width="2.6"/>')],
+  ['hurts', 'Something hurts', face('M16 33Q24 27 32 33')]
+];
+
+// ---------- The page ----------
+const app = document.getElementById('app');
+const mmss = ms => { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const minutes = list => Math.round(list.reduce((t, x) => t + x.sec, 0) / 60);
+const saved = window.claude?.hot?.data || {};
+const st = { screen: 'pick', w: 'intervals', n: W.intervals.n, steps: [], i: 0, left: 0, running: false, moved: 0, sound: true, feel: '', choice: {} };
+if (saved.screen && saved.screen !== 'timer') Object.assign(st, { screen: saved.screen, w: saved.w || st.w, n: saved.n || W[saved.w || st.w].n, moved: saved.moved || 0 });
+window.claude?.hot?.snapshot?.(() => ({ screen: st.screen === 'timer' ? 'guide' : st.screen, w: st.w, n: st.n, moved: st.moved }));
+let timer = 0, endAt = 0, lastSec = 0, audio = null;
+
+const keyRows = w => w.key.map(k => `<div class="key"><i style="height:${k.h}px;background:${k.c}"></i><span><b>${k.t}</b> ${k.d}</span></div>`).join('');
+const bars = (list, cls, at) => `<div class="${cls}" aria-hidden="true">${list.map((x, k) => {
+  const hide = at !== undefined && st.w === 'fartlek' && k > at && x.cat;
+  const op = at === undefined ? 1 : k < at ? 0.9 : k === at ? 1 : 0.35;
+  return `<i style="flex:${x.sec} 1 0;height:${hide ? '50%' : HT[x.kind]};background:${hide ? C.walk : C[x.kind]};opacity:${op}"></i>`; }).join('')}</div>`;
+
+const $ = id => document.getElementById(id);
+// Still Wiley previews on the workout cards, cut from the same files the timer uses. The stick figure is the fallback.
+const CARD_ART = { intervals: ['wiley/run-card.webp', 0, 0, 439], steady: ['wiley/run-card.webp', 0, 0, 439], fartlek: ['wiley/run-card.webp', 0, 0, 439], strength: ['wiley/squat8-3.webp', 0, 0, 368] };
+function cardArt(id, fig) {
+  const c = CARD_ART[id], b = ART.box; if (!c) return figureSVG(fig);
+  const cw = c[3] || b.w; // canvas width, wider for the squat pose
+  const img = c[1] ? `<svg viewBox="${c[2] * b.w} 0 ${b.w} ${b.h}" width="100%" height="100%"><image href="${c[0]}" width="${b.w * c[1]}" height="${b.h}"/></svg>` : `<image href="${c[0]}" width="${cw}" height="${b.h}"/>`;
+  return `<svg class="wcard" viewBox="0 0 ${cw} ${b.h}" role="img" aria-label="Wiley">${img}</svg>`;
+}
+function render() {
+  const w = W[st.w]; wiley = null;
+  if (st.screen === 'pick') {
+    app.innerHTML = `<div class="wrap">
+<div class="top">${crest}<div><b>Wildcat Run Club</b><small>Student workouts</small></div></div>
+<section class="card hero"><h1>Start small. Stack wins.</h1><p>Each workout is a win. Stack the next one when you\u2019re ready.</p></section>
+<div class="picks">${Object.entries(W).map(([id, x]) => `<button type="button" class="card pick" data-open="${id}">
+<div class="stage">${cardArt(id, x.fig)}</div><span class="goal">${x.goal}</span><h2>${x.name}</h2><p>${x.short}</p><span class="mins">${minutes(x.steps(x.n))} minutes</span></button>`).join('')}</div>
+<div class="card note">${I.sun}<p><strong>Running outside?</strong> Ask an adult you trust first, and stay where they can see you.</p></div>
+<p class="fine">No camera, microphone or sign-in. Nothing you do here is saved or sent anywhere.</p></div>`;
+  } else if (st.screen === 'guide') {
+    const plan = w.steps(st.n), moves = st.w === 'strength';
+    app.innerHTML = `<div class="wrap"><div class="guide">
+<section class="card gl"><button type="button" class="btn quiet" data-act="pick" style="align-self:flex-start">${I.back}All workouts</button>
+<div class="stage">${figureSVG(w.fig)}</div><div><div class="goal">${w.goal}</div><h1>${w.name}</h1></div>
+<p class="about">${w.about}</p><button type="button" class="btn go" data-act="check">${I.play}Start</button></section>
+<div class="gr"><section class="card box"><div class="row"><h2>${minutes(plan)} minutes</h2>
+<div class="step"><button type="button" aria-label="Less" data-act="less">\u2212</button><span aria-live="polite">${plural(st.n, w.unit)}${w.unit === 'minute' ? ' running' : ''}</span><button type="button" aria-label="More" data-act="more">+</button></div></div>
+${bars(plan, 'plan')}${keyRows(w)}</section>
+${moves ? `<section class="card box"><h2>The moves</h2><ul class="moves">${MOVES.map(m => `<li><b>${m.name}</b><span>${m.easier}</span></li>`).join('')}</ul></section>` : ''}
+<div class="safe">${I.shield}<p>${SAFE}</p></div></div></div></div>`;
+  } else if (st.screen === 'check') {
+    app.innerHTML = `<div class="wrap"><section class="card check"><h1>Quick check</h1>
+<div class="checks"><div>${I.space}Clear your space</div><div>${I.warm}Warm up first (the timer starts with one)</div><div>${I.water}Sip some water</div></div>
+<div class="safe">${I.shield}<p>${SAFE}</p></div>
+<button type="button" class="btn go" data-act="start">${I.play}I\u2019m ready</button>
+<button type="button" class="btn quiet" data-act="guide" style="align-self:center">${I.back}Back</button></section></div>`;
+  } else if (st.screen === 'timer') {
+    app.innerHTML = `<main class="timer"><div class="tbar"><button type="button" class="btn quiet" data-act="end">End</button><h2>${w.name}</h2>
+<button type="button" class="btn quiet" data-act="sound" id="snd"></button></div>
+<div class="tmain"><div class="stage" id="tfig"></div><div class="tinfo"><h1 class="tname" id="tname" aria-live="assertive"></h1>
+<p class="cue" id="cue"></p><div class="chips" id="chips"></div><p class="easy" id="easier"></p><div class="clock" id="clock"></div><p class="next" id="next"></p></div></div>
+<div id="track"></div>
+<div class="ctrl"><button type="button" class="btn quiet" data-act="prev" aria-label="Go back a step">${I.prev}</button>
+<button type="button" class="btn go" data-act="toggle" id="tog"></button>
+<button type="button" class="btn quiet" data-act="skip" aria-label="Skip to the next step">${I.next}</button></div>
+<p class="tsafe">${SAFE}</p></main>`;
+    $('tfig').innerHTML = sceneSVG(); wiley = new WileyAnimator($('tfig').firstElementChild);
+    paintTimer(true);
+  } else {
+    const sec = Math.round(st.moved / 1000), m = Math.floor(sec / 60);
+    app.innerHTML = `<div class="wrap"><section class="card done">
+<svg viewBox="0 0 100 100" width="118" height="118" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#0c3723" stroke="#94efcc" stroke-width="5"/><path d="M30 52L44 66L71 36" stroke="#f2c14e" stroke-width="9"/></svg>
+<h1>Great job! Each workout builds momentum for the next one.</h1>
+${sec ? `<p class="moved">You moved for <b>${m ? plural(m, 'minute') : plural(sec, 'second')}</b>.</p>` : ''}
+<h2>How do you feel after your workout?</h2>
+<div class="faces">${FACES.map(([id, label, svg]) => `<button type="button" class="face" data-feel="${id}" aria-pressed="${st.feel === id}">${svg}${label}</button>`).join('')}</div>
+<p class="reply" aria-live="polite">${REPLIES[st.feel] || ''}</p>
+<button type="button" class="btn go" data-act="pick" style="width:100%">Pick another workout</button></section></div>`;
+  }
+  figs = [...app.querySelectorAll('[data-fig]')];
+  window.scrollTo(0, 0);
+}
+
+// A move with versions takes the one picked on the timer (the first by default) for its cue and Wiley's pose.
+function version(step) {
+  if (!step.pick) return step;
+  const list = PICKS[step.pick], o = list.find(x => x.id === st.choice[step.pick]) || list[0];
+  return Object.assign({}, step, { fig: o.fig, cue: o.cue, easier: o.easier });
+}
+function paintTimer(full) {
+  const step = st.steps[st.i], after = st.steps[st.i + 1], next = after && after.kind === 'rest' ? st.steps[st.i + 2] : after;
+  if (!$('clock')) return;
+  $('clock').textContent = mmss(st.left);
+  if (!full) return;
+  const v = version(step), ask = step.pick || (step.kind === 'rest' && after && after.pick); // pick during the move or just before it
+  if (wiley) { wiley.setStep(v); wiley.setPaused(!st.running); }
+  $('tname').textContent = step.name; $('tname').style.color = step.kind === 'fast' ? C.fast : '#f6f8f7';
+  $('cue').textContent = v.cue; $('easier').textContent = v.easier || '';
+  $('chips').innerHTML = ask ? `<span>Pick your version. They all count!</span>${PICKS[ask].map(o => `<button type="button" class="chip" data-choice="${ask}:${o.id}" aria-pressed="${(st.choice[ask] || PICKS[ask][0].id) === o.id}">${o.label}</button>`).join('')}` : '';
+  $('next').textContent = 'Next: ' + (!next ? 'all done!' : st.w === 'fartlek' && next.cat ? 'surprise!' : next.name);
+  $('track').innerHTML = bars(st.steps, 'track', st.i);
+  $('tog').innerHTML = st.running ? I.pause + 'Pause' : I.play + 'Keep going';
+  $('snd').innerHTML = st.sound ? I.on : I.off; $('snd').setAttribute('aria-label', st.sound ? 'Turn sound off' : 'Turn sound on');
+}
+
+// ---------- The timer ----------
+const now = () => st.running ? Math.max(0, endAt - Date.now()) : st.left;
+function beep(freq, len) {
+  if (!st.sound || !audio) return;
+  try { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.frequency.value = freq; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len); } catch (e) {}
+}
+function run(left) {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
+  endAt = Date.now() + left; lastSec = Math.ceil(left / 1000);
+  clearInterval(timer); timer = setInterval(tick, 100);
+}
+function tick() {
+  const left = endAt - Date.now(), sec = Math.ceil(left / 1000);
+  if (left <= 0) { beep(1040, 0.5); go(st.i + 1, true); return; }
+  if (sec !== lastSec) { lastSec = sec; if (sec <= 3) beep(620, 0.15); st.left = left; paintTimer(false); }
+}
+const spent = () => st.steps[st.i].sec * 1000 - now();
+function go(i, finished) {
+  st.moved += finished ? st.steps[st.i].sec * 1000 : spent();
+  if (i >= st.steps.length) { celebrate(); return; }
+  st.i = i; st.left = st.steps[i].sec * 1000;
+  if (st.running) run(st.left);
+  paintTimer(true);
+}
+// The last step is done: the timer stops and hands the finish to Wiley, then the after-workout screen opens.
+function celebrate() {
+  clearInterval(timer); st.running = false; st.left = 0;
+  $('clock').textContent = '0:00'; $('tname').textContent = 'All done!'; $('tname').style.color = C.fast;
+  $('cue').textContent = ''; $('easier').textContent = ''; $('next').textContent = '';
+  app.querySelectorAll('.ctrl button').forEach(b => { b.disabled = true; });
+  const open = () => { if (st.screen === 'timer') finish(); };
+  if (wiley) wiley.complete(open); else open();
+}
+function finish() { clearInterval(timer); st.running = false; st.feel = ''; st.screen = st.moved < 1000 ? 'guide' : 'done'; render(); }
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const w = W[st.w], act = b.dataset.act;
+  if (b.dataset.open) { st.w = b.dataset.open; st.n = W[st.w].n; st.screen = 'guide'; render(); return; }
+  if (b.dataset.choice) { const [k, id] = b.dataset.choice.split(':'); st.choice[k] = id; paintTimer(true); return; }
+  if (b.dataset.feel) { st.feel = b.dataset.feel; app.querySelectorAll('.face').forEach(f => f.setAttribute('aria-pressed', String(f === b))); app.querySelector('.reply').textContent = REPLIES[st.feel]; return; }
+  if (act === 'pick' || act === 'guide' || act === 'check') { st.screen = act; render(); }
+  else if (act === 'less' || act === 'more') { st.n = Math.min(w.max, Math.max(w.min, st.n + (act === 'more' ? 1 : -1))); render(); }
+  else if (act === 'start') { st.steps = w.steps(st.n, true); st.i = 0; st.left = st.steps[0].sec * 1000; st.moved = 0; st.running = true; st.screen = 'timer'; run(st.left); render(); }
+  else if (act === 'toggle') { if (wiley && wiley.locked) return; const left = now(); if (st.running) clearInterval(timer); else run(left); st.running = !st.running; st.left = left; paintTimer(true); }
+  else if (act === 'skip') { if (st.left > 0) go(st.i + 1); }
+  else if (act === 'prev') { if (st.left > 0) go(Math.max(0, st.i - 1)); }
+  else if (act === 'end') { st.moved += spent(); finish(); }
+  else if (act === 'sound') { st.sound = !st.sound; paintTimer(true); }
+});
+
+// ---------- Animation ----------
+let figs = [], last = 0;
+function frame(ms) {
+  const t = ms / 1000, dt = Math.min(0.1, last ? t - last : 0); last = t;
+  if (wiley) wiley.update(dt);
+  for (const svg of figs) {
+    const name = svg.dataset.fig, inCard = !!svg.closest('.pick');
+    const paused = st.screen === 'timer' && !st.running;
+    const moving = !calm.matches && !inCard && !paused;
+    const dur = duration(name), p = moving ? (t / dur) % 1 : STILL[name];
+    draw(svg, name, p, moving, t);
+  }
+  requestAnimationFrame(frame);
+}
+render();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
