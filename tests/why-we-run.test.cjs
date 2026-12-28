@@ -26,6 +26,12 @@ test('the Why? button and the More menu show the crest icon, with no yellow unti
   assert.match(row, /<use href="#crest-icon-small"\/>/);
   const icons = source.slice(source.indexOf('<symbol id="crest-icon-full"'), source.indexOf('</symbol>', source.indexOf('<symbol id="crest-icon-small"')));
   assert.doesNotMatch(icons, /#f2c14e|#fbbf24|#ffd84d|#fcd34d/i);
+  assert.doesNotMatch(icons, /small-paw/); // a simple crest: rings and the W, no paw
+  // The 100 x 70 W sits dead center: translate + half its scaled size = 50 both ways.
+  for (const [, x, y, k] of icons.matchAll(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/g)) {
+    assert.equal(Number(x) + 50 * Number(k), 50);
+    assert.equal(Number(y) + 35 * Number(k), 50);
+  }
   assert.match(source, /\.crest-icon \{ --crest-trim: #94efcc; \}/);
   assert.match(source, /\.is-active \.crest-icon \{ --crest-trim: #f2c14e; \}/);
 });
