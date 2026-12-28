@@ -97,3 +97,55 @@ The Schedule page shows the plan built into `index.html` until the Head Coach sa
 3. Select **Publish**, then reload the app.
 
 To undo it, put the saved rules back. Deleting the `schedule` key returns the page to the built-in plan. Anyone can read this key, so nothing private goes in the schedule.
+
+## Security checklist (manual steps)
+
+None of these change scores, badges or the app's code paths. Copy the current rules into a safe place before any rules change, so you can paste them back.
+
+### 1. Check the Realtime Database rules
+
+In **Realtime Database → Rules**, make sure:
+
+- There is no `".read": true` or `".write": true` directly under `"rules"`, and no test-mode line such as `".read": "now < 1735689600000"`.
+- `clubState` `.write`, and the `coachAccess` `.read`, use the coach email list (Google sign-in, verified email), as in the block above.
+- Nothing else is open to writes. Keys that aren't listed are closed by default.
+
+Then add one guard to the `clubState` `.write` expression, so no single save can empty or replace the whole scoreboard. Put it at the end, after the email list, and change nothing else:
+
+```diff
+-      ".write": "auth != null && ... && (auth.token.email === 'COACH_EMAIL_1' || ...)"
++      ".write": "auth != null && ... && (auth.token.email === 'COACH_EMAIL_1' || ...) && newData.hasChild('rounds')"
+```
+
+Coaches can still edit scores, rounds and the shared timer as usual. What it refuses is a save that would leave `clubState` empty or without rounds. Select **Publish**, reload the app, and check a coach can still add a score. To undo it, paste the saved rules back.
+
+### 2. App Check (blocks scripts and copycat pages)
+
+1. In Google Cloud Console (project `wildcat-run-club`), open **Security → reCAPTCHA** and create a **Website** key. Add the domains `wildcat-run-club.web.app` and `wildcat-run-club.firebaseapp.com`.
+2. In Firebase Console, open **App Check → Apps**, choose the web app, pick **reCAPTCHA Enterprise**, paste that key's ID, and save.
+3. The app then needs a small code change that turns App Check on with that key. The key ID is not a secret.
+4. Leave **Enforcement** off for a few days and watch **App Check → APIs → Realtime Database**: almost every request should show as verified. Then select **Enforce**. To undo it, select **Unenforce**.
+
+### 3. Restrict the API key to the site
+
+In Google Cloud Console, open **APIs & Services → Credentials** and select the browser key whose value starts with `AIzaSyCAMg` (often named "Browser key (auto created by Firebase)").
+
+1. Under **Application restrictions**, choose **Websites** and add:
+   - `https://wildcat-run-club.web.app/*`
+   - `https://wildcat-run-club.firebaseapp.com/*` (Google sign-in uses this address)
+2. Leave **API restrictions** as they are and select **Save**. Changes can take a few minutes.
+3. Open the site, sign in as a coach and add a score. If the app is also opened from any other address, add that address too. To undo it, set **Application restrictions** back to **None**.
+
+The key is meant to be in the app's code: it only says which project to use. The rules above decide who can read and write.
+
+### 4. Coach accounts
+
+Coaches are already limited to a set list of Google email addresses in the rules, which is stricter than allowing a whole school domain. Keep that list current: remove an address there (and its `coachAccess` entry) when someone stops coaching.
+
+### 5. Idle sign-out
+
+Coach View signs out by itself after 30 minutes with no taps, clicks or keys, and waits while the round timer is running. Change `COACH_IDLE_MINUTES` in `index.html` to adjust it, or set it to 0 to turn it off.
+
+### 6. Budget alert
+
+If the project is on the Blaze (pay as you go) plan, open **Google Cloud Console → Billing → Budgets & alerts → Create budget**. Choose the `wildcat-run-club` project, set a small amount such as $5 a month, keep the alerts at 50%, 90% and 100%, and make sure the email goes to you. On the free Spark plan there is no billing account and nothing can be charged, so no budget is needed.
