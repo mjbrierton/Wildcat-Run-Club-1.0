@@ -2394,22 +2394,29 @@
         <polygon points="6,8 22,8 34,70 18,70"/><polygon points="18,70 42,8 58,8 34,70"/>
         <polygon points="82,70 58,8 42,8 66,70"/><polygon points="94,8 78,8 66,70 82,70"/>
       </g>
-      <!-- The crest icon on the Why? button. The ring, the W's outline and the paw use --crest-trim:
-           mint, and yellow once Why We Run is open. -->
+      <!-- The crest icon on the Why? button: a simple version of the big Why We Run crest, with an outer ring,
+           an inner ring and the varsity W centered in both directions (no paw). The rings and the W's outline use
+           --crest-trim: mint, and yellow once Why We Run is open. The W is 100 x 70, so at scale .5 it sits at
+           25 + 25 = 50 across and 32.5 + 17.5 = 50 down. -->
       <symbol id="crest-icon-full" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="#0c3723"/>
-        <circle cx="50" cy="50" r="44" fill="#115e3e" stroke-width="4" style="stroke:var(--crest-trim, #94efcc)"/>
-        <g transform="translate(22 24) scale(.56)" stroke-linejoin="miter">
-          <use href="#crest-w" stroke-width="9" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
+        <circle cx="50" cy="50" r="49" fill="#0c3723"/>
+        <circle cx="50" cy="50" r="46" fill="#115e3e" stroke-width="3" style="stroke:var(--crest-trim, #94efcc)"/>
+        <circle cx="50" cy="50" r="38" fill="#0c3723" stroke-width="2.5" style="stroke:var(--crest-trim, #94efcc)"/>
+        <g transform="translate(25 32.5) scale(.5)" stroke-linejoin="miter">
+          <use href="#crest-w" stroke-width="11.6" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
+          <use href="#crest-w" fill="#0c3723" stroke="#0c3723" stroke-width="3.9"/>
           <use href="#crest-w" fill="#f6f8f7"/>
         </g>
-        <use href="#small-paw" transform="translate(43 67) scale(.14)" style="fill:var(--crest-trim, #94efcc)"/>
       </symbol>
-      <!-- At small sizes (about 28px) the paw and outline go, so the W stays easy to read. -->
+      <!-- Phones (about 28px): the same crest, with the thin dark line inside the W's outline left out so it stays crisp. -->
       <symbol id="crest-icon-small" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="#0c3723"/>
-        <circle cx="50" cy="50" r="43.5" fill="#115e3e" stroke-width="5" style="stroke:var(--crest-trim, #94efcc)"/>
-        <use href="#crest-w" transform="translate(19 29.5) scale(.62)" fill="#f6f8f7"/>
+        <circle cx="50" cy="50" r="49" fill="#0c3723"/>
+        <circle cx="50" cy="50" r="46" fill="#115e3e" stroke-width="3.5" style="stroke:var(--crest-trim, #94efcc)"/>
+        <circle cx="50" cy="50" r="38" fill="#0c3723" stroke-width="3" style="stroke:var(--crest-trim, #94efcc)"/>
+        <g transform="translate(25 32.5) scale(.5)" stroke-linejoin="miter">
+          <use href="#crest-w" stroke-width="11.6" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
+          <use href="#crest-w" fill="#f6f8f7"/>
+        </g>
       </symbol>
     </defs>
   </svg>
