@@ -43,6 +43,16 @@
       background-color: #050a08;
       --top-blur-gap: 0px;
     }
+    /* Screens bigger than a Chromebook (a Mac, a desktop monitor): the whole app grows with the window, like zooming
+       in, so it shows the Chromebook layout, just bigger. Sizes are in rem, so one size here scales cards, text and
+       spacing together. It grows only as far as both the width (1366px at 16px) and the height (656px at 16px)
+       allow, so nothing gets pushed off the screen, and never past 24px. Chromebooks, tablets and phones
+       (narrower than 1400px) stay exactly as they were. */
+    @media (min-width: 1400px) {
+      html {
+        font-size: clamp(16px, min(100vw / 85.375, 100vh / 41), 24px);
+      }
+    }
     /* Only for icons added while the page still ran under the clock (black-translucent). There,
        iOS 26 and newer (the only iPhones that pass both checks) blur a band reaching about 43px
        past the safe area, so the top of the screen moves just below it. The gap is 0 wherever the
@@ -10447,7 +10457,7 @@
           <div class="flex items-center justify-between gap-3">${gradeCount('fifth', 'Fifth')}${gradeCount('fourth', 'Fourth', true)}</div>
         </div>`;
       const top = `
-        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Woodland Intermediate</h2>
+        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Classes</h2>
         <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 space-y-2">
           <div class="flex items-center justify-between gap-3">
             <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Season Point Total</p></div>
