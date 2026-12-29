@@ -2397,23 +2397,18 @@
         <ellipse cx="84" cy="47.5" rx="9.9" ry="13.9" transform="rotate(20 84 47.5)"/>
         <path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z"/>
       </g>
-      <!-- The crest's varsity W, drawn as straight-edged shapes so it is sharp at any size and never waits on a web font.
-           100 wide and 70 tall, the same on both sides. Serifs only on the two outer tops and a lower middle peak keep
-           the middle open, so it reads clearly even as a small icon. Each use draws the outline first and the white W on top. -->
-      <g id="crest-w">
-        <rect x="0" y="0" width="26" height="8"/><rect x="74" y="0" width="26" height="8"/>
-        <polygon points="6,8 20,8 38,70 24,70"/><polygon points="24,70 38,70 57,22 43,22"/>
-        <polygon points="76,70 62,70 43,22 57,22"/><polygon points="94,8 80,8 62,70 76,70"/>
-      </g>
+      <!-- The club's W: the same bold, open W as the header logo and the class page ring. Its middle is at 0,0, so any
+           use centered with translate(x y) sits dead center. 104 wide and 74 tall, the same on both sides.
+           Each use draws the outline first and the white W on top. -->
+      <path id="crest-w" transform="translate(-60 -51)" d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z"/>
       <!-- The crest icon on the Why? button: a simple version of the big Why We Run crest, with an outer ring,
            an inner ring and the varsity W centered in both directions (no paw). The rings and the W's outline use
-           --crest-trim: mint, and yellow once Why We Run is open. The W is 100 x 70, so at scale .5 it sits at
-           25 + 25 = 50 across and 32.5 + 17.5 = 50 down. -->
+           --crest-trim: mint, and yellow once Why We Run is open. -->
       <symbol id="crest-icon-full" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="49" fill="#0c3723"/>
         <circle cx="50" cy="50" r="46" fill="#115e3e" stroke-width="3" style="stroke:var(--crest-trim, #94efcc)"/>
         <circle cx="50" cy="50" r="38" fill="#0c3723" stroke-width="2.5" style="stroke:var(--crest-trim, #94efcc)"/>
-        <g transform="translate(25 32.5) scale(.5)" stroke-linejoin="miter">
+        <g transform="translate(50 50) scale(.48)" stroke-linejoin="round">
           <use href="#crest-w" stroke-width="11.6" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
           <use href="#crest-w" fill="#0c3723" stroke="#0c3723" stroke-width="3.9"/>
           <use href="#crest-w" fill="#f6f8f7"/>
@@ -2424,7 +2419,7 @@
         <circle cx="50" cy="50" r="49" fill="#0c3723"/>
         <circle cx="50" cy="50" r="46" fill="#115e3e" stroke-width="3.5" style="stroke:var(--crest-trim, #94efcc)"/>
         <circle cx="50" cy="50" r="38" fill="#0c3723" stroke-width="3" style="stroke:var(--crest-trim, #94efcc)"/>
-        <g transform="translate(23 31.1) scale(.54)" stroke-linejoin="miter">
+        <g transform="translate(50 50) scale(.5)" stroke-linejoin="round">
           <use href="#crest-w" stroke-width="7" style="fill:var(--crest-trim, #94efcc);stroke:var(--crest-trim, #94efcc)"/>
           <use href="#crest-w" fill="#f6f8f7"/>
         </g>
@@ -2960,7 +2955,7 @@
               <text><textPath href="#why-crest-top" startOffset="50%" letter-spacing="3" textLength="105" lengthAdjust="spacing">WOODLAND</textPath></text>
               <text><textPath href="#why-crest-bottom" startOffset="50%" letter-spacing="5" textLength="130" lengthAdjust="spacing">WILDCATS</textPath></text>
             </g>
-            <g transform="translate(-31 -20.7) scale(.62)" stroke-linejoin="miter">
+            <g transform="scale(.6)" stroke-linejoin="round">
               <use href="#crest-w" fill="#94efcc" stroke="#94efcc" stroke-width="11.6"/>
               <use href="#crest-w" fill="#0c3723" stroke="#0c3723" stroke-width="3.9"/>
               <use href="#crest-w" fill="#f6f8f7"/>
@@ -5065,15 +5060,18 @@
           }
         };
 
-        if (totalPts >= 1) award('first-pawprint');
-        if (totalPts >= 25) award('pts-25');
-        if (totalPts >= 50) award('pts-50');
-        if (totalPts >= 75) award('pts-75');
-        if (totalPts >= 100) award('pts-100');
-
-        if (bestStreak >= 3) award('streak-3');
-        if (bestStreak >= 5) award('streak-5');
-        if (bestStreak >= 10) award('streak-10');
+        // Points and streak badges, each with whether the class has reached it right now.
+        const pathBadges = [
+          ['first-pawprint', totalPts >= 1], ['pts-25', totalPts >= 25], ['pts-50', totalPts >= 50],
+          ['pts-75', totalPts >= 75], ['pts-100', totalPts >= 100],
+          ['streak-3', bestStreak >= 3], ['streak-5', bestStreak >= 5], ['streak-10', bestStreak >= 10]
+        ];
+        // A removed one stays off only while the class is still past it. Once they fall below it (a new streak,
+        // or scores taken back), the removal ends: they can earn it again, and it can be their next badge.
+        pathBadges.forEach(([badgeId, reached]) => {
+          if (!reached && isBadgeRemoved(cls.id, badgeId)) markBadgeRemoved(cls.id, badgeId, false);
+        });
+        pathBadges.forEach(([badgeId, reached]) => { if (reached) award(badgeId); });
 
         const hasAllRoar = ROAR_LETTER_BADGES.every(rb => Boolean(store[rb.id]));
         if (hasAllRoar) {
@@ -10299,8 +10297,10 @@
       }));
       const pointGoals = path(POINT_GOALS, points, 'points');
       const streakGoals = path(STREAK_GOALS, streak, 'streak');
-      const nextPoints = pointGoals.find(goal => !goal.earned && !isBadgeRemoved(classId, goal.badge.id));
-      const nextStreak = streakGoals.find(goal => !goal.earned && !isBadgeRemoved(classId, goal.badge.id));
+      // A removed badge is skipped only while the class is still past it (see evaluateAllBadges).
+      const open = goal => !goal.earned && !(goal.left === 0 && isBadgeRemoved(classId, goal.badge.id));
+      const nextPoints = pointGoals.find(open);
+      const nextStreak = streakGoals.find(open);
       // One run adds a point and a streak day, so the smaller number is the closer badge.
       const next = [nextStreak, nextPoints].filter(Boolean).sort((a, b) => a.left - b.left)[0] || null;
       return { store, pointGoals, streakGoals, next };

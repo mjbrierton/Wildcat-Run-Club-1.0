@@ -13,7 +13,7 @@ test('Why We Run leads with the Woodland crest and one short sentence', () => {
   assert.match(page, /class="why-crest" role="img" aria-label="Woodland Wildcats crest"/);
   assert.match(page, />WOODLAND<\/textPath>[\s\S]*>WILDCATS<\/textPath>/);
   assert.match(page, /<use href="#crest-w"/);
-  assert.match(source, /<g id="crest-w">/);
+  assert.match(source, /<path id="crest-w" transform="translate\(-60 -51\)"/); // the header logo's W, centered on 0,0
   assert.doesNotMatch(source, /wiley-aha-face/);
   assert.doesNotMatch(page, /Steady Run Pace/i);
 });
@@ -27,11 +27,8 @@ test('the Why? button and the More menu show the crest icon, with no yellow unti
   const icons = source.slice(source.indexOf('<symbol id="crest-icon-full"'), source.indexOf('</symbol>', source.indexOf('<symbol id="crest-icon-small"')));
   assert.doesNotMatch(icons, /#f2c14e|#fbbf24|#ffd84d|#fcd34d/i);
   assert.doesNotMatch(icons, /small-paw/); // a simple crest: rings and the W, no paw
-  // The 100 x 70 W sits dead center: translate + half its scaled size = 50 both ways.
-  for (const [, x, y, k] of icons.matchAll(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/g)) {
-    assert.equal(Number(x) + 50 * Number(k), 50);
-    assert.equal(Number(y) + 35 * Number(k), 50);
-  }
+  // The W is centered on 0,0, so both icons put it at the middle of their circle.
+  assert.equal(icons.match(/<g transform="translate\(50 50\) scale\([\d.]+\)"/g).length, 2);
   assert.match(source, /\.crest-icon \{ --crest-trim: #94efcc; \}/);
   assert.match(source, /\.is-active \.crest-icon \{ --crest-trim: #f2c14e; \}/);
 });
