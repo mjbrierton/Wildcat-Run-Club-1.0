@@ -1322,7 +1322,14 @@
     .school-pill { margin-left: auto; padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; }
     @media (max-width: 379px) { .school-class .school-today, .school-class .school-pill { font-size: 0.57rem; } }
     .school-pill.is-up { background: #a7f3d0; color: #022c22; }
-    .school-pill.is-waiting { border: 1px dashed rgba(167, 243, 208, 0.4); color: #a9cbbb; }
+    .school-pill.is-waiting { position: relative; overflow: hidden; color: #7fa392; }
+    /* A narrow window slides right while the white word inside slides left, so the letters stay put (transforms only). */
+    .school-glow, .school-glow span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: school-glow 4.5s linear infinite; }
+    .school-glow { -webkit-mask-image: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); mask-image: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); }
+    .school-glow span { color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); animation-name: school-glow-back; }
+    @keyframes school-glow { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
+    @keyframes school-glow-back { from { transform: translateX(75%); } to { transform: translateX(-75%); } }
+    @media (prefers-reduced-motion: reduce) { .school-glow { display: none; } }
     @media (max-width: 767px) {
       .school-class { padding-left: 0.5rem; padding-right: 0.4rem; font-size: clamp(0.75rem, 3.5vw, 1rem); }
       .school-today, .school-pill { font-size: 0.64rem; }
@@ -10490,7 +10497,9 @@
         const points = mine ? Number(mine.points) || 0 : 0;
         const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
         const detail = mine ? `<span class="school-today">${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span>` : '';
-        const pill = word ? `<b class="school-pill ${look}">${word}</b>` : '';
+        // Waiting is faint lettering with a soft white glow drifting across it; the glow is a second, hidden copy of the word.
+        const glow = look === 'is-waiting' ? `<span class="school-glow" aria-hidden="true"><span>${word}</span></span>` : '';
+        const pill = word ? `<b class="school-pill ${look}">${word}${glow}</b>` : '';
         return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
