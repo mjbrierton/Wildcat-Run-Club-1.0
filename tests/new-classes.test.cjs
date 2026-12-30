@@ -69,6 +69,12 @@ test('the school total splits into Fifth and Fourth, sized by each grade\'s shar
   assert.match(empty, /is-fifth-grade" style="width:50%"[\s\S]*is-fourth-grade" style="width:50%"/);
 });
 
+test('classes running on their own get class standings', () => {
+  const html = setup()('renderWoodlandSchool()');
+  assert.match(html, /Class Standings/);
+  assert.doesNotMatch(html, /Team Standings|Leading the Pack/);
+});
+
 test('a finished round does not count as running today', () => {
   assert.match(setup({ completed: true })('renderWoodlandSchool()'), /0 of 3 Classes/);
 });

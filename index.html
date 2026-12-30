@@ -1286,9 +1286,9 @@
     }
     .school-class {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.25rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
       min-width: 0;
       min-height: 3rem;
       padding: 0.25rem 0.625rem;
@@ -1303,14 +1303,40 @@
       transition: transform 0.15s;
     }
     .school-class:active { transform: scale(0.96); }
-    .school-class svg { --icon-main: #234d3b; flex: none; font-size: 1.05rem; }
+    .school-class svg { --icon-main: #234d3b; flex: none; font-size: 1.15rem; }
     .school-class.ran {
       border-color: #7fe0b6;
       background: #17694a;
       color: #fff;
     }
     .school-class.is-mine { border-color: #fbbf24; } /* the class picked on Home */
-    .school-class.ran svg { --icon-main: #ffd84d; }
+    .school-class.ran svg { --icon-main: #ffd84d; filter: drop-shadow(0 0 4px rgba(255, 216, 77, 0.6)); } /* got the point */
+    .school-class.missed svg { --icon-main: #5fbf95; } /* marked no: flat mint */
+    .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
+    /* Name and paw on top; points and the Waiting or Next Up pill underneath, the pill below the paw. */
+    .school-row { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; min-width: 0; }
+    .school-name { min-width: 0; white-space: nowrap; }
+    .school-mark { display: flex; flex: none; justify-content: center; min-width: 3.25rem; margin-left: auto; }
+    .school-today, .school-pill { font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .school-today { color: #d1fae5; }
+    .school-pill { margin-left: auto; padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; }
+    @media (max-width: 379px) { .school-class .school-today, .school-class .school-pill { font-size: 0.57rem; } }
+    .school-pill.is-up { background: #a7f3d0; color: #022c22; }
+    .school-pill.is-waiting { position: relative; overflow: hidden; color: #7fa392; }
+    /* A narrow window slides right while the white word inside slides left, so the letters stay put (transforms only). */
+    .school-glow, .school-glow span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: school-glow 8s linear infinite; animation-delay: var(--glow-delay); }
+    .school-glow { -webkit-mask-image: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); mask-image: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); }
+    .school-glow span { color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); animation-name: school-glow-back; }
+    /* One sweep takes a little over half of each turn, then the card rests. */
+    @keyframes school-glow { from { transform: translateX(-100%); } 55%, to { transform: translateX(100%); } }
+    @keyframes school-glow-back { from { transform: translateX(100%); } 55%, to { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) { .school-glow { display: none; } }
+    @media (max-width: 767px) {
+      .school-class { padding-left: 0.5rem; padding-right: 0.4rem; font-size: clamp(0.75rem, 3.5vw, 1rem); }
+      .school-today, .school-pill { font-size: 0.64rem; }
+      .school-pill { padding: 0 0.3rem; }
+      .school-mark { min-width: 2.75rem; }
+    }
     .school-bar {
       height: 1.1rem;
       min-width: 0.4rem;
@@ -1343,8 +1369,10 @@
       .help-ring { width: 12.5rem; }
     }
     @media (min-width: 1024px) {
-      .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
-      .school-class svg { font-size: 1.3rem; }
+      .school-class { min-height: 5.25rem; padding: 0.5rem 0.625rem; font-size: clamp(0.9rem, calc(1.5vw - 0.1rem), 1.2rem); }
+      .school-today, .school-pill { font-size: clamp(0.62rem, 0.6vw + 0.1rem, 0.72rem); }
+      .school-pill { padding: 0 0.3rem; }
+      .school-class svg { font-size: 1.45rem; }
     }
     /* Schedule page (hidden until it is ready) */
     .load-bar {
@@ -2053,11 +2081,6 @@
       #view-whywerun [data-why-card] > p {
         font-size: clamp(0.8rem, 1.7vh, 1.05rem);
       }
-    }
-    .ql-checkin-scroll {
-      max-height: 12.5rem;
-      overflow-y: auto;
-      scrollbar-width: thin;
     }
     body { color-scheme: light; } /* keep form fields unchanged */
     /* === SPLASH CSS START (matches app/index.html) === */
@@ -2958,7 +2981,7 @@
       <div class="glass-card rounded-2xl p-5 sm:p-6 border-emerald-400/35 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-cool">Woodland PE Highlights</span>
+            <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-cool">Badges</span>
             <h3 class="font-broadcast text-2xl sm:text-3xl text-white mt-1 flex items-center gap-2.5">
               <span id="ql-roar-header-badge" class="inline-flex items-center shrink-0"></span>
               <span>R.O.A.R. LEADERS</span>
@@ -2974,33 +2997,11 @@
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
-          <h3 class="font-broadcast text-xl text-white uppercase"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-clipboard"/></svg> CLASSROOM CHECK-IN STATUS</h3>
-          <span class="text-xs text-slate-400 font-semibold">Tap any class to open its profile</span>
+        <div class="flex items-center justify-between">
+          <h3 class="font-broadcast text-lg sm:text-xl text-white"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-flame"/></svg> CLASSES: HOT STREAKS</h3>
+          <span class="text-xs font-bold text-slate-400 whitespace-nowrap">All-Time Best</span>
         </div>
-        <div id="ql-checkin-summary" class="ql-checkin-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-broadcast text-xl text-white inline-flex items-center gap-2">
-              <svg viewBox="0 0 100 100" class="w-5 h-5 text-emerald-300 shrink-0" fill="currentColor" aria-hidden="true">
-                <use href="#small-paw"/>
-              </svg>
-              <span>TOTAL SEASON POINTS BY GRADE</span>
-            </h3>
-          </div>
-          <div id="ql-grade-battle" class="space-y-2"></div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-broadcast text-xl text-white"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-flame"/></svg> ACTIVE HOT STREAKS</h3>
-            <span class="text-xs font-bold text-slate-400">All-Time Best</span>
-          </div>
-          <div id="ql-streaks-list" class="space-y-2"></div>
-        </div>
+        <div id="ql-streaks-list" class="space-y-2"></div>
       </div>
     </div>
 
@@ -7959,7 +7960,7 @@
       if (!frame) {
         frame = document.createElement('iframe');
         frame.title = 'Student workouts';
-        frame.src = './workouts/index.html?embed&v=2'; // raise v when workouts/index.html changes, or browsers can keep the old one for an hour
+        frame.src = './workouts/index.html?embed&v=3'; // raise v when workouts/index.html changes, or browsers can keep the old one for an hour
         frame.className = 'block w-full rounded-2xl border border-emerald-400/35 bg-[#061b12]';
         // Taps inside the page keep Coach View signed in too.
         frame.addEventListener('load', () => {
@@ -8456,7 +8457,7 @@
       if (target.closest('#welcome-tour, #home-board, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
-      if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .ql-checkin-scroll, .overflow-x-auto')) {
+      if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .overflow-x-auto')) {
         return true;
       }
       return false;
@@ -10553,10 +10554,29 @@
 
       const round = getCurrentLiveRound();
       const entries = (round && round.entries) || [];
-      const ranToday = new Set(!round || round.completed ? [] : entries.flatMap(e => e.classes || []).filter(c => c.status === 'Yes').map(c => c.classId));
+      // Each class in today's open round: did it get its point, its points this round, and the team they count for.
+      const today = new Map(!round || round.completed ? [] : entries.flatMap(entry => (entry.classes || []).map(c => [c.classId, { ...c, team: entry.teamName }])));
+      const ranToday = new Set([...today].filter(([, c]) => c.status === 'Yes').map(([id]) => id));
+      // Next Up is the first class still to be marked, in the order shown here. No class times are used.
+      const nextUp = ['5th', '4th'].flatMap(grade => ALL_CLASSES.filter(c => c.grade === grade))
+        .find(cls => today.has(cls.id) && !['Yes', 'No'].includes(today.get(cls.id).status));
+      // Five glow turns, dealt so cards next to each other (in two or three columns) never share one.
+      const order = ['5th', '4th'].flatMap(grade => ALL_CLASSES.filter(c => c.grade === grade));
+      const glowTurn = cls => (order.indexOf(cls) * 2) % 5;
       const tiles = grade => ALL_CLASSES.filter(c => c.grade === grade).map(cls => {
         const ran = ranToday.has(cls.id);
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
+        const mine = today.get(cls.id);
+        const missed = Boolean(mine) && mine.status === 'No';
+        const isNext = Boolean(nextUp) && cls.id === nextUp.id;
+        // The paw color says whether a marked class got its point; only unmarked classes carry a word.
+        const [word, look] = ran || missed ? ['', ''] : isNext ? ['Next Up', 'is-up'] : ['Waiting', 'is-waiting'];
+        const points = mine ? Number(mine.points) || 0 : 0;
+        const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
+        const detail = mine ? `<span class="school-today">${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span>` : '';
+        // Waiting is faint lettering with a soft white glow drifting across it; the glow is a second, hidden copy of the word.
+        const glow = look === 'is-waiting' ? `<span class="school-glow" style="--glow-delay:-${glowTurn(cls) * 1.6}s" aria-hidden="true"><span>${word}</span></span>` : '';
+        const pill = word ? `<b class="school-pill ${look}">${word}${glow}</b>` : '';
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
@@ -10564,7 +10584,9 @@
       const ranked = getStandingsRanks(entries);
       const most = Math.max(1, ...ranked.map(({ entry }) => getEntryTotalPoints(entry)));
       const teams = entries.some(resolveBigCatKey);
-      const bars = ranked.slice(0, 6).map(({ entry, rank }) => {
+      // With every class on its own, the panel lists all of them; otherwise it lists the top six teams or groups.
+      const solo = entries.length > 0 && entries.every(entry => (entry.classes || []).length === 1);
+      const bars = ranked.slice(0, solo ? ranked.length : 6).map(({ entry, rank }) => {
         const points = getEntryTotalPoints(entry);
         return `
           <div class="grid ${teams ? 'grid-cols-[2rem_5rem_1fr_2.25rem]' : 'grid-cols-[9rem_1fr_2.25rem]'} items-center gap-2">
@@ -10589,10 +10611,10 @@
             ${round ? `
             <section class="glass-card rounded-2xl p-3.5 lg:px-5 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${teams ? 'Team Standings' : getTopThreeTitle(round)}</h3>
+                <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${solo ? 'Class Standings' : teams ? 'Team Standings' : getTopThreeTitle(round)}</h3>
                 <button type="button" onclick="switchTab('${round.id}')" class="min-h-[2.75rem] -my-2 text-sm font-extrabold text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Full Board</button>
               </div>
-              <div class="space-y-2">${bars}</div>
+              <div class="${solo ? 'space-y-0.5' : 'space-y-2'}">${bars}</div>
             </section>` : ''}
           </div>
         </div>`);
@@ -10992,48 +11014,6 @@
             </div>
           `;
         }).join('');
-      }
-
-      const checkinEl = document.getElementById('ql-checkin-summary');
-      if (checkinEl) {
-        const statusByClass = {};
-        (liveRound.entries || []).forEach(entry => {
-          (entry.classes || []).forEach(c => {
-            statusByClass[c.classId] = c.status || 'Please Update';
-          });
-        });
-
-        checkinEl.innerHTML = getAlphabeticalClasses().map(cls => {
-          const st = statusByClass[cls.id] || 'Please Update';
-          const pillCls = st === 'Yes' ? 'status-pill-yes' : st === 'No' ? 'status-pill-no' : 'status-pill-pending';
-          return `
-            <button type="button" onclick="openClassroomProfile('${cls.id}')" class="px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 flex items-center justify-between gap-2 text-left cursor-pointer transition">
-              <span class="text-xs font-extrabold text-white truncate">${cls.name}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 ${pillCls}">${st}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      const gradeEl = document.getElementById('ql-grade-battle');
-      if (gradeEl) {
-        const g4 = ALL_CLASSES.filter(c => c.grade === '4th').reduce((s, c) => s + getClassAllTimePoints(c.id), 0);
-        const g5 = ALL_CLASSES.filter(c => c.grade === '5th').reduce((s, c) => s + getClassAllTimePoints(c.id), 0);
-        const maxG = Math.max(1, g4, g5);
-        gradeEl.innerHTML = [
-          { label: '4th Grade', pts: g4, barCls: 'from-emerald-500 to-teal-300' },
-          { label: '5th Grade', pts: g5, barCls: 'from-amber-500 to-yellow-300' }
-        ].map(g => `
-          <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-extrabold">
-              <span class="text-white">${g.label}</span>
-              <span class="text-emerald-300">${g.pts} PTS</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-              <div class="h-full bg-gradient-to-r ${g.barCls}" style="width:${Math.round((g.pts / maxG) * 100)}%"></div>
-            </div>
-          </div>
-        `).join('');
       }
 
       const streaksEl = document.getElementById('ql-streaks-list');
