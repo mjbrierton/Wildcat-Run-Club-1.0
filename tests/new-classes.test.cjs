@@ -55,7 +55,7 @@ test('the school page adds up every class and marks who ran today', () => {
   assert.match(html, /Season Point Total/);
   assert.match(html, /Fifth[\s\S]*Fourth/); // their classes come first in the school day
   assert.match(html, /1 of 3 Classes/);
-  assert.equal(html.match(/\[class-paw:Ran Today\]/g).length, 1);
+  assert.equal(html.match(/\[paw:Ran Today\]/g).length, 1);
   assert.doesNotMatch(html, /Whole School|Points Together|Who Ran Today/);
 });
 
