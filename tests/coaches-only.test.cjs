@@ -33,12 +33,12 @@ function setup(who) {
   return { run: code => vm.runInContext(code, context), signedOut, toasts };
 }
 
-test('"This page is for coaches" covers Workouts, Trends and Schedule, for exactly the people who cannot open them', () => {
+test('"This page is for coaches" covers Workouts and Trends, for exactly the people who cannot open them', () => {
   const expected = {
     headcoach: { workouts: false, trends: false, schedule: false },
-    coach: { workouts: false, trends: true, schedule: true },
-    'student-view': { workouts: true, trends: true, schedule: true },
-    'signed-out': { workouts: true, trends: true, schedule: true }
+    coach: { workouts: false, trends: true, schedule: false },
+    'student-view': { workouts: true, trends: true, schedule: false },
+    'signed-out': { workouts: true, trends: true, schedule: false }
   };
   for (const [who, pages] of Object.entries(expected)) {
     const s = setup(who);
