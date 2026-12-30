@@ -10176,39 +10176,47 @@
             `).join('')}
           </div>
         </div>`;
+      let goal = '';
       let summary = '';
       if (cls && !open) {
         const standing = round && getMyClassStanding(round, cls.id);
         const store = ensureClassBadgeStore(cls.id);
         const stat = (value, label, color) => `
-          <div class="rounded-xl bg-slate-950/70 border border-emerald-500/30 px-1.5 py-1.5 text-center">
-            <div class="font-broadcast text-2xl leading-tight ${color}">${value}</div>
-            <div class="text-xs font-bold text-emerald-200">${label}</div>
+          <div class="flex flex-col items-center justify-center rounded-xl bg-slate-950/70 border border-emerald-500/30 px-1.5 py-2 text-center">
+            <div class="font-broadcast text-2xl lg:text-5xl leading-tight ${color}">${value}</div>
+            <div class="text-xs lg:text-base font-bold text-emerald-200">${label}</div>
           </div>`;
+        goal = standing
+          ? `<p class="my-class-goal w-full lg:w-auto lg:flex-1 min-w-0 rounded-xl px-3 py-2 font-broadcast text-lg lg:text-xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>`
+          : '<p class="w-full lg:w-auto lg:flex-1 text-sm font-bold text-slate-200">Your class is not in this round. Check back for the next one!</p>';
+        // The class's own mini trophy case sits under its name, with this round's numbers beside it.
         summary = `
-          <div class="mt-3 grid gap-2.5 lg:grid-cols-2 lg:items-center">
-            ${standing ? `
-              <div class="grid grid-cols-3 gap-2">
+          <div class="mt-3 grid gap-2.5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-3.5">
+            <div class="class-trophies order-last lg:order-none self-start w-full max-w-sm mx-auto px-3 py-2 space-y-1.5" role="group" aria-label="Our Trophy Case">
+              ${TROPHY_SHELVES.map(ids => `<div class="class-shelf flex justify-between px-1 pb-1">${ids.map(id => `<button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition">${renderBadgeCoinSVG(BADGE_MAP[id], 40, !store[id])}</button>`).join('')}</div>`).join('')}
+            </div>
+            <div class="flex flex-col gap-2.5 min-w-0">
+              ${standing ? `
+              <div class="grid grid-cols-3 gap-2 lg:gap-3.5 lg:flex-1">
                 ${stat(Number(standing.result.points) || 0, 'Points This Round', 'text-white')}
                 ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-cool')}
                 ${round.completed
                   ? stat(getClassAllTimePoints(cls.id), 'Season Points', 'text-emerald-300')
                   : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not Yet', 'Ran Today', 'text-emerald-300')}
-              </div>
-              <p class="my-class-goal rounded-xl px-3 py-2.5 font-broadcast text-lg text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>
-            ` : '<p class="text-sm font-bold text-slate-200 lg:col-span-2">Your class is not in this round. Check back for the next one!</p>'}
-            <div class="flex items-center justify-between gap-3 lg:col-span-2">
-              <div class="flex gap-1.5" role="group" aria-label="Your R.O.A.R. Letters">${ROAR_LETTER_BADGES.map(badge => `<button type="button" onclick="openBadge('${cls.id}', '${badge.id}')" aria-label="${badge.name}" class="cursor-pointer active:scale-90 transition">${renderBadgeCoinSVG(badge, 44, !store[badge.id])}</button>`).join('')}</div>
-              <button type="button" onclick="openClassroomProfile('${cls.id}')" class="min-h-[2.75rem] px-3.5 rounded-xl text-sm font-extrabold border border-emerald-400/45 bg-[#0E6B38] hover:bg-emerald-600 text-white cursor-pointer whitespace-nowrap">Class Profile</button>
+              </div>` : ''}
+              <button type="button" onclick="openClassroomProfile('${cls.id}')" class="self-end min-h-[2.75rem] px-3.5 rounded-xl text-sm font-extrabold border border-emerald-400/45 bg-[#0E6B38] hover:bg-emerald-600 text-white cursor-pointer whitespace-nowrap">Class Profile</button>
             </div>
           </div>`;
       }
       return `
         <section class="glass-card rounded-2xl p-3 lg:px-5">
-          <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left cursor-pointer">
-            <span class="min-w-0 font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
-            <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
-          </button>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="${goal ? 'w-full lg:w-auto' : 'w-full'} min-h-[2.75rem] flex items-center justify-between gap-3 text-left cursor-pointer">
+              <span class="min-w-0 font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
+              <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
+            </button>
+            ${goal}
+          </div>
           ${open ? `<div class="mt-2 space-y-3">${group('4th')}${group('5th')}</div>` : summary}
         </section>`;
     }
