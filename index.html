@@ -1286,9 +1286,9 @@
     }
     .school-class {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.35rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
       min-width: 0;
       min-height: 3rem;
       padding: 0.25rem 0.625rem;
@@ -1313,13 +1313,22 @@
     .school-class.ran svg { --icon-main: #ffd84d; filter: drop-shadow(0 0 4px rgba(255, 216, 77, 0.6)); } /* got the point */
     .school-class.missed svg { --icon-main: #5fbf95; } /* marked no: flat mint */
     .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
-    .school-name { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-    .school-mark { display: flex; flex: none; flex-direction: column; align-items: center; gap: 0.3rem; }
-    .school-today, .school-pill { font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; }
+    /* Name and paw on top; points and the Waiting or Next Up pill underneath, the pill below the paw. */
+    .school-row { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; min-width: 0; }
+    .school-name { min-width: 0; white-space: nowrap; }
+    .school-mark { display: flex; flex: none; justify-content: center; min-width: 3.25rem; margin-left: auto; }
+    .school-today, .school-pill { font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
     .school-today { color: #d1fae5; }
-    .school-pill { padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; white-space: nowrap; }
+    .school-pill { margin-left: auto; padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; }
+    @media (max-width: 379px) { .school-class .school-today, .school-class .school-pill { font-size: 0.57rem; } }
     .school-pill.is-up { background: #a7f3d0; color: #022c22; }
     .school-pill.is-waiting { border: 1px dashed rgba(167, 243, 208, 0.4); color: #a9cbbb; }
+    @media (max-width: 767px) {
+      .school-class { padding-left: 0.5rem; padding-right: 0.4rem; font-size: clamp(0.75rem, 3.5vw, 1rem); }
+      .school-today, .school-pill { font-size: 0.64rem; }
+      .school-pill { padding: 0 0.3rem; }
+      .school-mark { min-width: 2.75rem; }
+    }
     .school-bar {
       height: 1.1rem;
       min-width: 0.4rem;
@@ -1352,7 +1361,9 @@
       .help-ring { width: 12.5rem; }
     }
     @media (min-width: 1024px) {
-      .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
+      .school-class { min-height: 5.25rem; padding: 0.5rem 0.625rem; font-size: clamp(0.9rem, calc(1.5vw - 0.1rem), 1.2rem); }
+      .school-today, .school-pill { font-size: clamp(0.62rem, 0.6vw + 0.1rem, 0.72rem); }
+      .school-pill { padding: 0 0.3rem; }
       .school-class svg { font-size: 1.45rem; }
     }
     /* Schedule page (hidden until it is ready) */
@@ -10480,7 +10491,7 @@
         const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
         const detail = mine ? `<span class="school-today">${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span>` : '';
         const pill = word ? `<b class="school-pill ${look}">${word}</b>` : '';
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${detail}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}${pill}</span></button>`;
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
