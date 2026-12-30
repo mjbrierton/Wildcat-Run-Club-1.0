@@ -1286,9 +1286,9 @@
     }
     .school-class {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.25rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
       min-width: 0;
       min-height: 3rem;
       padding: 0.25rem 0.625rem;
@@ -1311,6 +1311,14 @@
     }
     .school-class.is-mine { border-color: #fbbf24; } /* the class picked on Home */
     .school-class.ran svg { --icon-main: #ffd84d; }
+    .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
+    .school-name { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+    .school-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; color: #d1fae5; }
+    .school-today b { padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; white-space: nowrap; }
+    .school-today .is-added { background: #fcd34d; color: #022c22; }
+    .school-today .is-missed { border-color: rgba(167, 243, 208, 0.6); }
+    .school-today .is-up { background: #a7f3d0; color: #022c22; }
+    .school-today .is-waiting { border: 1px dashed rgba(167, 243, 208, 0.4); color: #a9cbbb; }
     .school-bar {
       height: 1.1rem;
       min-width: 0.4rem;
@@ -10454,10 +10462,21 @@
 
       const round = getCurrentLiveRound();
       const entries = (round && round.entries) || [];
-      const ranToday = new Set(!round || round.completed ? [] : entries.flatMap(e => e.classes || []).filter(c => c.status === 'Yes').map(c => c.classId));
+      // Each class in today's open round: did it get its point, its points this round, and the team they count for.
+      const today = new Map(!round || round.completed ? [] : entries.flatMap(entry => (entry.classes || []).map(c => [c.classId, { ...c, team: entry.teamName }])));
+      const ranToday = new Set([...today].filter(([, c]) => c.status === 'Yes').map(([id]) => id));
+      // Next Up is the first class still to be marked, in the order shown here. No class times are used.
+      const nextUp = ['5th', '4th'].flatMap(grade => ALL_CLASSES.filter(c => c.grade === grade))
+        .find(cls => today.has(cls.id) && !['Yes', 'No'].includes(today.get(cls.id).status));
       const tiles = grade => ALL_CLASSES.filter(c => c.grade === grade).map(cls => {
         const ran = ranToday.has(cls.id);
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</button>`;
+        const mine = today.get(cls.id);
+        const isNext = Boolean(nextUp) && cls.id === nextUp.id;
+        const [word, look] = ran ? ['Points Added', 'is-added'] : mine && mine.status === 'No' ? ['Next Time', 'is-missed'] : isNext ? ['Next Up', 'is-up'] : ['Waiting', 'is-waiting'];
+        const points = mine ? Number(mine.points) || 0 : 0;
+        const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
+        const detail = mine ? `<span class="school-today"><b class="${look}">${word}</b><span>${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span></span>` : '';
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</span>${detail}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
