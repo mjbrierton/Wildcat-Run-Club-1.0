@@ -7,7 +7,7 @@
   </defs>
   <rect width="180" height="180" fill="url(#background)"/>
   <path transform="translate(23.4 34.8) scale(1.11)" d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#fff" stroke="#052e16" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>
-  <g transform="translate(108.8 93.4) scale(.43) rotate(10 50 50)">
+  <g transform="translate(111.3 95.9) scale(.38) rotate(10 50 50)">
     <g fill="#052e16" stroke="#052e16" stroke-width="20.5" stroke-linejoin="round">
       <ellipse cx="16" cy="47.5" rx="9.9" ry="13.9" transform="rotate(-20 16 47.5)" />
       <ellipse cx="37.3" cy="28" rx="11.2" ry="15.8" transform="rotate(-7 37.3 28)" />
