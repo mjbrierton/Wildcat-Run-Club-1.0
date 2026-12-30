@@ -1524,7 +1524,7 @@
       appearance: none;
     }
     .schedule-input[type="date"] { padding: 0 0.5rem; }
-    .schedule-days { display: grid; gap: 0.5rem 1.5rem; }
+    .schedule-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem 1.5rem; }
     @media (min-width: 1024px) {
       .load-bar { height: 2.25rem; }
       .load-bar span { min-width: 1.6rem; }
@@ -9608,7 +9608,7 @@
               <div class="schedule-row ${day.key === today ? 'is-today' : day.key < today ? 'is-past' : ''}" ${day.key === today ? 'aria-current="date"' : ''}>
                 <span class="w-[6.5rem] shrink-0 text-sm font-extrabold text-emerald-200">${formatWhenDate(day.key)}</span>
                 <span class="min-w-0 flex-1 font-extrabold text-white">${escapeHTML(day.unit !== span.unit ? [day.unit.name, day.activity].filter(Boolean).join(': ') : day.activity || span.unit.name)}</span>
-                <span class="shrink-0 text-2xl leading-none">${drawnIcon(getScheduleIcon(day.unit.name))}</span>
+                <span class="hidden min-[360px]:inline shrink-0 text-2xl leading-none">${drawnIcon(getScheduleIcon(day.unit.name))}</span>
               </div>`).join('')}
           </div>
         </section>`;
