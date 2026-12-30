@@ -1303,14 +1303,14 @@
       transition: transform 0.15s;
     }
     .school-class:active { transform: scale(0.96); }
-    .school-class svg { --icon-main: #234d3b; flex: none; font-size: 1.05rem; }
+    .school-class svg { --icon-main: #234d3b; --icon-accent: #234d3b; flex: none; font-size: 1.15rem; }
     .school-class.ran {
       border-color: #7fe0b6;
       background: #17694a;
       color: #fff;
     }
     .school-class.is-mine { border-color: #fbbf24; } /* the class picked on Home */
-    .school-class.ran svg { --icon-main: #ffd84d; }
+    .school-class.ran svg { --icon-main: #ffd84d; --icon-accent: #7df0c0; filter: drop-shadow(0 0 4px rgba(110, 231, 183, 0.75)); } /* yellow pad, green toes */
     .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
     .school-name { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
     .school-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; color: #d1fae5; }
@@ -1352,7 +1352,7 @@
     }
     @media (min-width: 1024px) {
       .school-class { min-height: 5.25rem; padding: 0.5rem 0.875rem; font-size: 1.2rem; }
-      .school-class svg { font-size: 1.3rem; }
+      .school-class svg { font-size: 1.45rem; }
     }
     /* Schedule page (hidden until it is ready) */
     .load-bar {
@@ -2435,6 +2435,7 @@
   <svg width="0" height="0" class="absolute" aria-hidden="true">
     <defs>
       <symbol id="icon-paw" viewBox="-3 -3 106 106" overflow="visible"><use href="#small-paw" style="fill:var(--icon-main)"/></symbol>
+      <symbol id="icon-class-paw" viewBox="-3 -3 106 106" overflow="visible"><g transform="rotate(10 50 50)"><g style="fill:var(--icon-accent)"><ellipse cx="16" cy="47.5" rx="9.9" ry="13.9" transform="rotate(-20 16 47.5)"/> <ellipse cx="37.3" cy="28" rx="11.2" ry="15.8" transform="rotate(-7 37.3 28)"/> <ellipse cx="62.7" cy="28" rx="11.2" ry="15.8" transform="rotate(7 62.7 28)"/> <ellipse cx="84" cy="47.5" rx="9.9" ry="13.9" transform="rotate(20 84 47.5)"/></g><path d="M50 48.7 C58.8 48.7 64.6 55.5 70.5 62.2 C77.3 69 81.2 74.8 78.3 82.6 C75.3 90.4 65.6 91.3 58.8 88.9 C53.9 87 46.1 87 41.2 88.9 C34.4 91.3 24.7 90.4 21.7 82.6 C18.8 74.8 22.7 69 29.5 62.2 C35.4 55.5 41.2 48.7 50 48.7 Z" style="fill:var(--icon-main)"/></g></symbol>
       <symbol id="icon-paws" viewBox="-3 -3 106 106" overflow="visible"><use href="#small-paw" transform="translate(-4 8) scale(.68)" style="fill:var(--icon-main)"/><use href="#small-paw" transform="translate(50 34) scale(.52)" style="fill:var(--icon-accent)"/></symbol>
       <symbol id="icon-badge" viewBox="-3 -3 106 106" overflow="visible"><path d="M27 62 L13 88 L27 86 L35 97 L47 73 M73 62 L87 88 L73 86 L65 97 L53 73" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-main)"/><circle cx="50" cy="37" r="32" fill="none" stroke-width="8" style="stroke:var(--icon-main)"/><path d="M50 20L54.6 30.7L66.2 31.7L57.4 39.4L60 50.8L50 44.8L40 50.8L42.6 39.4L33.8 31.7L45.4 30.7Z" stroke-width="3" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
       <symbol id="icon-trends" viewBox="-3 -3 106 106" overflow="visible"><path d="M10 71 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v26 h-23 Z M39 59 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v38 h-23 Z M68 44 a4 4 0 0 1 4-4 h15 a4 4 0 0 1 4 4 v53 h-23 Z" style="fill:var(--icon-main)"/><path d="M12 51 C36 48, 58 36, 76 18" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--icon-accent)"/><path d="M64 9 L89 5 L86 30 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--icon-accent);stroke:var(--icon-accent)"/></symbol>
@@ -10476,7 +10477,7 @@
         const points = mine ? Number(mine.points) || 0 : 0;
         const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
         const detail = mine ? `<span class="school-today"><b class="${look}">${word}</b><span>${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span></span>` : '';
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</span>${detail}</button>`;
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${drawnIcon('class-paw', '', ran ? 'Ran Today' : 'Not Yet Today')}</span>${detail}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
@@ -10484,7 +10485,9 @@
       const ranked = getStandingsRanks(entries);
       const most = Math.max(1, ...ranked.map(({ entry }) => getEntryTotalPoints(entry)));
       const teams = entries.some(resolveBigCatKey);
-      const bars = ranked.slice(0, 6).map(({ entry, rank }) => {
+      // With every class on its own, the panel lists all of them; otherwise it lists the top six teams or groups.
+      const solo = entries.length > 0 && entries.every(entry => (entry.classes || []).length === 1);
+      const bars = ranked.slice(0, solo ? ranked.length : 6).map(({ entry, rank }) => {
         const points = getEntryTotalPoints(entry);
         return `
           <div class="grid ${teams ? 'grid-cols-[2rem_5rem_1fr_2.25rem]' : 'grid-cols-[9rem_1fr_2.25rem]'} items-center gap-2">
@@ -10509,10 +10512,10 @@
             ${round ? `
             <section class="glass-card rounded-2xl p-3.5 lg:px-5 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${teams ? 'Team Standings' : getTopThreeTitle(round)}</h3>
+                <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${solo ? 'Class Standings' : teams ? 'Team Standings' : getTopThreeTitle(round)}</h3>
                 <button type="button" onclick="switchTab('${round.id}')" class="min-h-[2.75rem] -my-2 text-sm font-extrabold text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap">Full Board</button>
               </div>
-              <div class="space-y-2">${bars}</div>
+              <div class="${solo ? 'space-y-0.5' : 'space-y-2'}">${bars}</div>
             </section>` : ''}
           </div>
         </div>`);
