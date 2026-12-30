@@ -409,7 +409,7 @@ const loadArt = (k, v) => {
 // Any other state loads the moment Wiley needs it, and the stick figure covers until it arrives.
 const loadState = k => { if (ART.states[k]) loadArt(k, ART.states[k]); };
 const loadLazyArt = () => {
-  ['ready', 'getReady', 'highFive'].forEach(loadState);
+  ['ready', 'getReady'].forEach(loadState);
   let steps = [];
   try { steps = st.steps || []; } catch (e) { steps = []; } // no workout picked yet
   steps.forEach(step => {
@@ -433,6 +433,8 @@ ${layer('prev')}${layer('cur')}
 <g class="wiley" transform="translate(63 20)"><g class="stick">${FIG_PARTS}<path class="burst" stroke="#f2c14e" stroke-width="3"/></g></g></svg>`;
 }
 // The controller only knows states. The timer tells it the step, pause and finish; it never reads the clock.
+// Mike asked for a still Wiley: one pose per move, a still track and no celebration. Set false to bring the movement back.
+const STILL_WILEY = true;
 class WileyAnimator {
   constructor(svg) { this.svg = svg; this.reset(); loadLazyArt(); }
   reset() { Object.assign(this, { want: 'ready', state: 'ready', prev: 'ready', k: 1, phase: 0, frameF: 0, mt: 0, pmt: 0, hf: 0, speed: 0, scroll: 0, paused: false, locked: false, decel: false, onDone: null, doneAt: 0 }); this.draw(); }
@@ -443,16 +445,14 @@ class WileyAnimator {
   setStep(step) { this.want = WileyAnimator.stateFor(step); this.apply(); }
   setPaused(on) { this.paused = on; this.apply(); }
   apply() { if (!this.locked) this.go(this.paused ? 'ready' : this.want); }
-  go(next) { if (next === this.state) return; loadState(next); this.prev = this.state; this.state = next; this.k = calm.matches ? 1 : 0; this.pmt = this.mt; this.mt = 0; if (next === 'highFive') this.hf = 0; }
-  // Finishing wins over everything after it: the track slows to a stop, then the high five plays once and holds.
+  go(next) { if (next === this.state) return; loadState(next); this.prev = this.state; this.state = next; this.k = STILL_WILEY ? 1 : 0; this.pmt = this.mt; this.mt = 0; if (next === 'highFive') this.hf = 0; }
+  // No finish celebration: the after-workout screen opens straight away.
   complete(onDone) {
-    if (this.locked) return; this.locked = true; this.onDone = onDone;
-    if (calm.matches) { this.go('highFive'); this.hf = HIGH_FIVE.dur; this.doneAt = 0.9; return; }
-    if (RUN_SPEED[this.state]) this.decel = true; else this.go('highFive');
+    if (this.locked) return; this.locked = true; onDone();
   }
   get finishLen() { const a = art.highFive; return a ? (a.lead || 0.6) + a.frames / a.fps : HIGH_FIVE.dur; }
   update(dt) {
-    const run = RUN_SPEED[this.state] || 0, still = calm.matches;
+    const run = RUN_SPEED[this.state] || 0, still = STILL_WILEY;
     const target = this.locked || this.paused ? 0 : run;
     this.speed += (target - this.speed) * (1 - Math.exp(-dt * (this.decel ? 2.2 : 2.6)));
     if (still) this.speed = 0;
@@ -471,14 +471,14 @@ class WileyAnimator {
   stickOf(name, own) {
     if (name === 'getReady') name = 'ready';
     if (name !== 'highFive' && !GAITS[name] && !MOVE_POSES[name]) name = 'stand'; // a move with no stick pose waits standing while its picture loads
-    if (calm.matches) return pose(name, name === 'highFive' ? 1 : STILL[name] ?? 0);
+    if (STILL_WILEY) return pose(name, name === 'highFive' ? 1 : STILL[name] ?? 0);
     if (name === 'highFive') return pose(name, Math.min(1, this.hf / HIGH_FIVE.dur));
     if (GAITS[name]) return pose(name, this.phase);
     return pose(name, ((own ? this.mt : 0) / MOVE_POSES[name].dur) % 1);
   }
   // One pose image and how it moves right now: which file, how high, how tilted, how squashed.
   artOf(name, t) {
-    const a = art[name], still = calm.matches;
+    const a = art[name], still = STILL_WILEY;
     let src = a.poses ? a.poses[0] : a.sheet, lift = 0, rot = 0, sx = 1, sy = 1, dy = 0, frame = -1, flip = false;
     if (a.motion === 'sheet') {
       const n = a.seq ? a.seq.length : a.frames, i = Math.floor(a.fromStart ? t * a.fps : this.frameF) % n; // fromStart: play from the move's first second
@@ -564,7 +564,7 @@ class WileyAnimator {
     q('.shadow').setAttribute('rx', (24 * (1 - Math.min(0.5, lift / 50))).toFixed(1)); q('.shadow').setAttribute('opacity', (0.45 * Math.min(1, shown)).toFixed(2));
     // Speed lines behind a sprint.
     const fast = this.state === 'sprint' && !this.locked ? k : this.prev === 'sprint' ? 1 - k : 0;
-    q('.speed').setAttribute('d', fast > 0.05 && !calm.matches ? 'M44 62h16M36 76h16M44 90h14' : 'M0 0'); q('.speed').setAttribute('opacity', (0.55 * fast).toFixed(2));
+    q('.speed').setAttribute('d', fast > 0.05 && !STILL_WILEY ? 'M44 62h16M36 76h16M44 90h14' : 'M0 0'); q('.speed').setAttribute('opacity', (0.55 * fast).toFixed(2));
     // Background layers scroll right to left: trees slowly, lane lines at the runner's speed.
     q('.far').setAttribute('transform', `translate(${(-(this.scroll * 0.3) % 288).toFixed(1)} 0)`);
     q('.near').setAttribute('transform', `translate(${(-this.scroll % 32).toFixed(1)} 0)`);
