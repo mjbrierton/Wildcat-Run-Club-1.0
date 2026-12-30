@@ -10,7 +10,7 @@ const context = vm.createContext({});
 vm.runInContext([
   slice('    function isBigCatRound(', '    function renderRoundContestFormatSVG('),
   slice('    function getEntryTotalPoints(', '    function getCompletedPodiumSlots('),
-  slice('    function getMyClassStanding(', '    function renderClassPicker(')
+  slice('    function getMyClassStanding(', '    function toggleMyClassMenu(')
 ].join('\n'), context);
 
 const makeRound = (points, extra = {}) => ({
@@ -42,4 +42,9 @@ test('a class that is not in the round has no standing', () => {
 test('the chosen class and bar side never go into the shared scores', () => {
   const code = slice('    const BAR_SIDE_KEY', '    // CLASS GOALS:');
   assert.doesNotMatch(code, /saveState|firebase|state\.\w+ = /);
+});
+
+test('the class dropdown lives on Classes in Student View, and Home has no picker', () => {
+  assert.match(source, /state\.projectorMode \? renderMyClass\(round\) : ''/);
+  assert.doesNotMatch(source, /ql-my-class|md:hidden', picked/);
 });
