@@ -1286,9 +1286,9 @@
     }
     .school-class {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.3rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
       min-width: 0;
       min-height: 3rem;
       padding: 0.25rem 0.625rem;
@@ -1313,11 +1313,13 @@
     .school-class.ran svg { --icon-main: #ffd84d; filter: drop-shadow(0 0 4px rgba(255, 216, 77, 0.6)); } /* got the point */
     .school-class.missed svg { --icon-main: #5fbf95; } /* marked no: flat mint */
     .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
-    .school-name { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
-    .school-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; color: #d1fae5; }
-    .school-today b { padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; white-space: nowrap; }
-    .school-today .is-up { background: #a7f3d0; color: #022c22; }
-    .school-today .is-waiting { border: 1px dashed rgba(167, 243, 208, 0.4); color: #a9cbbb; }
+    .school-name { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+    .school-mark { display: flex; flex: none; flex-direction: column; align-items: center; gap: 0.3rem; }
+    .school-today, .school-pill { font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; }
+    .school-today { color: #d1fae5; }
+    .school-pill { padding: 0.05rem 0.45rem; border: 1px solid transparent; border-radius: 999px; white-space: nowrap; }
+    .school-pill.is-up { background: #a7f3d0; color: #022c22; }
+    .school-pill.is-waiting { border: 1px dashed rgba(167, 243, 208, 0.4); color: #a9cbbb; }
     .school-bar {
       height: 1.1rem;
       min-width: 0.4rem;
@@ -10476,8 +10478,9 @@
         const [word, look] = ran || missed ? ['', ''] : isNext ? ['Next Up', 'is-up'] : ['Waiting', 'is-waiting'];
         const points = mine ? Number(mine.points) || 0 : 0;
         const team = mine && mine.team !== cls.name ? ` · ${escapeHTML(mine.team)}` : '';
-        const detail = mine ? `<span class="school-today">${word ? `<b class="${look}">${word}</b>` : ''}<span class="ml-auto">${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span></span>` : '';
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span>${detail}</button>`;
+        const detail = mine ? `<span class="school-today">${points} ${points === 1 ? 'PT' : 'PTS'}${team}</span>` : '';
+        const pill = word ? `<b class="school-pill ${look}">${word}</b>` : '';
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-name"><span>${escapeHTML(cls.name)}</span>${detail}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}${pill}</span></button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
