@@ -31,6 +31,7 @@ function makeHome(classCount, { coach = false } = {}) {
     escapeHTML: text => text,
     drawnIcon: () => '',
     CLASS_MAP: {},
+    pendingChecks: new Map(),
     window: { addEventListener() {} },
     clearTimeout() {},
     setTimeout: action => { context.later = action; },
@@ -94,14 +95,22 @@ test('a coach gets the remote with Yes and No, a student gets neither', () => {
   coach.context.showHomeBoard(true);
   assert.ok(coach.board.classes.has('is-remote'));
   assert.equal(coach.context.zoomLocked, true);
-  assert.equal(coach.list.innerHTML.match(/setHomeCheckIn/g).length, 24);
+  assert.equal(coach.list.innerHTML.match(/pickCheck\(/g).length, 24);
   assert.match(coach.list.innerHTML, /Complete Round/);
 
   const student = makeHome(12);
   student.context.showHomeBoard(true);
   assert.ok(!student.board.classes.has('is-remote'));
-  assert.doesNotMatch(student.list.innerHTML, /setHomeCheckIn|Complete Round|toggleHomePoints/);
+  assert.doesNotMatch(student.list.innerHTML, /pickCheck|data-edit|Complete Round|toggleHomePoints/);
   assert.match(source, /id="ql-mini-timer" class="mini-timer hidden"/);
+});
+
+test('a saved answer is one button that opens with a press and hold', () => {
+  const coach = makeHome(3, { coach: true });
+  coach.ranked[0].entry.classes[0].status = 'Yes';
+  coach.context.showHomeBoard(true);
+  assert.match(coach.list.innerHTML, /data-edit="\w+"[^>]*>Point Earned!</);
+  assert.equal(coach.list.innerHTML.match(/pickCheck\(/g).length, 4);
 });
 
 test('rows keep their places while a coach is tapping, then settle into the new order', () => {

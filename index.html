@@ -1696,6 +1696,9 @@
     }
     .home-check > [aria-pressed="true"] { border-color: #6ee7b7; background: #10b981; color: #04120c; }
     .home-check > [aria-pressed="true"]:last-child { border-color: #fb7185; background: #7f1d3a; color: #fff; }
+    .home-saved { flex: 0 0 6.5rem; min-height: 2.75rem; padding: 0 0.25rem; border: 1px solid; border-radius: 0.75rem; font: 700 1rem/1.15 Oswald, Impact, sans-serif; text-transform: uppercase; cursor: pointer; }
+    .home-saved.is-yes { border-color: #6ee7b7; background: #10b981; color: #04120c; }
+    .home-saved.is-no { border-color: #fb7185; background: #7f1d3a; color: #fff; }
     .home-points { display: flex; gap: 0.4rem; padding: 0.15rem 0 0.35rem; }
     .home-points button { flex: 1 1 auto; }
     .home-board-end { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
@@ -2195,6 +2198,9 @@
     .check-answer.is-yes[aria-pressed="true"], .check-answer.is-yes.is-saved { border-color: #6ee7a0; background: #15803d; }
     /* The same red as a picked No on the coach's full leaderboard. */
     .check-answer.is-no[aria-pressed="true"], .check-answer.is-no.is-saved { border-color: #fb7185; background: #7f1d3a; }
+    [data-edit] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+    [data-edit]:active { transform: scale(0.97); transition: transform 0.5s; }
+    .check-answer.is-clear { border-color: rgba(148, 239, 204, 0.35); background: #06170f; }
     #class-board {
       display: flex;
       position: fixed;
@@ -10243,6 +10249,7 @@
 
     function renderCheckViews() {
       if (state.activeTab === 'classes') renderClassesPage();
+      if (homeBoardOpen) renderQuickLook();
       renderClassBoard();
     }
 
@@ -10254,8 +10261,10 @@
       if (pending) clearTimeout(pending.timer);
       if (pending && pending.status === status) pendingChecks.delete(classId);
       else pendingChecks.set(classId, { status, was: found.result.status, timer: setTimeout(() => commitCheck(classId), CHECK_HOLD_MS) });
+      if (homeBoardOpen) holdHomeRows(); // rows stay put under a coach's finger
       renderCheckViews();
-      const button = document.querySelector(`${popClassId ? '#class-board' : '#my-class-card'} [data-check="${status}"]`);
+      const place = popClassId ? '#class-board' : homeBoardOpen ? `#home-board [data-row="${classId}"]` : '#my-class-card';
+      const button = document.querySelector(`${place} [data-check="${status}"]`);
       if (button) button.focus({ preventScroll: true });
     }
 
@@ -10270,6 +10279,7 @@
       clearTimeout(savedCardTimer);
       savedCardClassId = classId;
       savedCardTimer = setTimeout(() => { savedCardClassId = ''; renderCheckViews(); }, CHECK_SHOWN_MS);
+      if (homeBoardOpen) holdHomeRows();
       setClassResultStatus(found.round.id, found.entry.id, classId, pending.status);
     }
 
@@ -10278,11 +10288,66 @@
       [...pendingChecks.keys()].forEach(commitCheck);
     }
 
-    function undoCheck(classId) {
+    // The saved bar ignores a quick tap. Press and hold it (or right-click, or press Enter) to change the answer.
+    const EDIT_HOLD_MS = 500;
+
+    function openCheckEditor(classId) {
+      const found = findClassInLiveRound(classId);
+      if (state.projectorMode || !found) return;
+      const status = found.result.status;
+      if (status !== 'Yes' && status !== 'No') return;
+      const other = status === 'Yes' ? 'No' : 'Yes';
+      const option = (next, label, look) => `<button type="button" onclick="editCheck('${classId}', '${next}')" class="check-answer ${look} w-full">${label}</button>`;
+      showBadgeDialog(`
+        <div class="p-5 space-y-3 text-center">
+          ${BADGE_CLOSE_BUTTON}
+          <div class="space-y-1 px-10">
+            <h2 id="badge-dialog-title" class="font-broadcast text-3xl leading-tight uppercase text-white">${escapeHTML(CLASS_MAP[classId].name)}</h2>
+            <p class="text-base font-extrabold text-emerald-200">Saved today: ${status === 'Yes' ? 'Point Earned!' : 'Next Time'}</p>
+          </div>
+          ${option(other, `Change to ${other === 'Yes' ? 'Point Earned!' : 'Next Time'}`, `is-${other.toLowerCase()} is-saved`)}
+          ${option('Please Update', 'Clear Answer', 'is-clear')}
+        </div>`);
+    }
+
+    function editCheck(classId, status) {
+      closeBadgeDialog();
       const found = findClassInLiveRound(classId);
       if (!found) return;
-      if (savedCardClassId === classId) savedCardClassId = '';
-      setClassResultStatus(found.round.id, found.entry.id, classId, 'Please Update');
+      if (status === 'Please Update' && savedCardClassId === classId) savedCardClassId = '';
+      setClassResultStatus(found.round.id, found.entry.id, classId, status);
+    }
+
+    function initializeCheckHold() {
+      let timer = null;
+      let start = null;
+      const stop = () => clearTimeout(timer);
+      const bar = event => event.target.closest && event.target.closest('[data-edit]');
+      document.addEventListener('pointerdown', event => {
+        stop();
+        const button = bar(event);
+        if (!button || event.button !== 0) return;
+        start = event;
+        const classId = button.dataset.edit;
+        timer = setTimeout(() => openCheckEditor(classId), EDIT_HOLD_MS);
+      });
+      document.addEventListener('pointermove', event => {
+        if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10) stop(); // scrolling
+      });
+      ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, stop));
+      window.addEventListener('scroll', stop, { passive: true, capture: true });
+      document.addEventListener('contextmenu', event => {
+        const button = bar(event);
+        if (!button) return;
+        event.preventDefault();
+        stop();
+        if (!document.getElementById('badge-dialog').open) openCheckEditor(button.dataset.edit);
+      });
+      // A keyboard or screen reader "click" has no pointer behind it.
+      document.addEventListener('click', event => {
+        const button = bar(event);
+        if (button && event.detail === 0) openCheckEditor(button.dataset.edit);
+      });
     }
 
     function renderClassBoard() {
@@ -10818,7 +10883,7 @@
       if (!state.projectorMode && roundResult && !round.completed) {
         const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${cls.id}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="check-answer is-${status.toLowerCase()}">${status}</button>`;
         answers = saved && !pending
-          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Tap to Undo</small></button>`
+          ? `<button type="button" data-edit="${cls.id}" aria-haspopup="dialog" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Press and Hold to Edit</small></button>`
           : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
              ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 10 seconds. Tap again to cancel.</p>' : ''}`;
       }
@@ -11001,12 +11066,17 @@
         const name = solo ? entry.teamName : (CLASS_MAP[c.classId] || { name: c.classId }).name;
         const ids = `'${round.id}', '${entry.id}', '${c.classId}'`;
         const open = homePointsClassId === c.classId;
-        const answer = status => `<button type="button" onclick="setHomeCheckIn(${ids}, '${status}')" aria-pressed="${c.status === status}" aria-label="${status}, ${escapeHTML(name)}">${status}</button>`;
+        // Same rules as the Classes card: a tap waits, then one saved button that opens with a press and hold.
+        const pending = pendingChecks.get(c.classId);
+        const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${c.classId}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(name)}">${status}</button>`;
+        const answers = !pending && (c.status === 'Yes' || c.status === 'No')
+          ? `<button type="button" class="home-saved is-${c.status.toLowerCase()}" data-edit="${c.classId}" aria-haspopup="dialog" aria-label="${c.status === 'Yes' ? 'Point Earned' : 'Next Time'}, ${escapeHTML(name)}. Press and hold to edit">${c.status === 'Yes' ? 'Point Earned!' : 'Next Time'}</button>`
+          : answer('Yes') + answer('No');
         return `
-          <div class="home-check">
+          <div class="home-check" data-row="${c.classId}">
             ${solo ? `<span class="home-rank">${place}</span>` : ''}
             <button type="button" class="home-check-name" onclick="toggleHomePoints('${c.classId}')" aria-expanded="${open}">${escapeHTML(name)}<small>${Number(c.points) || 0} PTS</small></button>
-            ${answer('Yes')}${answer('No')}
+            ${answers}
           </div>
           ${!open ? '' : `
           <div class="home-points">
@@ -11306,6 +11376,7 @@
         if (event.key === 'Escape' && popClassId && !document.querySelector('dialog[open]')) closeClassBoard();
       });
       initializeMobileTimerPopup();
+      initializeCheckHold();
       // A Yes or No still waiting is saved if the app is put away.
       document.addEventListener('visibilitychange', () => { if (document.hidden) commitAllChecks(); });
       window.addEventListener('pagehide', commitAllChecks);
