@@ -1309,7 +1309,7 @@
       background: #17694a;
       color: #fff;
     }
-    .school-class.is-mine { border-color: #fbbf24; } /* this device's class, picked in Student View */
+    .school-class.is-mine { border-color: #fbbf24; } /* this device's class */
     .school-class.ran svg { --icon-main: #ffd84d; filter: drop-shadow(0 0 4px rgba(255, 216, 77, 0.6)); } /* got the point */
     .school-class.missed svg { --icon-main: #5fbf95; } /* marked no: flat mint */
     .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
@@ -7779,7 +7779,7 @@
         location: mobile => mobile ? 'Bottom Dock → Home' : 'Side Bar → Home',
         description: mobile => mobile
           ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
-          : 'See today\'s PE, the current round, R.O.A.R. leaders, and hot streaks. Pick your class on the Classes page.'
+          : 'See today\'s PE, the current round, R.O.A.R. leaders, and hot streaks.'
       },
       {
         title: 'Rounds and the timer',
@@ -10125,15 +10125,6 @@
     }
 
     let myClassId = readDeviceSetting(MY_CLASS_KEY);
-    let myClassOpen = false;
-
-    function chooseMyClass(classId) {
-      myClassId = CLASS_MAP[classId] ? classId : '';
-      writeDeviceSetting(MY_CLASS_KEY, myClassId);
-      myClassOpen = false;
-      renderClassesPage();
-      document.getElementById('my-class-toggle').focus({ preventScroll: true });
-    }
 
     function getMyClassStanding(round, classId) {
       const ranked = getStandingsRanks(round.entries || []);
@@ -10155,70 +10146,6 @@
       const next = ahead.filter(e => getEntryTotalPoints(e) === nextPoints);
       const needed = nextPoints - points + 1;
       return `${needed} more points to pass ${next.length > 2 ? `${next.length} teams` : names(next)}`;
-    }
-
-    function toggleMyClassMenu() {
-      myClassOpen = !myClassOpen;
-      renderClassesPage();
-      document.getElementById('my-class-toggle').focus({ preventScroll: true });
-    }
-
-    // Student View's dropdown at the top of Classes: pick a class once, and this device shows how it is doing.
-    function renderMyClass(round) {
-      const cls = CLASS_MAP[myClassId];
-      const open = myClassOpen;
-      const group = grade => `
-        <div class="space-y-1.5">
-          <h3 class="text-sm font-extrabold text-emerald-300">${grade} Grade</h3>
-          <div class="grid grid-cols-2 lg:grid-cols-6 gap-2">
-            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => `
-              <button type="button" onclick="chooseMyClass('${c.id}')" aria-pressed="${c.id === myClassId}" class="min-h-[2.75rem] px-2 py-1.5 rounded-xl bg-slate-950/70 border ${c.id === myClassId ? 'border-amber-400' : 'border-emerald-500/35'} hover:border-amber-400 active:scale-95 font-broadcast text-lg leading-tight text-white cursor-pointer transition">${escapeHTML(c.name)}</button>
-            `).join('')}
-          </div>
-        </div>`;
-      let goal = '';
-      let summary = '';
-      if (cls && !open) {
-        const standing = round && getMyClassStanding(round, cls.id);
-        const store = ensureClassBadgeStore(cls.id);
-        const stat = (value, label, color) => `
-          <div class="flex flex-col items-center justify-center rounded-xl bg-slate-950/70 border border-emerald-500/30 px-1.5 py-2 text-center">
-            <div class="font-broadcast text-2xl lg:text-5xl leading-tight ${color}">${value}</div>
-            <div class="text-xs lg:text-base font-bold text-emerald-200">${label}</div>
-          </div>`;
-        goal = standing
-          ? `<p class="my-class-goal w-full lg:w-auto lg:flex-1 min-w-0 rounded-xl px-3 py-2 font-broadcast text-lg lg:text-xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>`
-          : '<p class="w-full lg:w-auto lg:flex-1 text-sm font-bold text-slate-200">Your class is not in this round. Check back for the next one!</p>';
-        // The class's own mini trophy case sits under its name, with this round's numbers beside it.
-        summary = `
-          <div class="mt-3 grid gap-2.5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-3.5">
-            <div class="class-trophies order-last lg:order-none self-start w-full max-w-sm mx-auto px-3 py-2 space-y-1.5" role="group" aria-label="Our Trophy Case">
-              ${TROPHY_SHELVES.map(ids => `<div class="class-shelf flex justify-between px-1 pb-1">${ids.map(id => `<button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition">${renderBadgeCoinSVG(BADGE_MAP[id], 40, !store[id])}</button>`).join('')}</div>`).join('')}
-            </div>
-            <div class="flex flex-col gap-2.5 min-w-0">
-              ${standing ? `
-              <div class="grid grid-cols-3 gap-2 lg:gap-3.5 lg:flex-1">
-                ${stat(Number(standing.result.points) || 0, 'Points This Round', 'text-white')}
-                ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-cool')}
-                ${round.completed
-                  ? stat(getClassAllTimePoints(cls.id), 'Season Points', 'text-emerald-300')
-                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not Yet', 'Ran Today', 'text-emerald-300')}
-              </div>` : ''}
-              <button type="button" onclick="openClassroomProfile('${cls.id}')" class="self-end min-h-[2.75rem] px-3.5 rounded-xl text-sm font-extrabold border border-emerald-400/45 bg-[#0E6B38] hover:bg-emerald-600 text-white cursor-pointer whitespace-nowrap">Class Profile</button>
-            </div>
-          </div>`;
-      }
-      return `
-        <section class="glass-card rounded-2xl p-3 lg:px-5">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="${goal ? 'w-full lg:w-auto' : 'w-full'} min-h-[2.75rem] flex items-center justify-between gap-3 text-left cursor-pointer">
-              <span class="min-w-0 font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
-              <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
-            </button>
-            ${goal}
-          </div>
-          ${open ? `<div class="mt-2 space-y-3">${group('4th')}${group('5th')}</div>` : summary}
-        </section>`;
     }
 
     // =========================================================================
@@ -10631,9 +10558,7 @@
           </div>`;
       }).join('');
 
-      // The chosen class is remembered on this device, never in the shared scores.
       return page(`
-        ${state.projectorMode ? renderMyClass(round) : ''}
         <div class="grid lg:grid-cols-[1.6fr_1fr] gap-3 lg:gap-3.5">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5 lg:py-3.5 min-w-0">
             <div class="flex items-center justify-between gap-3">
