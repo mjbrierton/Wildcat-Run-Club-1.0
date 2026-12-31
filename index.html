@@ -2170,6 +2170,12 @@
     /* === SPLASH CSS END === */
     #welcome-tour,
     #danger-confirm,
+    .check-answer { min-height: 3.75rem; border-radius: 0.875rem; border: 2px solid; color: #fff; font: 700 1.6rem Oswald, sans-serif; text-transform: uppercase; cursor: pointer; }
+    .check-answer small { display: block; font: 800 0.75rem Inter, sans-serif; text-transform: none; }
+    .check-answer.is-yes { border-color: #2f7d52; background: #0d3320; }
+    .check-answer.is-no { border-color: #8f3a3f; background: #361416; }
+    .check-answer.is-yes[aria-pressed="true"], .check-answer.is-yes.is-saved { border-color: #6ee7a0; background: #15803d; }
+    .check-answer.is-no[aria-pressed="true"], .check-answer.is-no.is-saved { border-color: #fca5a5; background: #b91c1c; }
     #class-board {
       display: flex;
       position: fixed;
@@ -5654,6 +5660,7 @@
       if (modal) modal.classList.add('hidden');
     }
     function toggleRoundCompleted(roundId = state.activeRoundId) {
+      commitAllChecks();
       const round = getRoundById(roundId);
       if (!round || state.projectorMode) return;
       const completed = !round.completed;
@@ -8310,7 +8317,6 @@
       if (!CLASS_MAP[classId]) return;
       if (!popClassId) popOpener = document.activeElement;
       popClassId = classId;
-      popExpanded = false;
       state.selectedProfileClassId = classId;
       toggleSidebar(false);
       saveStateLocally();
@@ -8404,6 +8410,7 @@
 
     function setDisplayMode(isStudentMode) {
       if (!isFirebaseSignedIn() && !isStudentMode) return;
+      if (isStudentMode) commitAllChecks();
       state.projectorMode = Boolean(isStudentMode);
       saveStateLocally();
       renderAll();
@@ -10137,25 +10144,25 @@
     }
 
     let myClassId = readDeviceSetting(MY_CLASS_KEY);
-    let myClassOpen = false;
     let myClassExpanded = false;
-    let coachClassId = '';
     let popClassId = ''; // another class opened over the page
-    let popExpanded = false;
     let popOpener = null;
+    // A coach's Yes or No waits a moment before it saves, so a wrong tap can be fixed. This device only.
+    const CHECK_HOLD_MS = 10000;
+    const CHECK_SHOWN_MS = 5000; // then the card moves on to Next Up
+    const pendingChecks = new Map(); // classId -> { status, was, timer }
+    let savedCardClassId = '';
+    let savedCardTimer = null;
 
-    // A student's pick is saved on this device. A coach's pick only lasts until they go back to Next Up.
+    // The class a student picked, saved on this device only.
     function chooseMyClass(classId) {
-      const picked = CLASS_MAP[classId] ? classId : '';
-      if (state.projectorMode) {
-        myClassId = picked;
-        writeDeviceSetting(MY_CLASS_KEY, myClassId);
-      } else {
-        coachClassId = picked;
-      }
-      myClassOpen = false;
-      renderClassesPage();
-      document.getElementById('my-class-toggle').focus({ preventScroll: true });
+      myClassId = CLASS_MAP[classId] ? classId : '';
+      writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      popClassId = '';
+      renderClassBoard();
+      if (state.activeTab !== 'classes') switchTab('classes');
+      else renderClassesPage();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
 
     function getMyClassStanding(round, classId) {
@@ -10186,30 +10193,19 @@
       document.getElementById('my-class-toggle').focus({ preventScroll: true });
     }
 
-    // The card at the top of Classes. Students see the class they picked; coaches see Next Up until they pick one.
+    // The card at the top of Classes. Students see the class they picked; coaches see Next Up.
     function renderMyClass(round, nextUp) {
       const coach = !state.projectorMode;
-      const cls = coach ? CLASS_MAP[coachClassId] || nextUp || CLASS_MAP[myClassId] : CLASS_MAP[myClassId];
-      const open = myClassOpen;
-      const pick = (id, label, on) => `<button type="button" onclick="chooseMyClass('${id}')" aria-pressed="${on}" class="min-h-[2.75rem] px-2 py-1.5 rounded-xl bg-slate-950/70 border ${on ? 'border-amber-400' : 'border-emerald-500/35'} hover:border-amber-400 active:scale-95 font-broadcast text-lg leading-tight text-white cursor-pointer transition">${label}</button>`;
-      const group = grade => `
-        <div class="space-y-1.5">
-          <h3 class="text-sm font-extrabold text-emerald-300">${grade} Grade</h3>
-          <div class="grid grid-cols-2 lg:grid-cols-6 gap-2">
-            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => pick(c.id, escapeHTML(c.name), Boolean(cls) && c.id === cls.id)).join('')}
-          </div>
-        </div>`;
-      const title = `
-        <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="min-w-0 min-h-[2.75rem] flex items-center gap-3 text-left cursor-pointer">
-          <span class="min-w-0 font-broadcast text-[1.6rem] lg:text-[2.2rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
-          <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
-        </button>${coach && cls && nextUp && cls.id === nextUp.id ? '<span class="rounded-full bg-emerald-200 text-emerald-950 text-sm font-extrabold px-3 py-0.5">Next Up</span>' : ''}`;
-      const body = open
-        ? `<div class="space-y-3">${coach && coachClassId ? `<div class="grid">${pick('', 'Back to Next Up', false)}</div>` : ''}${group('4th')}${group('5th')}</div>`
-        : '';
+      // A coach's card stays on the class they are answering until the answer is saved and seen.
+      const held = coach && (CLASS_MAP[savedCardClassId] || CLASS_MAP[[...pendingChecks.keys()][0]]);
+      const cls = coach ? held || nextUp || CLASS_MAP[myClassId] : CLASS_MAP[myClassId];
+      const title = cls ? `
+        <h3 class="min-w-0 font-broadcast text-[1.6rem] lg:text-[2.2rem] leading-tight text-white uppercase">${escapeHTML(cls.name)}</h3>${coach && nextUp && cls.id === nextUp.id ? '<span class="rounded-full bg-emerald-200 text-emerald-950 text-sm font-extrabold px-3 py-0.5">Next Up</span>' : ''}` : '';
       return `
         <section id="my-class-card" class="glass-card rounded-2xl p-3 lg:px-5 space-y-2.5">
-          ${cls && !open ? renderWoodlandClass(cls, { title, expanded: myClassExpanded, toggle: 'toggleMyClassCard()' }) : `<div class="flex items-center gap-3">${title}</div>${body}`}
+          ${cls ? renderWoodlandClass(cls, { title, expanded: myClassExpanded, toggle: 'toggleMyClassCard()' }) : `
+          <h3 class="font-broadcast text-[1.6rem] lg:text-[2.2rem] leading-tight text-white uppercase">Which Class Are You In?</h3>
+          <p class="text-base font-extrabold text-emerald-100">Tap your class below, then choose Set as My Class.</p>`}
         </section>`;
     }
 
@@ -10219,13 +10215,54 @@
       document.getElementById('my-class-expand').focus({ preventScroll: true });
     }
 
-    // A coach's Yes or No for one class. Tapping the lit answer again takes it back.
-    function markClassCard(classId, status) {
+    function findClassInLiveRound(classId) {
       const round = getCurrentLiveRound();
-      const entry = round && (round.entries || []).find(e => (e.classes || []).some(c => c.classId === classId));
-      if (!entry) return;
-      const now = entry.classes.find(c => c.classId === classId).status;
-      setClassResultStatus(round.id, entry.id, classId, now === status ? 'Please Update' : status);
+      const entry = round && !round.completed && (round.entries || []).find(e => (e.classes || []).some(c => c.classId === classId));
+      return entry ? { round, entry, result: entry.classes.find(c => c.classId === classId) } : null;
+    }
+
+    function renderCheckViews() {
+      if (state.activeTab === 'classes') renderClassesPage();
+      renderClassBoard();
+    }
+
+    // Tapping the lit answer again cancels it; tapping the other one switches.
+    function pickCheck(classId, status) {
+      const found = findClassInLiveRound(classId);
+      if (state.projectorMode || !found) return;
+      const pending = pendingChecks.get(classId);
+      if (pending) clearTimeout(pending.timer);
+      if (pending && pending.status === status) pendingChecks.delete(classId);
+      else pendingChecks.set(classId, { status, was: found.result.status, timer: setTimeout(() => commitCheck(classId), CHECK_HOLD_MS) });
+      renderCheckViews();
+      const button = document.querySelector(`${popClassId ? '#class-board' : '#my-class-card'} [data-check="${status}"]`);
+      if (button) button.focus({ preventScroll: true });
+    }
+
+    function commitCheck(classId) {
+      const pending = pendingChecks.get(classId);
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pendingChecks.delete(classId);
+      const found = findClassInLiveRound(classId);
+      // If another coach answered during the wait, their answer stands.
+      if (!found || found.result.status !== pending.was) return renderCheckViews();
+      clearTimeout(savedCardTimer);
+      savedCardClassId = classId;
+      savedCardTimer = setTimeout(() => { savedCardClassId = ''; renderCheckViews(); }, CHECK_SHOWN_MS);
+      setClassResultStatus(found.round.id, found.entry.id, classId, pending.status);
+    }
+
+    // Saves anything still waiting: the app is closing, the view is changing, or the round is ending.
+    function commitAllChecks() {
+      [...pendingChecks.keys()].forEach(commitCheck);
+    }
+
+    function undoCheck(classId) {
+      const found = findClassInLiveRound(classId);
+      if (!found) return;
+      if (savedCardClassId === classId) savedCardClassId = '';
+      setClassResultStatus(found.round.id, found.entry.id, classId, 'Please Update');
     }
 
     function renderClassBoard() {
@@ -10235,15 +10272,13 @@
       document.documentElement.classList.toggle('class-board-open', Boolean(cls));
       if (!cls) return;
       document.getElementById('class-board-title').textContent = cls.name;
-      const html = renderWoodlandClass(cls, { expanded: popExpanded, toggle: 'toggleClassBoard()' });
+      // Another class shows everything at once. A student can make it theirs from here.
+      const mine = !state.projectorMode ? '' : cls.id === myClassId
+        ? '<p class="text-center text-base font-extrabold text-amber-200">This Is Your Class</p>'
+        : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] rounded-xl bg-amber-400 text-emerald-950 text-base font-extrabold cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
+      const html = mine + renderWoodlandClass(cls);
       const body = document.getElementById('class-board-body');
       if (html !== body.drawn) body.innerHTML = body.drawn = html;
-    }
-
-    function toggleClassBoard() {
-      popExpanded = !popExpanded;
-      renderClassBoard();
-      document.querySelector('#class-board-body .class-expand').focus({ preventScroll: true });
     }
 
     function closeClassBoard() {
@@ -10741,25 +10776,34 @@
         streak > 0 ? nowBox('Current Streak', streak, streak === 1 ? 'Day' : 'Days') : ''
       ].join('');
 
-      // This round and the season, with the coach's Yes and No right beside them.
-      const pointBox = (label, number, color) => `
-        <div class="flex-1 lg:flex-none lg:min-w-[9rem] rounded-xl bg-slate-950/70 border border-emerald-500/30 px-3 py-1.5 text-center">
+      const total = (label, number, color) => `
+        <div class="flex-1 px-3">
           <div class="font-broadcast text-3xl lg:text-4xl leading-tight ${color}">${number}</div>
-          <div class="text-xs lg:text-sm font-bold text-emerald-200">${label}</div>
+          <div class="text-xs lg:text-sm font-bold text-emerald-200 whitespace-nowrap">${label}</div>
         </div>`;
-      const answer = status => `<button type="button" onclick="markClassCard('${cls.id}', '${status}')" aria-pressed="${roundResult.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="min-w-[3.5rem] min-h-[3rem] rounded-xl text-base font-extrabold text-white border cursor-pointer active:scale-95 transition ${roundResult.status === status ? 'bg-[#0E6B38] border-amber-400' : 'bg-slate-950/70 border-emerald-400/60'}">${status}</button>`;
-      const answers = !state.projectorMode && roundResult && !round.completed
-        ? `<div class="flex gap-1.5 items-stretch">${answer('Yes')}${answer('No')}</div>` : '';
-
       const header = `
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
           ${title ? `<div class="w-full lg:w-auto lg:flex-1 min-w-0 flex items-center justify-between lg:justify-start gap-3">${title}</div>` : ''}
-          <div class="flex gap-2 w-full lg:w-auto lg:ml-auto">${answers}${roundResult ? pointBox(round.completed ? 'Last Round' : 'This Round', roundPoints, 'text-white') : ''}${pointBox('Season Points', mine, 'text-amber-300')}</div>
+          <div class="w-full lg:w-auto lg:min-w-[19rem] lg:ml-auto rounded-xl bg-slate-950/70 border border-emerald-500/30 py-1.5 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-cool">Point Totals</p>
+            <div class="flex divide-x divide-emerald-500/30">${roundResult ? total(round.completed ? 'Last Round' : 'Round', roundPoints, 'text-white') : ''}${total('Season Total', mine, 'text-amber-300')}</div>
+          </div>
         </div>`;
+      // Dim until tapped, bright while it can still be changed, then one full bar once saved.
+      const pending = pendingChecks.get(cls.id);
+      const saved = roundResult && ['Yes', 'No'].includes(roundResult.status) ? roundResult.status : '';
+      let answers = '';
+      if (!state.projectorMode && roundResult && !round.completed) {
+        const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${cls.id}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="check-answer is-${status.toLowerCase()}">${status}</button>`;
+        answers = saved && !pending
+          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved} Saved<small>Tap to Undo</small></button>`
+          : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
+             ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 10 seconds. Tap again to cancel.</p>' : ''}`;
+      }
       const goalCard = `<div class="goal-next relative rounded-2xl px-4 py-3 lg:px-8">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</div>`;
       const button = !toggle ? '' : `
         <button type="button" ${title ? 'id="my-class-expand"' : ''} onclick="${toggle}" aria-expanded="${expanded}" class="class-expand w-full min-h-[2.75rem] rounded-xl text-sm font-extrabold text-emerald-100 border border-emerald-400/45 cursor-pointer active:scale-[0.99] transition">${expanded ? 'Collapse ↑' : 'Expand ↓'}</button>`;
-      if (!expanded) return header + goalCard + button;
+      if (!expanded) return header + goalCard + answers + button;
 
       // Everything else opens downward, under the card.
       const points = ALL_CLASSES.filter(c => c.grade === cls.grade).map(c => getClassAllTimePoints(c.id));
@@ -10789,7 +10833,7 @@
           </div>` : ''}
         </section>`;
 
-      return header + goalCard + button + `
+      return header + goalCard + answers + button + `
         <div class="space-y-3">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
@@ -11237,6 +11281,9 @@
         if (event.key === 'Escape' && popClassId && !document.querySelector('dialog[open]')) closeClassBoard();
       });
       initializeMobileTimerPopup();
+      // A Yes or No still waiting is saved if the app is put away.
+      document.addEventListener('visibilitychange', () => { if (document.hidden) commitAllChecks(); });
+      window.addEventListener('pagehide', commitAllChecks);
       initializeFirebaseSync();
       initializeReturnToApp();
       setInterval(() => {

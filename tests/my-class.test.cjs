@@ -10,7 +10,7 @@ const context = vm.createContext({});
 vm.runInContext([
   slice('    function isBigCatRound(', '    function renderRoundContestFormatSVG('),
   slice('    function getEntryTotalPoints(', '    function getCompletedPodiumSlots('),
-  slice('    function getMyClassStanding(', '    function toggleMyClassMenu(')
+  slice('    function getMyClassStanding(', '    function renderMyClass(')
 ].join('\n'), context);
 
 const makeRound = (points, extra = {}) => ({
@@ -51,5 +51,5 @@ test('the class dropdown lives on Classes in Student View, and Home has no picke
 
 test('another class opens over the page and leaves the picked class alone', () => {
   const code = slice('    function openClassroomProfile(', '    function openTeamProfile(');
-  assert.doesNotMatch(code, /myClassId|coachClassId|activeTab/);
+  assert.doesNotMatch(code, /myClassId|activeTab/);
 });

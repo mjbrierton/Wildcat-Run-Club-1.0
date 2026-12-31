@@ -208,7 +208,7 @@ test('a round that was finished once stays Head Coach only to delete, even after
   const context = vm.createContext({
     state: { rounds: [oldRound, newRound], projectorMode: false }, headCoachVerified: false,
     getRoundById: id => [oldRound, newRound].find(round => round.id === id),
-    isFirebaseSignedIn: () => true, saveState() {}, renderAll() {}, showToast() {}, shownRoundName: round => round.id
+    isFirebaseSignedIn: () => true, saveState() {}, renderAll() {}, showToast() {}, shownRoundName: round => round.id, commitAllChecks() {}
   });
   vm.runInContext(code, context);
   assert.equal(context.canDeleteRound(newRound), true);
