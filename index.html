@@ -2193,10 +2193,8 @@
     .check-answer.is-yes { border-color: #2f7d52; background: #0d3320; }
     .check-answer.is-no { border-color: #8f3a3f; background: #361416; }
     .check-answer.is-yes[aria-pressed="true"], .check-answer.is-yes.is-saved { border-color: #6ee7a0; background: #15803d; }
-    .check-answer.is-no[aria-pressed="true"] { border-color: #fca5a5; background: #b91c1c; }
-    /* Saved "Next Time" looks like a missed class in Today's Progress: dark, with a flat mint paw. */
-    .check-answer.is-no.is-saved { border: 1.5px solid rgba(148, 239, 204, 0.35); background: #06170f; color: #a9cbbb; }
-    .check-answer.is-no.is-saved svg { --icon-main: #5fbf95; }
+    /* The same red as a picked No on the coach's full leaderboard. */
+    .check-answer.is-no[aria-pressed="true"], .check-answer.is-no.is-saved { border-color: #fb7185; background: #7f1d3a; }
     #class-board {
       display: flex;
       position: fixed;
@@ -10820,7 +10818,7 @@
       if (!state.projectorMode && roundResult && !round.completed) {
         const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${cls.id}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="check-answer is-${status.toLowerCase()}">${status}</button>`;
         answers = saved && !pending
-          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : `${drawnIcon('paw', 'is-text')} Next Time`}<small>Tap to Undo</small></button>`
+          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Tap to Undo</small></button>`
           : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
              ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 10 seconds. Tap again to cancel.</p>' : ''}`;
       }
