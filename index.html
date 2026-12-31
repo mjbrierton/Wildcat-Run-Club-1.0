@@ -2170,6 +2170,19 @@
     /* === SPLASH CSS END === */
     #welcome-tour,
     #danger-confirm,
+    #class-board {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      padding: calc(env(safe-area-inset-top, 0px) + max(0.75rem, var(--top-blur-gap))) 0.75rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+      background: rgba(3, 14, 9, 0.85);
+    }
+    #class-board.hidden { display: none; }
+    .class-board-panel { display: flex; flex-direction: column; width: 100%; max-width: 72rem; max-height: 100%; margin: 0 auto; align-self: flex-start; border-radius: 1rem; overflow: hidden; }
+    #class-board-body { display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; padding: 0.75rem; overflow-y: auto; overscroll-behavior: contain; }
+    #class-board-body > * { flex-shrink: 0; }
+    html.class-board-open { overflow: hidden; }
     #badge-dialog {
       width: min(30rem, calc(100% - 2rem));
       max-height: calc(100dvh - 2rem);
@@ -2743,6 +2756,17 @@
       </div>
     </form>
   </dialog>
+
+  <!-- ANOTHER CLASS UP CLOSE, over whatever page is open -->
+  <div id="class-board" role="dialog" aria-modal="true" aria-labelledby="class-board-title" class="hidden">
+    <div class="class-board-panel glass-card">
+      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
+        <h2 id="class-board-title" class="min-w-0 font-broadcast text-2xl lg:text-3xl leading-tight text-white uppercase"></h2>
+        <button id="class-board-close" type="button" onclick="closeClassBoard()" class="shrink-0 min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close</button>
+      </div>
+      <div id="class-board-body"></div>
+    </div>
+  </div>
 
   <!-- ONE BADGE UP CLOSE (coaches can also give or remove it here) -->
   <dialog id="badge-dialog" aria-labelledby="badge-dialog-title" onclick="if (event.target === this) this.close()"></dialog>
@@ -8161,7 +8185,6 @@
         trends: 'view-trends',
         badges: 'view-badges',
         schedule: 'view-schedule',
-        classprofile: 'view-classes',
         teamprofile: 'view-teamprofile',
         formats: 'view-formats',
         classes: 'view-classes',
@@ -8176,12 +8199,8 @@
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
       showWorkouts();
-      // One class fills the whole screen, so the title bar steps aside.
-      document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'classprofile');
-
-      // A class's page lights up Classes, and a round or its teams light up Rounds.
-      const barTab = state.activeTab === 'classprofile' ? 'classes'
-        : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
+      // A round or its teams light up Rounds.
+      const barTab = state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
         : state.activeTab;
       ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
@@ -8241,6 +8260,7 @@
       }
       state.activeTab = tabName;
       homeBoardOpen = false; // tapping the Home paw closes the leaderboard too
+      popClassId = '';
       toggleSidebar(false);
       saveStateLocally();
       renderAll();
@@ -8271,12 +8291,7 @@
 
     function returnToHub() {
       const target = getBackTargetInfo();
-      const leavingClass = state.activeTab === 'classprofile' ? state.selectedProfileClassId : '';
       switchTab(target.tab || 'quicklook');
-      if (!leavingClass || target.tab !== 'classes') return;
-      const tile = document.querySelector(`#view-classes [data-class="${leavingClass}"]`);
-      if (tile) tile.focus({ preventScroll: true });
-      growClassesPage();
     }
 
     function returnToSpotlightFromRound() {
@@ -8290,21 +8305,18 @@
       switchTab('trends');
     }
 
-    // The one page about a class. Every class name in the app opens it. A tile on the Classes page passes itself.
-    function openClassroomProfile(classId, tile) {
+    // Every class name in the app opens that class over the page. It never changes the class at the top of Classes.
+    function openClassroomProfile(classId) {
       if (!CLASS_MAP[classId]) return;
-      const spot = tile && tile.getBoundingClientRect();
-      if (state.activeTab !== 'classprofile') {
-        state.previousTab = state.activeTab;
-      }
+      if (!popClassId) popOpener = document.activeElement;
+      popClassId = classId;
+      popExpanded = false;
       state.selectedProfileClassId = classId;
-      state.activeTab = 'classprofile';
       toggleSidebar(false);
       saveStateLocally();
-      renderAll();
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.getElementById('class-back-btn').focus({ preventScroll: true });
-      growClassesPage(spot);
+      renderClassBoard();
+      document.getElementById('class-board-body').scrollTop = 0;
+      document.getElementById('class-board-close').focus({ preventScroll: true });
     }
 
     function openTeamProfile(roundId, entryId) {
@@ -8459,7 +8471,7 @@
 
     function shouldIgnorePageSwipe(target) {
       if (!target || typeof target.closest !== 'function') return false;
-      if (target.closest('#welcome-tour, #home-board, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
+      if (target.closest('#welcome-tour, #home-board, #class-board, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
       if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .overflow-x-auto')) {
@@ -10126,10 +10138,21 @@
 
     let myClassId = readDeviceSetting(MY_CLASS_KEY);
     let myClassOpen = false;
+    let myClassExpanded = false;
+    let coachClassId = '';
+    let popClassId = ''; // another class opened over the page
+    let popExpanded = false;
+    let popOpener = null;
 
+    // A student's pick is saved on this device. A coach's pick only lasts until they go back to Next Up.
     function chooseMyClass(classId) {
-      myClassId = CLASS_MAP[classId] ? classId : '';
-      writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      const picked = CLASS_MAP[classId] ? classId : '';
+      if (state.projectorMode) {
+        myClassId = picked;
+        writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      } else {
+        coachClassId = picked;
+      }
       myClassOpen = false;
       renderClassesPage();
       document.getElementById('my-class-toggle').focus({ preventScroll: true });
@@ -10163,62 +10186,72 @@
       document.getElementById('my-class-toggle').focus({ preventScroll: true });
     }
 
-    // Student View's dropdown at the top of Classes: pick a class once, and this device shows how it is doing.
-    function renderMyClass(round) {
-      const cls = CLASS_MAP[myClassId];
+    // The card at the top of Classes. Students see the class they picked; coaches see Next Up until they pick one.
+    function renderMyClass(round, nextUp) {
+      const coach = !state.projectorMode;
+      const cls = coach ? CLASS_MAP[coachClassId] || nextUp || CLASS_MAP[myClassId] : CLASS_MAP[myClassId];
       const open = myClassOpen;
+      const pick = (id, label, on) => `<button type="button" onclick="chooseMyClass('${id}')" aria-pressed="${on}" class="min-h-[2.75rem] px-2 py-1.5 rounded-xl bg-slate-950/70 border ${on ? 'border-amber-400' : 'border-emerald-500/35'} hover:border-amber-400 active:scale-95 font-broadcast text-lg leading-tight text-white cursor-pointer transition">${label}</button>`;
       const group = grade => `
         <div class="space-y-1.5">
           <h3 class="text-sm font-extrabold text-emerald-300">${grade} Grade</h3>
           <div class="grid grid-cols-2 lg:grid-cols-6 gap-2">
-            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => `
-              <button type="button" onclick="chooseMyClass('${c.id}')" aria-pressed="${c.id === myClassId}" class="min-h-[2.75rem] px-2 py-1.5 rounded-xl bg-slate-950/70 border ${c.id === myClassId ? 'border-amber-400' : 'border-emerald-500/35'} hover:border-amber-400 active:scale-95 font-broadcast text-lg leading-tight text-white cursor-pointer transition">${escapeHTML(c.name)}</button>
-            `).join('')}
+            ${ALL_CLASSES.filter(c => c.grade === grade).map(c => pick(c.id, escapeHTML(c.name), Boolean(cls) && c.id === cls.id)).join('')}
           </div>
         </div>`;
-      let goal = '';
-      let summary = '';
-      if (cls && !open) {
-        const standing = round && getMyClassStanding(round, cls.id);
-        const store = ensureClassBadgeStore(cls.id);
-        const stat = (value, label, color) => `
-          <div class="flex flex-col items-center justify-center rounded-xl bg-slate-950/70 border border-emerald-500/30 px-1.5 py-2 text-center">
-            <div class="font-broadcast text-2xl lg:text-5xl leading-tight ${color}">${value}</div>
-            <div class="text-xs lg:text-base font-bold text-emerald-200">${label}</div>
-          </div>`;
-        goal = standing
-          ? `<p class="my-class-goal w-full lg:w-auto lg:flex-1 min-w-0 rounded-xl px-3 py-2 font-broadcast text-lg lg:text-xl text-amber-200 uppercase">${escapeHTML(getNextGoalText(round, standing))}</p>`
-          : '<p class="w-full lg:w-auto lg:flex-1 text-sm font-bold text-slate-200">Your class is not in this round. Check back for the next one!</p>';
-        // The class's own mini trophy case sits under its name, with this round's numbers beside it.
-        summary = `
-          <div class="mt-3 grid gap-2.5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-3.5">
-            <div class="class-trophies order-last lg:order-none self-start w-full max-w-sm mx-auto px-3 py-2 space-y-1.5" role="group" aria-label="Our Trophy Case">
-              ${TROPHY_SHELVES.map(ids => `<div class="class-shelf flex justify-between px-1 pb-1">${ids.map(id => `<button type="button" onclick="openBadge('${cls.id}', '${id}')" aria-label="${BADGE_MAP[id].name}" class="cursor-pointer active:scale-90 transition">${renderBadgeCoinSVG(BADGE_MAP[id], 40, !store[id])}</button>`).join('')}</div>`).join('')}
-            </div>
-            <div class="flex flex-col gap-2.5 min-w-0">
-              ${standing ? `
-              <div class="grid grid-cols-3 gap-2 lg:gap-3.5 lg:flex-1">
-                ${stat(Number(standing.result.points) || 0, 'Points This Round', 'text-white')}
-                ${stat(Number(standing.result.streak) || 0, 'Days in a Row', 'text-cool')}
-                ${round.completed
-                  ? stat(getClassAllTimePoints(cls.id), 'Season Points', 'text-emerald-300')
-                  : stat(standing.result.status === 'Yes' ? 'Yes!' : 'Not Yet', 'Ran Today', 'text-emerald-300')}
-              </div>` : ''}
-              <button type="button" onclick="openClassroomProfile('${cls.id}')" class="self-end min-h-[2.75rem] px-3.5 rounded-xl text-sm font-extrabold border border-emerald-400/45 bg-[#0E6B38] hover:bg-emerald-600 text-white cursor-pointer whitespace-nowrap">Class Profile</button>
-            </div>
-          </div>`;
-      }
+      const title = `
+        <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="min-w-0 min-h-[2.75rem] flex items-center gap-3 text-left cursor-pointer">
+          <span class="min-w-0 font-broadcast text-[1.6rem] lg:text-[2.2rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
+          <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
+        </button>${coach && cls && nextUp && cls.id === nextUp.id ? '<span class="rounded-full bg-emerald-200 text-emerald-950 text-sm font-extrabold px-3 py-0.5">Next Up</span>' : ''}`;
+      const body = open
+        ? `<div class="space-y-3">${coach && coachClassId ? `<div class="grid">${pick('', 'Back to Next Up', false)}</div>` : ''}${group('4th')}${group('5th')}</div>`
+        : '';
       return `
-        <section class="glass-card rounded-2xl p-3 lg:px-5">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" id="my-class-toggle" onclick="toggleMyClassMenu()" aria-expanded="${open}" class="${goal ? 'w-full lg:w-auto' : 'w-full'} min-h-[2.75rem] flex items-center justify-between gap-3 text-left cursor-pointer">
-              <span class="min-w-0 font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">${cls ? escapeHTML(cls.name) : 'Which Class Are You In?'}</span>
-              <svg viewBox="0 0 24 24" class="shrink-0 w-6 h-6 text-emerald-300 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
-            </button>
-            ${goal}
-          </div>
-          ${open ? `<div class="mt-2 space-y-3">${group('4th')}${group('5th')}</div>` : summary}
+        <section id="my-class-card" class="glass-card rounded-2xl p-3 lg:px-5 space-y-2.5">
+          ${cls && !open ? renderWoodlandClass(cls, { title, expanded: myClassExpanded, toggle: 'toggleMyClassCard()' }) : `<div class="flex items-center gap-3">${title}</div>${body}`}
         </section>`;
+    }
+
+    function toggleMyClassCard() {
+      myClassExpanded = !myClassExpanded;
+      renderClassesPage();
+      document.getElementById('my-class-expand').focus({ preventScroll: true });
+    }
+
+    // A coach's Yes or No for one class. Tapping the lit answer again takes it back.
+    function markClassCard(classId, status) {
+      const round = getCurrentLiveRound();
+      const entry = round && (round.entries || []).find(e => (e.classes || []).some(c => c.classId === classId));
+      if (!entry) return;
+      const now = entry.classes.find(c => c.classId === classId).status;
+      setClassResultStatus(round.id, entry.id, classId, now === status ? 'Please Update' : status);
+    }
+
+    function renderClassBoard() {
+      const board = document.getElementById('class-board');
+      const cls = CLASS_MAP[popClassId];
+      board.classList.toggle('hidden', !cls);
+      document.documentElement.classList.toggle('class-board-open', Boolean(cls));
+      if (!cls) return;
+      document.getElementById('class-board-title').textContent = cls.name;
+      const html = renderWoodlandClass(cls, { expanded: popExpanded, toggle: 'toggleClassBoard()' });
+      const body = document.getElementById('class-board-body');
+      if (html !== body.drawn) body.innerHTML = body.drawn = html;
+    }
+
+    function toggleClassBoard() {
+      popExpanded = !popExpanded;
+      renderClassBoard();
+      document.querySelector('#class-board-body .class-expand').focus({ preventScroll: true });
+    }
+
+    function closeClassBoard() {
+      const classId = popClassId;
+      popClassId = '';
+      renderClassBoard();
+      const back = popOpener && popOpener.isConnected ? popOpener : document.querySelector(`#view-classes [data-class="${classId}"]`);
+      if (back) back.focus({ preventScroll: true });
     }
 
     // =========================================================================
@@ -10524,20 +10557,10 @@
 
     // The same picture is never drawn twice, so another coach's save can't restart a move or lose a tap.
     function renderClassesPage() {
-      const cls = state.activeTab === 'classprofile' && CLASS_MAP[state.selectedProfileClassId];
-      const html = cls ? renderWoodlandClass(cls) : renderWoodlandSchool();
+      const html = renderWoodlandSchool();
       if (html === classesHTML) return;
       classesHTML = html;
       document.getElementById('view-classes').innerHTML = html;
-    }
-
-    // A class grows out of the name that was tapped, and the school settles back when leaving.
-    function growClassesPage(spot) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const view = document.getElementById('view-classes');
-      const box = view.getBoundingClientRect();
-      view.style.transformOrigin = spot ? `${spot.left + spot.width / 2 - box.left}px ${spot.top + spot.height / 2 - box.top}px` : 'center top';
-      view.animate([{ transform: `scale(${spot ? 0.3 : 1.08})`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
     }
 
     function showWoodlandSide(eastSide) {
@@ -10610,7 +10633,7 @@
         // Waiting is faint lettering with a soft white glow drifting across it; the glow is a second, hidden copy of the word.
         const glow = look === 'is-waiting' ? `<span class="school-glow" style="--glow-delay:-${glowTurn(cls) * 1.6}s" aria-hidden="true"><span>${word}</span></span>` : '';
         const pill = word ? `<b class="school-pill ${look}">${word}${glow}</b>` : '';
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}')" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
@@ -10633,7 +10656,7 @@
 
       // The chosen class is remembered on this device, never in the shared scores.
       return page(`
-        ${state.projectorMode ? renderMyClass(round) : ''}
+        ${renderMyClass(round, nextUp)}
         <div class="grid lg:grid-cols-[1.6fr_1fr] gap-3 lg:gap-3.5">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5 lg:py-3.5 min-w-0">
             <div class="flex items-center justify-between gap-3">
@@ -10671,7 +10694,7 @@
       return parts.map(part => ({ ...part, length: Math.max(0.5, part.length - gap) }));
     }
 
-    function renderWoodlandClass(cls) {
+    function renderWoodlandClass(cls, { title = '', expanded = true, toggle = '' } = {}) {
       const round = getCurrentLiveRound();
       const standing = round && getMyClassStanding(round, cls.id);
       const mates = standing ? standing.entry.classes.filter(c => c.classId !== cls.id && CLASS_MAP[c.classId]).map(c => CLASS_MAP[c.classId].name) : [];
@@ -10718,18 +10741,56 @@
         streak > 0 ? nowBox('Current Streak', streak, streak === 1 ? 'Day' : 'Days') : ''
       ].join('');
 
-      // The space at the end lets phones scroll the report button clear of the Timer button.
-      return `
-        <div class="space-y-3 lg:space-y-3.5 pb-16 lg:pb-0">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
-            <button id="class-back-btn" type="button" onclick="returnToHub()" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">${escapeHTML(getBackTargetInfo().label)}</button>
-            <h2 class="w-full lg:w-auto font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
-            ${mates.length ? `
-            <div class="flex items-center gap-2.5 lg:ml-auto text-sm lg:text-base leading-tight font-bold text-emerald-200">
-              ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
-            </div>` : ''}
+      // This round and the season, with the coach's Yes and No right beside them.
+      const pointBox = (label, number, color) => `
+        <div class="flex-1 lg:flex-none lg:min-w-[9rem] rounded-xl bg-slate-950/70 border border-emerald-500/30 px-3 py-1.5 text-center">
+          <div class="font-broadcast text-3xl lg:text-4xl leading-tight ${color}">${number}</div>
+          <div class="text-xs lg:text-sm font-bold text-emerald-200">${label}</div>
+        </div>`;
+      const answer = status => `<button type="button" onclick="markClassCard('${cls.id}', '${status}')" aria-pressed="${roundResult.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="min-w-[3.5rem] min-h-[3rem] rounded-xl text-base font-extrabold text-white border cursor-pointer active:scale-95 transition ${roundResult.status === status ? 'bg-[#0E6B38] border-amber-400' : 'bg-slate-950/70 border-emerald-400/60'}">${status}</button>`;
+      const answers = !state.projectorMode && roundResult && !round.completed
+        ? `<div class="flex gap-1.5 items-stretch">${answer('Yes')}${answer('No')}</div>` : '';
+
+      const header = `
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          ${title ? `<div class="w-full lg:w-auto lg:flex-1 min-w-0 flex items-center justify-between lg:justify-start gap-3">${title}</div>` : ''}
+          <div class="flex gap-2 w-full lg:w-auto lg:ml-auto">${answers}${roundResult ? pointBox(round.completed ? 'Last Round' : 'This Round', roundPoints, 'text-white') : ''}${pointBox('Season Points', mine, 'text-amber-300')}</div>
+        </div>`;
+      const goalCard = `<div class="goal-next relative rounded-2xl px-4 py-3 lg:px-8">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</div>`;
+      const button = !toggle ? '' : `
+        <button type="button" ${title ? 'id="my-class-expand"' : ''} onclick="${toggle}" aria-expanded="${expanded}" class="class-expand w-full min-h-[2.75rem] rounded-xl text-sm font-extrabold text-emerald-100 border border-emerald-400/45 cursor-pointer active:scale-[0.99] transition">${expanded ? 'Collapse ↑' : 'Expand ↓'}</button>`;
+      if (!expanded) return header + goalCard + button;
+
+      // Everything else opens downward, under the card.
+      const points = ALL_CLASSES.filter(c => c.grade === cls.grade).map(c => getClassAllTimePoints(c.id));
+      const rank = points.filter(p => p > mine).length + 1;
+      const tied = points.filter(p => p === mine).length > 1;
+      const nth = `${rank}${rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th'}`;
+      const badgeIds = TROPHY_SHELVES.flat();
+      const gap = Math.max(...points) - mine;
+      const fact = (value, label) => `
+        <div class="rounded-xl bg-slate-950/70 border border-emerald-500/30 px-3 py-2 text-center">
+          <div class="font-broadcast text-3xl leading-tight text-amber-300">${value}</div>
+          <div class="text-sm font-bold text-emerald-100">${label}</div>
+        </div>`;
+      const facts = `
+        <section class="glass-card rounded-2xl p-3.5 lg:px-5 space-y-2.5">
+          <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Fun Facts</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${fact(`${tied ? 'Tied ' : ''}${nth}`, `in ${cls.grade} grade this season`)}
+            ${fact(`${schoolTotal ? Math.round(mine / schoolTotal * 100) : 0}%`, "of all Woodland's points")}
+            ${fact(`${badgeIds.filter(id => store[id]).length} of ${badgeIds.length}`, 'badges earned')}
+            ${gap > 0 ? fact(gap, `${gap === 1 ? 'point' : 'points'} behind the grade leader`) : fact('Leading', 'the grade')}
           </div>
-          <section class="glass-card goal-next relative rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</section>
+          ${standing ? `<p class="text-center text-base font-extrabold text-amber-200">${escapeHTML(getNextGoalText(round, standing))}</p>` : ''}
+          ${mates.length ? `
+          <div class="flex items-center justify-center gap-2.5 text-sm lg:text-base font-bold text-emerald-200">
+            ${renderEntryLogo(standing.entry, 36)}<span>Our Teammates <strong class="text-white">${escapeHTML(mates.join(', '))}</strong></span>
+          </div>` : ''}
+        </section>`;
+
+      return header + goalCard + button + `
+        <div class="space-y-3">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
@@ -10737,7 +10798,7 @@
             </div>
             <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
           </section>
-          <div class="grid lg:grid-cols-[1fr_20rem] gap-3 lg:gap-3.5">
+          ${facts}
           <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11] flex flex-col lg:flex-row items-center gap-3 lg:gap-8">
             <h3 class="lg:hidden font-broadcast text-2xl leading-tight text-white">#LifeintheW</h3>
             <svg class="help-ring" viewBox="0 0 120 120" role="img" aria-label="Our class has ${mine} of Woodland's ${schoolTotal} points">
@@ -10762,7 +10823,6 @@
             </div>
             <button type="button" onclick="downloadClassReport('${cls.id}')" class="w-full min-h-[2.75rem] px-3 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">${drawnIcon('download', 'is-text')} Download Classroom Report</button>
           </section>
-          </div>
         </div>`;
     }
 
@@ -11112,7 +11172,8 @@
       renderTrends();
       renderBadges();
       renderTeamProfile();
-      if (state.activeTab === 'classes' || state.activeTab === 'classprofile') renderClassesPage();
+      if (state.activeTab === 'classes') renderClassesPage();
+      renderClassBoard();
       if (state.activeTab === 'schedule') renderSchedulePage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
@@ -11168,6 +11229,12 @@
       });
       document.getElementById('home-board').addEventListener('keydown', event => {
         if (event.key === 'Escape') showHomeBoard(false);
+      });
+      document.getElementById('class-board').addEventListener('click', event => {
+        if (event.target === event.currentTarget) closeClassBoard(); // tapped beside it
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && popClassId && !document.querySelector('dialog[open]')) closeClassBoard();
       });
       initializeMobileTimerPopup();
       initializeFirebaseSync();

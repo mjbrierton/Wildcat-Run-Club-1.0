@@ -21,6 +21,8 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
     BADGE_MAP: new Proxy({}, { get: (_, id) => ({ id, name: id }) }),
     myClassId: 'b',
     state: { projectorMode: false },
+    renderMyClass: () => '',
+    getNextGoalText: () => 'Next team goal',
     getBackTargetInfo: () => ({ tab: 'classes', label: '← All Classes' }),
     canSeeHiddenPages: () => headCoach,
     drawnIcon: (name, className, label = '') => `[${name}:${label}]`,
@@ -91,7 +93,6 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
 test('the class page shows the next badge, then trophies, then the ring, with the report last', () => {
   const html = setup()("renderWoodlandClass(CLASS_MAP.a)");
   assert.match(html, /NEXT BADGE[\s\S]*Our Trophy Case[\s\S]*#LifeintheW[\s\S]*Our Season[\s\S]*Fourth Grade Season[\s\S]*Woodland Season[\s\S]*Celebrate your progress![\s\S]*downloadClassReport\('a'\)/);
-  assert.match(html, /← All Classes</);
   assert.doesNotMatch(html, /Our Teammates/); // a class running on its own has none
   assert.match(html, /help-ring/);
 });
