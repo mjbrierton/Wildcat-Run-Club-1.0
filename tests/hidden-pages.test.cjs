@@ -22,7 +22,7 @@ function setup({ signedIn = true, student = false, readHeadCoach = async () => t
   vm.runInContext(`
     let headCoachVerified = false;
     let firebaseCurrentUser = ${signedIn ? '{ uid: "mike" }' : 'null'};
-    let state = { projectorMode: ${student}, activeTab: 'schedule', previousTab: 'schedule' };
+    let state = { projectorMode: ${student}, activeTab: 'trends', previousTab: 'trends' };
     const isFirebaseSignedIn = () => Boolean(firebaseCurrentUser);
     const renderNavigation = () => renderHiddenPages();
     const renderAll = renderNavigation;
@@ -39,11 +39,10 @@ test('the Head Coach sees hidden pages in Coach View', async () => {
   await s.context.checkHeadCoach(s.user);
   assert.equal(s.shown(), true);
   s.run('renderHiddenPages()');
-  assert.equal(s.buttons().length, 2); // Schedule and Trends; drawing the menu again never doubles them
-  assert.deepEqual(s.buttons().map(button => button[0]), ['tab-btn-walkthrough', 'tab-btn-walkthrough']); // right below the Run Club folder
-  assert.match(s.buttons()[0][1], /switchTab\('schedule'\)[\s\S]*hidden/);
-  assert.match(s.buttons()[1][1], /switchTab\('trends'\)[\s\S]*Trends & Progress[\s\S]*hidden/);
-  assert.equal(s.run('state.activeTab'), 'schedule');
+  assert.equal(s.buttons().length, 1); // Trends; drawing the menu again never doubles them
+  assert.deepEqual(s.buttons().map(button => button[0]), ['tab-btn-walkthrough']); // right below the Run Club folder
+  assert.match(s.buttons()[0][1], /switchTab\('trends'\)[\s\S]*Trends & Progress[\s\S]*hidden/);
+  assert.equal(s.run('state.activeTab'), 'trends');
 });
 
 test('other coaches get no hidden pages, and Back never leads to one', async () => {
@@ -52,7 +51,7 @@ test('other coaches get no hidden pages, and Back never leads to one', async () 
     await s.context.checkHeadCoach(s.user);
     s.run('renderHiddenPages()');
     assert.equal(s.shown(), false);
-    assert.equal(s.run('state.activeTab'), 'schedule'); // the page shows "This page is for coaches" (tests/coaches-only.test.cjs)
+    assert.equal(s.run('state.activeTab'), 'trends'); // the page shows "This page is for coaches" (tests/coaches-only.test.cjs)
     assert.equal(s.run('state.previousTab'), 'quicklook');
   }
 });

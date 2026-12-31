@@ -181,7 +181,26 @@ test('a month with one event says Key Date', () => {
   assert.doesNotMatch(scheduleCode, /'Special Day|>Special Day/);
 });
 
-test('only coaches get the arrows and the other views', () => {
-  assert.match(source, /const view = isCoach \? scheduleView : 'day';\s+const shown = \(isCoach && scheduleDate\) \|\| today;/);
-  assert.doesNotMatch(setup().run("renderScheduleDay(getSchedule(), '2027-01-27', '2027-01-27')"), /schedule-arrow/);
+test('the unit view groups special days inside their unit', () => {
+  const s = setup();
+  const unit = key => s.run(`getScheduleUnit(getScheduleUnits(getScheduleDays(getSchedule())), '${key}').unit.name`);
+  assert.equal(unit('2026-09-18'), 'Soccer'); // a Fitness Day inside Soccer
+  assert.equal(unit('2026-12-30'), 'Cooperative Games'); // a break shows what is next
+  assert.equal(unit('2027-07-01'), 'Field Day');
+  const html = s.text(s.run("renderScheduleUnit(getSchedule(), '2026-09-18', '2026-09-18')"));
+  assert.match(html, /Soccer Mon, Sep 14th to Wed, Sep 30th .* Fitness Day: Cooperative Pacer .* Championship/);
+});
+
+test('the week opens on the next school week during a break', () => {
+  const { run } = setup();
+  const start = (view, today) => run(`getScheduleStart(getSchedule(), '${view}', '${today}')`);
+  assert.equal(start('week', '2026-12-30'), '2027-01-05');
+  assert.equal(start('week', '2027-01-09'), '2027-01-11'); // Saturday
+  assert.equal(start('week', '2027-01-27'), '2027-01-27');
+  assert.equal(start('day', '2026-12-30'), '2026-12-30');
+});
+
+test('students get Day, Week, Month and Unit, and only the Head Coach gets Year', () => {
+  assert.match(source, /viewButton\('unit', 'Unit'\)\}\$\{canEdit \? viewButton\('year', 'Year'\) : ''\}/);
+  assert.match(source, /if \(tabName === 'schedule'\) \{ scheduleView = 'week'; scheduleDate = ''; \}/);
 });

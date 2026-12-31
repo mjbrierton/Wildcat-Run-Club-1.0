@@ -10,7 +10,7 @@ const context = vm.createContext({});
 vm.runInContext([
   slice('    function isBigCatRound(', '    function renderRoundContestFormatSVG('),
   slice('    function getEntryTotalPoints(', '    function getCompletedPodiumSlots('),
-  slice('    function getMyClassStanding(', '    function renderClassPicker(')
+  slice('    function getMyClassStanding(', '    // CLASS GOALS:')
 ].join('\n'), context);
 
 const makeRound = (points, extra = {}) => ({
