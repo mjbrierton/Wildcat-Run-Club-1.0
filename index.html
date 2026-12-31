@@ -2231,6 +2231,9 @@
     #badge-dialog::backdrop {
       background: rgba(0, 0, 0, 0.8);
     }
+    #badge-dialog.is-edit { position: fixed; right: auto; bottom: auto; margin: 0; width: 15rem; border: 1px solid #6ee7b7; border-radius: 1rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+    #badge-dialog.is-edit::backdrop { background: rgba(0, 0, 0, 0.35); }
+    #badge-dialog.is-edit .check-answer { min-height: 2.75rem; font-size: 1rem; }
     #badge-dialog.is-asking { border: 2px solid #fbbf24; }
   </style>
 
@@ -7613,6 +7616,8 @@
       const dialog = document.getElementById('badge-dialog');
       if (dialog.open) dialog.close();
       dialog.classList.toggle('is-asking', asking);
+      dialog.classList.toggle('is-edit', false);
+      if (dialog.style) dialog.style.top = dialog.style.left = '';
       dialog.innerHTML = html;
       dialog.showModal();
     }
@@ -10174,7 +10179,7 @@
     let popClassId = ''; // another class opened over the page
     let popOpener = null;
     // A coach's Yes or No waits a moment before it saves, so a wrong tap can be fixed. This device only.
-    const CHECK_HOLD_MS = 10000;
+    const CHECK_HOLD_MS = 5000;
     const CHECK_SHOWN_MS = 5000; // then the card moves on to Next Up
     const pendingChecks = new Map(); // classId -> { status, was, timer }
     let savedCardClassId = '';
@@ -10291,7 +10296,7 @@
     // The saved bar ignores a quick tap. Press and hold it (or right-click, or press Enter) to change the answer.
     const EDIT_HOLD_MS = 500;
 
-    function openCheckEditor(classId) {
+    function openCheckEditor(classId, spot) {
       const found = findClassInLiveRound(classId);
       if (state.projectorMode || !found) return;
       const status = found.result.status;
@@ -10299,15 +10304,21 @@
       const other = status === 'Yes' ? 'No' : 'Yes';
       const option = (next, label, look) => `<button type="button" onclick="editCheck('${classId}', '${next}')" class="check-answer ${look} w-full">${label}</button>`;
       showBadgeDialog(`
-        <div class="p-5 space-y-3 text-center">
-          ${BADGE_CLOSE_BUTTON}
-          <div class="space-y-1 px-10">
-            <h2 id="badge-dialog-title" class="font-broadcast text-3xl leading-tight uppercase text-white">${escapeHTML(CLASS_MAP[classId].name)}</h2>
-            <p class="text-base font-extrabold text-emerald-200">Saved today: ${status === 'Yes' ? 'Point Earned!' : 'Next Time'}</p>
-          </div>
+        <div class="p-3 space-y-2 text-center">
+          <h2 id="badge-dialog-title" class="font-broadcast text-lg leading-tight uppercase text-white">${escapeHTML(CLASS_MAP[classId].name)}</h2>
           ${option(other, `Change to ${other === 'Yes' ? 'Point Earned!' : 'Next Time'}`, `is-${other.toLowerCase()} is-saved`)}
           ${option('Please Update', 'Clear Answer', 'is-clear')}
+          <button type="button" onclick="closeBadgeDialog()" class="w-full min-h-[2.5rem] text-sm font-extrabold text-emerald-100 cursor-pointer">Cancel</button>
         </div>`);
+      // A small menu right by the button, kept inside the screen.
+      const dialog = document.getElementById('badge-dialog');
+      dialog.classList.add('is-edit');
+      const height = dialog.offsetHeight;
+      const above = spot.top - height - 8;
+      const top = above >= 8 ? above : Math.min(spot.bottom + 8, window.innerHeight - height - 8);
+      const left = spot.left + spot.width / 2 - dialog.offsetWidth / 2;
+      dialog.style.top = `${Math.max(8, top)}px`;
+      dialog.style.left = `${Math.max(8, Math.min(left, document.documentElement.clientWidth - dialog.offsetWidth - 8))}px`;
     }
 
     function editCheck(classId, status) {
@@ -10329,7 +10340,8 @@
         if (!button || event.button !== 0) return;
         start = event;
         const classId = button.dataset.edit;
-        timer = setTimeout(() => openCheckEditor(classId), EDIT_HOLD_MS);
+        const spot = button.getBoundingClientRect(); // the card may redraw during the hold
+        timer = setTimeout(() => openCheckEditor(classId, spot), EDIT_HOLD_MS);
       });
       document.addEventListener('pointermove', event => {
         if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10) stop(); // scrolling
@@ -10341,12 +10353,12 @@
         if (!button) return;
         event.preventDefault();
         stop();
-        if (!document.getElementById('badge-dialog').open) openCheckEditor(button.dataset.edit);
+        if (!document.getElementById('badge-dialog').open) openCheckEditor(button.dataset.edit, button.getBoundingClientRect());
       });
       // A keyboard or screen reader "click" has no pointer behind it.
       document.addEventListener('click', event => {
         const button = bar(event);
-        if (button && event.detail === 0) openCheckEditor(button.dataset.edit);
+        if (button && event.detail === 0) openCheckEditor(button.dataset.edit, button.getBoundingClientRect());
       });
     }
 
@@ -10885,7 +10897,7 @@
         answers = saved && !pending
           ? `<button type="button" data-edit="${cls.id}" aria-haspopup="dialog" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Press and Hold to Edit</small></button>`
           : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
-             ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 10 seconds. Tap again to cancel.</p>' : ''}`;
+             ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 5 seconds. Tap again to cancel.</p>' : ''}`;
       }
       const goalCard = `<div class="goal-next relative rounded-2xl px-4 py-3 lg:px-8">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</div>`;
       const button = !toggle ? '' : `
