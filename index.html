@@ -1374,7 +1374,7 @@
       .school-pill { padding: 0 0.3rem; }
       .school-class svg { font-size: 1.45rem; }
     }
-    /* Schedule page (hidden until it is ready) */
+    /* Schedule page */
     .load-bar {
       height: 1.5rem;
       padding: 4px;
@@ -1424,7 +1424,7 @@
     .schedule-row.is-button:hover { background: rgba(148, 239, 204, 0.1); }
     .schedule-row.is-past { opacity: 0.62; }
     .schedule-row.is-today { border-color: #ffd84d; background: #14724a; }
-    #view-schedule .school-side { grid-template-columns: repeat(4, 1fr); }
+    #view-schedule .school-side { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
     .schedule-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .schedule-arrow {
       display: grid;
@@ -1524,7 +1524,7 @@
       appearance: none;
     }
     .schedule-input[type="date"] { padding: 0 0.5rem; }
-    .schedule-days { display: grid; gap: 0.5rem 1.5rem; }
+    .schedule-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem 1.5rem; }
     @media (min-width: 1024px) {
       .load-bar { height: 2.25rem; }
       .load-bar span { min-width: 1.6rem; }
@@ -2895,6 +2895,10 @@
             <span>Why We Run</span>
           </button>
         </div>
+        <button id="tab-btn-schedule" type="button" onclick="switchTab('schedule')" class="nav-tab-btn w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
+          <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-calendar"/></svg>
+          <span>Schedule</span>
+        </button>
         <button id="tab-btn-walkthrough" type="button" onclick="openWelcomeTour()" class="w-full h-10 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-900/90">
           <svg class="drawn-icon text-xl" aria-hidden="true"><use href="#icon-question"/></svg>
           <span>Walkthrough</span>
@@ -2953,6 +2957,8 @@
 
     <!-- VIEW 1: QUICK LOOK -->
     <div id="view-quicklook" class="space-y-6">
+      <!-- Today in PE. A tap opens the Schedule on the week. -->
+      <button id="ql-schedule" type="button" onclick="switchTab('schedule')" class="glass-card rounded-2xl p-4 sm:p-6 block w-full text-left cursor-pointer"></button>
       <!-- Big screens open the round page. Phones open the leaderboard over Home. -->
       <div id="ql-snapshot-card" class="glass-card rounded-2xl p-4 sm:p-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:gap-y-3">
         <div id="ql-season" class="season-label md:hidden w-full -mb-2.5"></div>
@@ -3386,7 +3392,7 @@
     <!-- VIEW: CLASSES (all of Woodland Intermediate, then one class) -->
     <div id="view-classes" class="hidden"></div>
 
-    <!-- VIEW: SCHEDULE (hidden until it is ready) -->
+    <!-- VIEW: SCHEDULE -->
     <div id="view-schedule" class="hidden"></div>
 
     <!-- VIEW: ROUNDS -->
@@ -7051,7 +7057,6 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'schedule', name: 'Schedule', icon: 'calendar', before: 'walkthrough' },
       { tab: 'trends', name: 'Trends & Progress', icon: 'trends', before: 'walkthrough' }
     ];
 
@@ -7774,7 +7779,7 @@
         location: mobile => mobile ? 'Bottom Dock → Home' : 'Side Bar → Home',
         description: mobile => mobile
           ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
-          : 'See the current round, R.O.A.R. leaders, and hot streaks. Pick your class on the Classes page.'
+          : 'See today\'s PE, the current round, R.O.A.R. leaders, and hot streaks. Pick your class on the Classes page.'
       },
       {
         title: 'Rounds and the timer',
@@ -7912,7 +7917,7 @@
         </button>`);
     }
 
-    // A coach-only page (Workouts for coaches; Trends and Schedule for the Head Coach) that this device can't open.
+    // A coach-only page (Workouts for coaches; Trends for the Head Coach) that this device can't open.
     function isCoachOnlyBlocked(tab) {
       if (tab === 'workouts') return !canSeeWorkouts();
       return isHiddenPage(tab) && !canSeeHiddenPages();
@@ -8138,7 +8143,7 @@
           : 'px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white';
       }
 
-      const tabIds = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds'];
+      const tabIds = ['quicklook', 'classes', 'whywerun', 'badges', 'trends', 'formats', 'rounds', 'schedule'];
       tabIds.forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         if (!btn) return;
@@ -8187,9 +8192,9 @@
         else button.removeAttribute('aria-current');
       });
 
-      // Round Formats, Workouts, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
+      // Round Formats, Schedule, Workouts, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
-      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab)
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab)
         || (barTab === 'rounds' && window.innerWidth < 768));
 
       updateBackButtons();
@@ -8228,6 +8233,8 @@
       if (!tabName) return;
       if (state.activeTab !== tabName) {
         state.previousTab = state.activeTab;
+        // Home shows today, so the Schedule opens one step wider, on the week.
+        if (tabName === 'schedule') { scheduleView = 'week'; scheduleDate = ''; }
       }
       if (getRoundById(tabName)) {
         state.activeRoundId = tabName;
@@ -8432,7 +8439,7 @@
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
       // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so they sit just past the last page.
-      const curIdx = state.activeTab === 'formats' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
+      const curIdx = state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
         ? pages.length
         : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;
@@ -9342,7 +9349,7 @@
     }
 
     // =========================================================================
-    // SCHEDULE PAGE (hidden): today in PE, what's next, the whole year for coaches,
+    // SCHEDULE PAGE: today in PE, the week, the month and the unit for everyone, the whole year
     // and editing for the Head Coach. The plan lives in the database under "schedule",
     // apart from the scores, so an edit here can never touch a point or a badge.
     // =========================================================================
@@ -9405,10 +9412,11 @@
 
     let schedulePlan = null; // what the Head Coach saved, or null while the plan above is in use
     let scheduleWatching = false;
-    let scheduleView = 'day'; // day, week, month or year
+    let scheduleView = 'week'; // day, week, month, unit, or year (Head Coach)
     let scheduleDate = ''; // the day the arrows went to, or empty while following today
     let scheduleDraft = null; // the unit or day off being edited
     let scheduleHTML = '';
+    let homeScheduleHTML = '';
 
     const parseDateKey = key => new Date(`${key}T12:00:00Z`);
     // 1st, 2nd, 3rd, 4th, and 11th to 13th.
@@ -9475,6 +9483,7 @@
       firebase.database().ref('schedule').on('value', snapshot => {
         schedulePlan = snapshot.exists() ? normalizeSchedule(snapshot.val()) : null;
         if (state.activeTab === 'schedule') renderSchedulePage();
+        renderHomeSchedule();
       }, () => {
         scheduleWatching = false;
         console.info('The schedule rule is not set up yet, so the starter plan is showing.');
@@ -9496,6 +9505,8 @@
     }
 
     const formatFullDate = key => formatDateKey(key, { weekday: 'long', month: 'long', day: 'numeric' });
+
+    const formatWhenDate = key => formatDateKey(key, { weekday: 'short', month: 'short', day: 'numeric' });
 
     function renderLoadBar(done, total) {
       return `<div class="load-bar" role="img" aria-label="${done} of ${plural(total, 'Day')}"><span style="width:${done / total * 100}%"></span></div>`;
@@ -9545,7 +9556,7 @@
       return { first, done: daysBetween(from, today), total: daysBetween(from, first.key), left: daysBetween(today, first.key) };
     }
 
-    // Coaches get arrows on both sides of the date, the week or the month.
+    // Arrows sit on both sides of the date, the week, the month or the unit.
     function renderScheduleTop(plan, view, shown, title, hasArrows) {
       const arrow = (step, d) => `<button type="button" data-step="${step}" onclick="moveSchedule(${step})" ${getScheduleMove(plan, view, shown, step) ? '' : 'disabled'} aria-label="${step < 0 ? 'Last' : 'Next'} ${view[0].toUpperCase()}${view.slice(1)}" class="schedule-arrow"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
       return hasArrows ? `<div class="schedule-top">${arrow(-1, 'M15 5 L8 12 L15 19')}${title}${arrow(1, 'M9 5 L16 12 L9 19')}</div>` : title;
@@ -9553,6 +9564,53 @@
 
     const getMonday = key => addDays(key, -((parseDateKey(key).getUTCDay() + 6) % 7));
     const getWeek = key => [0, 1, 2, 3, 4].map(day => addDays(getMonday(key), day));
+
+    // The units in order. A special day inside a longer unit belongs to that unit.
+    function getScheduleUnits(days) {
+      const spans = new Map();
+      days.forEach(day => {
+        const span = spans.get(day.unit) || { unit: day.unit, first: day.key };
+        span.last = day.key;
+        spans.set(day.unit, span);
+      });
+      const list = [...spans.values()];
+      return list.filter(span => !list.some(other => other !== span && other.first <= span.first && span.last <= other.last));
+    }
+
+    // The unit under way on a date, or else the next one.
+    function getScheduleUnit(units, key) {
+      return units.find(span => key <= span.last) || units[units.length - 1];
+    }
+
+    // Where a view opens. On a weekend or a break, the week moves on to the next one with school.
+    function getScheduleStart(plan, view, today) {
+      if (view !== 'week') return today;
+      const next = getScheduleDays(plan).find(day => day.key >= today);
+      return next && next.key > getWeek(today)[4] ? next.key : today;
+    }
+
+    function renderScheduleUnit(plan, shown, today) {
+      const days = getScheduleDays(plan);
+      const span = getScheduleUnit(getScheduleUnits(days), shown);
+      if (!span) return '<section class="glass-card rounded-2xl p-5 text-center font-extrabold text-cool">No units yet.</section>';
+      const list = days.filter(day => day.key >= span.first && day.key <= span.last);
+      const done = list.filter(day => day.key <= today).length;
+      const range = span.first === span.last ? formatFullDate(span.first) : `${formatWhenDate(span.first)} to ${formatWhenDate(span.last)}`;
+      const title = `<div class="min-w-0 text-center"><h3 class="font-broadcast text-[1.6rem] lg:text-4xl leading-tight text-white uppercase" style="text-wrap:balance">${escapeHTML(span.unit.name)}</h3><p class="text-sm lg:text-lg font-extrabold text-emerald-200">${range}</p></div>`;
+      return `
+        <section class="glass-card rounded-2xl lg:rounded-3xl p-3 lg:px-9 lg:py-5">
+          ${renderScheduleTop(plan, 'unit', shown, title, true)}
+          ${list.length > 1 ? `<div class="mt-3">${renderLoadBar(done, list.length)}</div>` : ''}
+          <div class="schedule-days mt-3" style="--rows:${Math.ceil(list.length / 2)}">
+            ${list.map(day => `
+              <div class="schedule-row ${day.key === today ? 'is-today' : day.key < today ? 'is-past' : ''}" ${day.key === today ? 'aria-current="date"' : ''}>
+                <span class="w-[6.5rem] shrink-0 text-sm font-extrabold text-emerald-200">${formatWhenDate(day.key)}</span>
+                <span class="min-w-0 flex-1 font-extrabold text-white">${escapeHTML(day.unit !== span.unit ? [day.unit.name, day.activity].filter(Boolean).join(': ') : day.activity || span.unit.name)}</span>
+                <span class="hidden min-[360px]:inline shrink-0 text-2xl leading-none">${drawnIcon(getScheduleIcon(day.unit.name))}</span>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
 
     // Where an arrow goes, or empty when the plan has nothing further that way.
     function getScheduleMove(plan, view, shown, step) {
@@ -9566,6 +9624,11 @@
         date.setUTCMonth(date.getUTCMonth() + step);
         key = date.toISOString().slice(0, 10);
         return step < 0 ? (key.slice(0, 7) >= first.slice(0, 7) ? key : '') : (key <= last ? key : '');
+      }
+      if (view === 'unit') {
+        const units = getScheduleUnits(getScheduleDays(plan));
+        const next = units[units.indexOf(getScheduleUnit(units, shown)) + step];
+        return next ? next.first : '';
       }
       if (view === 'week') {
         key = addDays(getMonday(shown), step * 7);
@@ -9856,22 +9919,25 @@
       // Someone else's save must never wipe out what is being typed.
       if (scheduleDraft && page.querySelector('form')) return;
       const today = getGurneeDateKey();
-      const isCoach = isFirebaseSignedIn() && !state.projectorMode;
       const plan = getSchedule();
-      // Everyone else sees today only.
-      const view = isCoach ? scheduleView : 'day';
-      const shown = (isCoach && scheduleDate) || today;
+      // The whole year is where the Head Coach edits. Everyone else gets the other four.
+      const view = scheduleView === 'year' && !canEdit ? 'week' : scheduleView;
+      const start = getScheduleStart(plan, view, today);
+      const shown = scheduleDate || start;
       const viewButton = (name, label) => `<button type="button" onclick="showScheduleView('${name}')" aria-pressed="${name === view}">${label}</button>`;
       const content = view === 'year' ? renderScheduleYear(plan, today, canEdit)
         : view === 'month' ? renderScheduleMonth(plan, shown, today)
         : view === 'week' ? renderScheduleWeek(plan, shown, today)
-        : renderScheduleDay(plan, shown, today, isCoach);
-      const isAway = view === 'month' ? shown.slice(0, 7) !== today.slice(0, 7) : view === 'week' ? getMonday(shown) !== getMonday(today) : shown !== today;
+        : view === 'unit' ? renderScheduleUnit(plan, shown, today)
+        : renderScheduleDay(plan, shown, today, true);
+      const units = view === 'unit' ? getScheduleUnits(getScheduleDays(plan)) : null;
+      const isAway = view === 'month' ? shown.slice(0, 7) !== start.slice(0, 7) : view === 'week' ? getMonday(shown) !== getMonday(start)
+        : view === 'unit' ? getScheduleUnit(units, shown) !== getScheduleUnit(units, today) : shown !== today;
       const html = scheduleDraft ? renderScheduleForm() : `
         <div class="space-y-3 lg:space-y-4">
           <div class="grid gap-3 md:flex md:items-center md:justify-between">
             <h2 class="title-in-header font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>
-            ${isCoach ? `<div class="school-side md:w-[27rem]" role="group" aria-label="Choose What to See">${viewButton('day', 'Day')}${viewButton('week', 'Week')}${viewButton('month', 'Month')}${viewButton('year', 'Year')}</div>` : ''}
+            <div class="school-side md:w-[27rem]" role="group" aria-label="Choose What to See">${viewButton('day', 'Day')}${viewButton('week', 'Week')}${viewButton('month', 'Month')}${viewButton('unit', 'Unit')}${canEdit ? viewButton('year', 'Year') : ''}</div>
           </div>
           ${content}
           ${isAway && view !== 'year' ? `<button type="button" onclick="showScheduleView('${view}')" class="schedule-btn is-quiet mx-auto">Back to Today</button>` : ''}
@@ -9892,9 +9958,11 @@
 
     function moveSchedule(step) {
       const today = getGurneeDateKey();
-      const key = getScheduleMove(getSchedule(), scheduleView, scheduleDate || today, step);
+      const plan = getSchedule();
+      const start = getScheduleStart(plan, scheduleView, today);
+      const key = getScheduleMove(plan, scheduleView, scheduleDate || start, step);
       if (!key) return;
-      scheduleDate = key === today ? '' : key;
+      scheduleDate = key === start ? '' : key;
       renderSchedulePage();
       const arrows = [...document.querySelectorAll('#view-schedule .schedule-arrow')];
       (arrows.find(arrow => arrow.dataset.step === String(step) && !arrow.disabled) || arrows.find(arrow => !arrow.disabled)).focus({ preventScroll: true });
@@ -10917,7 +10985,45 @@
       document.getElementById('home-board-list').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function renderHomeSchedule() {
+      watchSchedule();
+      const card = document.getElementById('ql-schedule');
+      const today = getGurneeDateKey();
+      const plan = getSchedule();
+      const days = getScheduleDays(plan);
+      const now = days.find(day => day.key === today);
+      const next = days.find(day => day.key > today);
+      const unitDays = now ? days.filter(day => day.unit === now.unit) : [];
+      const noSchool = isWeekend(today) || plan.daysOff.some(off => coversDay(off, today));
+      const title = now ? now.unit.name : !next ? "That's a Wrap!" : noSchool ? 'No School' : 'No PE Plan';
+      const detail = now ? now.activity : next ? `Back ${formatDateKey(next.key, { weekday: 'long', month: 'long', day: 'numeric' })}` : 'See you next school year!';
+      const icon = now || next ? drawnIcon(getScheduleIcon((now || next).unit.name)) : drawnIcon('calendar');
+      const after = !next ? '' : now ? `Next: ${next.activity || next.unit.name}` : `First up: ${[next.unit.name, next.activity].filter(Boolean).join(' • ')}`;
+      const html = `
+        <span class="flex flex-wrap items-center justify-between gap-x-3">
+          <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-cool">Today in PE</span>
+          <span class="text-xs sm:text-sm font-extrabold text-emerald-200">${formatFullDate(today)}</span>
+        </span>
+        <span class="flex items-center justify-between gap-3 mt-2">
+          <span class="block min-w-0">
+            <span class="block font-broadcast text-4xl lg:text-5xl leading-tight text-white uppercase" style="overflow-wrap:anywhere">${escapeHTML(title)}</span>
+            ${detail ? `<span class="block font-broadcast text-2xl lg:text-3xl leading-tight ${now ? 'text-amber-300' : 'text-cool'}">${escapeHTML(detail)}</span>` : ''}
+          </span>
+          <span class="shrink-0 text-6xl lg:text-7xl leading-none">${icon}</span>
+        </span>
+        ${unitDays.length > 1 ? `<span class="block mt-3">${renderLoadBar(unitDays.indexOf(now) + 1, unitDays.length)}</span>` : ''}
+        <span class="flex flex-wrap justify-between gap-x-3 mt-2 text-sm lg:text-base font-extrabold text-white">
+          ${unitDays.length > 1 ? `<span>Day ${unitDays.indexOf(now) + 1} of ${unitDays.length}</span>` : ''}
+          ${after ? `<span class="text-cool">${escapeHTML(after)}</span>` : ''}
+        </span>
+        <span class="block mt-3 pt-3 border-t border-emerald-300/20 text-sm font-black text-amber-300 text-center">Open Full Schedule →</span>`;
+      if (html === homeScheduleHTML) return;
+      homeScheduleHTML = html;
+      card.innerHTML = html;
+    }
+
     function renderQuickLook() {
+      renderHomeSchedule();
       const liveRound = getCurrentLiveRound() || (state.rounds || [])[0];
       if (!liveRound) return;
 
@@ -11071,6 +11177,7 @@
           renderAll();
         }
         showCalendarDay();
+        renderHomeSchedule();
         if (state.activeTab === 'schedule') renderSchedulePage();
       }, 60000);
     });
