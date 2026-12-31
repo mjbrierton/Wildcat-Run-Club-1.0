@@ -2768,6 +2768,7 @@
     <div class="class-board-panel glass-card">
       <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
         <h2 id="class-board-title" class="min-w-0 font-broadcast text-2xl lg:text-3xl leading-tight text-white uppercase"></h2>
+        <div id="class-board-mine" class="hidden lg:block mr-auto"></div>
         <button id="class-board-close" type="button" onclick="closeClassBoard()" class="shrink-0 min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close</button>
       </div>
       <div id="class-board-body"></div>
@@ -10272,11 +10273,13 @@
       document.documentElement.classList.toggle('class-board-open', Boolean(cls));
       if (!cls) return;
       document.getElementById('class-board-title').textContent = cls.name;
-      // Another class shows everything at once. A student can make it theirs from here.
+      // Another class shows everything at once. A student can make it theirs from here:
+      // beside the name on a computer, under Point Totals on a phone.
       const mine = !state.projectorMode ? '' : cls.id === myClassId
-        ? '<p class="text-center text-base font-extrabold text-amber-200">This Is Your Class</p>'
-        : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] rounded-xl bg-amber-400 text-emerald-950 text-base font-extrabold cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
-      const html = mine + renderWoodlandClass(cls);
+        ? '<p class="text-center text-sm font-extrabold text-emerald-200">This Is Your Class</p>'
+        : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/60 bg-[#0c3723] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
+      document.getElementById('class-board-mine').innerHTML = mine;
+      const html = renderWoodlandClass(cls, { belowTotals: mine && `<div class="w-full lg:hidden">${mine}</div>` });
       const body = document.getElementById('class-board-body');
       if (html !== body.drawn) body.innerHTML = body.drawn = html;
     }
@@ -10729,7 +10732,7 @@
       return parts.map(part => ({ ...part, length: Math.max(0.5, part.length - gap) }));
     }
 
-    function renderWoodlandClass(cls, { title = '', expanded = true, toggle = '' } = {}) {
+    function renderWoodlandClass(cls, { title = '', expanded = true, toggle = '', belowTotals = '' } = {}) {
       const round = getCurrentLiveRound();
       const standing = round && getMyClassStanding(round, cls.id);
       const mates = standing ? standing.entry.classes.filter(c => c.classId !== cls.id && CLASS_MAP[c.classId]).map(c => CLASS_MAP[c.classId].name) : [];
@@ -10784,10 +10787,10 @@
       const header = `
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
           ${title ? `<div class="w-full lg:w-auto lg:flex-1 min-w-0 flex items-center justify-between lg:justify-start gap-3">${title}</div>` : ''}
-          <div class="w-full lg:w-auto lg:min-w-[19rem] lg:ml-auto rounded-xl bg-slate-950/70 border border-emerald-500/30 py-1.5 text-center">
+          <div class="w-full lg:w-auto lg:min-w-[19rem] lg:ml-auto rounded-xl bg-slate-950/70 border border-emerald-500/30 pt-2.5 pb-1.5 text-center">
             <p class="text-xs font-extrabold uppercase tracking-widest text-cool">Point Totals</p>
-            <div class="flex divide-x divide-emerald-500/30">${roundResult ? total(round.completed ? 'Last Round' : 'Round', roundPoints, 'text-white') : ''}${total('Season Total', mine, 'text-amber-300')}</div>
-          </div>
+            <div class="flex divide-x divide-emerald-500/30 mt-2">${roundResult ? total(shownRoundName(round).split(' • ')[0], roundPoints, 'text-white') : ''}${total('Season Total', mine, 'text-amber-300')}</div>
+          </div>${belowTotals}
         </div>`;
       // Dim until tapped, bright while it can still be changed, then one full bar once saved.
       const pending = pendingChecks.get(cls.id);
@@ -10796,7 +10799,7 @@
       if (!state.projectorMode && roundResult && !round.completed) {
         const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${cls.id}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="check-answer is-${status.toLowerCase()}">${status}</button>`;
         answers = saved && !pending
-          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved} Saved<small>Tap to Undo</small></button>`
+          ? `<button type="button" onclick="undoCheck('${cls.id}')" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Tap to Undo</small></button>`
           : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
              ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 10 seconds. Tap again to cancel.</p>' : ''}`;
       }

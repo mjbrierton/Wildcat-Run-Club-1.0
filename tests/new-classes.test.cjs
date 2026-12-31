@@ -21,6 +21,7 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
     BADGE_MAP: new Proxy({}, { get: (_, id) => ({ id, name: id }) }),
     myClassId: 'b',
     pendingChecks: new Map(),
+    shownRoundName: () => 'Round 3 • Run with Remi',
     state: { projectorMode: false },
     renderMyClass: () => '',
     getNextGoalText: () => 'Next team goal',
@@ -111,8 +112,8 @@ test('only coaches in Coach View see the goal button', () => {
 
 test('this round and a current streak show beside the season totals', () => {
   const page = options => setup(options)('renderWoodlandClass(CLASS_MAP.a)');
-  assert.match(page({ streak: 4 }), /Point Totals[\s\S]*>3<[\s\S]*Round[\s\S]*Season Total[\s\S]*This Round[\s\S]*>3<[\s\S]*Current Streak[\s\S]*>4<[\s\S]*Days[\s\S]*Our Season/);
-  assert.match(page({ completed: true }), /Last Round/);
+  assert.match(page({ streak: 4 }), /Point Totals[\s\S]*>3<[\s\S]*Round 3[\s\S]*Season Total[\s\S]*This Round[\s\S]*>3<[\s\S]*Current Streak[\s\S]*>4<[\s\S]*Days[\s\S]*Our Season/);
+  assert.match(page({ completed: true }), /Last Round/); // still named in the #LifeintheW box
   assert.doesNotMatch(page(), /Current Streak|Best Streak/);
 });
 
