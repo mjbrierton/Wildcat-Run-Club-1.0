@@ -3444,6 +3444,7 @@
         </div>
       </div>
 
+      <div id="trends-rpe"></div>
       <div id="trends-highlights-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
       <div id="trends-effort" class="space-y-3.5"></div>
       <div id="trends-patterns" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
@@ -5750,8 +5751,13 @@
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
       host.innerHTML = trendsCard('Wildcat RPE by Day', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
-          bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>')
-        + trendsCard('Effort Zones', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', scale);
+          bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>');
+      const meaning = `<div class="rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 mb-3">
+        <p class="font-broadcast text-lg sm:text-xl leading-tight text-white uppercase">RPE: Rate of Perceived Exertion</p>
+        <p class="text-sm sm:text-base font-bold text-white">It is a number from 1 to 5 for how much effort your body is showing.</p>
+      </div>`;
+      const zones = document.getElementById('trends-rpe');
+      if (zones) zones.innerHTML = trendsCard('Effort Zones', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', meaning + scale);
     }
 
     // The RPE buttons under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
