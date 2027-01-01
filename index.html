@@ -2174,7 +2174,7 @@
     /* === SPLASH CSS END === */
     #welcome-tour,
     #danger-confirm,
-    /* A class's name stays on one line and fills the space beside Point Totals. */
+    /* A class's name stays on one line; fitClassNames() sizes it to fill its row. */
     .class-card-name { font: 700 clamp(1.4rem, 7.6vw, 2.6rem)/1.2 Oswald, sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; }
     @media (min-width: 1024px) { .class-card-name { font-size: clamp(2.6rem, 4.4vw, 4.25rem); } }
     /* Phones: a shorter card, so Today's Progress is a small scroll away. */
@@ -10250,6 +10250,32 @@
         </div>`, true);
     }
 
+    // Each class name grows (or shrinks) until it just fills the room on its line.
+    function fitClassNames() {
+      const desktop = window.matchMedia('(min-width: 1024px)').matches;
+      document.querySelectorAll('.class-card-name').forEach(name => {
+        const row = name.parentElement;
+        name.style.fontSize = '';
+        if (!row.clientWidth) return; // not on screen
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        const others = [...row.children].filter(el => el !== name).reduce((sum, el) => sum + el.offsetWidth + gap, 0);
+        const size = parseFloat(getComputedStyle(name).fontSize) * (row.clientWidth - others - 2) / name.offsetWidth;
+        name.style.fontSize = `${Math.min(size, desktop ? 96 : 68)}px`;
+      });
+    }
+
+    // Refit whenever the card or pop-up is redrawn, shown or resized.
+    function watchClassNames() {
+      const boxes = ['view-classes', 'class-board-body'].map(id => document.getElementById(id));
+      const redrawn = new MutationObserver(fitClassNames);
+      const resized = new ResizeObserver(fitClassNames);
+      boxes.forEach(box => {
+        redrawn.observe(box, { childList: true, subtree: true });
+        resized.observe(box);
+      });
+      document.fonts.ready.then(fitClassNames);
+    }
+
     function getMyClassStanding(round, classId) {
       const ranked = getStandingsRanks(round.entries || []);
       const mine = ranked.find(({ entry }) => (entry.classes || []).some(c => c.classId === classId));
@@ -11445,6 +11471,7 @@
       });
       initializeMobileTimerPopup();
       initializeCheckHold();
+      watchClassNames();
       // A Yes or No still waiting is saved if the app is put away.
       document.addEventListener('visibilitychange', () => { if (document.hidden) commitAllChecks(); });
       window.addEventListener('pagehide', commitAllChecks);
