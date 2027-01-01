@@ -5711,13 +5711,12 @@
         </div>`;
     }
 
-    // Bar heights are zoomed in on the gap between the values, so a point or two is easy to see.
-    // Gaps under 8% of the top value are not stretched to full size.
+    // Bars start at 60% of the lowest value, not at zero, so a point or two shows without looking huge.
     function getTrendsBarHeights(values) {
       const real = values.filter(v => v);
-      const top = Math.max(0, ...real);
-      const span = Math.max(top - Math.min(top, ...real), top * 0.08);
-      return values.map(v => v ? Math.round(Math.max(12, 130 - (top - v) / span * 100)) : 0);
+      const base = Math.min(...real) * 0.6;
+      const top = Math.max(...real);
+      return values.map(v => v ? Math.round((v - base) / (top - base) * 130) : 0);
     }
 
     function trendsBars(bars) {
@@ -5730,7 +5729,7 @@
           ${bar.note ? `<div class="text-xs sm:text-sm font-bold text-white">${bar.note}</div>` : ''}
         </div>`).join('')}
       </div>
-      <p class="mt-2 text-xs font-bold text-white">Bars are zoomed in to show small differences.</p>`;
+      <p class="mt-2 text-xs font-bold text-white">Bars are zoomed in a little to show small differences.</p>`;
     }
 
     function renderTrendsEffort() {

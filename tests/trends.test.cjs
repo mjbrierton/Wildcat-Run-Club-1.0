@@ -50,9 +50,9 @@ test('class times come from the database, never from the code', () => {
   assert.match(source, /ref\('classTimes'\)/);
 });
 
-test('bars are zoomed so small gaps show', () => {
+test('bars are zoomed a little so small gaps show', () => {
   const context = vm.createContext({});
   vm.runInContext(between('    function getTrendsBarHeights(', '    function trendsBars('), context);
-  assert.deepEqual(Array.from(context.getTrendsBarHeights([10.6, 12.4, 0])), [30, 130, 0]);
+  assert.deepEqual(Array.from(context.getTrendsBarHeights([10.6, 12.4, 0])), [91, 130, 0]);
   assert.deepEqual(Array.from(context.getTrendsBarHeights([3, 3])), [130, 130]);
 });
