@@ -3454,7 +3454,7 @@
 
       <div id="trends-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
       <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <h3 class="font-broadcast text-2xl text-white uppercase">Class Race</h3>
+        <h3 class="font-broadcast text-2xl text-white uppercase">Class Progress</h3>
         <div id="trends-chart"></div>
       </section>
       <section class="space-y-3">
@@ -5670,10 +5670,13 @@
       {"d":"2026-12-09","r":"round-2","est":1,"v":[26,26,25,15,18,21,24,22,23,25,22,23]}
     ];
     const TRENDS_RUN_DAYS = [["2026-11-02",12],["2026-11-04",11],["2026-11-06",10],["2026-11-16",9],["2026-11-17",10],["2026-11-18",10],["2026-11-30",11],["2026-12-01",8],["2026-12-02",7],["2026-12-03",11],["2026-12-07",8]]; // [date, classes out of 12 that earned the point]
+    const TRENDS_COLORS = ['#34d399', '#fbbf24', '#38bdf8', '#fb7185', '#c084fc', '#fb923c',
+      '#a3e635', '#f472b6', '#2dd4bf', '#ffffff', '#a5b4fc', '#fca5a5'];
     let trendsChartRound = 'all';
     let trendsChartDays = 0; // 0 shows everything
+    let trendsFocus = null; // class ids brought forward; null means the top three
     let trendsAnimate = true;
-    let trendsOpenClass = ''; // the class whose line is open
+    let trendsPhoneOpen = ''; // the class whose line is open on a phone
 
     // Keeps one row of class totals for each day the points change. Runs inside the shared save.
     function getTrendsPoints() {
@@ -5715,31 +5718,49 @@
       trendsAnimate = false;
     }
 
-    // The Class Race: one bar per class, split by round. A tap opens that class's own line.
-    function toggleTrendsClass(classId) {
-      trendsOpenClass = trendsOpenClass === classId ? '' : classId;
+    function toggleTrendsFocus(classId) {
+      const next = new Set(trendsFocus || []);
+      if (next.has(classId)) next.delete(classId); else next.add(classId);
+      trendsFocus = next.size ? [...next] : null;
       renderTrendsChart();
     }
 
-    function drawTrendsLine(cls, points, value) {
-      const max = Math.max(1, ...points.map(p => value(p, cls.id)));
-      const x = i => 24 + (points.length === 1 ? 0.5 : i / (points.length - 1)) * 552;
-      const y = v => 26 + (1 - v / max) * 100;
-      const every = Math.max(1, Math.ceil(points.length / 6));
-      const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, cls.id))}" stroke="#45d98a" stroke-width="3" ${p.estimated || points[i].estimated ? 'stroke-dasharray="6 5"' : ''}/>`).join('');
-      const marks = points.map((p, i) => (points.length - 1 - i) % every ? '' :
-        `<circle cx="${x(i)}" cy="${y(value(p, cls.id))}" r="5" fill="#fff"/><text x="${x(i)}" y="${y(value(p, cls.id)) - 10}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${value(p, cls.id)}</text><text x="${x(i)}" y="152" text-anchor="middle" font-size="12" fill="#e4f0ea">${p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`}</text>`).join('');
-      return `<svg viewBox="0 0 600 158" width="100%" style="max-width:52rem" class="block mx-auto" role="img" aria-label="${escapeHTML(cls.name)} points over recorded run days">${segments}${marks}</svg>`;
+    // Phones: one bar per class, and a tap opens that class's own line.
+    function togglePhoneClass(classId) {
+      trendsPhoneOpen = trendsPhoneOpen === classId ? '' : classId;
+      renderTrendsChart();
+    }
+
+    function drawPhoneTrends(ranked, points, value) {
+      const top = Math.max(1, ...ranked.map(r => r.pts));
+      const shortDate = p => p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`;
+      const line = r => {
+        const max = Math.max(1, r.pts);
+        const x = i => 16 + (points.length === 1 ? 0.5 : i / (points.length - 1)) * 288;
+        const y = v => 22 + (1 - v / max) * 86;
+        const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], r.cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, r.cls.id))}" stroke="#45d98a" stroke-width="3" ${p.estimated || points[i].estimated ? 'stroke-dasharray="6 5"' : ''}/>`).join('');
+        const ends = [...new Set([0, points.length - 1])].map(i => `<circle cx="${x(i)}" cy="${y(value(points[i], r.cls.id))}" r="5" fill="#fff"/>
+          <text x="${x(i)}" y="${y(value(points[i], r.cls.id)) - 9}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${value(points[i], r.cls.id)}</text>
+          <text x="${x(i)}" y="128" text-anchor="${i ? 'end' : 'start'}" font-size="13" fill="#e4f0ea">${shortDate(points[i])}</text>`).join('');
+        return `<svg viewBox="0 0 320 134" width="100%" role="img" aria-label="${escapeHTML(r.cls.name)} points over recorded run days">${segments}${ends}</svg>`;
+      };
+      return `<div class="space-y-1.5">${ranked.map(r => {
+        const open = trendsPhoneOpen === r.cls.id;
+        return `<div class="rounded-xl border ${open ? 'border-white bg-white/10' : 'border-white/10'}">
+          <button type="button" onclick="togglePhoneClass('${r.cls.id}')" aria-expanded="${open}" class="w-full text-left px-3 py-2 cursor-pointer">
+            <span class="flex justify-between gap-2 text-sm font-extrabold text-white"><span>${escapeHTML(r.cls.name)}</span><span class="font-broadcast text-lg leading-none tabular-nums">${r.pts}</span></span>
+            <span class="block h-3 mt-1 rounded-full bg-black/30 overflow-hidden"><span class="${trendsAnimate ? 'grow-across ' : ''}block h-full rounded-full" style="width:${Math.round(r.pts / top * 100)}%;background:#45d98a"></span></span>
+          </button>${open ? `<div class="px-2 pb-2">${line(r)}</div>` : ''}
+        </div>`;
+      }).join('')}</div>`;
     }
 
     function renderTrendsChart() {
       const host = document.getElementById('trends-chart');
       if (!host) return;
       const all = getTrendsPoints();
-      const rounds = (state.rounds || []).map((round, i) => ({ round, name: `Round ${i + 1}`, color: ['#45d98a', '#ffffff', '#fde047', '#7dd3fc'][i % 4], scores: getTrendsRoundScores(round) }))
-        .filter(r => r.scores.some(row => row.pts > 0));
-      if (trendsChartRound !== 'all' && !rounds.some(r => r.round.id === trendsChartRound)) trendsChartRound = 'all';
-      const shown = trendsChartRound === 'all' ? rounds : rounds.filter(r => r.round.id === trendsChartRound);
+      const rounds = (state.rounds || []).filter(r => all.some(p => p.round === r.id));
+      if (trendsChartRound !== 'all' && !rounds.some(r => r.id === trendsChartRound)) trendsChartRound = 'all';
       let points = all;
       let base = {};
       if (trendsChartRound !== 'all') {
@@ -5747,48 +5768,55 @@
         points = all.filter(p => p.round === trendsChartRound);
         base = first > 0 ? all[first - 1].totals : {};
       }
-      let before = null; // the last recorded day ahead of a 1 or 2 week window
-      if (trendsChartDays && points.length) {
+      if (trendsChartDays) {
         const end = Date.parse(points[points.length - 1].date);
-        const inside = points.filter(p => end - Date.parse(p.date) < trendsChartDays * 86400000);
-        before = all[all.indexOf(inside[0]) - 1] || null;
-        points = inside;
+        points = points.filter(p => end - Date.parse(p.date) < trendsChartDays * 86400000);
       }
       const value = (p, id) => Math.max(0, (p.totals[id] || 0) - (base[id] || 0));
-      const rows = ALL_CLASSES.map((cls, i) => {
-        const parts = trendsChartDays
-          ? [{ color: '#45d98a', pts: Math.max(0, (points[points.length - 1].totals[cls.id] || 0) - (before ? before.totals[cls.id] || 0 : 0)) }]
-          : shown.map(r => ({ color: r.color, pts: r.scores[i].pts }));
-        return { cls, parts, pts: parts.reduce((s, p) => s + p.pts, 0) };
-      }).sort((a, b) => b.pts - a.pts || a.cls.name.localeCompare(b.cls.name));
-      const top = Math.max(1, ...rows.map(r => r.pts));
+      const last = points[points.length - 1];
+      const ranked = ALL_CLASSES.map((cls, i) => ({ cls, color: TRENDS_COLORS[i], pts: value(last, cls.id) }))
+        .sort((a, b) => b.pts - a.pts || a.cls.name.localeCompare(b.cls.name));
+      const focus = new Set(trendsFocus || ranked.slice(0, 3).map(r => r.cls.id));
+
       const phone = window.innerWidth < 768;
-      const grow = trendsAnimate ? (phone ? 'grow-across' : 'grow') : '';
-      const open = rows.find(r => r.cls.id === trendsOpenClass);
-      const segments = (row, size) => row.parts.filter(p => p.pts).map(p => `<span style="${size}:${p.pts / row.pts * 100}%;background:${p.color}" class="block ${size === 'width' ? 'h-full' : 'w-full'}"></span>`).join('');
-      const bars = phone
-        ? `<div class="space-y-1">${rows.map(r => `
-            <button type="button" onclick="toggleTrendsClass('${r.cls.id}')" aria-expanded="${open === r}" class="w-full text-left rounded-xl px-2.5 py-2 cursor-pointer border ${open === r ? 'border-amber-300 bg-white/10' : 'border-transparent'}">
-              <span class="flex justify-between gap-2 text-sm font-extrabold text-white"><span>${escapeHTML(r.cls.name)}</span><span class="font-broadcast text-xl leading-none tabular-nums">${r.pts}</span></span>
-              <span class="block mt-1 h-4"><span class="${grow} flex h-full rounded-md overflow-hidden gap-0.5" style="width:${r.pts / top * 100}%">${segments(r, 'width')}</span></span>
-            </button>${open === r ? `<div class="px-1 pb-2">${drawTrendsLine(r.cls, points, value)}</div>` : ''}`).join('')}</div>`
-        : `<div class="grid grid-cols-12 gap-1.5 items-end">${rows.map(r => `
-            <button type="button" onclick="toggleTrendsClass('${r.cls.id}')" aria-expanded="${open === r}" class="min-w-0 h-full flex flex-col justify-end items-center gap-1.5 rounded-xl py-2 cursor-pointer border ${open === r ? 'border-amber-300 bg-white/10' : 'border-transparent hover:bg-white/5'}">
-              <span class="font-broadcast text-2xl leading-none text-white tabular-nums">${r.pts}</span>
-              <span class="${grow} flex flex-col-reverse gap-0.5 w-3/5 max-w-[3.5rem] rounded-t-lg overflow-hidden" style="height:${r.pts / top * 20}rem">${segments(r, 'height')}</span>
-              <span class="h-9 px-0.5 text-[11px] leading-tight font-extrabold text-white text-center">${escapeHTML(r.cls.name).replace(' &amp; ', ' &amp;<br>')}</span>
-            </button>`).join('')}</div>
-          ${open ? `<div class="mt-4 border-t border-white/15 pt-3"><div class="font-broadcast text-xl text-white uppercase">${escapeHTML(open.cls.name)}</div>${drawTrendsLine(open.cls, points, value)}</div>` : ''}`;
+      const width = Math.max(560, host.clientWidth || 900);
+      const height = 460;
+      const left = 30, right = 190, top = 12, bottom = 30;
+      const max = Math.max(30, Math.ceil(Math.max(...ranked.map(r => r.pts)) / 10) * 10);
+      const step = max > 30 ? Math.ceil(max / 15) : 2;
+      const x = i => left + (points.length === 1 ? 0.5 : i / (points.length - 1)) * (width - left - right);
+      const y = v => top + (1 - v / max) * (height - top - bottom);
+      let grid = '';
+      for (let v = 0; v <= max; v += step) {
+        grid += `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff1f"/><text x="${left - 7}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#e4f0ea">${v}</text>`;
+      }
+      const every = Math.max(1, Math.ceil(points.length / Math.floor((width - left - right) / 52)));
+      const dates = points.map((p, i) => (points.length - 1 - i) % every ? '' :
+        `<text x="${x(i)}" y="${height - 8}" text-anchor="middle" font-size="12" fill="#e4f0ea">${p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`}</text>`).join('');
+      const lines = [...ranked].sort((a, b) => focus.has(a.cls.id) - focus.has(b.cls.id)).map(r => {
+        const on = focus.has(r.cls.id);
+        const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], r.cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, r.cls.id))}" ${p.estimated || points[i].estimated ? 'stroke-dasharray="7 5"' : ''}/>`).join('');
+        const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(value(p, r.cls.id))}" r="${on ? 4 : 2}" fill="${r.color}"><title>${escapeHTML(r.cls.name)}: ${value(p, r.cls.id)} PTS${p.estimated ? ' (estimated)' : ''}</title></circle>`).join('');
+        return `<g opacity="${on ? 1 : 0.22}" stroke="${r.color}" stroke-width="${on ? 3.5 : 1.5}">${segments}<g stroke="none">${dots}</g></g>`;
+      }).join('');
+      // Names down the right side, nudged apart so tied classes stay readable.
+      let labels = '';
+      {
+        let floor = 0;
+        labels = ranked.map(r => {
+          floor = Math.max(y(r.pts), floor + 19);
+          return `<text x="${width - right + 12}" y="${floor + 4}" font-size="13" font-weight="${focus.has(r.cls.id) ? 800 : 500}" fill="${r.color}" opacity="${focus.has(r.cls.id) ? 1 : 0.75}" style="cursor:pointer" onclick="toggleTrendsFocus('${r.cls.id}')">${escapeHTML(r.cls.name)} ${r.pts}</text>`;
+        }).join('');
+      }
       const tab = (label, on, call) => `<button type="button" onclick="${call}" aria-pressed="${on}" class="px-3 py-2 rounded-lg text-sm font-extrabold cursor-pointer ${on ? 'bg-white text-emerald-950' : 'text-white border border-emerald-400/40'}">${label}</button>`;
       host.innerHTML = `
         <div class="flex flex-wrap justify-between gap-2 mb-3">
-          <div class="flex flex-wrap gap-1.5">${tab('All Rounds', trendsChartRound === 'all', `setTrendsChart('all', ${trendsChartDays})`)}${rounds.map(r => tab(r.name, trendsChartRound === r.round.id, `setTrendsChart('${r.round.id}', ${trendsChartDays})`)).join('')}</div>
+          <div class="flex flex-wrap gap-1.5">${tab('All Rounds', trendsChartRound === 'all', `setTrendsChart('all', ${trendsChartDays})`)}${rounds.map((r, i) => tab(`Round ${state.rounds.indexOf(r) + 1}`, trendsChartRound === r.id, `setTrendsChart('${r.id}', ${trendsChartDays})`)).join('')}</div>
           <div class="flex flex-wrap gap-1.5">${[[0, 'Full'], [14, '2 Weeks'], [7, '1 Week']].map(([days, label]) => tab(label, trendsChartDays === days, `setTrendsChart('${trendsChartRound}', ${days})`)).join('')}</div>
         </div>
-        ${trendsChartDays ? `<p class="text-sm font-extrabold text-white mb-2">Points earned in the last ${trendsChartDays === 7 ? 'week' : '2 weeks'} of recorded runs</p>`
-          : `<div class="flex flex-wrap gap-4 mb-2 text-sm font-extrabold text-white">${shown.map(r => `<span><span aria-hidden="true" class="inline-block w-3 h-3 rounded-sm mr-1.5" style="background:${r.color}"></span>${r.name}</span>`).join('')}</div>`}
-        ${bars}
-        <p class="text-sm text-emerald-100 mt-2">Tap a class to see its line. Dashed lines and short time views use estimates for Round 2.</p>`;
+        ${phone ? drawPhoneTrends(ranked, points, value) : `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Points for each class over recorded run days">${grid}${dates}<g class="${trendsAnimate ? 'grow' : ''}">${lines}</g>${labels}</svg>
+        <div class="flex flex-wrap gap-1.5 mt-3">${ranked.map(r => `<button type="button" onclick="toggleTrendsFocus('${r.cls.id}')" aria-pressed="${focus.has(r.cls.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-white cursor-pointer border ${focus.has(r.cls.id) ? 'border-white bg-white/10' : 'border-white/15'}"><span aria-hidden="true" class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.color}"></span>${escapeHTML(r.cls.name)}</button>`).join('')}</div>`}
+        <p class="text-sm text-emerald-100 mt-2">${phone ? 'Tap a class to see its line.' : 'Tap a class to bring its line forward.'} Dashed lines are estimates: Round 2 was recorded by team, so each class's share is estimated.</p>`;
     }
 
     // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
