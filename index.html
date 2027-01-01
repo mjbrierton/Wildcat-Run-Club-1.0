@@ -5652,8 +5652,8 @@
 
     // Effort is how hard most of a class worked on a run, 1 to 5. It never changes points.
     const EFFORT_START = '2027-01-05';
-    const EFFORT_LEVELS = [['Calm', 'Easy Breathing', '#958cff'], ['Steady', 'Deeper Breathing', '#45d98a'], ['Fast', 'Harder Breathing', '#ffd84d'],
-      ['Pounding', 'Heavy Breathing', '#ff9f45'], ['Racing', 'Out of Breath', '#ff8585']];
+    const EFFORT_LEVELS = [['Very Easy', 'Easy Breathing', '#958cff'], ['Easy', 'Deeper Breathing', '#45d98a'], ['Moderate', 'Harder Breathing', '#ffd84d'],
+      ['Hard', 'Heavy Breathing', '#ff9f45'], ['Max Effort', 'Out of Breath', '#ff8585']];
     const effortColor = value => EFFORT_LEVELS[Math.min(4, Math.max(0, Math.round(value) - 1))][2];
     // Everything that is not effort uses these two, so it never reads as a level.
     const TRENDS_BLUE = '#4cc9ff';
@@ -5743,7 +5743,7 @@
       const scale = `<div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
         <div class="rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
           <div class="font-broadcast text-3xl leading-none">${i + 1}</div>
-          <div class="text-xs sm:text-base font-black">${name}<span class="hidden sm:inline"> Heart</span></div>
+          <div class="text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
       host.innerHTML = trendsCard('Heart Meter', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
