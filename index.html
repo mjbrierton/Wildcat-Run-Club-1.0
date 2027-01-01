@@ -5758,18 +5758,18 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-10 text-center text-white">
           <div class="lg:grid lg:grid-cols-2 lg:gap-x-12 lg:text-left" style="grid-template-rows:auto 1fr">
             <div class="lg:col-start-1 lg:row-start-1">
-              <div class="flex items-center justify-center lg:justify-start gap-2.5">${trendsIcon('star', '#ffffff')}
-                <h4 class="font-broadcast text-3xl lg:text-5xl leading-tight uppercase">What Is RPE?</h4>
+              <div class="flex items-center justify-center lg:justify-start gap-2.5">${trendsIcon('star', TRENDS_BLUE)}
+                <h4 class="font-broadcast text-3xl lg:text-5xl leading-tight uppercase" style="color:${TRENDS_BLUE}">What Is RPE?</h4>
               </div>
-              <p class="text-sm sm:text-base lg:text-xl font-bold">Rate of Perceived Exertion</p>
+              <p class="text-sm sm:text-base lg:text-xl font-bold" style="color:${TRENDS_SILVER}">Rate of Perceived Exertion</p>
             </div>
             <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-6 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:content-start lg:pt-1 lg:border-l lg:border-white/25 lg:pl-12 text-sm sm:text-base lg:text-xl font-bold leading-snug" style="text-wrap:balance">
-              <p class="flex items-center gap-3 text-left rounded-xl bg-white/10 px-3 py-2.5 lg:block lg:bg-transparent lg:p-0"><span class="block w-24 lg:w-auto shrink-0 font-broadcast text-xl lg:text-2xl uppercase">Perceived</span><span class="flex-1 self-stretch flex items-center border-l-2 border-white/50 pl-3 lg:block lg:border-0 lg:pl-0">How it feels to you.</span></p>
-              <p class="flex items-center gap-3 text-left rounded-xl bg-white/10 px-3 py-2.5 lg:block lg:bg-transparent lg:p-0"><span class="block w-24 lg:w-auto shrink-0 font-broadcast text-xl lg:text-2xl uppercase">Exertion</span><span class="flex-1 self-stretch flex items-center border-l-2 border-white/50 pl-3 lg:block lg:border-0 lg:pl-0">The effort your body is using.</span></p>
+              <p class="flex items-center gap-3 text-left rounded-xl bg-white/10 px-3 py-2.5 lg:block lg:bg-transparent lg:p-0"><span class="block w-24 lg:w-auto shrink-0 font-broadcast text-xl lg:text-2xl uppercase" style="color:${TRENDS_BLUE}">Perceived</span><span class="flex-1 self-stretch flex items-center border-l-2 pl-3 lg:block lg:border-0 lg:pl-0" style="border-color:${TRENDS_BLUE}">How it feels to you.</span></p>
+              <p class="flex items-center gap-3 text-left rounded-xl bg-white/10 px-3 py-2.5 lg:block lg:bg-transparent lg:p-0"><span class="block w-24 lg:w-auto shrink-0 font-broadcast text-xl lg:text-2xl uppercase" style="color:${TRENDS_BLUE}">Exertion</span><span class="flex-1 self-stretch flex items-center border-l-2 pl-3 lg:block lg:border-0 lg:pl-0" style="border-color:${TRENDS_BLUE}">The effort your body is using.</span></p>
             </div>
-            <p class="mt-3 rounded-xl bg-white/10 px-3 py-2.5 lg:col-start-1 lg:row-start-2 lg:self-start lg:mt-6 lg:px-6 lg:py-5 text-base sm:text-lg lg:text-2xl font-black leading-snug" style="text-wrap:balance">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
+            <p class="mt-3 rounded-xl border-2 bg-white/10 px-3 py-2.5 lg:col-start-1 lg:row-start-2 lg:self-start lg:mt-6 lg:px-6 lg:py-5 text-base sm:text-lg lg:text-2xl font-black leading-snug" style="text-wrap:balance; border-color:${TRENDS_BLUE}; background:rgba(76, 201, 255, .18)">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
             <div class="mt-2.5 lg:mt-9 lg:pt-8 lg:col-start-1 lg:col-span-2 lg:row-start-3 lg:border-t lg:border-white/25 lg:text-center">
-              <h4 class="font-broadcast text-xl lg:text-2xl leading-tight uppercase">Why It Helps</h4>
+              <h4 class="font-broadcast text-xl lg:text-2xl leading-tight uppercase" style="color:${TRENDS_BLUE}">Why It Helps</h4>
               <div class="mt-1 lg:mt-4 px-2 lg:px-0 text-center lg:grid lg:grid-cols-3 lg:gap-10 text-sm sm:text-base lg:text-xl font-bold leading-snug" style="text-wrap:balance">
                 <p class="inline lg:block">Every body is different, so there is no wrong number.</p>
                 <p class="inline lg:block">You learn what is easy and what is challenging for you.</p>
@@ -5778,7 +5778,7 @@
             </div>
           </div>
           <div class="mt-4 lg:mt-10 pt-3 lg:pt-8 border-t border-white/25 mb-2.5 lg:mb-6">
-            <h4 class="font-broadcast text-2xl lg:text-3xl leading-tight uppercase">Effort Zones</h4>
+            <h4 class="font-broadcast text-2xl lg:text-3xl leading-tight uppercase" style="color:${TRENDS_BLUE}">Effort Zones</h4>
             <p class="text-sm sm:text-base lg:text-xl font-bold" style="text-wrap:balance">You just finished your run. How do your heart and breathing feel?</p>
           </div>${scale}
         </div>`;
