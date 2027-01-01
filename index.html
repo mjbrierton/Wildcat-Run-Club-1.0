@@ -5751,7 +5751,7 @@
       });
       const scale = `<div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
         <div class="flex flex-col rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
-          <div class="font-broadcast text-3xl leading-none">${i + 1}</div>
+          <div class="font-broadcast text-5xl sm:text-6xl leading-none">${i + 1}</div>
           <div class="flex flex-1 items-center justify-center min-h-[2.5rem] sm:min-h-0 text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
@@ -5786,7 +5786,7 @@
         <div class="effort-row py-1.5" role="group" aria-label="${label}">
           <p class="text-sm font-extrabold text-white mb-1">RPE</p>
           <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, , color], i) => `
-            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-lg">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
+            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-2xl leading-none">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
           </div>
         </div>`;
     }
