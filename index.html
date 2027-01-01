@@ -5719,12 +5719,21 @@
       return values.map(v => v ? Math.round((v - base) / (top - base) * 130) : 0);
     }
 
+    // Blue and silver bars get depth: bright at the top, deeper at the bottom, with a highlight on the cap.
+    function trendsBarFill(bar) {
+      const shades = { [TRENDS_BLUE]: ['#9be4ff', '#4cc9ff', '#1c6ea6'], [TRENDS_SILVER]: ['#f7fafc', '#c3ced6', '#6f818c'] }[bar.color];
+      if (!shades) return `background:${bar.color}`;
+      // The best bar gets one even edge all round instead of the cap highlight, so its top has no double line.
+      const edge = bar.glow ? '0 0 0 2px #2a93d1, 0 0 9px 3px rgba(42, 147, 209, .55)' : 'inset 0 2px 0 rgba(255, 255, 255, .9)';
+      return `background:linear-gradient(180deg, ${shades[0]} 0%, ${shades[1]} 38%, ${shades[2]} 100%);box-shadow:${edge}`;
+    }
+
     function trendsBars(bars) {
       const heights = getTrendsBarHeights(bars.map(bar => bar.value));
       return `<div class="flex items-end gap-1.5 sm:gap-2">${bars.map((bar, i) => `
         <div class="flex-1 min-w-0 text-center">
           <div class="font-broadcast text-lg sm:text-2xl text-white">${bar.text}</div>
-          <div class="${trendsAnimate ? 'grow ' : ''}mx-auto w-4/5 rounded-t-lg" style="height:${heights[i]}px;background:${bar.color}"></div>
+          <div class="${trendsAnimate ? 'grow ' : ''}mx-auto w-4/5 rounded-t-lg" style="height:${heights[i]}px;${trendsBarFill(bar)}"></div>
           <div class="text-sm font-extrabold text-white mt-1">${bar.name}</div>
           ${bar.note ? `<div class="text-xs sm:text-sm font-bold text-white">${bar.note}</div>` : ''}
         </div>`).join('')}
@@ -5862,6 +5871,7 @@
       const best = Math.max(...week.map(d => d.value || 0));
       week.forEach(d => {
         d.color = best && d.value === best ? TRENDS_BLUE : TRENDS_SILVER;
+        d.glow = d.color === TRENDS_BLUE;
         if (best && d.value === best) d.note = 'Best';
       });
       const byRound = (state.rounds || []).map((round, i) => {
