@@ -4444,8 +4444,8 @@
       if (badge.id === 'roar-status') {
         // Wiley's face, a flat take on the Wiley in the workouts. Locked coins draw him in grays.
         const w = locked
-          ? { fur: '#475569', line: '#94a3b8', stripe: '#1e293b', cream: '#94a3b8', eye: '#334155', nose: '#1e293b', mouth: '#1e293b', tongue: '#64748b', fang: '#cbd5e1', ribbon: '#64748b', fold: '#475569', word: '#0f172a' }
-          : { fur: '#f28c1c', line: '#8a3f08', stripe: '#3d1c0a', cream: '#fff0d2', eye: '#1f8a4c', nose: '#d9707a', mouth: '#6b1a1a', tongue: '#f4828a', fang: '#ffffff', ribbon: '#fde68a', fold: '#c98512', word: '#0c3723' };
+          ? { fur: '#475569', line: '#94a3b8', stripe: '#1e293b', cream: '#94a3b8', eye: '#334155', nose: '#1e293b', mouth: '#1e293b', ribbon: '#64748b', fold: '#475569', word: '#0f172a' }
+          : { fur: '#f28c1c', line: '#8a3f08', stripe: '#3d1c0a', cream: '#fff0d2', eye: '#1f8a4c', nose: '#d9707a', mouth: '#6b1a1a', ribbon: '#fde68a', fold: '#c98512', word: '#0c3723' };
         innerGraphic = `
           <g stroke="${w.line}" stroke-width="0.9" stroke-linejoin="round">
             <circle cx="18" cy="15.5" r="7" fill="${w.fur}"/><circle cx="46" cy="15.5" r="7" fill="${w.fur}"/>
@@ -4458,11 +4458,11 @@
           <circle cx="25.600" cy="26" r="3.2" fill="${w.eye}"/><circle cx="38.400" cy="26" r="3.2" fill="${w.eye}"/>
           <circle cx="25.600" cy="26" r="1.7" fill="#0f172a"/><circle cx="38.400" cy="26" r="1.7" fill="#0f172a"/>
           <circle cx="26.700" cy="24.6" r="1" fill="#ffffff"/><circle cx="39.500" cy="24.6" r="1" fill="#ffffff"/>
-          <path d="M20.500 20.8 Q24.500 17.5 29 19.8 M43.500 20.8 Q39.500 17.5 35 19.8" fill="none" stroke="${w.stripe}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M19.800 20 L30 20.800 L29.800 24.600 Q25 21.800 19.800 21.500 Z M44.200 20 L34 20.800 L34.200 24.600 Q39 21.800 44.200 21.500 Z" fill="${w.fur}"/>
+          <path d="M19.500 19.5 L30 24.5 M44.500 19.5 L34 24.5" fill="none" stroke="${w.stripe}" stroke-width="2.6" stroke-linecap="round"/>
           <path d="M28.500 31.5 Q32 30 35.500 31.5 Q35 34.5 32 35.2 Q29 34.5 28.500 31.5 Z" fill="${w.nose}" stroke="${w.line}" stroke-width="0.6"/>
-          <path d="M25 36.5 Q32 39 39 36.5 Q38 45 32 45 Q26 45 25 36.5 Z" fill="${w.mouth}" stroke="${w.line}" stroke-width="0.8" stroke-linejoin="round"/>
-          <path d="M27.200 37.4 L29.800 37.9 L28.600 40 Z M36.800 37.4 L34.200 37.9 L35.400 40 Z" fill="${w.fang}"/>
-          <path d="M27.800 42.8 Q32 38.8 36.200 42.8 Q34.500 44.6 32 44.6 Q29.500 44.6 27.800 42.8 Z" fill="${w.tongue}"/>
+          <path d="M27.600 40.2 L29.200 43.4 L30.400 40 Z M36.400 40.2 L34.800 43.4 L33.600 40 Z" fill="#ffffff" stroke="${w.line}" stroke-width="0.4" stroke-linejoin="round"/>
+          <path d="M32 35.2 V38 M24.500 38.6 Q27.500 41.4 32 38 Q36.500 41.4 39.500 38.6" fill="none" stroke="${w.mouth}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M22 36 L14 35 M22.500 39 L16 41 M42 36 L50 35 M41.500 39 L48 41" fill="none" stroke="${w.stripe}" stroke-width="0.6" stroke-linecap="round"/>
           <path d="M5 46 L12 47.5 V55 L3.500 54.5 L7 50.5 Z M59 46 L52 47.5 V55 L60.500 54.5 L57 50.5 Z" fill="${w.fold}"/>
           <path d="M9 46.5 Q32 53.5 55 46.5 V56.5 Q32 63.5 9 56.5 Z" fill="${w.ribbon}" stroke="${w.fold}" stroke-width="1" stroke-linejoin="round"/>
