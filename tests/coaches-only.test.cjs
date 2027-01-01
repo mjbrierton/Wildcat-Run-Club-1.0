@@ -36,7 +36,7 @@ function setup(who) {
 test('"This page is for coaches" covers Workouts and Trends, for exactly the people who cannot open them', () => {
   const expected = {
     headcoach: { workouts: false, trends: false, schedule: false },
-    coach: { workouts: false, trends: true, schedule: false },
+    coach: { workouts: false, trends: false, schedule: false },
     'student-view': { workouts: true, trends: true, schedule: false },
     'signed-out': { workouts: true, trends: true, schedule: false }
   };

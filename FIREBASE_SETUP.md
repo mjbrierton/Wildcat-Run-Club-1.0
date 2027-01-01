@@ -195,6 +195,6 @@ The "By Time of Day" card reads class start times from the database key `classTi
    },
    ```
 
-2. In the app, signed in as Head Coach, open **Trends**, paste one class per line (name, start time) into the Time of Day card and select **Save Class Times**.
+2. In the app, signed in as Head Coach, open **More → Trends & Progress**, paste one class per line (name, start time) into the Time of Day card and select **Save Class Times**.
 
 Coaches can read the times. Only a Head Coach can change them. To undo it, delete the `classTimes` key and put the saved rules back.

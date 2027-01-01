@@ -26,7 +26,9 @@ function setup({ signedIn = true, student = false, readHeadCoach = async () => t
     const isFirebaseSignedIn = () => Boolean(firebaseCurrentUser);
     const renderNavigation = () => renderHiddenPages();
     const renderAll = renderNavigation;
-    ${slice('    const HIDDEN_PAGES', '    function updateFirebaseAuthButton(')}
+    ${slice('    const HIDDEN_PAGES', '    function updateFirebaseAuthButton(')
+      // No page is hidden right now, so this stands in one to keep the machinery tested.
+      .replace('const HIDDEN_PAGES = [', "const HIDDEN_PAGES = [{ tab: 'trends', name: 'Trends & Progress', icon: 'trends', before: 'walkthrough' },")}
   `, context);
   const run = code => vm.runInContext(code, context);
   return { context, run, user, buttons: () => buttons, shown: () => buttons.length > 0 };

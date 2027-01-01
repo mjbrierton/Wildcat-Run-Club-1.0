@@ -7460,7 +7460,6 @@
     // Take one off this list, and give it a button, when it is ready for everyone.
     // This keeps a page out of sight, not secret: anyone can read this file, so nothing private goes in one.
     const HIDDEN_PAGES = [
-      { tab: 'trends', name: 'Trends & Progress', icon: 'trends', before: 'walkthrough' }
     ];
 
     function isHiddenPage(tabName) {
@@ -8310,21 +8309,23 @@
     function renderWorkoutsButton() {
       const canSee = canSeeWorkouts();
       // Student View or signing out on Workouts shows "This page is for coaches", and Back never leads there.
-      if (!canSee && state.previousTab === 'workouts') state.previousTab = 'quicklook';
+      if (!canSee && (state.previousTab === 'workouts' || state.previousTab === 'trends')) state.previousTab = 'quicklook';
       document.querySelectorAll('[data-coach-page]').forEach(button => button.remove());
       if (!canSee) return;
-      const active = state.activeTab === 'workouts';
-      document.getElementById('tab-btn-walkthrough').insertAdjacentHTML('beforebegin', `
-        <button type="button" data-coach-page="workouts" onclick="switchTab('workouts')" ${active ? 'aria-current="page"' : ''} class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer ${active ? 'bg-[#0E6B38] text-white border border-emerald-400/50 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-900/90'}">
-          ${drawnIcon('stopwatch', 'text-xl')}
-          <span>Workouts</span>
-          <span class="ml-auto inline-flex" title="Only Coaches Can See This">${drawnIcon('coach', 'text-lg', 'Only Coaches Can See This')}</span>
-        </button>`);
+      [['workouts', 'Workouts', 'stopwatch'], ['trends', 'Trends & Progress', 'trends']].forEach(([tab, name, icon]) => {
+        const active = state.activeTab === tab;
+        document.getElementById('tab-btn-walkthrough').insertAdjacentHTML('beforebegin', `
+          <button type="button" data-coach-page="${tab}" onclick="switchTab('${tab}')" ${active ? 'aria-current="page"' : ''} class="w-full h-11 px-3.5 rounded-xl text-sm font-extrabold flex items-center gap-3 transition cursor-pointer ${active ? 'bg-[#0E6B38] text-white border border-emerald-400/50 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-900/90'}">
+            ${drawnIcon(icon, 'text-xl')}
+            <span>${name}</span>
+            <span class="ml-auto inline-flex" title="Only Coaches Can See This">${drawnIcon('coach', 'text-lg', 'Only Coaches Can See This')}</span>
+          </button>`);
+      });
     }
 
-    // A coach-only page (Workouts for coaches; Trends for the Head Coach) that this device can't open.
+    // A coach-only page (Workouts and Trends for coaches; hidden pages for the Head Coach) that this device can't open.
     function isCoachOnlyBlocked(tab) {
-      if (tab === 'workouts') return !canSeeWorkouts();
+      if (tab === 'workouts' || tab === 'trends') return !canSeeWorkouts();
       return isHiddenPage(tab) && !canSeeHiddenPages();
     }
 
@@ -8469,7 +8470,7 @@
     }
 
     function getRoundBackTarget() {
-      const canGoBack = roundOpenedFrom && (!isHiddenPage(roundOpenedFrom) || canSeeHiddenPages());
+      const canGoBack = roundOpenedFrom && (roundOpenedFrom !== 'trends' || canSeeWorkouts()) && (!isHiddenPage(roundOpenedFrom) || canSeeHiddenPages());
       if (canGoBack) return getBackTargetInfo(roundOpenedFrom);
       // After a reload: on phones the current round lives on Home, and the others in Past Rounds.
       const isHomeRound = window.innerWidth < 768 && getRoundById(state.activeTab) === getCurrentLiveRound();
@@ -8594,7 +8595,7 @@
 
       // Round Formats, Schedule, Workouts, hidden pages and (on phones) Past Rounds open from More, so More lights up there.
       const moreButton = document.getElementById('bottom-nav-more');
-      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab)
+      if (moreButton) moreButton.classList.toggle('is-active', state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || state.activeTab === 'trends' || isHiddenPage(state.activeTab)
         || (barTab === 'rounds' && window.innerWidth < 768));
 
       updateBackButtons();
@@ -8833,7 +8834,7 @@
       }
       const pages = window.innerWidth >= 768 ? SIDE_BAR_SEQUENCE : SWIPE_PAGE_SEQUENCE;
       // Round Formats, hidden pages and (on phones) Classes and Past Rounds open from More, so they sit just past the last page.
-      const curIdx = state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
+      const curIdx = state.activeTab === 'formats' || state.activeTab === 'schedule' || state.activeTab === 'workouts' || state.activeTab === 'trends' || isHiddenPage(state.activeTab) || (['classes', 'rounds'].includes(state.activeTab) && !pages.includes(state.activeTab))
         ? pages.length
         : pages.indexOf(state.activeTab);
       if (curIdx === -1) return;

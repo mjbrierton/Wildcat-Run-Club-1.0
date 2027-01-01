@@ -33,7 +33,8 @@ function setup({ signedIn = true, student = false, tab = 'workouts' } = {}) {
 test('a signed-in coach sees Workouts in the More menu, just above Walkthrough', () => {
   const s = setup();
   s.run('renderWorkoutsButton(); renderWorkoutsButton()');
-  assert.equal(s.buttons().length, 1); // drawing the menu again never doubles it
+  assert.equal(s.buttons().length, 2); // Workouts and Trends; drawing the menu again never doubles them
+  assert.match(s.buttons()[1][1], /switchTab\('trends'\)[\s\S]*Trends & Progress[\s\S]*Only Coaches Can See This/);
   assert.equal(s.buttons()[0][0], 'tab-btn-walkthrough');
   assert.match(s.buttons()[0][1], /switchTab\('workouts'\)[\s\S]*Workouts[\s\S]*Only Coaches Can See This/);
   assert.equal(s.run('state.activeTab'), 'workouts');
