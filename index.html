@@ -10349,6 +10349,7 @@
           <div class="grid grid-cols-2 gap-2">
             ${['Yes', 'No'].map(next => `<button type="button" onclick="editCheck('${classId}', '${next}')" aria-pressed="${next === status}" class="check-answer is-${next.toLowerCase()}">${next}</button>`).join('')}
           </div>
+          <button type="button" onclick="editCheck('${classId}', 'Please Update')" class="check-answer is-clear w-full">Reset</button>
           <button type="button" onclick="closeBadgeDialog()" class="w-full min-h-[2.5rem] text-sm font-extrabold text-emerald-100 cursor-pointer">Cancel</button>
         </div>`);
       // A small menu right by the button, kept inside the screen.
@@ -10367,6 +10368,7 @@
       const found = findClassInLiveRound(classId);
       if (!found) return;
       if (found.result.status === status) return; // same answer, nothing to change
+      if (status === 'Please Update' && savedCardClassId === classId) savedCardClassId = '';
       setClassResultStatus(found.round.id, found.entry.id, classId, status);
     }
 
