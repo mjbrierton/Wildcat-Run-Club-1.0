@@ -2206,7 +2206,7 @@
     /* === SPLASH CSS END === */
     #welcome-tour,
     #danger-confirm,
-    /* A class's name stays on one line and fills the space beside Point Totals. */
+    /* A class's name stays on one line; fitClassNames() sizes it to fill its row. */
     .class-card-name { font: 700 clamp(1.4rem, 7.6vw, 2.6rem)/1.2 Oswald, sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; }
     @media (min-width: 1024px) { .class-card-name { font-size: clamp(2.6rem, 4.4vw, 4.25rem); } }
     /* Phones: a shorter card, so Today's Progress is a small scroll away. */
@@ -10281,6 +10281,45 @@
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
 
+    function askToUnselectClass() {
+      if (!CLASS_MAP[myClassId]) return;
+      showBadgeDialog(`
+        <div class="p-6 text-center space-y-4">
+          <h2 id="badge-dialog-title" class="font-broadcast text-4xl uppercase text-amber-300">Are you sure?</h2>
+          <p class="text-lg font-extrabold text-white leading-snug">Remove ${escapeHTML(CLASS_MAP[myClassId].name)} as your class?</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="closeBadgeDialog()" class="min-h-[3rem] rounded-xl border border-emerald-300/60 text-white text-sm font-extrabold cursor-pointer">Keep My Class</button>
+            <button type="button" onclick="closeBadgeDialog(); chooseMyClass('')" class="min-h-[3rem] rounded-xl bg-emerald-200 text-emerald-950 text-sm font-extrabold cursor-pointer">Remove</button>
+          </div>
+        </div>`, true);
+    }
+
+    // Each class name grows (or shrinks) until it just fills the room on its line.
+    function fitClassNames() {
+      const desktop = window.matchMedia('(min-width: 1024px)').matches;
+      document.querySelectorAll('.class-card-name').forEach(name => {
+        const row = name.parentElement;
+        name.style.fontSize = '';
+        if (!row.clientWidth) return; // not on screen
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        const others = [...row.children].filter(el => el !== name).reduce((sum, el) => sum + el.offsetWidth + gap, 0);
+        const size = parseFloat(getComputedStyle(name).fontSize) * (row.clientWidth - others - 2) / name.offsetWidth;
+        name.style.fontSize = `${Math.min(size, desktop ? 96 : 68)}px`;
+      });
+    }
+
+    // Refit whenever the card or pop-up is redrawn, shown or resized.
+    function watchClassNames() {
+      const boxes = ['view-classes', 'class-board-body'].map(id => document.getElementById(id));
+      const redrawn = new MutationObserver(fitClassNames);
+      const resized = new ResizeObserver(fitClassNames);
+      boxes.forEach(box => {
+        redrawn.observe(box, { childList: true, subtree: true });
+        resized.observe(box);
+      });
+      document.fonts.ready.then(fitClassNames);
+    }
+
     function getMyClassStanding(round, classId) {
       const ranked = getStandingsRanks(round.entries || []);
       const mine = ranked.find(({ entry }) => (entry.classes || []).some(c => c.classId === classId));
@@ -10459,7 +10498,7 @@
       // Another class shows everything at once. A student can make it theirs from here:
       // beside the name on a computer, under Point Totals on a phone.
       const mine = !state.projectorMode ? '' : cls.id === myClassId
-        ? '<p class="text-center text-sm font-extrabold text-emerald-200">This Is Your Class</p>'
+        ? '<button type="button" onclick="askToUnselectClass()" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/30 text-emerald-100 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Remove as My Class</button>'
         : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/60 bg-[#0c3723] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
       document.getElementById('class-board-mine').innerHTML = mine;
       const html = renderWoodlandClass(cls, { title: `<h3 class="class-card-name">${escapeHTML(cls.name)}</h3>`, belowTotals: mine && `<div class="w-full lg:hidden">${mine}</div>` });
@@ -11478,6 +11517,7 @@
       });
       initializeMobileTimerPopup();
       initializeCheckHold();
+      watchClassNames();
       // A Yes or No still waiting is saved if the app is put away.
       document.addEventListener('visibilitychange', () => { if (document.hidden) commitAllChecks(); });
       window.addEventListener('pagehide', commitAllChecks);
