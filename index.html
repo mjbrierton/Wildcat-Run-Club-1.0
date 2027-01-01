@@ -10242,10 +10242,10 @@
       showBadgeDialog(`
         <div class="p-6 text-center space-y-4">
           <h2 id="badge-dialog-title" class="font-broadcast text-4xl uppercase text-amber-300">Are you sure?</h2>
-          <p class="text-lg font-extrabold text-white leading-snug">Unselect ${escapeHTML(CLASS_MAP[myClassId].name)} as your class?</p>
+          <p class="text-lg font-extrabold text-white leading-snug">Remove ${escapeHTML(CLASS_MAP[myClassId].name)} as your class?</p>
           <div class="grid grid-cols-2 gap-3">
             <button type="button" onclick="closeBadgeDialog()" class="min-h-[3rem] rounded-xl border border-emerald-300/60 text-white text-sm font-extrabold cursor-pointer">Keep My Class</button>
-            <button type="button" onclick="closeBadgeDialog(); chooseMyClass('')" class="min-h-[3rem] rounded-xl bg-emerald-200 text-emerald-950 text-sm font-extrabold cursor-pointer">Unselect</button>
+            <button type="button" onclick="closeBadgeDialog(); chooseMyClass('')" class="min-h-[3rem] rounded-xl bg-emerald-200 text-emerald-950 text-sm font-extrabold cursor-pointer">Remove</button>
           </div>
         </div>`, true);
     }
@@ -10428,7 +10428,7 @@
       // Another class shows everything at once. A student can make it theirs from here:
       // beside the name on a computer, under Point Totals on a phone.
       const mine = !state.projectorMode ? '' : cls.id === myClassId
-        ? '<button type="button" onclick="askToUnselectClass()" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/30 text-emerald-100 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Unselect My Class</button>'
+        ? '<button type="button" onclick="askToUnselectClass()" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/30 text-emerald-100 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Remove as My Class</button>'
         : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/60 bg-[#0c3723] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
       document.getElementById('class-board-mine').innerHTML = mine;
       const html = renderWoodlandClass(cls, { title: `<h3 class="class-card-name">${escapeHTML(cls.name)}</h3>`, belowTotals: mine && `<div class="w-full lg:hidden">${mine}</div>` });
