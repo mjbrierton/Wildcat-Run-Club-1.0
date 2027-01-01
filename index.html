@@ -5752,29 +5752,29 @@
         </div>`).join('')}</div>`;
       host.innerHTML = trendsCard('Wildcat RPE by Day', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
           bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>');
-      // RPE is explained first; the Effort Zones heading sits right on top of the five number cards.
-      const word = (term, meaning) => `<div class="rounded-xl bg-white/10 px-3 py-2.5">
-          <p class="font-broadcast text-lg sm:text-xl leading-tight text-white uppercase">${term}</p>
-          <p class="text-sm sm:text-base font-bold leading-snug text-white">${meaning}</p>
-        </div>`;
-      const guide = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${word('Perceived', 'How it feels to you.')}
-          ${word('Exertion', 'The effort your body is using.')}
-        </div>
-        <p class="mt-3 text-base sm:text-lg font-black leading-snug text-white">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
-        <h4 class="mt-4 font-broadcast text-lg sm:text-xl leading-tight text-white uppercase">Why It Helps</h4>
-        <ul class="mt-1 list-disc pl-5 space-y-1.5 text-sm sm:text-base font-bold leading-snug text-white">
-          <li>Every body is different, so there is no wrong number.</li>
-          <li>You learn what is easy and what is challenging for you.</li>
-          <li>You can work on improving your health and fitness.</li>
-        </ul>
-        <div class="mt-4 pt-3 border-t border-white/25 mb-2.5">
-          <h4 class="font-broadcast text-xl sm:text-2xl leading-tight text-white uppercase">Effort Zones</h4>
-          <p class="text-sm font-bold text-white">You just finished your run. How do your heart and breathing feel?</p>
-        </div>${scale}`;
+      // RPE is explained first, centered; the Effort Zones heading sits right on top of the five number cards.
       const zones = document.getElementById('trends-rpe');
-      if (zones) zones.innerHTML = trendsCard('What Is RPE?', 'Rate of Perceived Exertion', 'star', '#ffffff', guide);
+      if (zones) zones.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 text-center text-white">
+          <div class="flex justify-center">${trendsIcon('star', '#ffffff')}</div>
+          <h4 class="mt-1 font-broadcast text-2xl sm:text-3xl leading-tight uppercase">What Is RPE?</h4>
+          <p class="text-sm sm:text-base font-bold">Rate of Perceived Exertion</p>
+          <div class="mt-3 space-y-1 text-base sm:text-lg font-bold leading-snug">
+            <p><span class="font-black">Perceived:</span> how it feels to you.</p>
+            <p><span class="font-black">Exertion:</span> the effort your body is using.</p>
+          </div>
+          <p class="mt-3 mx-auto max-w-xl text-lg sm:text-xl font-black leading-snug" style="text-wrap:balance">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
+          <h4 class="mt-4 pt-3 border-t border-white/25 font-broadcast text-xl sm:text-2xl leading-tight uppercase">Why It Helps</h4>
+          <div class="mt-1.5 mx-auto max-w-xl space-y-2 text-sm sm:text-base font-bold leading-snug" style="text-wrap:balance">
+            <p>Every body is different, so there is no wrong number.</p>
+            <p>You learn what is easy and what is challenging for you.</p>
+            <p>You can work on improving your health and fitness.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/25 mb-2.5">
+            <h4 class="font-broadcast text-xl sm:text-2xl leading-tight uppercase">Effort Zones</h4>
+            <p class="text-sm sm:text-base font-bold" style="text-wrap:balance">You just finished your run. How do your heart and breathing feel?</p>
+          </div>${scale}
+        </div>`;
     }
 
     // The RPE buttons under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
