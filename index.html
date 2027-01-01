@@ -2268,6 +2268,9 @@
     #badge-dialog.is-edit::backdrop { background: rgba(0, 0, 0, 0.35); }
     #badge-dialog.is-edit .check-answer { min-height: 2.75rem; font-size: 1rem; }
     #badge-dialog.is-asking { border: 2px solid #fbbf24; }
+    #trends-chart .grow { transform-box: view-box; transform-origin: 0 100%; animation: trends-grow .8s ease-out both; }
+    @keyframes trends-grow { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #trends-chart .grow { animation: none; } }
   </style>
 
 <style id="wrc-spotlight-tour-style">
@@ -3448,7 +3451,14 @@
       </div>
 
       <div id="trends-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-      <div id="trends-grade-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-broadcast text-2xl text-white uppercase">Class Progress</h3>
+        <div id="trends-chart"></div>
+      </section>
+      <section class="space-y-3">
+        <h3 class="font-broadcast text-2xl text-white uppercase px-1">When Classes Run Best</h3>
+        <div id="trends-patterns" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+      </section>
 
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -5638,7 +5648,255 @@
       }
     }
 
+    // Class totals on each recorded run day before daily saving began, copied once from the coaches' score sheet.
+    // Round 1 rows are the recorded class scores. Round 2 was recorded by team, so each class's share is an estimate.
+    const TRENDS_CLASS_IDS = ["figueroa-meinke","ulloa-barshak","odden","klein-werner","herren","quinn-cooksey","staats-dombele","santner-kohler","butera-threewitt","andrada","gomez-wojdyla","campanella-saiz"];
+    const TRENDS_HISTORY = [
+      {"d":"2026-11-02","r":"round-1","v":[9,10,10,5,5,6,8,5,7,9,7,7]},
+      {"d":"2026-11-04","r":"round-1","v":[10,11,11,5,6,7,9,6,8,10,8,8]},
+      {"d":"2026-11-06","r":"round-1","v":[12,13,13,5,7,8,10,8,9,11,10,9]},
+      {"d":"2026-11-13","r":"round-1","v":[15,16,16,7,9,12,13,11,11,14,13,12],"label":"R1 End"},
+      {"d":"2026-11-16","r":"round-2","est":1,"v":[16,17,17,8,10,12,14,12,12,15,13,12]},
+      {"d":"2026-11-17","r":"round-2","est":1,"v":[17,18,18,9,11,13,15,13,13,16,13,13]},
+      {"d":"2026-11-18","r":"round-2","est":1,"v":[18,19,19,9,11,13,16,14,14,17,14,14]},
+      {"d":"2026-11-20","r":"round-2","est":1,"v":[19,20,19,10,13,14,17,15,15,18,15,15]},
+      {"d":"2026-11-30","r":"round-2","est":1,"v":[20,21,20,10,14,15,18,16,16,19,16,16]},
+      {"d":"2026-12-01","r":"round-2","est":1,"v":[21,22,20,11,14,16,19,16,17,20,17,17]},
+      {"d":"2026-12-02","r":"round-2","est":1,"v":[22,23,21,11,15,17,19,17,18,20,18,18]},
+      {"d":"2026-12-03","r":"round-2","est":1,"v":[22,24,22,12,16,18,20,18,19,21,19,19]},
+      {"d":"2026-12-07","r":"round-2","est":1,"v":[24,24,22,13,16,19,22,19,21,23,20,21]},
+      {"d":"2026-12-09","r":"round-2","est":1,"v":[26,26,25,15,18,21,24,22,23,25,22,23]}
+    ];
+    const TRENDS_RUN_DAYS = [["2026-11-02",12],["2026-11-04",11],["2026-11-06",10],["2026-11-16",9],["2026-11-17",10],["2026-11-18",10],["2026-11-30",11],["2026-12-01",8],["2026-12-02",7],["2026-12-03",11],["2026-12-07",8]]; // [date, classes out of 12 that earned the point]
+    const TRENDS_COLORS = ['#34d399', '#fbbf24', '#38bdf8', '#fb7185', '#c084fc', '#fb923c',
+      '#a3e635', '#f472b6', '#2dd4bf', '#ffffff', '#a5b4fc', '#fca5a5'];
+    let trendsChartRound = 'all';
+    let trendsChartDays = 0; // 0 shows everything
+    let trendsFocus = null; // class ids brought forward; null means the top three
+    let trendsAnimate = true;
+
+    // Keeps one row of class totals for each day the points change. Runs inside the shared save.
+    function getTrendsPoints() {
+      const points = TRENDS_HISTORY.map(row => ({
+        date: row.d, round: row.r, estimated: Boolean(row.est), label: row.label || '',
+        totals: Object.fromEntries(TRENDS_CLASS_IDS.map((id, i) => [id, row.v[i]]))
+      }));
+      const saved = state.dailyPoints || {};
+      const dates = Object.keys(saved).sort();
+      dates.forEach(date => points.push({ date, round: saved[date].round, totals: saved[date].totals }));
+      // Before the first saved day, end the lines on the app's own totals.
+      const totals = getTrendsTotals();
+      if (!dates.length) {
+        points.push({ date: '2026-12-18', label: 'Now', round: (state.rounds[state.rounds.length - 1] || {}).id, totals });
+      }
+      return points;
+    }
+
+    function getTrendsRoundScores(round) {
+      return ALL_CLASSES.map(cls => ({ cls, pts: (round.entries || []).reduce((sum, e) =>
+        sum + (e.classes || []).reduce((s, c) => s + (c.classId === cls.id ? Number(c.points) || 0 : 0), 0), 0) }));
+    }
+
+    function getTrendsBiggestClimb() {
+      const played = (state.rounds || []).filter(r => getTrendsRoundScores(r).some(row => row.pts > 0));
+      if (played.length < 2) return null;
+      const [before, now] = played.slice(-2).map(getTrendsRoundScores);
+      const rank = (rows, row) => 1 + rows.filter(other => other.pts > row.pts).length;
+      const best = now.map((row, i) => ({ name: row.cls.name, places: rank(before, before[i]) - rank(now, row) }))
+        .sort((a, b) => b.places - a.places)[0];
+      return best.places > 0 ? best : null;
+    }
+
+    function setTrendsChart(round, days) {
+      trendsChartRound = round;
+      trendsChartDays = days;
+      trendsAnimate = true;
+      renderTrendsChart();
+      trendsAnimate = false;
+    }
+
+    function toggleTrendsFocus(classId) {
+      const next = new Set(trendsFocus || []);
+      if (next.has(classId)) next.delete(classId); else next.add(classId);
+      trendsFocus = next.size ? [...next] : null;
+      renderTrendsChart();
+    }
+
+    function renderTrendsChart() {
+      const host = document.getElementById('trends-chart');
+      if (!host) return;
+      const all = getTrendsPoints();
+      const rounds = (state.rounds || []).filter(r => all.some(p => p.round === r.id));
+      if (trendsChartRound !== 'all' && !rounds.some(r => r.id === trendsChartRound)) trendsChartRound = 'all';
+      let points = all;
+      let base = {};
+      if (trendsChartRound !== 'all') {
+        const first = all.findIndex(p => p.round === trendsChartRound);
+        points = all.filter(p => p.round === trendsChartRound);
+        base = first > 0 ? all[first - 1].totals : {};
+      }
+      if (trendsChartDays) {
+        const end = Date.parse(points[points.length - 1].date);
+        points = points.filter(p => end - Date.parse(p.date) < trendsChartDays * 86400000);
+      }
+      const value = (p, id) => Math.max(0, (p.totals[id] || 0) - (base[id] || 0));
+      const last = points[points.length - 1];
+      const ranked = ALL_CLASSES.map((cls, i) => ({ cls, color: TRENDS_COLORS[i], pts: value(last, cls.id) }))
+        .sort((a, b) => b.pts - a.pts || a.cls.name.localeCompare(b.cls.name));
+      const focus = new Set(trendsFocus || ranked.slice(0, 3).map(r => r.cls.id));
+
+      const width = Math.max(300, host.clientWidth || 900);
+      const wide = width >= 640;
+      const height = wide ? 460 : 320;
+      const left = 30, right = wide ? 190 : 12, top = 12, bottom = 30;
+      const max = Math.max(30, Math.ceil(Math.max(...ranked.map(r => r.pts)) / 10) * 10);
+      const step = max > 30 ? Math.ceil(max / 15) : 2;
+      const x = i => left + (points.length === 1 ? 0.5 : i / (points.length - 1)) * (width - left - right);
+      const y = v => top + (1 - v / max) * (height - top - bottom);
+      let grid = '';
+      for (let v = 0; v <= max; v += step) {
+        grid += `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff1f"/><text x="${left - 7}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#e4f0ea">${v}</text>`;
+      }
+      const every = Math.max(1, Math.ceil(points.length / Math.floor((width - left - right) / 52)));
+      const dates = points.map((p, i) => (points.length - 1 - i) % every ? '' :
+        `<text x="${x(i)}" y="${height - 8}" text-anchor="middle" font-size="12" fill="#e4f0ea">${p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`}</text>`).join('');
+      const lines = [...ranked].sort((a, b) => focus.has(a.cls.id) - focus.has(b.cls.id)).map(r => {
+        const on = focus.has(r.cls.id);
+        const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], r.cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, r.cls.id))}" ${p.estimated || points[i].estimated ? 'stroke-dasharray="7 5"' : ''}/>`).join('');
+        const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(value(p, r.cls.id))}" r="${on ? 4 : 2}" fill="${r.color}"><title>${escapeHTML(r.cls.name)}: ${value(p, r.cls.id)} PTS${p.estimated ? ' (estimated)' : ''}</title></circle>`).join('');
+        return `<g opacity="${on ? 1 : 0.22}" stroke="${r.color}" stroke-width="${on ? 3.5 : 1.5}">${segments}<g stroke="none">${dots}</g></g>`;
+      }).join('');
+      // Names down the right side, nudged apart so tied classes stay readable.
+      let labels = '';
+      if (wide) {
+        let floor = 0;
+        labels = ranked.map(r => {
+          floor = Math.max(y(r.pts), floor + 19);
+          return `<text x="${width - right + 12}" y="${floor + 4}" font-size="13" font-weight="${focus.has(r.cls.id) ? 800 : 500}" fill="${r.color}" opacity="${focus.has(r.cls.id) ? 1 : 0.75}" style="cursor:pointer" onclick="toggleTrendsFocus('${r.cls.id}')">${escapeHTML(r.cls.name)} ${r.pts}</text>`;
+        }).join('');
+      }
+      const tab = (label, on, call) => `<button type="button" onclick="${call}" aria-pressed="${on}" class="px-3 py-2 rounded-lg text-sm font-extrabold cursor-pointer ${on ? 'bg-white text-emerald-950' : 'text-white border border-emerald-400/40'}">${label}</button>`;
+      host.innerHTML = `
+        <div class="flex flex-wrap justify-between gap-2 mb-3">
+          <div class="flex flex-wrap gap-1.5">${tab('All Rounds', trendsChartRound === 'all', `setTrendsChart('all', ${trendsChartDays})`)}${rounds.map((r, i) => tab(`Round ${state.rounds.indexOf(r) + 1}`, trendsChartRound === r.id, `setTrendsChart('${r.id}', ${trendsChartDays})`)).join('')}</div>
+          <div class="flex flex-wrap gap-1.5">${[[0, 'Full'], [14, '2 Weeks'], [7, '1 Week']].map(([days, label]) => tab(label, trendsChartDays === days, `setTrendsChart('${trendsChartRound}', ${days})`)).join('')}</div>
+        </div>
+        <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Points for each class over recorded run days">${grid}${dates}<g class="${trendsAnimate ? 'grow' : ''}">${lines}</g>${labels}</svg>
+        <div class="flex flex-wrap gap-1.5 mt-3">${ranked.map(r => `<button type="button" onclick="toggleTrendsFocus('${r.cls.id}')" aria-pressed="${focus.has(r.cls.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-white cursor-pointer border ${focus.has(r.cls.id) ? 'border-white bg-white/10' : 'border-white/15'}"><span aria-hidden="true" class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.color}"></span>${escapeHTML(r.cls.name)}</button>`).join('')}</div>
+        <p class="text-sm text-emerald-100 mt-2">Tap a class to bring its line forward. Dashed lines are estimates: Round 2 was recorded by team, so each class's share is estimated.</p>`;
+    }
+
+    // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
+    // can read (see FIREBASE_SETUP.md). Never put them in this file, in clubState or in localStorage.
+    let trendsTimes = { uid: '', values: null, status: '' };
+
+    function loadTrendsTimes() {
+      const uid = (isFirebaseSignedIn() && !state.projectorMode && firebaseCurrentUser) ? firebaseCurrentUser.uid : '';
+      if (uid === trendsTimes.uid) return;
+      trendsTimes = { uid, values: null, status: uid ? 'loading' : '' };
+      if (!uid) return;
+      const done = (values, status) => {
+        if (trendsTimes.uid !== uid) return;
+        trendsTimes = { uid, values, status };
+        renderTrendsPatterns();
+      };
+      firebase.database().ref('classTimes').once('value')
+        .then(snap => done(snap.val(), snap.val() ? 'ready' : 'empty'))
+        .catch(() => done(null, 'denied'));
+    }
+
+    // One class per line, as "Class Name, 8:00". Hours before 7 are read as afternoon.
+    function parseClassTimes(text) {
+      const plain = name => String(name).toLowerCase().replace(/[^a-z]/g, '');
+      const times = {};
+      String(text).split('\n').forEach(line => {
+        const match = line.match(/^(.+?),\s*(\d{1,2}):(\d{2})/);
+        const cls = match && ALL_CLASSES.find(c => plain(c.name) === plain(match[1]));
+        if (cls) times[cls.id] = `${Number(match[2])}:${match[3]}`;
+      });
+      return times;
+    }
+
+    async function saveClassTimes() {
+      const values = parseClassTimes(document.getElementById('class-times-input').value);
+      const count = Object.keys(values).length;
+      if (count !== ALL_CLASSES.length) {
+        showToast(`Found ${count} of ${ALL_CLASSES.length} classes. Check the list and try again.`, 'amber');
+        return;
+      }
+      try {
+        await firebase.database().ref('classTimes').set(values);
+        document.getElementById('class-times-input').value = '';
+        trendsTimes = { ...trendsTimes, values, status: 'ready' };
+        renderTrendsPatterns();
+      } catch (error) {
+        showToast('The database refused the save. Check the classTimes rule.', 'amber');
+      }
+    }
+
+    function getTimeBlocks(times) {
+      const minutes = time => { const [h, m] = String(time).split(':').map(Number); return (h < 7 ? h + 12 : h) * 60 + m; };
+      return [['Morning', 0, 720], ['Midday', 720, 810], ['Afternoon', 810, 1440]].map(([name, from, to]) =>
+        ({ name, ids: ALL_CLASSES.map(c => c.id).filter(id => times[id] && minutes(times[id]) >= from && minutes(times[id]) < to) }));
+    }
+
+    function renderTrendsTimeCard(card, average) {
+      loadTrendsTimes();
+      if (trendsTimes.status === 'ready') {
+        const blocks = getTimeBlocks(trendsTimes.values).map(b => {
+          const pts = average(b.ids.map(getClassAllTimePoints));
+          return { name: b.name, value: pts, text: pts, note: `${b.ids.length} classes` };
+        });
+        return card('By Time of Day', 'Average points per class. Class groups differ, so compare loosely.', blocks, Math.max(1, ...blocks.map(b => b.value)));
+      }
+      const canAdd = trendsTimes.status === 'empty' && headCoachVerified;
+      return `
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <h4 class="font-broadcast text-xl text-white uppercase">By Time of Day</h4>
+          <p class="text-sm text-emerald-100">${trendsTimes.status === 'loading' ? 'Loading class times.' : 'Class times are not set up yet.'}</p>
+          ${canAdd ? `<textarea id="class-times-input" rows="5" aria-label="Class Times" placeholder="One class per line: name, start time" class="w-full rounded-lg p-2 text-sm bg-slate-950 text-white border border-emerald-400/40"></textarea>
+          <button type="button" onclick="saveClassTimes()" class="px-3 py-2 rounded-lg text-sm font-extrabold bg-white text-emerald-950 cursor-pointer">Save Class Times</button>` : ''}
+        </div>`;
+    }
+
+    function renderTrendsPatterns() {
+      const host = document.getElementById('trends-patterns');
+      if (!host) return;
+      const typing = document.getElementById('class-times-input');
+      if (typing && typing.value) return;
+      const runDays = TRENDS_RUN_DAYS.concat(Object.entries(state.dailyPoints || {}).filter(([, row]) => row.ran).map(([date, row]) => [date, row.ran]));
+      const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((name, i) => {
+        const days = runDays.filter(([date]) => new Date(`${date}T12:00:00Z`).getUTCDay() === i + 1);
+        const pct = days.length ? Math.round(days.reduce((s, d) => s + d[1], 0) / (days.length * ALL_CLASSES.length) * 100) : null;
+        return { name, value: pct, text: pct === null ? 'None' : `${pct}%`, note: `${days.length} ${days.length === 1 ? 'day' : 'days'}` };
+      });
+      const average = list => Math.round(list.reduce((s, n) => s + n, 0) / Math.max(1, list.length) * 10) / 10;
+      const byRound = (state.rounds || []).map((round, i) => {
+        const pts = average(getTrendsRoundScores(round).map(r => r.pts));
+        return { name: `Round ${i + 1}`, value: pts || null, text: pts || 'None', note: i ? 'Late Fall' : 'Early Fall' };
+      });
+      const card = (title, note, bars, max) => `
+        <div class="glass-card rounded-2xl p-5">
+          <h4 class="font-broadcast text-xl text-white uppercase">${title}</h4>
+          <p class="text-sm text-emerald-100 mb-3">${note}</p>
+          <div class="flex items-end gap-2">${bars.map(bar => `
+            <div class="flex-1 min-w-0 text-center">
+              <div class="font-broadcast text-2xl text-white">${bar.text}</div>
+              <div class="mx-auto w-4/5 rounded-t-md" style="height:${Math.round((bar.value || 0) / max * 110)}px;background:#45d98a"></div>
+              <div class="text-sm font-extrabold text-white mt-1">${bar.name}</div>
+              <div class="text-xs text-emerald-100">${bar.note}</div>
+            </div>`).join('')}
+          </div>
+        </div>`;
+      host.innerHTML = card('By Day of the Week', 'Share of classes that earned the point', week, 100)
+        + renderTrendsTimeCard(card, average)
+        + card('By Round', 'Average points per class. Winter and spring start January 5.', byRound, Math.max(1, ...byRound.map(b => b.value || 0)));
+    }
+
     function renderTrends() {
+      renderTrendsChart();
+      renderTrendsPatterns();
+      trendsAnimate = false;
       const isCurrentScope = state.trendsScope === 'current';
       const activeRound = getRoundById(state.activeRoundId) || getCurrentLiveRound() || (state.rounds || [])[0];
 
@@ -5687,43 +5945,22 @@
 
       const totalPts = classRows.reduce((sum, r) => sum + r.pts, 0);
       const topClass = classRows[0];
-      const pointsLeaders = topClass ? classRows.filter(row => row.pts === topClass.pts) : [];
       const topStreakRow = [...classRows].sort((a, b) => b.bestStreak - a.bestStreak)[0];
       const totalBadgesEarned = classRows.reduce((sum, r) => sum + r.badgeCount, 0);
 
       const highlightsEl = document.getElementById('trends-highlights-grid');
       if (highlightsEl) {
+        const climb = getTrendsBiggestClimb();
         highlightsEl.innerHTML = [
-          { label: isCurrentScope ? 'Round Points' : 'Season Points', value: `${totalPts} PTS`, sub: isCurrentScope && activeRound ? shownRoundName(activeRound) : `${(state.rounds || []).length} Rounds Tracked`, accent: 'text-emerald-300' },
-          { label: pointsLeaders.length > 1 ? 'Points Leaders' : 'Points Leader', value: pointsLeaders.length ? pointsLeaders.map(row => row.cls.name).join(', ') : '—', sub: topClass ? `${topClass.pts} PTS${pointsLeaders.length === 1 ? ` (${topClass.cls.grade} Gr)` : ''}` : '', accent: 'text-amber-300' },
-          { label: 'Longest Streak', value: topStreakRow ? `${drawnIcon('flame')} ${topStreakRow.bestStreak}d` : '0d', sub: topStreakRow ? topStreakRow.cls.name : '', accent: 'text-sky-300' },
-          { label: 'Badges Earned', value: `${totalBadgesEarned}`, sub: 'Across 12 Classrooms', accent: 'text-purple-300' }
+          { label: isCurrentScope ? 'Round Points' : 'Club Total', value: `${totalPts} PTS`, sub: `About ${Math.round(totalPts / ALL_CLASSES.length)} per class` },
+          { label: 'Biggest Climb', value: climb ? climb.name : 'Not Yet', sub: climb ? `Up ${climb.places} places from the round before` : 'Needs two rounds' },
+          { label: 'Longest Streak', value: `${topStreakRow ? topStreakRow.bestStreak : 0} Days`, sub: topStreakRow ? topStreakRow.cls.name : '' },
+          { label: 'Badges Earned', value: `${totalBadgesEarned}`, sub: 'Across 12 classes' }
         ].map(card => `
-          <div class="glass-card rounded-2xl p-4 space-y-1">
-            <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">${card.label}</div>
-            <div class="font-broadcast text-2xl sm:text-3xl ${card.accent} ${card.label === 'Points Leaders' ? 'break-words' : 'truncate'}">${card.value}</div>
-            <div class="text-xs text-slate-300 font-semibold truncate">${card.sub}</div>
-          </div>
-        `).join('');
-      }
-
-      const gradeCardsEl = document.getElementById('trends-grade-cards');
-      if (gradeCardsEl) {
-        const g4Pts = classRows.filter(r => r.cls.grade === '4th').reduce((s, r) => s + r.pts, 0);
-        const g5Pts = classRows.filter(r => r.cls.grade === '5th').reduce((s, r) => s + r.pts, 0);
-        const maxGradePts = Math.max(1, g4Pts, g5Pts);
-        gradeCardsEl.innerHTML = [
-          { grade: '4th', title: '4TH GRADE TOTAL', pts: g4Pts, barCls: 'from-emerald-500 to-teal-300' },
-          { grade: '5th', title: '5TH GRADE TOTAL', pts: g5Pts, barCls: 'from-amber-500 to-yellow-300' }
-        ].map(g => `
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-broadcast text-2xl text-white">${g.title}</span>
-              <span class="font-broadcast text-2xl text-emerald-300">${g.pts} PTS</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden">
-              <div class="h-full bg-gradient-to-r ${g.barCls}" style="width:${Math.round((g.pts / maxGradePts) * 100)}%"></div>
-            </div>
+          <div class="glass-card rounded-2xl p-5 space-y-1.5">
+            <div class="text-sm font-black uppercase tracking-wider text-white">${card.label}</div>
+            <div class="font-broadcast text-3xl sm:text-4xl text-white break-words">${card.value}</div>
+            <div class="text-base text-emerald-100 font-semibold">${card.sub}</div>
           </div>
         `).join('');
       }
@@ -7125,6 +7362,25 @@
 
     const RECENT_CHANGE_LIMIT = 60;
 
+    // Every class's all-time points, from the rounds themselves.
+    function getTrendsTotals() {
+      const totals = {};
+      (state.rounds || []).forEach(r => (r.entries || []).forEach(e => (e.classes || []).forEach(c => {
+        totals[c.classId] = (totals[c.classId] || 0) + (Number(c.points) || 0);
+      })));
+      return totals;
+    }
+
+    // Keeps one row of class totals for each day the points change, for the Trends chart. Runs inside the shared save.
+    function recordDailyPoints(before) {
+      const totals = getTrendsTotals();
+      if (Object.keys(totals).every(id => totals[id] === before[id])) return;
+      const round = getRoundById(state.activeRoundId);
+      let ran = 0;
+      ((round && round.entries) || []).forEach(e => (e.classes || []).forEach(c => { if (c.status === 'Yes') ran += 1; }));
+      state.dailyPoints = { ...state.dailyPoints, [getGurneeDateKey()]: { round: state.activeRoundId, totals, ran } };
+    }
+
     let pendingSharedSaves = 0;
 
     function sendSharedChange(change, changeId) {
@@ -7163,8 +7419,10 @@
         state = keepDeviceView(sharedState, deviceState);
         state.projectorMode = Boolean(deviceState.projectorMode);
         const rolledOver = applyDailyRollover();
+        const totalsBefore = getTrendsTotals();
         const changed = change() !== false;
         if (!rolledOver && !changed) return undefined;
+        if (changed) recordDailyPoints(totalsBefore);
         evaluateAllBadges();
         noteReachedClassGoals();
         const nextState = JSON.parse(JSON.stringify(state));
@@ -8372,6 +8630,7 @@
     }
 
     function switchTab(tabName) {
+      if (tabName === 'trends') trendsAnimate = true;
       if (!tabName) return;
       if (state.activeTab !== tabName) {
         state.previousTab = state.activeTab;
