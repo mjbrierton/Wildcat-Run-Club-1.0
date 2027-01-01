@@ -5768,7 +5768,7 @@
       const fixing = (effortFixUntil[classId] || 0) > Date.now();
       if (picked && !(fixing && effortOpenId === classId)) {
         const [name, , color] = EFFORT_LEVELS[picked - 1];
-        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>RPE: ${picked} ${name}`;
+        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>RPE: ${picked} - ${name}`;
         return `<div class="effort-row text-sm font-extrabold text-white">${fixing
           ? `<button type="button" onclick="openEffort('${classId}')" aria-label="${label}: ${picked} ${name}. Tap to fix" class="min-h-[2.25rem] cursor-pointer">${line} <span class="underline ml-1.5">Fix</span></button>`
           : `<p class="py-1" aria-label="${label}: ${picked} ${name}">${line}</p>`}</div>`;
