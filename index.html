@@ -5746,12 +5746,12 @@
           <div class="text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
-      host.innerHTML = trendsCard('Wildcat Effort by Day', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
+      host.innerHTML = trendsCard('Wildcat RPE by Day', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
           bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>')
         + trendsCard('Effort Zones', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', scale);
     }
 
-    // The My Effort buttons under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
+    // The Perceived Effort buttons under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
     // line, and only the device that picked it can fix a mis-tap, for one minute.
     const EFFORT_FIX_MS = 60000;
     const effortFixUntil = {}; // class id to time, this device only
@@ -5764,18 +5764,18 @@
       const { status, beforeCheckIn } = found.result;
       if ((status !== 'Yes' && status !== 'No') || !beforeCheckIn || beforeCheckIn.date !== today) return '';
       const picked = Number(((state.effort || {})[today] || {})[classId]) || 0;
-      const label = `My Effort, ${escapeHTML(CLASS_MAP[classId].name)}`;
+      const label = `Perceived Effort, ${escapeHTML(CLASS_MAP[classId].name)}`;
       const fixing = (effortFixUntil[classId] || 0) > Date.now();
       if (picked && !(fixing && effortOpenId === classId)) {
         const [name, , color] = EFFORT_LEVELS[picked - 1];
-        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>My Effort: ${picked} - ${name}`;
+        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>Perceived Effort: ${picked} - ${name}`;
         return `<div class="effort-row text-sm font-extrabold text-white">${fixing
           ? `<button type="button" onclick="openEffort('${classId}')" aria-label="${label}: ${picked} ${name}. Tap to fix" class="min-h-[2.25rem] cursor-pointer">${line} <span class="underline ml-1.5">Fix</span></button>`
           : `<p class="py-1" aria-label="${label}: ${picked} ${name}">${line}</p>`}</div>`;
       }
       return `
         <div class="effort-row py-1.5" role="group" aria-label="${label}">
-          <p class="text-sm font-extrabold text-white mb-1">My Effort</p>
+          <p class="text-sm font-extrabold text-white mb-1">Perceived Effort</p>
           <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, , color], i) => `
             <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-lg">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
           </div>
@@ -5897,7 +5897,7 @@
           const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
           return { name: b.name, value, text: value || 'None', color: effortColor(value), note: `${b.ids.length} classes` };
         });
-        const html = card('By Time of Day', 'Wildcat Effort, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
+        const html = card('By Time of Day', 'Wildcat RPE, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
         return headCoachVerified ? html.replace(/<\/div>\s*$/, '<button type="button" onclick="editClassTimes()" class="mt-3 text-sm font-extrabold text-white underline cursor-pointer">Change Times</button></div>') : html;
       }
       const canAdd = headCoachVerified && (trendsTimes.status === 'empty' || trendsTimes.status === 'ready');
@@ -6024,7 +6024,7 @@
         const best = getWeekdayShares(runDays).filter(d => d.value !== null).sort((a, b) => b.value - a.value)[0];
         const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
         highlightsEl.innerHTML = [
-          { label: 'Wildcat Effort', value: effort || 'Not Yet', sub: effort ? 'Average out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
+          { label: 'Wildcat RPE', value: effort || 'Not Yet', sub: effort ? 'Average out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
           { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: TRENDS_SILVER },
           { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: TRENDS_BLUE },
           { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: TRENDS_SILVER }
