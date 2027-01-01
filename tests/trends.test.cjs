@@ -37,17 +37,14 @@ test('choosing effort saves it for that day without touching points', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(context.state.effort)), { '2027-01-05': {} });
 });
 
-test('class times come from the database, never from the code', () => {
-  const inputs = [['one', '08:00'], ['two', '14:00'], ['three', '']].map(([id, value]) => ({ value, dataset: { classTime: id } }));
+test('time of day groups classes by run order, with no clock times in the code', () => {
   const context = vm.createContext({
-    ALL_CLASSES: [{ id: 'one' }, { id: 'two' }, { id: 'three' }],
-    document: { querySelectorAll: () => inputs }
+    ALL_CLASSES: ['4th', '5th'].flatMap(grade => [1, 2, 3, 4, 5, 6].map(n => ({ id: `${grade}-${n}`, grade })))
   });
-  vm.runInContext(between('    function readClassTimeInputs(', '    async function saveClassTimes') + between('    function getTimeBlocks(', '    function renderTrendsTimeCard'), context);
-  const times = context.readClassTimeInputs();
-  assert.deepEqual({ ...times }, { one: '8:00', two: '14:00' });
-  assert.deepEqual(Array.from(context.getTimeBlocks(times), b => b.ids.join()), ['one', '', 'two']);
-  assert.match(source, /ref\('classTimes'\)/);
+  vm.runInContext(between('    function getTimeBlocks(', '    function renderTrendsTimeCard'), context);
+  assert.deepEqual(Array.from(context.getTimeBlocks(), b => b.ids.join()),
+    ['5th-1,5th-2,5th-3', '5th-4,5th-5,5th-6', '4th-1,4th-2,4th-3', '4th-4,4th-5,4th-6']);
+  assert.doesNotMatch(source, /classTimes/);
 });
 
 test('bars are zoomed a little so small gaps show', () => {
@@ -61,7 +58,7 @@ test('a picked Heart Meter locks once the fix window is over', () => {
   const saved = [];
   const context = vm.createContext({ state: { effort: { d: { a: 4 } } }, effortFixUntil: {}, effortOpenId: '', homeBoardOpen: false,
     getGurneeDateKey: () => 'd', saveState: () => saved.push(1), redrawEffort: () => {} });
-  vm.runInContext(between('    function applyEffort(', '    // Class start times are private.'), context);
+  vm.runInContext(between('    function applyEffort(', '    // Grouped by run order'), context);
   context.setEffort('a', 2);
   assert.equal(context.state.effort.d.a, 4);
   assert.equal(saved.length, 0);
