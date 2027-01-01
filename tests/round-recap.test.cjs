@@ -45,6 +45,8 @@ function makeBadgeContext(state) {
     ROAR_LETTER_BADGES: [{ id: 'roar-r1' }, { id: 'roar-o' }, { id: 'roar-a' }, { id: 'roar-r2' }],
     state,
     hasBadgeHuntStarted: () => true,
+    BADGE_MAP: {},
+    renderBadgeCoinSVG: () => '<svg ></svg>',
     getGurneeDateKey: () => '2026-12-18',
     saveStateLocally() {},
     saveState() {},
