@@ -1063,6 +1063,7 @@
       vertical-align: -0.32em;
       overflow: visible;
     }
+    .trophy-art { width: 12rem; max-width: 56%; height: auto; flex: none; align-self: center; }
     .why-crest { width: 33%; max-width: 8rem; flex: none; }
     @media (min-width: 768px) { .why-crest { width: 11rem; max-width: none; } }
     .crest-icon { --crest-trim: #94efcc; }
@@ -4500,27 +4501,30 @@
 
       let innerGraphic = '';
       if (badge.id === 'roar-status') {
-        const maneFill = locked ? '#475569' : '#f59e0b';
-        const maneStroke = locked ? '#64748b' : '#fde68a';
-        const faceFill = locked ? '#334155' : '#fcd34d';
-        const mouthFill = locked ? '#1e293b' : '#7f1d1d';
-        const tongueFill = locked ? '#64748b' : '#ef4444';
-        const fangFill = locked ? '#cbd5e1' : '#ffffff';
-
+        // Wiley's face, a flat take on the Wiley in the workouts. Locked coins draw him in grays.
+        const w = locked
+          ? { fur: '#475569', line: '#94a3b8', stripe: '#1e293b', cream: '#94a3b8', eye: '#334155', nose: '#1e293b', mouth: '#1e293b', ribbon: '#64748b', fold: '#475569', word: '#0f172a' }
+          : { fur: '#f28c1c', line: '#8a3f08', stripe: '#3d1c0a', cream: '#fff0d2', eye: '#1f8a4c', nose: '#d9707a', mouth: '#6b1a1a', ribbon: '#fde68a', fold: '#c98512', word: '#0c3723' };
         innerGraphic = `
-          <polygon points="32,10 36,15 43,12 43,18 49,20 46,26 50,31 44,35 45,41 38,40 32,44 26,40 19,41 20,35 14,31 18,26 15,20 21,18 21,12 28,15" fill="${maneFill}" stroke="${maneStroke}" stroke-width="1.4" stroke-linejoin="round"/>
-          <circle cx="22.5" cy="19.5" r="3" fill="${faceFill}" stroke="${maneStroke}" stroke-width="1"/>
-          <circle cx="41.5" cy="19.5" r="3" fill="${faceFill}" stroke="${maneStroke}" stroke-width="1"/>
-          <ellipse cx="32" cy="28" rx="9.5" ry="9" fill="${faceFill}"/>
-          <path d="M25.5 23.5 L29.5 25.2 M38.5 23.5 L34.5 25.2" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="28" cy="26.2" r="1.3" fill="#0f172a"/>
-          <circle cx="36" cy="26.2" r="1.3" fill="#0f172a"/>
-          <polygon points="29.5,28.5 34.5,28.5 32,31" fill="#78350f"/>
-          <path d="M26.5 31.8 Q32 30.2 37.5 31.8 Q37 39.2 32 39.2 Q27 39.2 26.5 31.8 Z" fill="${mouthFill}"/>
-          <polygon points="28,31.8 29.8,31.8 28.9,34.6" fill="${fangFill}"/>
-          <polygon points="34.2,31.8 36,31.8 35.1,34.6" fill="${fangFill}"/>
-          <ellipse cx="32" cy="37.4" rx="2.7" ry="1.5" fill="${tongueFill}"/>
-          <text x="32" y="51.8" text-anchor="middle" fill="${c.inner}" font-family="Oswald, sans-serif" font-weight="700" font-size="8" letter-spacing="0">R.O.A.R.</text>
+          <g stroke="${w.line}" stroke-width="0.9" stroke-linejoin="round">
+            <circle cx="18" cy="15.5" r="7" fill="${w.fur}"/><circle cx="46" cy="15.5" r="7" fill="${w.fur}"/>
+            <path d="M32 11 C43 11 49 18 49.5 27 L54 32 L49.5 33 L52.5 38.5 L46 38 C43 44 38 47 32 47 C26 47 21 44 18 38 L11.500 38.5 L14.500 33 L10 32 L14.500 27 C15 18 21 11 32 11 Z" fill="${w.fur}"/>
+          </g>
+          <circle cx="17.500" cy="15" r="3.6" fill="${w.cream}"/><circle cx="46.500" cy="15" r="3.6" fill="${w.cream}"/>
+          <path d="M30.500 11.2 L32 19 L33.500 11.2 Z M24.500 12.5 L28 18.5 L28.500 11.6 Z M39.500 12.5 L36 18.5 L35.500 11.6 Z M14.800 27.5 L20 30 L15.500 30.5 Z M49.200 27.5 L44 30 L48.500 30.5 Z M13.500 34.5 L19 34.5 L15 36.8 Z M50.500 34.5 L45 34.5 L49 36.8 Z" fill="${w.stripe}"/>
+          <path d="M18.500 35 C19 29 25 29.5 28 31.5 C30 28 34 28 36 31.5 C39 29.5 45 29 45.500 35 C45 42 39 46.5 32 46.5 C25 46.5 19 42 18.500 35 Z" fill="${w.cream}"/>
+          <ellipse cx="25" cy="25.5" rx="4.4" ry="5" fill="#ffffff" stroke="${w.line}" stroke-width="0.6"/><ellipse cx="39" cy="25.5" rx="4.4" ry="5" fill="#ffffff" stroke="${w.line}" stroke-width="0.6"/>
+          <circle cx="25.600" cy="26" r="3.2" fill="${w.eye}"/><circle cx="38.400" cy="26" r="3.2" fill="${w.eye}"/>
+          <circle cx="25.600" cy="26" r="1.7" fill="#0f172a"/><circle cx="38.400" cy="26" r="1.7" fill="#0f172a"/>
+          <circle cx="26.700" cy="24.6" r="1" fill="#ffffff"/><circle cx="39.500" cy="24.6" r="1" fill="#ffffff"/>
+          <path d="M20 19.4 Q24.500 17.6 29.500 21 M44 19.4 Q39.500 17.6 34.500 21" fill="none" stroke="${w.stripe}" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M28.500 31.5 Q32 30 35.500 31.5 Q35 34.5 32 35.2 Q29 34.5 28.500 31.5 Z" fill="${w.nose}" stroke="${w.line}" stroke-width="0.6"/>
+          <path d="M35.200 40.4 L36.600 43 L37.800 39.6 Z" fill="#ffffff" stroke="${w.line}" stroke-width="0.4" stroke-linejoin="round"/>
+          <path d="M32 35.2 V38.6 M24.500 38 Q28 42 32 39.4 Q36.500 42.4 40 37.2" fill="none" stroke="${w.mouth}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 36 L14 35 M22.500 39 L16 41 M42 36 L50 35 M41.500 39 L48 41" fill="none" stroke="${w.stripe}" stroke-width="0.6" stroke-linecap="round"/>
+          <path d="M5 46 L12 47.5 V55 L3.500 54.5 L7 50.5 Z M59 46 L52 47.5 V55 L60.500 54.5 L57 50.5 Z" fill="${w.fold}"/>
+          <path d="M9 46.5 Q32 53.5 55 46.5 V56.5 Q32 63.5 9 56.5 Z" fill="${w.ribbon}" stroke="${w.fold}" stroke-width="1" stroke-linejoin="round"/>
+          <text x="32" y="57.6" text-anchor="middle" fill="${w.word}" font-family="Oswald, sans-serif" font-weight="700" font-size="8.6" letter-spacing="0.8">R.O.A.R.</text>
         `;
       } else if (badge.id === 'perfect-round') {
         innerGraphic = `
@@ -5428,19 +5432,56 @@
       }, 0);
     }
 
+    // The gold cup at the top of the Badges page: a green paw with the club name arched over and under it.
+    function renderTrophyArt() {
+      const band = (id, stops) => `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('')}</linearGradient>`;
+      const handle = `<path d="M75 58 C44 46 24 60 30 86 C36 112 60 126 92 132 C98 134 97 143 88 142" fill="none" stroke="#7a5210" stroke-width="13" stroke-linecap="round"/><path d="M75 58 C44 46 24 60 30 86 C36 112 60 126 92 132" fill="none" stroke="#e5b23c" stroke-width="8" stroke-linecap="round"/><path d="M73 55 C48 47 30 57 31 76" fill="none" stroke="#fff1b8" stroke-width="2.5" stroke-linecap="round"/>`;
+      const cup = 'M64 34 C64 108 74 152 112 171 Q121 176 122 186 H138 Q139 176 148 171 C186 152 196 108 196 34 Z';
+      // Dark forest green lettering and paw, with a thin light edge so they look pressed into the gold.
+      const words = `<g font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="17" text-anchor="middle">
+          <text><textPath href="#trophy-arc-top" startOffset="50%" textLength="84" lengthAdjust="spacing">WILDCAT</textPath></text>
+          <text><textPath href="#trophy-arc-bottom" startOffset="50%" textLength="92" lengthAdjust="spacing">RUN CLUB</textPath></text>
+        </g>`;
+      const paw = '<use href="#small-paw" transform="translate(104.5 64.8) scale(0.5)"/>';
+      return `<svg viewBox="0 0 260 286" class="trophy-art" aria-hidden="true">
+        <defs>
+          ${band('trophy-gold', [[0, '#7a5210'], [0.14, '#d19a2a'], [0.3, '#fff1b8'], [0.42, '#f4c84f'], [0.66, '#c98f1f'], [0.86, '#f0c65a'], [1, '#6e480c']])}
+          ${band('trophy-rim', [[0, '#8d6015'], [0.3, '#ffe9a0'], [0.6, '#d9a232'], [1, '#7a5210']])}
+          <path id="trophy-arc-top" d="M92 95 A38 38 0 0 1 168 95" fill="none"/>
+          <path id="trophy-arc-bottom" d="M80 95 A50 50 0 0 0 180 95" fill="none"/>
+          <linearGradient id="trophy-shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0.45" stop-color="#3d2500" stop-opacity="0"/><stop offset="1" stop-color="#3d2500" stop-opacity="0.45"/></linearGradient>
+        </defs>
+        <ellipse cx="130" cy="277" rx="88" ry="7" fill="#000" opacity="0.35"/>
+        ${handle}<g transform="matrix(-1 0 0 1 260 0)">${handle}</g>
+        <path d="${cup}" fill="url(#trophy-gold)"/><path d="${cup}" fill="url(#trophy-shade)"/>
+        <ellipse cx="130" cy="34" rx="70" ry="13" fill="url(#trophy-rim)"/><ellipse cx="130" cy="34" rx="62" ry="8.5" fill="#6e480c"/><path d="M68 34 C80 45 180 45 192 34 C182 40 78 40 68 34Z" fill="#c99424"/>
+        <path d="M76 52 C78 98 86 130 100 148" fill="none" stroke="#fffbe6" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+        <g transform="translate(130 104) scale(0.94) translate(-130 -95)">
+          <g transform="translate(1 1.2)" fill="#fff1b8">${words}${paw}</g>
+          <g fill="#0c3723">${words}${paw}</g>
+        </g>
+        <ellipse cx="130" cy="188" rx="17" ry="7" fill="url(#trophy-rim)"/>
+        <path d="M122 192 C124 208 118 220 104 230 H156 C142 220 136 208 138 192 Z" fill="url(#trophy-gold)"/>
+        <rect x="94" y="228" width="72" height="11" rx="5" fill="url(#trophy-rim)"/>
+        <path d="M86 238 H174 L182 250 H78 Z" fill="url(#trophy-gold)"/>
+        <rect x="70" y="250" width="120" height="24" rx="6" fill="url(#trophy-gold)"/>
+        <rect x="70" y="250" width="120" height="4" rx="2" fill="url(#trophy-rim)"/>
+      </svg>`;
+    }
+
     // The top of the Badges page: what the trophy case is, and how many badges the school has earned.
     function renderBadgeEmptyState(earnedBadgeCount) {
-      if (!hasBadgeHuntStarted()) return `<div class="glass-card rounded-2xl">${renderBadgeHuntCard()}</div>`;
+      if (!hasBadgeHuntStarted()) return `<div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">${renderTrophyArt()}${renderBadgeHuntCard()}</div>`;
       const status = earnedBadgeCount === 0
         ? 'No badges yet. Every class starts fresh!'
         : `${earnedBadgeCount} badge${earnedBadgeCount === 1 ? '' : 's'} earned so far`;
       return `<div class="glass-card rounded-2xl p-4 sm:p-5 lg:px-6 border border-amber-400/35">
-        <div class="flex items-start gap-3 lg:gap-4">
-          <svg class="drawn-icon text-2xl lg:text-3xl" aria-hidden="true"><use href="#icon-paw"/></svg>
-          <div>
-            <h3 class="font-broadcast text-xl sm:text-2xl lg:text-3xl text-amber-300 uppercase">Wildcat Trophy Case</h3>
-            <p class="text-sm lg:text-lg text-slate-200 mt-1">Earn <strong>R.O.A.R.</strong> honors and milestone badges through classroom points, streaks, and rounds.</p>
-            <p class="text-sm lg:text-lg font-extrabold text-emerald-300 mt-2" role="status">${status}</p>
+        <div class="flex flex-col lg:flex-row lg:items-center text-center lg:text-left gap-3 lg:gap-8">
+          ${renderTrophyArt()}
+          <div class="lg:flex-1 lg:text-center">
+            <h3 class="font-broadcast text-[2.75rem] sm:text-5xl lg:text-[clamp(3rem,6vw,5.75rem)] lg:whitespace-nowrap leading-none text-balance text-amber-300 uppercase">Wildcat Trophy Case</h3>
+            <p class="text-sm lg:text-2xl text-slate-200 mt-1 lg:mt-3">Score points. Build streaks. Earn badges.</p>
+            <p class="text-sm lg:text-2xl font-extrabold text-emerald-300 mt-2" role="status">${status}</p>
           </div>
         </div>
       </div>`;
