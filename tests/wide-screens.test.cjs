@@ -18,6 +18,7 @@ test('screens wider than a Chromebook zoom the whole app with the window, and no
   assert.equal(rootSize(2560, 1300), 24); // never past 24px
 });
 
-test('the Classes page says Classes at the top on big screens', () => {
-  assert.match(source, /<h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Classes<\/h2>/);
+test('big screens name the Classes card instead of the page', () => {
+  assert.doesNotMatch(source, />Classes<\/h2>/);
+  assert.match(source, /Today's <span class="hidden md:inline">Class <\/span>Progress/);
 });

@@ -54,7 +54,7 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
 test('the school page adds up every class and marks who ran today', () => {
   const html = setup()('renderWoodlandSchool()');
   assert.match(html, /Woodland Intermediate/);
-  assert.match(html, /Today's Progress/);
+  assert.match(html, /Today's .*Progress/);
   assert.equal(html.match(/is-mine/g).length, 1);
   assert.match(html, />210</);
   assert.match(html, /Season Point Total/);
@@ -89,7 +89,7 @@ test('only the Head Coach gets the side switch and the East Side page', () => {
   assert.match(setup()('woodlandEastSide = true; renderWoodlandSchool()'), /Coming Soon/);
   const others = setup({ headCoach: false })('woodlandEastSide = true; renderWoodlandSchool()');
   assert.doesNotMatch(others, /West Side|East Side|Coming Soon/);
-  assert.match(others, /Today's Progress/);
+  assert.match(others, /Today's .*Progress/);
 });
 
 test('the class page shows the next badge, then trophies, then the ring, with the report last', () => {

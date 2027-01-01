@@ -2086,6 +2086,38 @@
         font-size: clamp(0.8rem, 1.7vh, 1.05rem);
       }
     }
+    /* Big screens: a large club name, the logo above the side bar, and no big page titles.
+       Pages that have no button on the bar name themselves with a .page-tag. */
+    .page-tag, #rail-logo { display: none; }
+    @media (min-width: 768px) {
+      main > header h1 { font-size: clamp(1.5rem, calc(5vw - 0.8rem), 3.5rem); line-height: 1.15; }
+      .page-tag { display: flex; align-items: center; gap: 0.8rem; color: #fff; font-size: 2.5rem; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+      .page-tag svg { width: 2.75rem; height: 2.75rem; }
+      #view-badges > .title-in-header,
+      #view-rounds > .title-in-header { display: none; }
+      #view-badges > .title-in-header + *,
+      #view-rounds > .title-in-header + * { margin-top: 0; }
+    }
+    /* Not on very short screens, where the bar needs its full height. */
+    @media (min-width: 768px) and (min-height: 600px) {
+      main > header { min-height: 4.125rem; }
+      main > header .header-logo { display: none; }
+      #rail-logo {
+        display: flex;
+        position: fixed;
+        z-index: 40;
+        top: 0.625rem;
+        left: calc(max(0.75rem, env(safe-area-inset-left, 0px)) + 0.5625rem);
+        width: 5.375rem;
+        height: 5.375rem;
+        padding: 0.6875rem;
+        border-radius: 1.3125rem;
+      }
+      #mobile-bottom-dock:not(.hidden) { top: 6.625rem; margin-block: 0; }
+      body.bar-right #rail-logo { left: auto; right: calc(max(0.75rem, env(safe-area-inset-right, 0px)) + 0.5625rem); }
+      #mobile-bottom-dock.hidden ~ #rail-logo,
+      body.timer-fullscreen-mode #rail-logo { display: none; }
+    }
     body { color-scheme: light; } /* keep form fields unchanged */
     /* === SPLASH CSS START (matches app/index.html) === */
     #mobile-opening-splash { position: fixed; inset: 0; z-index: 80; background: #040906; overflow: hidden; }
@@ -2766,6 +2798,19 @@
     </div>
   </nav>
 
+  <div id="rail-logo" class="bg-gradient-to-br from-[#0E6B38] to-[#084523] border border-emerald-400/50 items-center justify-center" aria-hidden="true">
+          <svg viewBox="0 0 120 100" class="w-full h-full" aria-hidden="true">
+            <path d="M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z" fill="#ffffff" stroke="#052e16" stroke-width="4" stroke-linejoin="round"/>
+            <g transform="translate(76, 56) scale(0.9)">
+              <ellipse cx="20" cy="24" rx="11" ry="9" fill="#0E6B38" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="8" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="16" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="25" cy="6" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="33" cy="11" r="4.5" fill="#0E6B38" stroke="#ffffff" stroke-width="2"/>
+            </g>
+          </svg>
+  </div>
+
   <button
     id="mobile-floating-timer-btn"
     type="button"
@@ -3002,7 +3047,7 @@
             </g>
           </svg>
         </div>
-        <h1 class="font-broadcast md:text-2xl lg:text-3xl text-white leading-none tracking-wide uppercase truncate"><span id="header-club-name">Wildcat Run Club</span><span id="header-page-title" class="md:hidden"></span></h1>
+        <h1 class="font-broadcast text-white leading-none tracking-wide uppercase truncate"><span id="header-club-name">Wildcat Run Club</span><span id="header-page-title" class="md:hidden"></span></h1>
       </div>
 
       <div class="hidden md:flex items-center gap-2 shrink-0 ml-auto">
@@ -3384,7 +3429,7 @@
     <div id="view-trends" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white">TRENDS &amp; PROGRESS</h2>
+          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trends"/></svg><span>Trends</span></h2>
           <p id="trends-scope-subtitle" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">Showing all-time cumulative totals across every round</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -3473,7 +3518,7 @@
 
     <!-- VIEW: WORKOUTS (coaches only for now). The page lives in workouts/ and loads only when this opens. -->
     <div id="view-workouts" class="hidden space-y-3">
-      <span class="title-in-header text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Workouts</span>
+      <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-stopwatch"/></svg><span>Workouts</span></h2>
     </div>
 
     <!-- VIEW 3C: TEAM PROFILE PAGE -->
@@ -3503,9 +3548,8 @@
     <div id="view-formats" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="title-in-header text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Round Formats</span>
-          <h2 class="title-in-header font-broadcast text-3xl sm:text-4xl text-white mt-0.5">LAUNCH A NEW ROUND</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">Pick from 7 launch PE round formats (with reserve options available) and get the Wildcats moving!</p>
+          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-controller"/></svg><span>Round Formats</span></h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Choose from 7 unique round formats to get the Wildcats moving!</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="formats-toggle-btn" type="button" onclick="toggleShowAllFormats()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-200 cursor-pointer">
@@ -10026,8 +10070,8 @@
         : view === 'unit' ? getScheduleUnit(units, shown) !== getScheduleUnit(units, today) : shown !== today;
       const html = scheduleDraft ? renderScheduleForm() : `
         <div class="space-y-3 lg:space-y-4">
-          <div class="grid gap-3 md:flex md:items-center md:justify-between">
-            <h2 class="title-in-header font-broadcast text-3xl lg:text-4xl text-white uppercase">Schedule</h2>
+          <div class="grid gap-3 md:flex md:items-center md:gap-5">
+            <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Schedule</span></h2>
             <div class="school-side md:w-[27rem]" role="group" aria-label="Choose What to See">${viewButton('day', 'Day')}${viewButton('week', 'Week')}${viewButton('month', 'Month')}${viewButton('unit', 'Unit')}${canEdit ? viewButton('year', 'Year') : ''}</div>
           </div>
           ${content}
@@ -10743,7 +10787,8 @@
     function showWoodlandSide(eastSide) {
       woodlandEastSide = eastSide;
       renderClassesPage();
-      document.querySelector('#view-classes .school-side [aria-pressed="true"]').focus({ preventScroll: true });
+      // There are two copies of the switch (phone and big screen); focus the one on show.
+      [...document.querySelectorAll('#view-classes .school-side [aria-pressed="true"]')].find(button => button.offsetParent)?.focus({ preventScroll: true });
     }
 
     function renderWoodlandSchool() {
@@ -10752,7 +10797,7 @@
       const eastSide = canSeeSides && woodlandEastSide;
       const sideButton = (east, label) => `<button type="button" onclick="showWoodlandSide(${east})" aria-pressed="${east === eastSide}">${label}</button>`;
       const sides = canSeeSides
-        ? `<div class="school-side order-2 md:w-[25rem]" role="group" aria-label="Side of the Building">${sideButton(false, 'West Side')}${sideButton(true, `${LOCK_DRAWING}East Side`)}</div>` : '';
+        ? `<div class="school-side" role="group" aria-label="Side of the Building">${sideButton(false, 'West Side')}${sideButton(true, `${LOCK_DRAWING}East Side`)}</div>` : '';
       const total = `<strong class="font-broadcast text-5xl lg:text-8xl leading-none lg:leading-[1.05] text-amber-300">${sumClassPoints(ALL_CLASSES)}</strong>`;
       // The whole school's season points, split by grade (Fifth first, as on the rest of the page).
       const gradePoints = { fifth: sumClassPoints(ALL_CLASSES.filter(c => c.grade === '5th')), fourth: sumClassPoints(ALL_CLASSES.filter(c => c.grade === '4th')) };
@@ -10764,7 +10809,6 @@
           <div class="flex items-center justify-between gap-3">${gradeCount('fifth', 'Fifth')}${gradeCount('fourth', 'Fourth', true)}</div>
         </div>`;
       const top = `
-        <h2 class="hidden md:block font-broadcast text-4xl text-white uppercase">Classes</h2>
         <section class="md:hidden glass-card rounded-2xl px-4 py-2.5 space-y-2">
           <div class="flex items-center justify-between gap-3">
             <div><h2 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Woodland Intermediate</h2><p class="text-sm font-extrabold text-emerald-200">Season Point Total</p></div>
@@ -10772,8 +10816,9 @@
           </div>
           ${gradeSplit}
         </section>
-        ${sides}`;
-      const page = body => `<div class="space-y-3 lg:space-y-3.5"><div class="grid gap-3 md:flex md:items-center md:justify-between">${top}</div>${body}</div>`;
+        ${sides ? `<div class="${eastSide ? 'md:self-end md:w-[25rem]' : 'md:hidden'}">${sides}</div>` : ''}`;
+      // On big screens the switch sits beside the card's title, so the top area is only for phones (and the East Side).
+      const page = body => `<div class="flex flex-col gap-3 lg:gap-3.5"><div class="grid gap-3 ${eastSide ? 'md:flex md:flex-col' : 'md:hidden'}">${top}</div>${body}</div>`;
       if (eastSide) {
         return page(`
           <section class="school-soon rounded-3xl px-5 py-12 min-h-[28rem] lg:min-h-[32rem] flex flex-col items-center justify-center text-center">
@@ -10836,9 +10881,10 @@
         ${renderMyClass(round, nextUp)}
         <div class="grid lg:grid-cols-[1.6fr_1fr] gap-3 lg:gap-3.5">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5 lg:py-3.5 min-w-0">
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">Today's Progress</h3>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-broadcast text-[1.4rem] lg:text-[1.65rem] leading-tight text-white uppercase">Today's <span class="hidden md:inline">Class </span>Progress</h3>
               <span class="text-sm lg:text-lg font-extrabold text-amber-300 whitespace-nowrap">${ranToday.size} of ${ALL_CLASSES.length} Classes</span>
+              ${sides ? `<div class="hidden md:block w-[15rem]">${sides}</div>` : ''}
             </div>
             ${[['5th', 'Fifth'], ['4th', 'Fourth']].map(([grade, word]) => `${gradeLabel(word)}<div class="grid grid-cols-2 lg:grid-cols-3 gap-2">${tiles(grade)}</div>`).join('')}
           </section>
