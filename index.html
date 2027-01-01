@@ -5773,6 +5773,13 @@
       if (homeBoardOpen) holdHomeRows();
       if (change()) saveState(change);
       renderAll();
+      // The Change Result menu is not redrawn with the page, so redraw its effort buttons here.
+      const menu = document.getElementById('check-effort');
+      if (menu && menu.dataset.class === classId) {
+        menu.innerHTML = renderEffortRow(classId);
+        const button = menu.querySelectorAll('button')[value - 1];
+        if (button) button.focus({ preventScroll: true });
+      }
     }
 
     // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
@@ -9504,6 +9511,7 @@
                           <button type="button" onclick="reopenClassForEdit('${round.id}', '${entry.id}', '${clsInfo.id}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 hover:bg-slate-800 border border-amber-400/30 text-amber-200 cursor-pointer transition active:scale-95">Reset</button>
                         </div>
                       </div>
+                      ${findClassInLiveRound(clsInfo.id)?.entry === entry ? renderEffortRow(clsInfo.id) : ''}
                       <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-emerald-500/20">
                         <span class="font-broadcast text-xs tracking-wide uppercase text-emerald-300">Points</span>
                         <div class="inline-flex items-center gap-2">
@@ -10715,6 +10723,7 @@
             ${['Yes', 'No'].map(next => `<button type="button" onclick="editCheck('${classId}', '${next}')" aria-pressed="${next === status}" class="check-answer is-${next.toLowerCase()}">${next}</button>`).join('')}
           </div>
           <button type="button" onclick="editCheck('${classId}', 'Please Update')" class="check-answer is-clear w-full">Reset</button>
+          <div id="check-effort" data-class="${classId}">${renderEffortRow(classId)}</div>
           <button type="button" onclick="closeBadgeDialog()" class="w-full min-h-[2.5rem] text-sm font-extrabold text-emerald-100 cursor-pointer">Cancel</button>
         </div>`);
       // A small menu right by the button, kept inside the screen.
