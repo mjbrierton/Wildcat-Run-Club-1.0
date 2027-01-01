@@ -1309,7 +1309,7 @@
       background: #17694a;
       color: #fff;
     }
-    .school-class.is-mine { border-color: #fbbf24; } /* this device's class */
+    .school-class.is-mine { border-color: #fbbf24; } /* this device's class, picked in Student View */
     .school-class.ran svg { --icon-main: #ffd84d; filter: drop-shadow(0 0 4px rgba(255, 216, 77, 0.6)); } /* got the point */
     .school-class.missed svg { --icon-main: #5fbf95; } /* marked no: flat mint */
     .school-class.is-next { border: 2px solid #a7f3d0; box-shadow: 0 0 18px rgba(110, 231, 183, 0.45); color: #fff; }
@@ -1696,6 +1696,9 @@
     }
     .home-check > [aria-pressed="true"] { border-color: #6ee7b7; background: #10b981; color: #04120c; }
     .home-check > [aria-pressed="true"]:last-child { border-color: #fb7185; background: #7f1d3a; color: #fff; }
+    .home-saved { flex: 0 0 6.5rem; min-height: 2.75rem; padding: 0 0.25rem; border: 1px solid; border-radius: 0.75rem; font: 700 1rem/1.15 Oswald, Impact, sans-serif; text-transform: uppercase; cursor: pointer; }
+    .home-saved.is-yes { border-color: #6ee7b7; background: #10b981; color: #04120c; }
+    .home-saved.is-no { border-color: #fb7185; background: #7f1d3a; color: #fff; }
     .home-points { display: flex; gap: 0.4rem; padding: 0.15rem 0 0.35rem; }
     .home-points button { flex: 1 1 auto; }
     .home-board-end { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
@@ -2170,6 +2173,47 @@
     /* === SPLASH CSS END === */
     #welcome-tour,
     #danger-confirm,
+    /* A class's name stays on one line and fills the space beside Point Totals. */
+    .class-card-name { font: 700 clamp(1.4rem, 7.6vw, 2.6rem)/1.2 Oswald, sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; }
+    @media (min-width: 1024px) { .class-card-name { font-size: clamp(2.6rem, 4.4vw, 4.25rem); } }
+    /* Phones: a shorter card, so Today's Progress is a small scroll away. */
+    @media (max-width: 767px) {
+      :is(#my-class-card, #class-board-body) .class-card-head { row-gap: 0.375rem; }
+      :is(#my-class-card, #class-board-body) .class-totals { margin-top: 0.125rem; }
+      :is(#my-class-card, #class-board-body) .class-totals .font-broadcast { font-size: 1.5rem; }
+      :is(#my-class-card, #class-board-body) .class-card-head .rounded-xl { padding-block: 0.375rem 0.25rem; }
+      :is(#my-class-card, #class-board-body) .goal-next { padding: 0.5rem 0.75rem; }
+      :is(#my-class-card, #class-board-body) .goal-next > .flex { gap: 0.25rem; }
+      :is(#my-class-card, #class-board-body) .goal-next-badge > svg { width: 3.25rem; height: 3.25rem; }
+      :is(#my-class-card, #class-board-body) .goal-next-badge [role="heading"] { font-size: 1.5rem; }
+      :is(#my-class-card, #class-board-body) .goal-next svg[role="img"] { max-width: 12.5rem; }
+      :is(#my-class-card, #class-board-body) .goal-next button.px-4 { min-height: 2rem; }
+      :is(#my-class-card, #class-board-body) .check-answer { min-height: 3rem; font-size: 1.3rem; line-height: 1.2; }
+      :is(#my-class-card, #class-board-body) .class-expand { min-height: 2.5rem; }
+    }
+    .check-answer { min-height: 3.75rem; border-radius: 0.875rem; border: 2px solid; color: #fff; font: 700 1.6rem Oswald, sans-serif; text-transform: uppercase; cursor: pointer; }
+    .check-answer small { display: block; font: 800 0.75rem Inter, sans-serif; text-transform: none; }
+    .check-answer.is-yes { border-color: #2f7d52; background: #0d3320; }
+    .check-answer.is-no { border-color: #8f3a3f; background: #361416; }
+    .check-answer.is-yes[aria-pressed="true"], .check-answer.is-yes.is-saved { border-color: #6ee7a0; background: #15803d; }
+    /* The same red as a picked No on the coach's full leaderboard. */
+    .check-answer.is-no[aria-pressed="true"], .check-answer.is-no.is-saved { border-color: #fb7185; background: #7f1d3a; }
+    [data-edit] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+    [data-edit]:active { transform: scale(0.97); transition: transform 0.5s; }
+    .check-answer.is-clear { border-color: rgba(148, 239, 204, 0.35); background: #06170f; }
+    #class-board {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      padding: calc(env(safe-area-inset-top, 0px) + max(0.75rem, var(--top-blur-gap))) 0.75rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+      background: rgba(3, 14, 9, 0.85);
+    }
+    #class-board.hidden { display: none; }
+    .class-board-panel { display: flex; flex-direction: column; width: 100%; max-width: 72rem; max-height: 100%; margin: 0 auto; align-self: flex-start; border-radius: 1rem; overflow: hidden; }
+    #class-board-body { display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; padding: 0.75rem; overflow-y: auto; overscroll-behavior: contain; }
+    #class-board-body > * { flex-shrink: 0; }
+    html.class-board-open { overflow: hidden; }
     #badge-dialog {
       width: min(30rem, calc(100% - 2rem));
       max-height: calc(100dvh - 2rem);
@@ -2187,6 +2231,9 @@
     #badge-dialog::backdrop {
       background: rgba(0, 0, 0, 0.8);
     }
+    #badge-dialog.is-edit { position: fixed; right: auto; bottom: auto; margin: 0; width: 15rem; border: 1px solid #6ee7b7; border-radius: 1rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+    #badge-dialog.is-edit::backdrop { background: rgba(0, 0, 0, 0.35); }
+    #badge-dialog.is-edit .check-answer { min-height: 2.75rem; font-size: 1rem; }
     #badge-dialog.is-asking { border: 2px solid #fbbf24; }
   </style>
 
@@ -2743,6 +2790,18 @@
       </div>
     </form>
   </dialog>
+
+  <!-- ANOTHER CLASS UP CLOSE, over whatever page is open -->
+  <div id="class-board" role="dialog" aria-modal="true" aria-labelledby="class-board-title" class="hidden">
+    <div class="class-board-panel glass-card">
+      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-emerald-400/30">
+        <h2 id="class-board-title" class="sr-only"></h2>
+        <div id="class-board-mine" class="hidden lg:block mr-auto"></div>
+        <button id="class-board-close" type="button" onclick="closeClassBoard()" class="shrink-0 ml-auto min-h-[2.75rem] px-3.5 rounded-xl bg-[#0E6B38] text-white text-xs font-extrabold uppercase tracking-wider border border-emerald-400/45 cursor-pointer">Close</button>
+      </div>
+      <div id="class-board-body"></div>
+    </div>
+  </div>
 
   <!-- ONE BADGE UP CLOSE (coaches can also give or remove it here) -->
   <dialog id="badge-dialog" aria-labelledby="badge-dialog-title" onclick="if (event.target === this) this.close()"></dialog>
@@ -5630,6 +5689,7 @@
       if (modal) modal.classList.add('hidden');
     }
     function toggleRoundCompleted(roundId = state.activeRoundId) {
+      commitAllChecks();
       const round = getRoundById(roundId);
       if (!round || state.projectorMode) return;
       const completed = !round.completed;
@@ -7556,6 +7616,8 @@
       const dialog = document.getElementById('badge-dialog');
       if (dialog.open) dialog.close();
       dialog.classList.toggle('is-asking', asking);
+      dialog.classList.toggle('is-edit', false);
+      if (dialog.style) dialog.style.top = dialog.style.left = '';
       dialog.innerHTML = html;
       dialog.showModal();
     }
@@ -7779,7 +7841,7 @@
         location: mobile => mobile ? 'Bottom Dock → Home' : 'Side Bar → Home',
         description: mobile => mobile
           ? 'See leaders, classroom check-in status, points, and streaks. Select a classroom to open its profile.'
-          : 'See today\'s PE, the current round, R.O.A.R. leaders, and hot streaks.'
+          : 'See today\'s PE, the current round, R.O.A.R. leaders, and hot streaks. Pick your class on the Classes page.'
       },
       {
         title: 'Rounds and the timer',
@@ -8161,7 +8223,6 @@
         trends: 'view-trends',
         badges: 'view-badges',
         schedule: 'view-schedule',
-        classprofile: 'view-classes',
         teamprofile: 'view-teamprofile',
         formats: 'view-formats',
         classes: 'view-classes',
@@ -8176,12 +8237,8 @@
         if (el) el.classList.toggle('hidden', vid !== activeViewId);
       });
       showWorkouts();
-      // One class fills the whole screen, so the title bar steps aside.
-      document.querySelector('main > header').classList.toggle('!hidden', state.activeTab === 'classprofile');
-
-      // A class's page lights up Classes, and a round or its teams light up Rounds.
-      const barTab = state.activeTab === 'classprofile' ? 'classes'
-        : state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
+      // A round or its teams light up Rounds.
+      const barTab = state.activeTab === 'teamprofile' || getRoundById(state.activeTab) ? 'rounds'
         : state.activeTab;
       ['whywerun', 'badges', 'quicklook', 'trends', 'classes', 'rounds'].forEach(tabKey => {
         const button = document.getElementById(`bottom-nav-${tabKey}`);
@@ -8241,6 +8298,7 @@
       }
       state.activeTab = tabName;
       homeBoardOpen = false; // tapping the Home paw closes the leaderboard too
+      popClassId = '';
       toggleSidebar(false);
       saveStateLocally();
       renderAll();
@@ -8271,12 +8329,7 @@
 
     function returnToHub() {
       const target = getBackTargetInfo();
-      const leavingClass = state.activeTab === 'classprofile' ? state.selectedProfileClassId : '';
       switchTab(target.tab || 'quicklook');
-      if (!leavingClass || target.tab !== 'classes') return;
-      const tile = document.querySelector(`#view-classes [data-class="${leavingClass}"]`);
-      if (tile) tile.focus({ preventScroll: true });
-      growClassesPage();
     }
 
     function returnToSpotlightFromRound() {
@@ -8290,21 +8343,17 @@
       switchTab('trends');
     }
 
-    // The one page about a class. Every class name in the app opens it. A tile on the Classes page passes itself.
-    function openClassroomProfile(classId, tile) {
+    // Every class name in the app opens that class over the page. It never changes the class at the top of Classes.
+    function openClassroomProfile(classId) {
       if (!CLASS_MAP[classId]) return;
-      const spot = tile && tile.getBoundingClientRect();
-      if (state.activeTab !== 'classprofile') {
-        state.previousTab = state.activeTab;
-      }
+      if (!popClassId) popOpener = document.activeElement;
+      popClassId = classId;
       state.selectedProfileClassId = classId;
-      state.activeTab = 'classprofile';
       toggleSidebar(false);
       saveStateLocally();
-      renderAll();
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.getElementById('class-back-btn').focus({ preventScroll: true });
-      growClassesPage(spot);
+      renderClassBoard();
+      document.getElementById('class-board-body').scrollTop = 0;
+      document.getElementById('class-board-close').focus({ preventScroll: true });
     }
 
     function openTeamProfile(roundId, entryId) {
@@ -8392,6 +8441,7 @@
 
     function setDisplayMode(isStudentMode) {
       if (!isFirebaseSignedIn() && !isStudentMode) return;
+      if (isStudentMode) commitAllChecks();
       state.projectorMode = Boolean(isStudentMode);
       saveStateLocally();
       renderAll();
@@ -8459,7 +8509,7 @@
 
     function shouldIgnorePageSwipe(target) {
       if (!target || typeof target.closest !== 'function') return false;
-      if (target.closest('#welcome-tour, #home-board, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
+      if (target.closest('#welcome-tour, #home-board, #class-board, #danger-confirm, #badge-dialog, #launch-modal:not(.hidden), #why-pillar-modal:not(.hidden), #madlab-reveal-modal:not(.hidden), #point-celebration-overlay:not(.hidden)')) {
         return true;
       }
       if (target.closest('input, select, textarea, .podium-deck-track, .finish-cards-track, .overflow-x-auto')) {
@@ -10125,6 +10175,26 @@
     }
 
     let myClassId = readDeviceSetting(MY_CLASS_KEY);
+    let myClassExpanded = false;
+    let popClassId = ''; // another class opened over the page
+    let popOpener = null;
+    // A coach's Yes or No waits a moment before it saves, so a wrong tap can be fixed. This device only.
+    const CHECK_HOLD_MS = 5000;
+    const CHECK_SHOWN_MS = 5000; // then the card moves on to Next Up
+    const pendingChecks = new Map(); // classId -> { status, was, timer }
+    let savedCardClassId = '';
+    let savedCardTimer = null;
+
+    // The class a student picked, saved on this device only.
+    function chooseMyClass(classId) {
+      myClassId = CLASS_MAP[classId] ? classId : '';
+      writeDeviceSetting(MY_CLASS_KEY, myClassId);
+      popClassId = '';
+      renderClassBoard();
+      if (state.activeTab !== 'classes') switchTab('classes');
+      else renderClassesPage();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
 
     function getMyClassStanding(round, classId) {
       const ranked = getStandingsRanks(round.entries || []);
@@ -10146,6 +10216,176 @@
       const next = ahead.filter(e => getEntryTotalPoints(e) === nextPoints);
       const needed = nextPoints - points + 1;
       return `${needed} more points to pass ${next.length > 2 ? `${next.length} teams` : names(next)}`;
+    }
+
+    function toggleMyClassMenu() {
+      myClassOpen = !myClassOpen;
+      renderClassesPage();
+      document.getElementById('my-class-toggle').focus({ preventScroll: true });
+    }
+
+    // The card at the top of Classes. Students see the class they picked; coaches see Next Up.
+    function renderMyClass(round, nextUp) {
+      const coach = !state.projectorMode;
+      // A coach's card stays on the class they are answering until the answer is saved and seen.
+      const held = coach && (CLASS_MAP[savedCardClassId] || CLASS_MAP[[...pendingChecks.keys()][0]]);
+      const cls = coach ? held || nextUp || CLASS_MAP[myClassId] : CLASS_MAP[myClassId];
+      const title = cls ? `
+        <h3 class="class-card-name">${escapeHTML(cls.name)}</h3>${coach && nextUp && cls.id === nextUp.id ? '<span class="rounded-full bg-emerald-200 text-emerald-950 text-sm font-extrabold px-3 py-0.5">Next Up</span>' : ''}` : '';
+      return `
+        <section id="my-class-card" class="glass-card rounded-2xl p-3 lg:px-5 space-y-2.5">
+          ${cls ? renderWoodlandClass(cls, { title, expanded: myClassExpanded, toggle: 'toggleMyClassCard()' }) : `
+          <h3 class="font-broadcast text-[1.6rem] lg:text-[2.2rem] leading-tight text-white uppercase">Which Class Are You In?</h3>
+          <p class="text-base font-extrabold text-emerald-100">Tap your class below, then choose Set as My Class.</p>`}
+        </section>`;
+    }
+
+    function toggleMyClassCard() {
+      myClassExpanded = !myClassExpanded;
+      renderClassesPage();
+      document.getElementById('my-class-expand').focus({ preventScroll: true });
+    }
+
+    function findClassInLiveRound(classId) {
+      const round = getCurrentLiveRound();
+      const entry = round && !round.completed && (round.entries || []).find(e => (e.classes || []).some(c => c.classId === classId));
+      return entry ? { round, entry, result: entry.classes.find(c => c.classId === classId) } : null;
+    }
+
+    function renderCheckViews() {
+      if (state.activeTab === 'classes') renderClassesPage();
+      if (homeBoardOpen) renderQuickLook();
+      renderClassBoard();
+    }
+
+    // Tapping the lit answer again cancels it; tapping the other one switches.
+    function pickCheck(classId, status) {
+      const found = findClassInLiveRound(classId);
+      if (state.projectorMode || !found) return;
+      const pending = pendingChecks.get(classId);
+      if (pending) clearTimeout(pending.timer);
+      if (pending && pending.status === status) pendingChecks.delete(classId);
+      else pendingChecks.set(classId, { status, was: found.result.status, timer: setTimeout(() => commitCheck(classId), CHECK_HOLD_MS) });
+      if (homeBoardOpen) holdHomeRows(); // rows stay put under a coach's finger
+      renderCheckViews();
+      const place = popClassId ? '#class-board' : homeBoardOpen ? `#home-board [data-row="${classId}"]` : '#my-class-card';
+      const button = document.querySelector(`${place} [data-check="${status}"]`);
+      if (button) button.focus({ preventScroll: true });
+    }
+
+    function commitCheck(classId) {
+      const pending = pendingChecks.get(classId);
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pendingChecks.delete(classId);
+      const found = findClassInLiveRound(classId);
+      // If another coach answered during the wait, their answer stands.
+      if (!found || found.result.status !== pending.was) return renderCheckViews();
+      clearTimeout(savedCardTimer);
+      savedCardClassId = classId;
+      savedCardTimer = setTimeout(() => { savedCardClassId = ''; renderCheckViews(); }, CHECK_SHOWN_MS);
+      if (homeBoardOpen) holdHomeRows();
+      setClassResultStatus(found.round.id, found.entry.id, classId, pending.status);
+    }
+
+    // Saves anything still waiting: the app is closing, the view is changing, or the round is ending.
+    function commitAllChecks() {
+      [...pendingChecks.keys()].forEach(commitCheck);
+    }
+
+    // The saved bar ignores a quick tap. Press and hold it (or right-click, or press Enter) to change the answer.
+    const EDIT_HOLD_MS = 500;
+
+    function openCheckEditor(classId, spot) {
+      const found = findClassInLiveRound(classId);
+      if (state.projectorMode || !found) return;
+      const status = found.result.status;
+      if (status !== 'Yes' && status !== 'No') return;
+      showBadgeDialog(`
+        <div class="p-3 space-y-2 text-center">
+          <h2 id="badge-dialog-title" class="font-broadcast text-lg leading-tight uppercase text-white">Change Result</h2>
+          <p class="text-sm font-bold text-emerald-100">${escapeHTML(CLASS_MAP[classId].name)}</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${['Yes', 'No'].map(next => `<button type="button" onclick="editCheck('${classId}', '${next}')" aria-pressed="${next === status}" class="check-answer is-${next.toLowerCase()}">${next}</button>`).join('')}
+          </div>
+          <button type="button" onclick="closeBadgeDialog()" class="w-full min-h-[2.5rem] text-sm font-extrabold text-emerald-100 cursor-pointer">Cancel</button>
+        </div>`);
+      // A small menu right by the button, kept inside the screen.
+      const dialog = document.getElementById('badge-dialog');
+      dialog.classList.add('is-edit');
+      const height = dialog.offsetHeight;
+      const above = spot.top - height - 8;
+      const top = above >= 8 ? above : Math.min(spot.bottom + 8, window.innerHeight - height - 8);
+      const left = spot.left + spot.width / 2 - dialog.offsetWidth / 2;
+      dialog.style.top = `${Math.max(8, top)}px`;
+      dialog.style.left = `${Math.max(8, Math.min(left, document.documentElement.clientWidth - dialog.offsetWidth - 8))}px`;
+    }
+
+    function editCheck(classId, status) {
+      closeBadgeDialog();
+      const found = findClassInLiveRound(classId);
+      if (!found) return;
+      if (found.result.status === status) return; // same answer, nothing to change
+      setClassResultStatus(found.round.id, found.entry.id, classId, status);
+    }
+
+    function initializeCheckHold() {
+      let timer = null;
+      let start = null;
+      const stop = () => clearTimeout(timer);
+      const bar = event => event.target.closest && event.target.closest('[data-edit]');
+      document.addEventListener('pointerdown', event => {
+        stop();
+        const button = bar(event);
+        if (!button || event.button !== 0) return;
+        start = event;
+        const classId = button.dataset.edit;
+        const spot = button.getBoundingClientRect(); // the card may redraw during the hold
+        timer = setTimeout(() => openCheckEditor(classId, spot), EDIT_HOLD_MS);
+      });
+      document.addEventListener('pointermove', event => {
+        if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10) stop(); // scrolling
+      });
+      ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, stop));
+      window.addEventListener('scroll', stop, { passive: true, capture: true });
+      document.addEventListener('contextmenu', event => {
+        const button = bar(event);
+        if (!button) return;
+        event.preventDefault();
+        stop();
+        if (!document.getElementById('badge-dialog').open) openCheckEditor(button.dataset.edit, button.getBoundingClientRect());
+      });
+      // A keyboard or screen reader "click" has no pointer behind it.
+      document.addEventListener('click', event => {
+        const button = bar(event);
+        if (button && event.detail === 0) openCheckEditor(button.dataset.edit, button.getBoundingClientRect());
+      });
+    }
+
+    function renderClassBoard() {
+      const board = document.getElementById('class-board');
+      const cls = CLASS_MAP[popClassId];
+      board.classList.toggle('hidden', !cls);
+      document.documentElement.classList.toggle('class-board-open', Boolean(cls));
+      if (!cls) return;
+      document.getElementById('class-board-title').textContent = cls.name;
+      // Another class shows everything at once. A student can make it theirs from here:
+      // beside the name on a computer, under Point Totals on a phone.
+      const mine = !state.projectorMode ? '' : cls.id === myClassId
+        ? '<p class="text-center text-sm font-extrabold text-emerald-200">This Is Your Class</p>'
+        : `<button type="button" onclick="chooseMyClass('${cls.id}')" class="w-full min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/60 bg-[#0c3723] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-[0.99] transition">Set as My Class</button>`;
+      document.getElementById('class-board-mine').innerHTML = mine;
+      const html = renderWoodlandClass(cls, { title: `<h3 class="class-card-name">${escapeHTML(cls.name)}</h3>`, belowTotals: mine && `<div class="w-full lg:hidden">${mine}</div>` });
+      const body = document.getElementById('class-board-body');
+      if (html !== body.drawn) body.innerHTML = body.drawn = html;
+    }
+
+    function closeClassBoard() {
+      const classId = popClassId;
+      popClassId = '';
+      renderClassBoard();
+      const back = popOpener && popOpener.isConnected ? popOpener : document.querySelector(`#view-classes [data-class="${classId}"]`);
+      if (back) back.focus({ preventScroll: true });
     }
 
     // =========================================================================
@@ -10451,20 +10691,10 @@
 
     // The same picture is never drawn twice, so another coach's save can't restart a move or lose a tap.
     function renderClassesPage() {
-      const cls = state.activeTab === 'classprofile' && CLASS_MAP[state.selectedProfileClassId];
-      const html = cls ? renderWoodlandClass(cls) : renderWoodlandSchool();
+      const html = renderWoodlandSchool();
       if (html === classesHTML) return;
       classesHTML = html;
       document.getElementById('view-classes').innerHTML = html;
-    }
-
-    // A class grows out of the name that was tapped, and the school settles back when leaving.
-    function growClassesPage(spot) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const view = document.getElementById('view-classes');
-      const box = view.getBoundingClientRect();
-      view.style.transformOrigin = spot ? `${spot.left + spot.width / 2 - box.left}px ${spot.top + spot.height / 2 - box.top}px` : 'center top';
-      view.animate([{ transform: `scale(${spot ? 0.3 : 1.08})`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
     }
 
     function showWoodlandSide(eastSide) {
@@ -10537,7 +10767,7 @@
         // Waiting is faint lettering with a soft white glow drifting across it; the glow is a second, hidden copy of the word.
         const glow = look === 'is-waiting' ? `<span class="school-glow" style="--glow-delay:-${glowTurn(cls) * 1.6}s" aria-hidden="true"><span>${word}</span></span>` : '';
         const pill = word ? `<b class="school-pill ${look}">${word}${glow}</b>` : '';
-        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}', this)" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
+        return `<button type="button" data-class="${cls.id}" onclick="openClassroomProfile('${cls.id}')" class="school-class font-broadcast ${ran ? 'ran' : ''} ${missed ? 'missed' : ''} ${isNext ? 'is-next' : ''} ${cls.id === myClassId ? 'is-mine' : ''}"><span class="school-row"><span class="school-name">${escapeHTML(cls.name)}</span><span class="school-mark">${drawnIcon('paw', '', ran ? 'Ran Today' : missed ? 'No Point Today' : 'Not Yet Today')}</span></span>${detail || pill ? `<span class="school-row">${detail}${pill}</span>` : ''}</button>`;
       }).join('');
       // Fifth first: their classes come before Fourth in the school day.
       const gradeLabel = word => `<h4 class="mt-2 mb-1.5 flex"><span class="grade-label is-${word.toLowerCase()}-grade">${word}</span></h4>`;
@@ -10558,7 +10788,9 @@
           </div>`;
       }).join('');
 
+      // The chosen class is remembered on this device, never in the shared scores.
       return page(`
+        ${renderMyClass(round, nextUp)}
         <div class="grid lg:grid-cols-[1.6fr_1fr] gap-3 lg:gap-3.5">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5 lg:py-3.5 min-w-0">
             <div class="flex items-center justify-between gap-3">
@@ -10596,7 +10828,7 @@
       return parts.map(part => ({ ...part, length: Math.max(0.5, part.length - gap) }));
     }
 
-    function renderWoodlandClass(cls) {
+    function renderWoodlandClass(cls, { title = '', expanded = true, toggle = '', belowTotals = '' } = {}) {
       const round = getCurrentLiveRound();
       const standing = round && getMyClassStanding(round, cls.id);
       const mates = standing ? standing.entry.classes.filter(c => c.classId !== cls.id && CLASS_MAP[c.classId]).map(c => CLASS_MAP[c.classId].name) : [];
@@ -10643,18 +10875,68 @@
         streak > 0 ? nowBox('Current Streak', streak, streak === 1 ? 'Day' : 'Days') : ''
       ].join('');
 
-      // The space at the end lets phones scroll the report button clear of the Timer button.
-      return `
-        <div class="space-y-3 lg:space-y-3.5 pb-16 lg:pb-0">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:min-h-[3.25rem]">
-            <button id="class-back-btn" type="button" onclick="returnToHub()" class="min-h-[2.75rem] px-4 rounded-xl border border-emerald-300/50 bg-[#0c3723] text-white text-sm lg:text-base font-extrabold cursor-pointer active:scale-95 transition whitespace-nowrap">${escapeHTML(getBackTargetInfo().label)}</button>
-            <h2 class="w-full lg:w-auto font-broadcast text-[2.1rem] lg:text-4xl leading-tight text-white uppercase">${escapeHTML(cls.name)}</h2>
-            ${mates.length ? `
-            <div class="flex items-center gap-2.5 lg:ml-auto text-sm lg:text-base leading-tight font-bold text-emerald-200">
-              ${renderEntryLogo(standing.entry, 36)}<span class="flex flex-wrap gap-x-1.5 lg:block">Our Teammates<strong class="lg:block text-white">${escapeHTML(mates.join(', '))}</strong></span>
-            </div>` : ''}
-          </div>
-          <section class="glass-card goal-next relative rounded-2xl px-4 py-4 lg:px-10">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</section>
+      const total = (label, number, color) => `
+        <div class="flex-1 px-3">
+          <div class="font-broadcast text-3xl lg:text-4xl leading-tight ${color}">${number}</div>
+          <div class="text-xs lg:text-sm font-bold text-emerald-200 whitespace-nowrap">${label}</div>
+        </div>`;
+      const header = `
+        <div class="class-card-head flex flex-wrap items-center gap-x-3 gap-y-2">
+          ${title ? `<div class="w-full lg:w-auto lg:flex-1 min-w-0 flex items-center justify-between lg:justify-start gap-3">${title}</div>` : ''}
+          <div class="w-full lg:w-auto lg:min-w-[19rem] lg:ml-auto rounded-xl bg-slate-950/70 border border-emerald-500/30 pt-2.5 pb-1.5 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-cool">Point Totals</p>
+            <div class="class-totals flex divide-x divide-emerald-500/30 mt-2">${roundResult ? total(shownRoundName(round).split(' • ')[0], roundPoints, 'text-white') : ''}${total('Season Total', mine, 'text-amber-300')}</div>
+          </div>${belowTotals}
+        </div>`;
+      // Dim until tapped, bright while it can still be changed, then one full bar once saved.
+      const pending = pendingChecks.get(cls.id);
+      const saved = roundResult && ['Yes', 'No'].includes(roundResult.status) ? roundResult.status : '';
+      let answers = '';
+      if (!state.projectorMode && roundResult && !round.completed) {
+        const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${cls.id}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(cls.name)}" class="check-answer is-${status.toLowerCase()}">${status}</button>`;
+        answers = saved && !pending
+          ? `<button type="button" data-edit="${cls.id}" aria-haspopup="dialog" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Press and Hold to Edit</small></button>`
+          : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
+             ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 5 seconds. Tap again to cancel.</p>' : ''}`;
+      }
+      const goalCard = `<div class="goal-next relative rounded-2xl px-4 py-3 lg:px-8">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</div>`;
+      const button = !toggle ? '' : `
+        <button type="button" ${title ? 'id="my-class-expand"' : ''} onclick="${toggle}" aria-expanded="${expanded}" class="class-expand w-full min-h-[2.75rem] rounded-xl text-sm font-extrabold text-emerald-100 border border-emerald-400/45 cursor-pointer active:scale-[0.99] transition">${expanded ? 'Collapse ↑' : 'Expand ↓'}</button>`;
+      if (!expanded) return header + goalCard + answers + button;
+
+      // Everything else opens downward, under the card. The facts cheer on what the class has done so far.
+      const team = Boolean(standing) && standing.entry.classes.length > 1;
+      const badgeIds = TROPHY_SHELVES.flat();
+      const earned = badgeIds.filter(id => store[id]).length;
+      const fact = (value, label) => `
+        <div class="rounded-xl bg-slate-950/70 border border-emerald-500/30 px-3 py-2 text-center">
+          <div class="font-broadcast text-3xl leading-tight text-amber-300">${value}</div>
+          <div class="text-sm font-bold text-emerald-100">${label}</div>
+        </div>`;
+      const badgeFact = earned ? fact(earned, `${earned === 1 ? 'badge' : 'badges'} earned so far`) : fact(badgeIds.length, 'badges waiting to be won');
+      const streakFact = streak ? fact(streak, `${streak === 1 ? 'day' : 'days'} in a row and counting`) : fact('Today', 'is a great day to start a streak');
+      const factList = team ? [
+        fact(getEntryTotalPoints(standing.entry), 'team points this round'),
+        fact(roundPoints, 'added by our class this round'),
+        badgeFact, streakFact
+      ] : [
+        mine ? fact(mine, `${mine === 1 ? 'point' : 'points'} earned this season`) : fact('Ready', 'to earn our first point'),
+        mine ? fact(`${Math.max(1, Math.round(mine / schoolTotal * 100))}%`, "of Woodland's points came from us") : fact('Go', 'every run counts for Woodland'),
+        badgeFact, streakFact
+      ];
+      const facts = `
+        <section class="glass-card rounded-2xl p-3.5 lg:px-5 space-y-2.5">
+          <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">${team ? 'Team Facts' : 'Class Facts'}</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${factList.join('')}</div>
+          ${standing ? `<p class="text-center text-base font-extrabold text-amber-200">${escapeHTML(getNextGoalText(round, standing))}</p>` : ''}
+          ${mates.length ? `
+          <div class="flex items-center justify-center gap-2.5 text-sm lg:text-base font-bold text-emerald-200">
+            ${renderEntryLogo(standing.entry, 36)}<span>Our Teammates <strong class="text-white">${escapeHTML(mates.join(', '))}</strong></span>
+          </div>` : ''}
+        </section>`;
+
+      return header + goalCard + answers + button + `
+        <div class="space-y-3">
           <section class="glass-card rounded-2xl p-3.5 lg:px-5">
             <div class="flex items-center justify-between gap-3">
               <h3 class="font-broadcast text-[1.4rem] leading-tight text-white uppercase">Our Trophy Case</h3>
@@ -10662,7 +10944,7 @@
             </div>
             <div class="class-trophies mt-2 px-3 lg:px-4 py-3 grid lg:grid-cols-3 gap-2.5 lg:gap-6">${TROPHY_SHELVES.map(shelf).join('')}</div>
           </section>
-          <div class="grid lg:grid-cols-[1fr_20rem] gap-3 lg:gap-3.5">
+          ${facts}
           <section class="min-w-0 rounded-2xl p-3.5 lg:px-5 border border-emerald-500/25 bg-[#071a11] flex flex-col lg:flex-row items-center gap-3 lg:gap-8">
             <h3 class="lg:hidden font-broadcast text-2xl leading-tight text-white">#LifeintheW</h3>
             <svg class="help-ring" viewBox="0 0 120 120" role="img" aria-label="Our class has ${mine} of Woodland's ${schoolTotal} points">
@@ -10687,7 +10969,6 @@
             </div>
             <button type="button" onclick="downloadClassReport('${cls.id}')" class="w-full min-h-[2.75rem] px-3 rounded-xl bg-[#0E6B38] hover:bg-[#09522B] text-white text-sm font-extrabold border border-emerald-400/45 cursor-pointer transition">${drawnIcon('download', 'is-text')} Download Classroom Report</button>
           </section>
-          </div>
         </div>`;
     }
 
@@ -10797,12 +11078,17 @@
         const name = solo ? entry.teamName : (CLASS_MAP[c.classId] || { name: c.classId }).name;
         const ids = `'${round.id}', '${entry.id}', '${c.classId}'`;
         const open = homePointsClassId === c.classId;
-        const answer = status => `<button type="button" onclick="setHomeCheckIn(${ids}, '${status}')" aria-pressed="${c.status === status}" aria-label="${status}, ${escapeHTML(name)}">${status}</button>`;
+        // Same rules as the Classes card: a tap waits, then one saved button that opens with a press and hold.
+        const pending = pendingChecks.get(c.classId);
+        const answer = status => `<button type="button" data-check="${status}" onclick="pickCheck('${c.classId}', '${status}')" aria-pressed="${Boolean(pending) && pending.status === status}" aria-label="${status}, ${escapeHTML(name)}">${status}</button>`;
+        const answers = !pending && (c.status === 'Yes' || c.status === 'No')
+          ? `<button type="button" class="home-saved is-${c.status.toLowerCase()}" data-edit="${c.classId}" aria-haspopup="dialog" aria-label="${c.status === 'Yes' ? 'Point Earned' : 'Next Time'}, ${escapeHTML(name)}. Press and hold to edit">${c.status === 'Yes' ? 'Point Earned!' : 'Next Time'}</button>`
+          : answer('Yes') + answer('No');
         return `
-          <div class="home-check">
+          <div class="home-check" data-row="${c.classId}">
             ${solo ? `<span class="home-rank">${place}</span>` : ''}
             <button type="button" class="home-check-name" onclick="toggleHomePoints('${c.classId}')" aria-expanded="${open}">${escapeHTML(name)}<small>${Number(c.points) || 0} PTS</small></button>
-            ${answer('Yes')}${answer('No')}
+            ${answers}
           </div>
           ${!open ? '' : `
           <div class="home-points">
@@ -11037,7 +11323,8 @@
       renderTrends();
       renderBadges();
       renderTeamProfile();
-      if (state.activeTab === 'classes' || state.activeTab === 'classprofile') renderClassesPage();
+      if (state.activeTab === 'classes') renderClassesPage();
+      renderClassBoard();
       if (state.activeTab === 'schedule') renderSchedulePage();
       if (state.activeTab === 'rounds') renderRoundsPage();
       if (state.activeTab === 'formats') {
@@ -11094,7 +11381,17 @@
       document.getElementById('home-board').addEventListener('keydown', event => {
         if (event.key === 'Escape') showHomeBoard(false);
       });
+      document.getElementById('class-board').addEventListener('click', event => {
+        if (event.target === event.currentTarget) closeClassBoard(); // tapped beside it
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && popClassId && !document.querySelector('dialog[open]')) closeClassBoard();
+      });
       initializeMobileTimerPopup();
+      initializeCheckHold();
+      // A Yes or No still waiting is saved if the app is put away.
+      document.addEventListener('visibilitychange', () => { if (document.hidden) commitAllChecks(); });
+      window.addEventListener('pagehide', commitAllChecks);
       initializeFirebaseSync();
       initializeReturnToApp();
       setInterval(() => {
