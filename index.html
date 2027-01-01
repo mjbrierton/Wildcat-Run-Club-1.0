@@ -5768,14 +5768,14 @@
       const fixing = (effortFixUntil[classId] || 0) > Date.now();
       if (picked && !(fixing && effortOpenId === classId)) {
         const [name, , color] = EFFORT_LEVELS[picked - 1];
-        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>Heart Meter: ${picked} ${name}`;
+        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>RPE: ${picked} ${name}`;
         return `<div class="effort-row text-sm font-extrabold text-white">${fixing
           ? `<button type="button" onclick="openEffort('${classId}')" aria-label="${label}: ${picked} ${name}. Tap to fix" class="min-h-[2.25rem] cursor-pointer">${line} <span class="underline ml-1.5">Fix</span></button>`
           : `<p class="py-1" aria-label="${label}: ${picked} ${name}">${line}</p>`}</div>`;
       }
       return `
         <div class="effort-row py-1.5" role="group" aria-label="${label}">
-          <p class="text-sm font-extrabold text-white mb-1">Heart Meter</p>
+          <p class="text-sm font-extrabold text-white mb-1">RPE</p>
           <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, , color], i) => `
             <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-lg">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
           </div>
