@@ -2141,12 +2141,13 @@
       background: #040906; /* same as the iPhone startup pictures */
       overflow: hidden;
     }
-    /* Green room light that fades up as the logo lights */
+    /* Green room light that fades up as the logo lights. It must be fully dark by 75%: iPhones paint
+       the area behind the clock solid #040906, and any green left at the top edge shows as a bar. */
     .wrc-splash::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 50%, #0d3a24 0%, #06160f 55%, #040906 100%);
+      background: radial-gradient(circle at 50% 50%, #0d3a24 0%, #06160f 55%, #040906 75%);
       animation: wrcRoomLight 0.5s ease-in-out 1.35s both;
     }
     .wrc-splash-logo {
