@@ -181,3 +181,20 @@ Coach View signs out by itself after 30 minutes with no taps, clicks or keys, an
 ### 6. Budget alert
 
 If the project is on the Blaze (pay as you go) plan, open **Google Cloud Console → Billing → Budgets & alerts → Create budget**. Choose the `wildcat-run-club` project, set a small amount such as $5 a month, keep the alerts at 50%, 90% and 100%, and make sure the email goes to you. On the free Spark plan there is no billing account and nothing can be charged, so no budget is needed.
+
+## Class times (private, for the Trends page)
+
+The "By Time of Day" card reads class start times from the database key `classTimes`. This repository is public, so the times are never written in the code.
+
+1. In **Realtime Database → Rules**, copy the current rules into a safe place first. Then add this block inside `"rules"`, beside `"headCoach"`, and change nothing else. Select **Publish**.
+
+   ```json
+   "classTimes": {
+     ".read": "auth != null && root.child('coachAccess').child(auth.uid).val() === true",
+     ".write": "auth != null && root.child('headCoach').child(auth.uid).val() === true"
+   },
+   ```
+
+2. In the app, signed in as Head Coach, open **More → Trends & Progress**, paste one class per line (name, start time) into the Time of Day card and select **Save Class Times**.
+
+Coaches can read the times. Only a Head Coach can change them. To undo it, delete the `classTimes` key and put the saved rules back.
