@@ -11632,11 +11632,8 @@
       const icon = now || next ? drawnIcon(getScheduleIcon((now || next).unit.name)) : drawnIcon('calendar');
       const after = !next ? '' : now ? `Next: ${next.activity || next.unit.name}` : `First up: ${[next.unit.name, next.activity].filter(Boolean).join(' • ')}`;
       const html = `
-        <span class="flex flex-wrap items-center justify-between gap-x-3">
-          <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-cool">Today in PE</span>
-          <span class="text-xs sm:text-sm font-extrabold text-emerald-200">${formatFullDate(today)}</span>
-        </span>
-        <span class="flex items-center justify-between gap-3 mt-2">
+        <span class="block font-broadcast text-center leading-tight text-emerald-200 pb-2 border-b border-emerald-300/20" style="font-size:clamp(1.25rem,6.6vw,3rem)">${formatFullDate(today)}</span>
+        <span class="flex items-center justify-between gap-3 mt-3">
           <span class="block min-w-0">
             <span class="block font-broadcast text-4xl lg:text-5xl leading-tight text-white uppercase" style="overflow-wrap:anywhere">${escapeHTML(title)}</span>
             ${detail ? `<span class="block font-broadcast text-2xl lg:text-3xl leading-tight ${now ? 'text-amber-300' : 'text-cool'}">${escapeHTML(detail)}</span>` : ''}
