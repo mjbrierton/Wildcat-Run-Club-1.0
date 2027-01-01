@@ -2268,11 +2268,9 @@
     #badge-dialog.is-edit::backdrop { background: rgba(0, 0, 0, 0.35); }
     #badge-dialog.is-edit .check-answer { min-height: 2.75rem; font-size: 1rem; }
     #badge-dialog.is-asking { border: 2px solid #fbbf24; }
-    #trends-chart .grow { transform-box: view-box; transform-origin: 0 100%; animation: trends-grow .8s ease-out both; }
-    #trends-chart .grow-across { transform-origin: 0 50%; animation: trends-across .8s ease-out both; }
-    @keyframes trends-across { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes trends-grow { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { #trends-chart .grow, #trends-chart .grow-across { animation: none; } }
+    #view-trends .grow { transform-origin: 50% 100%; animation: trends-grow .8s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { #view-trends .grow { animation: none; } }
   </style>
 
 <style id="wrc-spotlight-tour-style">
@@ -3434,7 +3432,7 @@
     <div id="view-trends" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trends"/></svg><span>Trends</span></h2>
+          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trends"/></svg><span>Trends</span><span class="flex gap-1 text-lg ml-1" style="color:#ffd84d" aria-hidden="true"><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg></span></h2>
           <p id="trends-scope-subtitle" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">Showing all-time cumulative totals across every round</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -3452,15 +3450,9 @@
         </div>
       </div>
 
-      <div id="trends-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <h3 class="font-broadcast text-2xl text-white uppercase">Class Progress</h3>
-        <div id="trends-chart"></div>
-      </section>
-      <section class="space-y-3">
-        <h3 class="font-broadcast text-2xl text-white uppercase px-1">When Classes Run Best</h3>
-        <div id="trends-patterns" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
-      </section>
+      <div id="trends-highlights-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
+      <div id="trends-effort" class="space-y-3.5"></div>
+      <div id="trends-patterns" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
 
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -5652,171 +5644,135 @@
 
     // Class totals on each recorded run day before daily saving began, copied once from the coaches' score sheet.
     // Round 1 rows are the recorded class scores. Round 2 was recorded by team, so each class's share is an estimate.
-    const TRENDS_CLASS_IDS = ["figueroa-meinke","ulloa-barshak","odden","klein-werner","herren","quinn-cooksey","staats-dombele","santner-kohler","butera-threewitt","andrada","gomez-wojdyla","campanella-saiz"];
-    const TRENDS_HISTORY = [
-      {"d":"2026-11-02","r":"round-1","v":[9,10,10,5,5,6,8,5,7,9,7,7]},
-      {"d":"2026-11-04","r":"round-1","v":[10,11,11,5,6,7,9,6,8,10,8,8]},
-      {"d":"2026-11-06","r":"round-1","v":[12,13,13,5,7,8,10,8,9,11,10,9]},
-      {"d":"2026-11-13","r":"round-1","v":[15,16,16,7,9,12,13,11,11,14,13,12],"label":"R1 End"},
-      {"d":"2026-11-16","r":"round-2","est":1,"v":[16,17,17,8,10,12,14,12,12,15,13,12]},
-      {"d":"2026-11-17","r":"round-2","est":1,"v":[17,18,18,9,11,13,15,13,13,16,13,13]},
-      {"d":"2026-11-18","r":"round-2","est":1,"v":[18,19,19,9,11,13,16,14,14,17,14,14]},
-      {"d":"2026-11-20","r":"round-2","est":1,"v":[19,20,19,10,13,14,17,15,15,18,15,15]},
-      {"d":"2026-11-30","r":"round-2","est":1,"v":[20,21,20,10,14,15,18,16,16,19,16,16]},
-      {"d":"2026-12-01","r":"round-2","est":1,"v":[21,22,20,11,14,16,19,16,17,20,17,17]},
-      {"d":"2026-12-02","r":"round-2","est":1,"v":[22,23,21,11,15,17,19,17,18,20,18,18]},
-      {"d":"2026-12-03","r":"round-2","est":1,"v":[22,24,22,12,16,18,20,18,19,21,19,19]},
-      {"d":"2026-12-07","r":"round-2","est":1,"v":[24,24,22,13,16,19,22,19,21,23,20,21]},
-      {"d":"2026-12-09","r":"round-2","est":1,"v":[26,26,25,15,18,21,24,22,23,25,22,23]}
-    ];
     const TRENDS_RUN_DAYS = [["2026-11-02",12],["2026-11-04",11],["2026-11-06",10],["2026-11-16",9],["2026-11-17",10],["2026-11-18",10],["2026-11-30",11],["2026-12-01",8],["2026-12-02",7],["2026-12-03",11],["2026-12-07",8]]; // [date, classes out of 12 that earned the point]
-    const TRENDS_COLORS = ['#34d399', '#fbbf24', '#38bdf8', '#fb7185', '#c084fc', '#fb923c',
-      '#a3e635', '#f472b6', '#2dd4bf', '#ffffff', '#a5b4fc', '#fca5a5'];
-    let trendsChartRound = 'all';
-    let trendsChartDays = 0; // 0 shows everything
-    let trendsFocus = null; // class ids brought forward; null means the top three
-    let trendsAnimate = true;
-    let trendsPhoneOpen = ''; // the class whose line is open on a phone
-
-    // Keeps one row of class totals for each day the points change. Runs inside the shared save.
-    function getTrendsPoints() {
-      const points = TRENDS_HISTORY.map(row => ({
-        date: row.d, round: row.r, estimated: Boolean(row.est), label: row.label || '',
-        totals: Object.fromEntries(TRENDS_CLASS_IDS.map((id, i) => [id, row.v[i]]))
-      }));
-      const saved = state.dailyPoints || {};
-      const dates = Object.keys(saved).sort();
-      dates.forEach(date => points.push({ date, round: saved[date].round, totals: saved[date].totals }));
-      // Before the first saved day, end the lines on the app's own totals.
-      const totals = getTrendsTotals();
-      if (!dates.length) {
-        points.push({ date: '2026-12-18', label: 'Now', round: (state.rounds[state.rounds.length - 1] || {}).id, totals });
-      }
-      return points;
-    }
-
     function getTrendsRoundScores(round) {
       return ALL_CLASSES.map(cls => ({ cls, pts: (round.entries || []).reduce((sum, e) =>
         sum + (e.classes || []).reduce((s, c) => s + (c.classId === cls.id ? Number(c.points) || 0 : 0), 0), 0) }));
     }
 
-    function getTrendsBiggestClimb() {
-      const played = (state.rounds || []).filter(r => getTrendsRoundScores(r).some(row => row.pts > 0));
-      if (played.length < 2) return null;
-      const [before, now] = played.slice(-2).map(getTrendsRoundScores);
-      const rank = (rows, row) => 1 + rows.filter(other => other.pts > row.pts).length;
-      const best = now.map((row, i) => ({ name: row.cls.name, places: rank(before, before[i]) - rank(now, row) }))
-        .sort((a, b) => b.places - a.places)[0];
-      return best.places > 0 ? best : null;
+    // Effort is how hard most of a class worked on a run, 1 to 5. It never changes points.
+    const EFFORT_START = '2027-01-05';
+    const EFFORT_LEVELS = [['Easy', 'I could sing', '#5ec8ff'], ['Light', 'I could chat', '#45d98a'], ['Medium', 'Short sentences', '#ffd84d'],
+      ['Hard', 'A few words', '#ff9f45'], ['All Out', "I can't talk", '#ff8585']];
+    const effortColor = value => EFFORT_LEVELS[Math.min(4, Math.max(0, Math.round(value) - 1))][2];
+    let trendsAnimate = true;
+
+    function trendsAverage(list) {
+      return list.length ? Math.round(list.reduce((s, n) => s + n, 0) / list.length * 10) / 10 : 0;
     }
 
-    function setTrendsChart(round, days) {
-      trendsChartRound = round;
-      trendsChartDays = days;
-      trendsAnimate = true;
-      renderTrendsChart();
-      trendsAnimate = false;
+    function getEffortDays() {
+      return Object.entries(state.effort || {})
+        .map(([date, row]) => ({ date, values: Object.values(row || {}).map(Number).filter(n => n >= 1 && n <= 5) }))
+        .filter(day => day.values.length)
+        .sort((a, b) => a.date.localeCompare(b.date));
     }
 
-    function toggleTrendsFocus(classId) {
-      const next = new Set(trendsFocus || []);
-      if (next.has(classId)) next.delete(classId); else next.add(classId);
-      trendsFocus = next.size ? [...next] : null;
-      renderTrendsChart();
+    // Of the times a class missed a run day, how often it earned the point on the next one.
+    function getBounceBack() {
+      const days = Object.keys(state.dailyPoints || {}).sort().map(date => state.dailyPoints[date]);
+      let misses = 0, back = 0;
+      ALL_CLASSES.forEach(cls => {
+        let missed = false;
+        days.forEach((day, i) => {
+          if (!i || !day.ran) return;
+          const earned = (day.totals[cls.id] || 0) > (days[i - 1].totals[cls.id] || 0);
+          if (missed) { misses += 1; if (earned) back += 1; }
+          missed = !earned;
+        });
+      });
+      return { misses, back };
     }
 
-    // Phones: one bar per class, and a tap opens that class's own line.
-    function togglePhoneClass(classId) {
-      trendsPhoneOpen = trendsPhoneOpen === classId ? '' : classId;
-      renderTrendsChart();
+    const TRENDS_ICONS = {
+      flame: '<path d="M16 3c1 6 9 8 9 17a9 9 0 0 1-18 0c0-5 3-7 4-10 1 3 2 4 4 5 2-4 1-8 1-12Z"/>',
+      star: '<path d="m16 3 4 8 9 1-6.5 6 2 9-8.5-4.5L7.5 27l2-9L3 12l9-1Z"/>',
+      calendar: '<rect x="4" y="6" width="24" height="22" rx="4"/><path d="M4 13h24M10 3v6M22 3v6" fill="none"/>',
+      shoe: '<path d="M3 21V10l6 2 4 5 12 3c3 1 4 3 4 5H3Z"/><path d="m12 15 3-3m1 5 3-3" fill="none"/>',
+      sun: '<circle cx="16" cy="16" r="6"/><path d="M16 3v3m0 20v3M3 16h3m20 0h3M7 7l2 2m14 14 2 2M7 25l2-2M23 9l2-2" fill="none"/>'
+    };
+
+    function trendsIcon(name, color, size = 34) {
+      return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" class="shrink-0" aria-hidden="true" fill="${color}40" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${TRENDS_ICONS[name]}</svg>`;
     }
 
-    function drawPhoneTrends(ranked, points, value) {
-      const top = Math.max(1, ...ranked.map(r => r.pts));
-      const shortDate = p => p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`;
-      const line = r => {
-        const max = Math.max(1, r.pts);
-        const x = i => 16 + (points.length === 1 ? 0.5 : i / (points.length - 1)) * 288;
-        const y = v => 22 + (1 - v / max) * 86;
-        const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], r.cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, r.cls.id))}" stroke="#45d98a" stroke-width="3" ${p.estimated || points[i].estimated ? 'stroke-dasharray="6 5"' : ''}/>`).join('');
-        const ends = [...new Set([0, points.length - 1])].map(i => `<circle cx="${x(i)}" cy="${y(value(points[i], r.cls.id))}" r="5" fill="#fff"/>
-          <text x="${x(i)}" y="${y(value(points[i], r.cls.id)) - 9}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${value(points[i], r.cls.id)}</text>
-          <text x="${x(i)}" y="128" text-anchor="${i ? 'end' : 'start'}" font-size="13" fill="#e4f0ea">${shortDate(points[i])}</text>`).join('');
-        return `<svg viewBox="0 0 320 134" width="100%" role="img" aria-label="${escapeHTML(r.cls.name)} points over recorded run days">${segments}${ends}</svg>`;
-      };
-      return `<div class="space-y-1.5">${ranked.map(r => {
-        const open = trendsPhoneOpen === r.cls.id;
-        return `<div class="rounded-xl border ${open ? 'border-white bg-white/10' : 'border-white/10'}">
-          <button type="button" onclick="togglePhoneClass('${r.cls.id}')" aria-expanded="${open}" class="w-full text-left px-3 py-2 cursor-pointer">
-            <span class="flex justify-between gap-2 text-sm font-extrabold text-white"><span>${escapeHTML(r.cls.name)}</span><span class="font-broadcast text-lg leading-none tabular-nums">${r.pts}</span></span>
-            <span class="block h-3 mt-1 rounded-full bg-black/30 overflow-hidden"><span class="${trendsAnimate ? 'grow-across ' : ''}block h-full rounded-full" style="width:${Math.round(r.pts / top * 100)}%;background:#45d98a"></span></span>
-          </button>${open ? `<div class="px-2 pb-2">${line(r)}</div>` : ''}
+    function trendsCard(title, note, icon, color, body) {
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-3 mb-3">${trendsIcon(icon, color)}
+            <div class="min-w-0">
+              <h4 class="font-broadcast text-xl sm:text-2xl leading-tight text-white uppercase">${title}</h4>
+              <p class="text-sm font-bold text-white">${note}</p>
+            </div>
+          </div>${body}
         </div>`;
-      }).join('')}</div>`;
     }
 
-    function renderTrendsChart() {
-      const host = document.getElementById('trends-chart');
-      if (!host) return;
-      const all = getTrendsPoints();
-      const rounds = (state.rounds || []).filter(r => all.some(p => p.round === r.id));
-      if (trendsChartRound !== 'all' && !rounds.some(r => r.id === trendsChartRound)) trendsChartRound = 'all';
-      let points = all;
-      let base = {};
-      if (trendsChartRound !== 'all') {
-        const first = all.findIndex(p => p.round === trendsChartRound);
-        points = all.filter(p => p.round === trendsChartRound);
-        base = first > 0 ? all[first - 1].totals : {};
-      }
-      if (trendsChartDays) {
-        const end = Date.parse(points[points.length - 1].date);
-        points = points.filter(p => end - Date.parse(p.date) < trendsChartDays * 86400000);
-      }
-      const value = (p, id) => Math.max(0, (p.totals[id] || 0) - (base[id] || 0));
-      const last = points[points.length - 1];
-      const ranked = ALL_CLASSES.map((cls, i) => ({ cls, color: TRENDS_COLORS[i], pts: value(last, cls.id) }))
-        .sort((a, b) => b.pts - a.pts || a.cls.name.localeCompare(b.cls.name));
-      const focus = new Set(trendsFocus || ranked.slice(0, 3).map(r => r.cls.id));
+    function trendsBars(bars, max) {
+      return `<div class="flex items-end gap-1.5 sm:gap-2">${bars.map(bar => `
+        <div class="flex-1 min-w-0 text-center">
+          <div class="font-broadcast text-lg sm:text-2xl text-white">${bar.text}</div>
+          <div class="${trendsAnimate ? 'grow ' : ''}mx-auto w-4/5 rounded-t-lg" style="height:${Math.round((bar.value || 0) / max * 130)}px;background:${bar.color}"></div>
+          <div class="text-sm font-extrabold text-white mt-1">${bar.name}</div>
+          ${bar.note ? `<div class="text-xs sm:text-sm font-bold text-white">${bar.note}</div>` : ''}
+        </div>`).join('')}
+      </div>`;
+    }
 
-      const phone = window.innerWidth < 768;
-      const width = Math.max(560, host.clientWidth || 900);
-      const height = 460;
-      const left = 30, right = 190, top = 12, bottom = 30;
-      const max = Math.max(30, Math.ceil(Math.max(...ranked.map(r => r.pts)) / 10) * 10);
-      const step = max > 30 ? Math.ceil(max / 15) : 2;
-      const x = i => left + (points.length === 1 ? 0.5 : i / (points.length - 1)) * (width - left - right);
-      const y = v => top + (1 - v / max) * (height - top - bottom);
-      let grid = '';
-      for (let v = 0; v <= max; v += step) {
-        grid += `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff1f"/><text x="${left - 7}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#e4f0ea">${v}</text>`;
-      }
-      const every = Math.max(1, Math.ceil(points.length / Math.floor((width - left - right) / 52)));
-      const dates = points.map((p, i) => (points.length - 1 - i) % every ? '' :
-        `<text x="${x(i)}" y="${height - 8}" text-anchor="middle" font-size="12" fill="#e4f0ea">${p.label || `${Number(p.date.slice(5, 7))}/${Number(p.date.slice(8))}`}</text>`).join('');
-      const lines = [...ranked].sort((a, b) => focus.has(a.cls.id) - focus.has(b.cls.id)).map(r => {
-        const on = focus.has(r.cls.id);
-        const segments = points.slice(1).map((p, i) => `<line x1="${x(i)}" y1="${y(value(points[i], r.cls.id))}" x2="${x(i + 1)}" y2="${y(value(p, r.cls.id))}" ${p.estimated || points[i].estimated ? 'stroke-dasharray="7 5"' : ''}/>`).join('');
-        const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(value(p, r.cls.id))}" r="${on ? 4 : 2}" fill="${r.color}"><title>${escapeHTML(r.cls.name)}: ${value(p, r.cls.id)} PTS${p.estimated ? ' (estimated)' : ''}</title></circle>`).join('');
-        return `<g opacity="${on ? 1 : 0.22}" stroke="${r.color}" stroke-width="${on ? 3.5 : 1.5}">${segments}<g stroke="none">${dots}</g></g>`;
-      }).join('');
-      // Names down the right side, nudged apart so tied classes stay readable.
-      let labels = '';
-      {
-        let floor = 0;
-        labels = ranked.map(r => {
-          floor = Math.max(y(r.pts), floor + 19);
-          return `<text x="${width - right + 12}" y="${floor + 4}" font-size="13" font-weight="${focus.has(r.cls.id) ? 800 : 500}" fill="${r.color}" opacity="${focus.has(r.cls.id) ? 1 : 0.75}" style="cursor:pointer" onclick="toggleTrendsFocus('${r.cls.id}')">${escapeHTML(r.cls.name)} ${r.pts}</text>`;
-        }).join('');
-      }
-      const tab = (label, on, call) => `<button type="button" onclick="${call}" aria-pressed="${on}" class="px-3 py-2 rounded-lg text-sm font-extrabold cursor-pointer ${on ? 'bg-white text-emerald-950' : 'text-white border border-emerald-400/40'}">${label}</button>`;
-      host.innerHTML = `
-        <div class="flex flex-wrap justify-between gap-2 mb-3">
-          <div class="flex flex-wrap gap-1.5">${tab('All Rounds', trendsChartRound === 'all', `setTrendsChart('all', ${trendsChartDays})`)}${rounds.map((r, i) => tab(`Round ${state.rounds.indexOf(r) + 1}`, trendsChartRound === r.id, `setTrendsChart('${r.id}', ${trendsChartDays})`)).join('')}</div>
-          <div class="flex flex-wrap gap-1.5">${[[0, 'Full'], [14, '2 Weeks'], [7, '1 Week']].map(([days, label]) => tab(label, trendsChartDays === days, `setTrendsChart('${trendsChartRound}', ${days})`)).join('')}</div>
-        </div>
-        ${phone ? drawPhoneTrends(ranked, points, value) : `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Points for each class over recorded run days">${grid}${dates}<g class="${trendsAnimate ? 'grow' : ''}">${lines}</g>${labels}</svg>
-        <div class="flex flex-wrap gap-1.5 mt-3">${ranked.map(r => `<button type="button" onclick="toggleTrendsFocus('${r.cls.id}')" aria-pressed="${focus.has(r.cls.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-white cursor-pointer border ${focus.has(r.cls.id) ? 'border-white bg-white/10' : 'border-white/15'}"><span aria-hidden="true" class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.color}"></span>${escapeHTML(r.cls.name)}</button>`).join('')}</div>`}
-        <p class="text-sm text-emerald-100 mt-2">${phone ? 'Tap a class to see its line.' : 'Tap a class to bring its line forward.'} Dashed lines are estimates: Round 2 was recorded by team, so each class's share is estimated.</p>`;
+    function renderTrendsEffort() {
+      const host = document.getElementById('trends-effort');
+      if (!host) return;
+      const days = getEffortDays().slice(-(window.innerWidth < 768 ? 5 : 10));
+      const bars = days.map(day => {
+        const value = trendsAverage(day.values);
+        return { name: `${Number(day.date.slice(5, 7))}/${Number(day.date.slice(8))}`, value, text: value, color: effortColor(value) };
+      });
+      const scale = `<div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
+        <div class="rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
+          <div class="font-broadcast text-3xl leading-none">${i + 1}</div>
+          <div class="text-xs sm:text-base font-black">${name}</div>
+          <div class="hidden sm:block text-sm font-bold">${talk}</div>
+        </div>`).join('')}</div>`;
+      host.innerHTML = trendsCard('How Hard We Ran', 'Average effort on each run day. Bar color matches the effort.', 'flame', '#ff9f45',
+          bars.length ? trendsBars(bars, 5) : '<p class="text-base font-extrabold text-white">Effort bars start with the first check-in on January 5.</p>')
+        + trendsCard('Coach Check-In', "After Yes or No, tap what most of the class shows with their fingers.", 'star', '#ffd84d', scale);
+    }
+
+    // The 1 to 5 effort buttons, shown once today's Yes or No is saved.
+    function renderEffortRow(classId) {
+      const found = findClassInLiveRound(classId);
+      const today = getGurneeDateKey();
+      if (state.projectorMode || !found || today < EFFORT_START || pendingChecks.has(classId)) return '';
+      const { status, beforeCheckIn } = found.result;
+      if ((status !== 'Yes' && status !== 'No') || !beforeCheckIn || beforeCheckIn.date !== today) return '';
+      const picked = Number(((state.effort || {})[today] || {})[classId]) || 0;
+      return `
+        <div class="effort-row py-1.5" role="group" aria-label="Effort, ${escapeHTML(CLASS_MAP[classId].name)}">
+          <p class="text-sm font-extrabold text-white mb-1">${picked ? `Effort: ${EFFORT_LEVELS[picked - 1][0]}` : 'How hard did they run?'}</p>
+          <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
+            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-h-[2.75rem] rounded-lg font-black text-lg cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}">${i + 1}</button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function applyEffort(date, classId, value) {
+      const day = { ...((state.effort || {})[date] || {}) };
+      if ((day[classId] || 0) === value) return false;
+      if (value) day[classId] = value;
+      else delete day[classId];
+      state.effort = { ...state.effort, [date]: day };
+      return true;
+    }
+
+    // Tapping the chosen number again clears it.
+    function setEffort(classId, value) {
+      if (state.projectorMode) return;
+      const date = getGurneeDateKey();
+      const next = ((state.effort || {})[date] || {})[classId] === value ? 0 : value;
+      const change = () => applyEffort(date, classId, next);
+      if (homeBoardOpen) holdHomeRows();
+      if (change()) saveState(change);
+      renderAll();
     }
 
     // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
@@ -5882,14 +5838,14 @@
         ({ name, ids: ALL_CLASSES.map(c => c.id).filter(id => times[id] && minutes(times[id]) >= from && minutes(times[id]) < to) }));
     }
 
-    function renderTrendsTimeCard(card, average) {
+    function renderTrendsTimeCard(card) {
       loadTrendsTimes();
       if (trendsTimes.status === 'ready' && !trendsTimesEditing) {
         const blocks = getTimeBlocks(trendsTimes.values).map(b => {
-          const pts = average(b.ids.map(getClassAllTimePoints));
-          return { name: b.name, value: pts, text: pts, note: `${b.ids.length} classes` };
+          const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
+          return { name: b.name, value, text: value || 'None', color: effortColor(value), note: `${b.ids.length} classes` };
         });
-        const html = card('By Time of Day', 'Average points per class. Class groups differ, so compare loosely.', blocks, Math.max(1, ...blocks.map(b => b.value)));
+        const html = card('By Time of Day', 'Average effort, 1 to 5', 'sun', '#ffd84d', trendsBars(blocks, 5));
         return headCoachVerified ? html.replace(/<\/div>\s*$/, '<button type="button" onclick="editClassTimes()" class="mt-3 text-sm font-extrabold text-white underline cursor-pointer">Change Times</button></div>') : html;
       }
       const canAdd = headCoachVerified && (trendsTimes.status === 'empty' || trendsTimes.status === 'ready');
@@ -5914,43 +5870,48 @@
         </div>`;
     }
 
+    function getRunDays() {
+      return TRENDS_RUN_DAYS.concat(Object.entries(state.dailyPoints || {}).filter(([, row]) => row.ran).map(([date, row]) => [date, row.ran]));
+    }
+
+    function getWeekdayShares(runDays) {
+      return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((name, i) => {
+        const days = runDays.filter(([date]) => new Date(`${date}T12:00:00Z`).getUTCDay() === i + 1);
+        const pct = days.length ? Math.round(days.reduce((s, d) => s + d[1], 0) / (days.length * ALL_CLASSES.length) * 100) : null;
+        return { name, value: pct, text: pct === null ? 'None' : `${pct}%`, note: `${days.length} ${days.length === 1 ? 'day' : 'days'}` };
+      });
+    }
+
     function renderTrendsPatterns() {
       const host = document.getElementById('trends-patterns');
       if (!host) return;
       // Leave an open time form alone when another device saves, or the picker would close.
       if (document.getElementById('class-times-card')?.querySelector('input') && trendsTimes.status !== 'ready' && isFirebaseSignedIn() && !state.projectorMode) return;
       if (trendsTimesEditing && document.getElementById('class-times-card')?.querySelector('input')) return;
-      const runDays = TRENDS_RUN_DAYS.concat(Object.entries(state.dailyPoints || {}).filter(([, row]) => row.ran).map(([date, row]) => [date, row.ran]));
-      const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((name, i) => {
-        const days = runDays.filter(([date]) => new Date(`${date}T12:00:00Z`).getUTCDay() === i + 1);
-        const pct = days.length ? Math.round(days.reduce((s, d) => s + d[1], 0) / (days.length * ALL_CLASSES.length) * 100) : null;
-        return { name, value: pct, text: pct === null ? 'None' : `${pct}%`, note: `${days.length} ${days.length === 1 ? 'day' : 'days'}` };
-      });
-      const average = list => Math.round(list.reduce((s, n) => s + n, 0) / Math.max(1, list.length) * 10) / 10;
+      const runDays = getRunDays();
+      const week = getWeekdayShares(runDays);
+      const best = Math.max(...week.map(d => d.value || 0));
+      week.forEach(d => { d.color = best && d.value === best ? '#ffd84d' : '#5ec8ff'; });
       const byRound = (state.rounds || []).map((round, i) => {
-        const pts = average(getTrendsRoundScores(round).map(r => r.pts));
-        return { name: `Round ${i + 1}`, value: pts || null, text: pts || 'None', note: i ? 'Late Fall' : 'Early Fall' };
+        const value = trendsAverage(getTrendsRoundScores(round).map(r => r.pts));
+        const format = String(round.name || '').split(' • ').pop();
+        return { name: `Round ${i + 1}`, value, text: value || 'None', note: escapeHTML(format), color: ['#b99cff', '#45d98a', '#5ec8ff', '#ff9f45'][i % 4] };
       });
-      const card = (title, note, bars, max) => `
-        <div class="glass-card rounded-2xl p-5">
-          <h4 class="font-broadcast text-xl text-white uppercase">${title}</h4>
-          <p class="text-sm text-emerald-100 mb-3">${note}</p>
-          <div class="flex items-end gap-2">${bars.map(bar => `
-            <div class="flex-1 min-w-0 text-center">
-              <div class="font-broadcast text-2xl text-white">${bar.text}</div>
-              <div class="mx-auto w-4/5 rounded-t-md" style="height:${Math.round((bar.value || 0) / max * 110)}px;background:#45d98a"></div>
-              <div class="text-sm font-extrabold text-white mt-1">${bar.name}</div>
-              <div class="text-xs text-emerald-100">${bar.note}</div>
-            </div>`).join('')}
-          </div>
-        </div>`;
-      host.innerHTML = card('By Day of the Week', 'Share of classes that earned the point', week, 100)
-        + renderTrendsTimeCard(card, average)
-        + card('By Round', 'Average points per class. Winter and spring start January 5.', byRound, Math.max(1, ...byRound.map(b => b.value || 0)));
+      const bounce = getBounceBack();
+      const ring = bounce.misses ? `
+        <svg viewBox="0 0 120 120" width="180" class="mx-auto block" role="img" aria-label="${bounce.back} of ${bounce.misses}">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#ffffff26" stroke-width="14"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#b99cff" stroke-width="14" pathLength="100" stroke-dasharray="${Math.round(bounce.back / bounce.misses * 100)} 100" transform="rotate(-90 60 60)"/>
+          <text x="60" y="68" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${bounce.back} of ${bounce.misses}</text>
+        </svg>` : '<p class="text-base font-extrabold text-white">Starts after two run days in January.</p>';
+      host.innerHTML = trendsCard('By Day of the Week', 'Share of classes that earned the point', 'calendar', '#5ec8ff', trendsBars(week, 100))
+        + renderTrendsTimeCard(trendsCard)
+        + trendsCard('By Round Format', 'Average points per class', 'shoe', '#b99cff', trendsBars(byRound, Math.max(1, ...byRound.map(b => b.value))))
+        + trendsCard('Bounce Back', 'Earned the point the run day after missing it', 'flame', '#b99cff', ring);
     }
 
     function renderTrends() {
-      renderTrendsChart();
+      renderTrendsEffort();
       renderTrendsPatterns();
       trendsAnimate = false;
       const isCurrentScope = state.trendsScope === 'current';
@@ -6000,23 +5961,26 @@
       }).sort((a, b) => (b.pts - a.pts) || (b.bestStreak - a.bestStreak) || a.cls.name.localeCompare(b.cls.name));
 
       const totalPts = classRows.reduce((sum, r) => sum + r.pts, 0);
-      const topClass = classRows[0];
-      const topStreakRow = [...classRows].sort((a, b) => b.bestStreak - a.bestStreak)[0];
-      const totalBadgesEarned = classRows.reduce((sum, r) => sum + r.badgeCount, 0);
-
       const highlightsEl = document.getElementById('trends-highlights-grid');
       if (highlightsEl) {
-        const climb = getTrendsBiggestClimb();
+        const effort = trendsAverage(getEffortDays().flatMap(day => day.values));
+        const runDays = getRunDays();
+        const perfect = runDays.filter(day => day[1] >= ALL_CLASSES.length).length;
+        const best = getWeekdayShares(runDays).filter(d => d.value !== null).sort((a, b) => b.value - a.value)[0];
+        const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
         highlightsEl.innerHTML = [
-          { label: isCurrentScope ? 'Round Points' : 'Club Total', value: `${totalPts} PTS`, sub: `About ${Math.round(totalPts / ALL_CLASSES.length)} per class` },
-          { label: 'Biggest Climb', value: climb ? climb.name : 'Not Yet', sub: climb ? `Up ${climb.places} places from the round before` : 'Needs two rounds' },
-          { label: 'Longest Streak', value: `${topStreakRow ? topStreakRow.bestStreak : 0} Days`, sub: topStreakRow ? topStreakRow.cls.name : '' },
-          { label: 'Badges Earned', value: `${totalBadgesEarned}`, sub: 'Across 12 classes' }
+          { label: 'Average Effort', value: effort || 'Not Yet', sub: effort ? 'Out of 5' : 'Starts January 5', icon: 'flame', color: '#ff9f45' },
+          { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: '#ffd84d' },
+          { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: '#5ec8ff' },
+          { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: '#b99cff' }
         ].map(card => `
-          <div class="glass-card rounded-2xl p-5 space-y-1.5">
-            <div class="text-sm font-black uppercase tracking-wider text-white">${card.label}</div>
+          <div class="rounded-2xl p-3.5 sm:p-5 min-w-0" style="background:linear-gradient(150deg, ${card.color}40, #123524 65%);border:2px solid ${card.color}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm font-black uppercase tracking-wide text-white">${card.label}</div>
+              ${trendsIcon(card.icon, card.color, 32)}
+            </div>
             <div class="font-broadcast text-3xl sm:text-4xl text-white break-words">${card.value}</div>
-            <div class="text-base text-emerald-100 font-semibold">${card.sub}</div>
+            <div class="text-sm sm:text-base font-bold text-white">${card.sub}</div>
           </div>
         `).join('');
       }
@@ -6870,6 +6834,8 @@
       const { round, entry, clsObj } = found;
       takeBackCheckIn(round, clsObj, classId);
       if (status === 'Yes' || status === 'No') rememberBeforeCheckIn(clsObj, classId);
+      // Reset also takes back today's effort.
+      if (status !== 'Yes' && status !== 'No') delete ((state.effort || {})[getGurneeDateKey()] || {})[classId];
       clsObj.status = status;
       if (status === 'Yes') {
         recordStandings(round);
@@ -11342,6 +11308,7 @@
           ? `<button type="button" data-edit="${cls.id}" aria-haspopup="dialog" class="check-answer is-${saved.toLowerCase()} is-saved w-full">${saved === 'Yes' ? 'Point Earned!' : 'Next Time'}<small>Press and Hold to Edit</small></button>`
           : `<div class="grid grid-cols-2 gap-2.5">${answer('Yes')}${answer('No')}</div>
              ${pending ? '<p class="text-center text-sm font-extrabold text-emerald-100" role="status">Saves in 5 seconds. Tap again to cancel.</p>' : ''}`;
+        answers += renderEffortRow(cls.id);
       }
       const goalCard = `<div class="goal-next relative rounded-2xl px-4 py-3 lg:px-8">${reachedBanner}${renderNextBadge(chasing, cls.id, classGoal && chasing === classGoal ? ({ round: 'Our Round Goal', points: 'Our Season Goal' }[classGoal.kind] || 'Our Class Goal') : undefined)}${goalButton}</div>`;
       const button = !toggle ? '' : `
@@ -11534,6 +11501,7 @@
             <button type="button" class="home-check-name" onclick="toggleHomePoints('${c.classId}')" aria-expanded="${open}">${escapeHTML(name)}<small>${Number(c.points) || 0} PTS</small></button>
             ${answers}
           </div>
+          ${renderEffortRow(c.classId)}
           ${!open ? '' : `
           <div class="home-points">
             <button type="button" onclick="adjustHomePoints(${ids}, -1)" aria-label="Take a Point from ${escapeHTML(name)}">−</button>

@@ -17,10 +17,24 @@ test('a day is saved only when points change', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(context.state.dailyPoints)), { '2027-01-05': { round: 'r', totals: { a: 5 }, ran: 1 } });
 });
 
-test('the copied score history ends on matching class and round totals', () => {
-  const history = vm.runInNewContext(`(${between('const TRENDS_HISTORY = ', 'const TRENDS_RUN_DAYS').replace('const TRENDS_HISTORY = ', '').trim().replace(/;$/, '')})`);
-  history.forEach(row => assert.equal(row.v.length, 12));
-  assert.equal(history.find(row => row.label === 'R1 End').v.reduce((s, n) => s + n, 0), 149);
+test('effort and bounce back come from saved check-ins and daily points', () => {
+  const context = vm.createContext({ ALL_CLASSES: [{ id: 'a' }], state: {
+    effort: { '2027-01-06': { a: 4 }, '2027-01-05': { a: 3, b: 9 } },
+    dailyPoints: { '2027-01-05': { ran: 1, totals: { a: 5 } }, '2027-01-06': { ran: 1, totals: { a: 5 } }, '2027-01-07': { ran: 1, totals: { a: 6 } } }
+  } });
+  vm.runInContext(between('    function trendsAverage(', '    const TRENDS_ICONS'), context);
+  assert.deepEqual(Array.from(context.getEffortDays(), d => [d.date, d.values.join()].join()), ['2027-01-05,3', '2027-01-06,4']);
+  assert.deepEqual({ ...context.getBounceBack() }, { misses: 1, back: 1 });
+});
+
+test('choosing effort saves it for that day without touching points', () => {
+  const context = vm.createContext({ state: {} });
+  vm.runInContext(between('    function applyEffort(', '    // Tapping the chosen number again'), context);
+  assert.equal(context.applyEffort('2027-01-05', 'a', 4), true);
+  assert.equal(context.applyEffort('2027-01-05', 'a', 4), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.state)), { effort: { '2027-01-05': { a: 4 } } });
+  context.applyEffort('2027-01-05', 'a', 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.state.effort)), { '2027-01-05': {} });
 });
 
 test('class times come from the database, never from the code', () => {
