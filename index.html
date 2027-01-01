@@ -5746,12 +5746,12 @@
           <div class="text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
-      host.innerHTML = trendsCard('Heart Meter', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
+      host.innerHTML = trendsCard('Daily Effort', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
           bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>')
-        + trendsCard('What the Numbers Mean', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', scale);
+        + trendsCard('Effort Zones', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', scale);
     }
 
-    // The Heart Meter under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
+    // The RPE buttons under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
     // line, and only the device that picked it can fix a mis-tap, for one minute.
     const EFFORT_FIX_MS = 60000;
     const effortFixUntil = {}; // class id to time, this device only
@@ -5764,7 +5764,7 @@
       const { status, beforeCheckIn } = found.result;
       if ((status !== 'Yes' && status !== 'No') || !beforeCheckIn || beforeCheckIn.date !== today) return '';
       const picked = Number(((state.effort || {})[today] || {})[classId]) || 0;
-      const label = `Heart Meter, ${escapeHTML(CLASS_MAP[classId].name)}`;
+      const label = `RPE, ${escapeHTML(CLASS_MAP[classId].name)}`;
       const fixing = (effortFixUntil[classId] || 0) > Date.now();
       if (picked && !(fixing && effortOpenId === classId)) {
         const [name, , color] = EFFORT_LEVELS[picked - 1];
@@ -5897,7 +5897,7 @@
           const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
           return { name: b.name, value, text: value || 'None', color: effortColor(value), note: `${b.ids.length} classes` };
         });
-        const html = card('By Time of Day', 'Average Heart Meter, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
+        const html = card('By Time of Day', 'Average effort, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
         return headCoachVerified ? html.replace(/<\/div>\s*$/, '<button type="button" onclick="editClassTimes()" class="mt-3 text-sm font-extrabold text-white underline cursor-pointer">Change Times</button></div>') : html;
       }
       const canAdd = headCoachVerified && (trendsTimes.status === 'empty' || trendsTimes.status === 'ready');
@@ -6024,7 +6024,7 @@
         const best = getWeekdayShares(runDays).filter(d => d.value !== null).sort((a, b) => b.value - a.value)[0];
         const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
         highlightsEl.innerHTML = [
-          { label: 'Average Heart Meter', value: effort || 'Not Yet', sub: effort ? 'Out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
+          { label: 'Wildcat Effort', value: effort || 'Not Yet', sub: effort ? 'Average out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
           { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: TRENDS_SILVER },
           { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: TRENDS_BLUE },
           { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: TRENDS_SILVER }
