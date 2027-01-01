@@ -5756,21 +5756,28 @@
       const zones = document.getElementById('trends-rpe');
       if (zones) zones.innerHTML = `
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-7 text-center text-white">
-          <div class="flex items-center justify-center gap-2.5">${trendsIcon('star', '#ffffff')}
-            <h4 class="font-broadcast text-3xl lg:text-5xl leading-tight uppercase">What Is RPE?</h4>
+          <div class="lg:grid lg:grid-cols-3 lg:gap-x-8 lg:text-left" style="grid-template-rows:auto 1fr">
+            <div class="lg:col-start-1 lg:row-start-1">
+              <div class="flex items-center justify-center lg:justify-start gap-2.5">${trendsIcon('star', '#ffffff')}
+                <h4 class="font-broadcast text-3xl lg:text-5xl leading-tight uppercase">What Is RPE?</h4>
+              </div>
+              <p class="text-sm sm:text-base lg:text-xl font-bold">Rate of Perceived Exertion</p>
+            </div>
+            <div class="mt-3 grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:content-center lg:border-l lg:border-white/25 lg:pl-8 text-sm sm:text-base lg:text-xl font-bold leading-snug" style="text-wrap:balance">
+              <p><span class="block font-broadcast text-xl lg:text-2xl uppercase">Perceived</span>How it feels to you.</p>
+              <p><span class="block font-broadcast text-xl lg:text-2xl uppercase">Exertion</span>The effort your body is using.</p>
+            </div>
+            <p class="mt-3 rounded-xl bg-white/10 px-3 py-2.5 lg:col-start-1 lg:row-start-2 lg:self-center text-base sm:text-lg lg:text-2xl font-black leading-snug" style="text-wrap:balance">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
+            <div class="mt-2.5 lg:mt-0 lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:self-center lg:border-l lg:border-white/25 lg:pl-8">
+              <h4 class="font-broadcast text-xl lg:text-2xl leading-tight uppercase">Why It Helps</h4>
+              <div class="mt-0.5 space-y-0.5 lg:space-y-2.5 text-sm sm:text-base lg:text-xl font-bold leading-snug">
+                <p>Every body is different, so there is no wrong number.</p>
+                <p>You learn what is easy and what is challenging for you.</p>
+                <p>You can improve your health and fitness.</p>
+              </div>
+            </div>
           </div>
-          <p class="text-sm sm:text-base lg:text-xl font-bold">Rate of Perceived Exertion</p>
-          <div class="mt-4 lg:mt-7 mx-auto max-w-4xl grid grid-cols-2 gap-4 lg:gap-12 text-sm sm:text-base lg:text-2xl font-bold leading-snug" style="text-wrap:balance">
-            <p><span class="block font-broadcast text-xl lg:text-3xl uppercase mb-1">Perceived</span>How it feels to you.</p>
-            <p><span class="block font-broadcast text-xl lg:text-3xl uppercase mb-1">Exertion</span>The effort your body is using.</p>
-          </div>
-          <p class="mt-4 lg:mt-7 mx-auto max-w-4xl rounded-xl bg-white/10 px-3 py-3 lg:px-6 lg:py-4 text-base sm:text-lg lg:text-3xl font-black leading-snug" style="text-wrap:balance">Your RPE is a number from 1 to 5 for how much effort it feels like you used.</p>
-          <h4 class="mt-6 lg:mt-8 font-broadcast text-2xl lg:text-3xl leading-tight uppercase">Why It Helps</h4>
-          <div class="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-5 text-base lg:text-xl font-bold leading-snug" style="text-wrap:balance">
-            ${['Every body is different, so there is no wrong number.', 'You learn what is easy and what is challenging for you.', 'You can improve your health and fitness.']
-              .map(line => `<p class="flex items-center justify-center rounded-xl border border-white/25 px-4 py-3.5 lg:py-5">${line}</p>`).join('')}
-          </div>
-          <div class="mt-6 lg:mt-9 pt-4 lg:pt-6 border-t border-white/25 mb-3 lg:mb-5">
+          <div class="mt-4 lg:mt-6 pt-3 lg:pt-4 border-t border-white/25 mb-2.5 lg:mb-4">
             <h4 class="font-broadcast text-2xl lg:text-3xl leading-tight uppercase">Effort Zones</h4>
             <p class="text-sm sm:text-base lg:text-xl font-bold" style="text-wrap:balance">You just finished your run. How do your heart and breathing feel?</p>
           </div>${scale}
