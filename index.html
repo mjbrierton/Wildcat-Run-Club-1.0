@@ -5652,8 +5652,8 @@
 
     // Effort is how hard most of a class worked on a run, 1 to 5. It never changes points.
     const EFFORT_START = '2027-01-05';
-    const EFFORT_LEVELS = [['Easy', 'I could sing', '#958cff'], ['Light', 'I could chat', '#45d98a'], ['Medium', 'Short sentences', '#ffd84d'],
-      ['Hard', 'A few words', '#ff9f45'], ['All Out', "I can't talk", '#ff8585']];
+    const EFFORT_LEVELS = [['Calm', 'Easy Breathing', '#958cff'], ['Steady', 'Deeper Breathing', '#45d98a'], ['Fast', 'Harder Breathing', '#ffd84d'],
+      ['Pounding', 'Heavy Breathing', '#ff9f45'], ['Racing', 'Out of Breath', '#ff8585']];
     const effortColor = value => EFFORT_LEVELS[Math.min(4, Math.max(0, Math.round(value) - 1))][2];
     // Everything that is not effort uses these two, so it never reads as a level.
     const TRENDS_BLUE = '#4cc9ff';
@@ -5743,15 +5743,20 @@
       const scale = `<div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
         <div class="rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
           <div class="font-broadcast text-3xl leading-none">${i + 1}</div>
-          <div class="text-xs sm:text-base font-black">${name}</div>
+          <div class="text-xs sm:text-base font-black">${name}<span class="hidden sm:inline"> Heart</span></div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
-      host.innerHTML = trendsCard('How Hard We Ran', 'Average effort on each run day. Bar color shows the effort level.', 'flame', '#ffffff',
-          bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Effort bars start with the first check-in on January 5.</p>')
-        + trendsCard('Coach Check-In', "After Yes or No, tap what most of the class shows with their fingers.", 'star', '#ffffff', scale);
+      host.innerHTML = trendsCard('Heart Meter', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
+          bars.length ? trendsBars(bars) : '<p class="text-base font-extrabold text-white">Bars start with the first check-in on January 5.</p>')
+        + trendsCard('What the Numbers Mean', 'You just finished your run. How do your heart and breathing feel?', 'star', '#ffffff', scale);
     }
 
-    // The 1 to 5 effort buttons, shown once today's Yes or No is saved.
+    // The Heart Meter under a saved Yes or No. It is an in-the-moment answer: once picked it shows as a slim
+    // line, and only the device that picked it can fix a mis-tap, for one minute.
+    const EFFORT_FIX_MS = 60000;
+    const effortFixUntil = {}; // class id to time, this device only
+    let effortOpenId = '';
+
     function renderEffortRow(classId) {
       const found = findClassInLiveRound(classId);
       const today = getGurneeDateKey();
@@ -5759,13 +5764,39 @@
       const { status, beforeCheckIn } = found.result;
       if ((status !== 'Yes' && status !== 'No') || !beforeCheckIn || beforeCheckIn.date !== today) return '';
       const picked = Number(((state.effort || {})[today] || {})[classId]) || 0;
+      const label = `Heart Meter, ${escapeHTML(CLASS_MAP[classId].name)}`;
+      const fixing = (effortFixUntil[classId] || 0) > Date.now();
+      if (picked && !(fixing && effortOpenId === classId)) {
+        const [name, , color] = EFFORT_LEVELS[picked - 1];
+        const line = `<span aria-hidden="true" class="inline-block w-3 h-3 rounded-full mr-1.5" style="background:${color}"></span>Heart Meter: ${picked} ${name}`;
+        return `<div class="effort-row text-sm font-extrabold text-white">${fixing
+          ? `<button type="button" onclick="openEffort('${classId}')" aria-label="${label}: ${picked} ${name}. Tap to fix" class="min-h-[2.25rem] cursor-pointer">${line} <span class="underline ml-1.5">Fix</span></button>`
+          : `<p class="py-1" aria-label="${label}: ${picked} ${name}">${line}</p>`}</div>`;
+      }
       return `
-        <div class="effort-row py-1.5" role="group" aria-label="Effort, ${escapeHTML(CLASS_MAP[classId].name)}">
-          <p class="text-sm font-extrabold text-white mb-1">${picked ? `Effort: ${EFFORT_LEVELS[picked - 1][0]}` : 'How hard did they run?'}</p>
-          <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
-            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-h-[2.75rem] rounded-lg font-black text-lg cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}">${i + 1}</button>`).join('')}
+        <div class="effort-row py-1.5" role="group" aria-label="${label}">
+          <p class="text-sm font-extrabold text-white mb-1">Heart Meter</p>
+          <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, , color], i) => `
+            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-lg">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
           </div>
         </div>`;
+    }
+
+    // The Change Result menu is not redrawn with the page, so its buttons are redrawn here.
+    function redrawEffort(classId, focusAt) {
+      renderAll();
+      const menu = document.getElementById('check-effort');
+      if (!menu || menu.dataset.class !== classId) return;
+      menu.innerHTML = renderEffortRow(classId);
+      const button = menu.querySelectorAll('button')[focusAt];
+      if (button) button.focus({ preventScroll: true });
+    }
+
+    function openEffort(classId) {
+      if (!((effortFixUntil[classId] || 0) > Date.now())) return redrawEffort(classId, 0);
+      effortOpenId = classId;
+      if (homeBoardOpen) holdHomeRows();
+      redrawEffort(classId, 0);
     }
 
     function applyEffort(date, classId, value) {
@@ -5777,22 +5808,23 @@
       return true;
     }
 
-    // Tapping the chosen number again clears it.
+    // While fixing, tapping the chosen number again clears it.
     function setEffort(classId, value) {
       if (state.projectorMode) return;
       const date = getGurneeDateKey();
-      const next = ((state.effort || {})[date] || {})[classId] === value ? 0 : value;
+      const current = ((state.effort || {})[date] || {})[classId];
+      const fixing = (effortFixUntil[classId] || 0) > Date.now();
+      if (current && !fixing) return redrawEffort(classId, 0); // locked
+      const next = current === value ? 0 : value;
       const change = () => applyEffort(date, classId, next);
       if (homeBoardOpen) holdHomeRows();
       if (change()) saveState(change);
-      renderAll();
-      // The Change Result menu is not redrawn with the page, so redraw its effort buttons here.
-      const menu = document.getElementById('check-effort');
-      if (menu && menu.dataset.class === classId) {
-        menu.innerHTML = renderEffortRow(classId);
-        const button = menu.querySelectorAll('button')[value - 1];
-        if (button) button.focus({ preventScroll: true });
+      effortOpenId = '';
+      if (!current) {
+        effortFixUntil[classId] = Date.now() + EFFORT_FIX_MS;
+        setTimeout(() => redrawEffort(classId, 0), EFFORT_FIX_MS + 50);
       }
+      redrawEffort(classId, next ? 0 : value - 1);
     }
 
     // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
@@ -5865,7 +5897,7 @@
           const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
           return { name: b.name, value, text: value || 'None', color: effortColor(value), note: `${b.ids.length} classes` };
         });
-        const html = card('By Time of Day', 'Average effort, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
+        const html = card('By Time of Day', 'Average Heart Meter, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
         return headCoachVerified ? html.replace(/<\/div>\s*$/, '<button type="button" onclick="editClassTimes()" class="mt-3 text-sm font-extrabold text-white underline cursor-pointer">Change Times</button></div>') : html;
       }
       const canAdd = headCoachVerified && (trendsTimes.status === 'empty' || trendsTimes.status === 'ready');
@@ -5992,7 +6024,7 @@
         const best = getWeekdayShares(runDays).filter(d => d.value !== null).sort((a, b) => b.value - a.value)[0];
         const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
         highlightsEl.innerHTML = [
-          { label: 'Average Effort', value: effort || 'Not Yet', sub: effort ? 'Out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
+          { label: 'Average Heart Meter', value: effort || 'Not Yet', sub: effort ? 'Out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
           { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: TRENDS_SILVER },
           { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: TRENDS_BLUE },
           { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: TRENDS_SILVER }

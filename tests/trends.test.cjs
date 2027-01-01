@@ -29,7 +29,7 @@ test('effort and bounce back come from saved check-ins and daily points', () => 
 
 test('choosing effort saves it for that day without touching points', () => {
   const context = vm.createContext({ state: {} });
-  vm.runInContext(between('    function applyEffort(', '    // Tapping the chosen number again'), context);
+  vm.runInContext(between('    function applyEffort(', '    // While fixing, tapping'), context);
   assert.equal(context.applyEffort('2027-01-05', 'a', 4), true);
   assert.equal(context.applyEffort('2027-01-05', 'a', 4), false);
   assert.deepEqual(JSON.parse(JSON.stringify(context.state)), { effort: { '2027-01-05': { a: 4 } } });
@@ -55,4 +55,14 @@ test('bars are zoomed a little so small gaps show', () => {
   vm.runInContext(between('    function getTrendsBarHeights(', '    function trendsBars('), context);
   assert.deepEqual(Array.from(context.getTrendsBarHeights([10.6, 12.4, 0])), [91, 130, 0]);
   assert.deepEqual(Array.from(context.getTrendsBarHeights([3, 3])), [130, 130]);
+});
+
+test('a picked Heart Meter locks once the fix window is over', () => {
+  const saved = [];
+  const context = vm.createContext({ state: { effort: { d: { a: 4 } } }, effortFixUntil: {}, effortOpenId: '', homeBoardOpen: false,
+    getGurneeDateKey: () => 'd', saveState: () => saved.push(1), redrawEffort: () => {} });
+  vm.runInContext(between('    function applyEffort(', '    // Class start times are private.'), context);
+  context.setEffort('a', 2);
+  assert.equal(context.state.effort.d.a, 4);
+  assert.equal(saved.length, 0);
 });
