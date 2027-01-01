@@ -32,6 +32,7 @@ function makeHome(classCount, { coach = false } = {}) {
     drawnIcon: () => '',
     CLASS_MAP: {},
     pendingChecks: new Map(),
+    renderEffortRow: () => '', // effort buttons have their own tests in trends.test.cjs
     window: { addEventListener() {} },
     clearTimeout() {},
     setTimeout: action => { context.later = action; },

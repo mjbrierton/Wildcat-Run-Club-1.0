@@ -21,6 +21,7 @@ function setup({ headCoach = true, completed = false, streak = 0, coach = true, 
     BADGE_MAP: new Proxy({}, { get: (_, id) => ({ id, name: id }) }),
     myClassId: 'b',
     pendingChecks: new Map(),
+    renderEffortRow: () => '', // effort buttons have their own tests in trends.test.cjs
     shownRoundName: () => 'Round 3 • Run with Remi',
     state: { projectorMode: false },
     renderMyClass: () => '',
