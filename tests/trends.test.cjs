@@ -24,10 +24,14 @@ test('the copied score history ends on matching class and round totals', () => {
 });
 
 test('class times come from the database, never from the code', () => {
-  const context = vm.createContext({ ALL_CLASSES: [{ id: 'one', name: 'Ab & Cd' }, { id: 'two', name: 'Ef' }] });
-  vm.runInContext(between('    function parseClassTimes(', '    async function saveClassTimes') + between('    function getTimeBlocks(', '    function renderTrendsTimeCard'), context);
-  const times = context.parseClassTimes('AB & CD, 8:00\nEf, 2:00\nNobody, 9:00');
-  assert.deepEqual({ ...times }, { one: '8:00', two: '2:00' });
+  const inputs = [['one', '08:00'], ['two', '14:00'], ['three', '']].map(([id, value]) => ({ value, dataset: { classTime: id } }));
+  const context = vm.createContext({
+    ALL_CLASSES: [{ id: 'one' }, { id: 'two' }, { id: 'three' }],
+    document: { querySelectorAll: () => inputs }
+  });
+  vm.runInContext(between('    function readClassTimeInputs(', '    async function saveClassTimes') + between('    function getTimeBlocks(', '    function renderTrendsTimeCard'), context);
+  const times = context.readClassTimeInputs();
+  assert.deepEqual({ ...times }, { one: '8:00', two: '14:00' });
   assert.deepEqual(Array.from(context.getTimeBlocks(times), b => b.ids.join()), ['one', '', 'two']);
   assert.match(source, /ref\('classTimes'\)/);
 });
