@@ -3432,7 +3432,7 @@
     <div id="view-trends" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trends"/></svg><span>Trends</span><span class="flex gap-1 text-lg ml-1" style="color:#ffd84d" aria-hidden="true"><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg></span></h2>
+          <h2 class="page-tag font-broadcast"><svg class="drawn-icon" aria-hidden="true"><use href="#icon-trends"/></svg><span>Trends</span><span class="flex gap-1 text-lg ml-1" style="color:#b79cff" aria-hidden="true"><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg><svg class="drawn-icon"><use href="#icon-paw"/></svg></span></h2>
           <p id="trends-scope-subtitle" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">Showing all-time cumulative totals across every round</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -5655,6 +5655,9 @@
     const EFFORT_LEVELS = [['Easy', 'I could sing', '#5ec8ff'], ['Light', 'I could chat', '#45d98a'], ['Medium', 'Short sentences', '#ffd84d'],
       ['Hard', 'A few words', '#ff9f45'], ['All Out', "I can't talk", '#ff8585']];
     const effortColor = value => EFFORT_LEVELS[Math.min(4, Math.max(0, Math.round(value) - 1))][2];
+    // Everything that is not effort uses these two, so it never reads as a level.
+    const TRENDS_PURPLE = '#b79cff';
+    const TRENDS_PINK = '#f27be6';
     let trendsAnimate = true;
 
     function trendsAverage(list) {
@@ -5733,7 +5736,7 @@
           <div class="text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
-      host.innerHTML = trendsCard('How Hard We Ran', 'Average effort on each run day. Color means effort, and only effort.', 'flame', '#ffffff',
+      host.innerHTML = trendsCard('How Hard We Ran', 'Average effort on each run day. Bar color shows the effort level.', 'flame', '#ffffff',
           bars.length ? trendsBars(bars, 5) : '<p class="text-base font-extrabold text-white">Effort bars start with the first check-in on January 5.</p>')
         + trendsCard('Coach Check-In', "After Yes or No, tap what most of the class shows with their fingers.", 'star', '#ffffff', scale);
     }
@@ -5899,25 +5902,25 @@
       const week = getWeekdayShares(runDays);
       const best = Math.max(...week.map(d => d.value || 0));
       week.forEach(d => {
-        d.color = best && d.value === best ? '#fff' : '#ffffff73';
+        d.color = best && d.value === best ? TRENDS_PINK : TRENDS_PURPLE;
         if (best && d.value === best) d.note = 'Best';
       });
       const byRound = (state.rounds || []).map((round, i) => {
         const value = trendsAverage(getTrendsRoundScores(round).map(r => r.pts));
         const format = String(round.name || '').split(' • ').pop();
-        return { name: `Round ${i + 1}`, value, text: value || 'None', note: escapeHTML(format), color: '#fff' };
+        return { name: `Round ${i + 1}`, value, text: value || 'None', note: escapeHTML(format), color: i % 2 ? TRENDS_PINK : TRENDS_PURPLE };
       });
       const bounce = getBounceBack();
       const ring = bounce.misses ? `
         <svg viewBox="0 0 120 120" width="180" class="mx-auto block" role="img" aria-label="${bounce.back} of ${bounce.misses}">
           <circle cx="60" cy="60" r="48" fill="none" stroke="#ffffff26" stroke-width="14"/>
-          <circle cx="60" cy="60" r="48" fill="none" stroke="#fff" stroke-width="14" pathLength="100" stroke-dasharray="${Math.round(bounce.back / bounce.misses * 100)} 100" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="${TRENDS_PINK}" stroke-width="14" pathLength="100" stroke-dasharray="${Math.round(bounce.back / bounce.misses * 100)} 100" transform="rotate(-90 60 60)"/>
           <text x="60" y="68" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${bounce.back} of ${bounce.misses}</text>
         </svg>` : '<p class="text-base font-extrabold text-white">Starts after two run days in January.</p>';
-      host.innerHTML = trendsCard('By Day of the Week', 'Share of classes that earned the point', 'calendar', '#ffffff', trendsBars(week, 100))
+      host.innerHTML = trendsCard('By Day of the Week', 'Share of classes that earned the point', 'calendar', TRENDS_PURPLE, trendsBars(week, 100))
         + renderTrendsTimeCard(trendsCard)
-        + trendsCard('By Round Format', 'Average points per class', 'shoe', '#ffffff', trendsBars(byRound, Math.max(1, ...byRound.map(b => b.value))))
-        + trendsCard('Bounce Back', 'Earned the point the run day after missing it', 'shoe', '#ffffff', ring);
+        + trendsCard('By Round Format', 'Average points per class', 'shoe', TRENDS_PINK, trendsBars(byRound, Math.max(1, ...byRound.map(b => b.value))))
+        + trendsCard('Bounce Back', 'Earned the point the run day after missing it', 'shoe', TRENDS_PINK, ring);
     }
 
     function renderTrends() {
@@ -5980,9 +5983,9 @@
         const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
         highlightsEl.innerHTML = [
           { label: 'Average Effort', value: effort || 'Not Yet', sub: effort ? 'Out of 5' : 'Starts January 5', icon: 'flame', color: effort ? effortColor(effort) : '#ffffff' },
-          { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: '#ffffff' },
-          { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: '#ffffff' },
-          { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: '#ffffff' }
+          { label: 'Perfect Days', value: perfect, sub: 'Every class earned a point', icon: 'star', color: TRENDS_PURPLE },
+          { label: 'Best Day', value: best ? dayNames[best.name] : 'Not Yet', sub: best ? `${best.value}% earned the point` : '', icon: 'calendar', color: TRENDS_PINK },
+          { label: isCurrentScope ? 'Round Points' : 'Total Run Points', value: totalPts, sub: isCurrentScope ? 'This round' : 'All rounds', icon: 'shoe', color: TRENDS_PURPLE }
         ].map(card => `
           <div class="rounded-2xl p-3.5 sm:p-5 min-w-0" style="background:linear-gradient(150deg, ${card.color}30, #123524 65%);border:2px solid ${card.color}">
             <div class="flex items-start justify-between gap-2">
