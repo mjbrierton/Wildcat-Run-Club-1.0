@@ -5384,32 +5384,31 @@
           <text><textPath href="#trophy-arc-top" startOffset="50%" textLength="84" lengthAdjust="spacing">WILDCAT</textPath></text>
           <text><textPath href="#trophy-arc-bottom" startOffset="50%" textLength="92" lengthAdjust="spacing">RUN CLUB</textPath></text>
         </g>`;
-      const paw = '<use href="#small-paw" transform="translate(103 69) scale(0.54)"/>';
-      return `<svg viewBox="0 0 260 300" class="trophy-art" aria-hidden="true">
+      const paw = '<use href="#small-paw" transform="translate(104.5 69.3) scale(0.5)"/>';
+      return `<svg viewBox="0 0 260 286" class="trophy-art" aria-hidden="true">
         <defs>
           ${band('trophy-gold', [[0, '#7a5210'], [0.14, '#d19a2a'], [0.3, '#fff1b8'], [0.42, '#f4c84f'], [0.66, '#c98f1f'], [0.86, '#f0c65a'], [1, '#6e480c']])}
           ${band('trophy-rim', [[0, '#8d6015'], [0.3, '#ffe9a0'], [0.6, '#d9a232'], [1, '#7a5210']])}
-          ${band('trophy-wood', [[0, '#2a1407'], [0.3, '#7a4420'], [0.55, '#5a2f14'], [1, '#241005']])}
           <path id="trophy-arc-top" d="M92 95 A38 38 0 0 1 168 95" fill="none"/>
           <path id="trophy-arc-bottom" d="M80 95 A50 50 0 0 0 180 95" fill="none"/>
           <linearGradient id="trophy-shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0.45" stop-color="#3d2500" stop-opacity="0"/><stop offset="1" stop-color="#3d2500" stop-opacity="0.45"/></linearGradient>
         </defs>
-        <ellipse cx="130" cy="289" rx="88" ry="7" fill="#000" opacity="0.35"/>
+        <ellipse cx="130" cy="277" rx="88" ry="7" fill="#000" opacity="0.35"/>
         ${handle}<g transform="matrix(-1 0 0 1 260 0)">${handle}</g>
         <path d="${cup}" fill="url(#trophy-gold)"/><path d="${cup}" fill="url(#trophy-shade)"/>
         <ellipse cx="130" cy="34" rx="70" ry="13" fill="url(#trophy-rim)"/><ellipse cx="130" cy="34" rx="62" ry="8.5" fill="#6e480c"/><path d="M68 34 C80 45 180 45 192 34 C182 40 78 40 68 34Z" fill="#c99424"/>
         <path d="M76 52 C78 98 86 130 100 148" fill="none" stroke="#fffbe6" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
-        ${raised(words + paw)}
-        <g fill="#ffd45c">${words}</g>
-        <g fill="url(#trophy-rim)">${paw}</g>
+        <g transform="translate(130 94) scale(0.8) translate(-130 -95)">
+          ${raised(words + paw)}
+          <g fill="#ffd45c">${words}</g>
+          <g fill="url(#trophy-rim)">${paw}</g>
+        </g>
         <ellipse cx="130" cy="188" rx="17" ry="7" fill="url(#trophy-rim)"/>
         <path d="M122 192 C124 208 118 220 104 230 H156 C142 220 136 208 138 192 Z" fill="url(#trophy-gold)"/>
         <rect x="94" y="228" width="72" height="11" rx="5" fill="url(#trophy-rim)"/>
-        <path d="M82 238 H178 L184 250 H76 Z" fill="#8a5228"/>
-        <rect x="72" y="249" width="116" height="34" rx="3" fill="url(#trophy-wood)"/>
-        <rect x="64" y="281" width="132" height="10" rx="3" fill="url(#trophy-wood)"/>
-        <rect x="88" y="255" width="84" height="21" rx="2" fill="url(#trophy-rim)" stroke="#6e480c"/>
-        <text x="130" y="271" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="13" letter-spacing="2.5" fill="#4a3005">WILDCATS</text>
+        <path d="M86 238 H174 L182 250 H78 Z" fill="#115e3e" stroke="#94efcc" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="70" y="250" width="120" height="24" rx="6" fill="#0c3723" stroke="#94efcc" stroke-width="2.5"/>
+        <rect x="84" y="260" width="92" height="4" rx="2" fill="url(#trophy-rim)"/>
       </svg>`;
     }
 
