@@ -5652,8 +5652,8 @@
 
     // Effort is how hard most of a class worked on a run, 1 to 5. It never changes points.
     const EFFORT_START = '2027-01-05';
-    const EFFORT_LEVELS = [['Very Easy', 'Easy Breathing', '#958cff'], ['Easy', 'Deeper Breathing', '#45d98a'], ['Moderate', 'Harder Breathing', '#ffd84d'],
-      ['Hard', 'Heavy Breathing', '#ff9f45'], ['Max Effort', 'Out of Breath', '#ff8585']];
+    const EFFORT_LEVELS = [['Very Easy', 'Easy Breathing', '#958cff'], ['Easy', 'Deeper Breathing', '#45d98a'], ['Moderate', 'Faster Breathing', '#ffd84d'],
+      ['Difficult', 'Heavy Breathing', '#ff9f45'], ['Very Difficult', 'Out of Breath', '#ff8585']];
     const effortColor = value => EFFORT_LEVELS[Math.min(4, Math.max(0, Math.round(value) - 1))][2];
     // Everything that is not effort uses these two, so it never reads as a level.
     const TRENDS_BLUE = '#4cc9ff';
@@ -5719,12 +5719,21 @@
       return values.map(v => v ? Math.round((v - base) / (top - base) * 130) : 0);
     }
 
+    // Blue and silver bars get depth: bright at the top, deeper at the bottom, with a highlight on the cap.
+    function trendsBarFill(bar) {
+      const shades = { [TRENDS_BLUE]: ['#9be4ff', '#4cc9ff', '#1c6ea6'], [TRENDS_SILVER]: ['#f7fafc', '#c3ced6', '#6f818c'] }[bar.color];
+      if (!shades) return `background:${bar.color}`;
+      // The best bar gets one even edge all round instead of the cap highlight, so its top has no double line.
+      const edge = bar.glow ? '0 0 0 2px #2a93d1, 0 0 9px 3px rgba(42, 147, 209, .55)' : 'inset 0 2px 0 rgba(255, 255, 255, .9)';
+      return `background:linear-gradient(180deg, ${shades[0]} 0%, ${shades[1]} 38%, ${shades[2]} 100%);box-shadow:${edge}`;
+    }
+
     function trendsBars(bars) {
       const heights = getTrendsBarHeights(bars.map(bar => bar.value));
       return `<div class="flex items-end gap-1.5 sm:gap-2">${bars.map((bar, i) => `
         <div class="flex-1 min-w-0 text-center">
           <div class="font-broadcast text-lg sm:text-2xl text-white">${bar.text}</div>
-          <div class="${trendsAnimate ? 'grow ' : ''}mx-auto w-4/5 rounded-t-lg" style="height:${heights[i]}px;background:${bar.color}"></div>
+          <div class="${trendsAnimate ? 'grow ' : ''}mx-auto w-4/5 rounded-t-lg" style="height:${heights[i]}px;${trendsBarFill(bar)}"></div>
           <div class="text-sm font-extrabold text-white mt-1">${bar.name}</div>
           ${bar.note ? `<div class="text-xs sm:text-sm font-bold text-white">${bar.note}</div>` : ''}
         </div>`).join('')}
@@ -5741,9 +5750,9 @@
         return { name: `${Number(day.date.slice(5, 7))}/${Number(day.date.slice(8))}`, value, text: value, color: effortColor(value) };
       });
       const scale = `<div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">${EFFORT_LEVELS.map(([name, talk, color], i) => `
-        <div class="rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
-          <div class="font-broadcast text-3xl leading-none">${i + 1}</div>
-          <div class="text-xs sm:text-base font-black">${name}</div>
+        <div class="flex flex-col rounded-xl px-1 py-2 text-center" style="background:${color};color:#07170f">
+          <div class="font-broadcast text-5xl sm:text-6xl leading-none">${i + 1}</div>
+          <div class="flex flex-1 items-center justify-center min-h-[2.5rem] sm:min-h-0 text-xs sm:text-base font-black">${name}</div>
           <div class="hidden sm:block text-sm font-bold">${talk}</div>
         </div>`).join('')}</div>`;
       host.innerHTML = trendsCard('Wildcat RPE by Day', 'Class average on each run day. Bar color shows the level.', 'flame', '#ffffff',
@@ -5777,7 +5786,7 @@
         <div class="effort-row py-1.5" role="group" aria-label="${label}">
           <p class="text-sm font-extrabold text-white mb-1">RPE</p>
           <div class="grid grid-cols-5 gap-1.5">${EFFORT_LEVELS.map(([name, , color], i) => `
-            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-lg">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
+            <button type="button" onclick="setEffort('${classId}', ${i + 1})" aria-pressed="${picked === i + 1}" aria-label="${i + 1}, ${name}" class="min-w-0 min-h-[3.25rem] rounded-lg font-black leading-tight cursor-pointer border-2" style="border-color:${color};${picked === i + 1 ? `background:${color};color:#07170f` : 'color:#fff'}"><span class="block text-2xl leading-none">${i + 1}</span><span class="block" style="font-size:11px">${name}</span></button>`).join('')}
           </div>
         </div>`;
     }
@@ -5827,99 +5836,19 @@
       redrawEffort(classId, next ? 0 : value - 1);
     }
 
-    // Class start times are private. They live in the database key "classTimes", which only signed-in coaches
-    // can read (see FIREBASE_SETUP.md). Never put them in this file, in clubState or in localStorage.
-    let trendsTimes = { uid: '', values: null, status: '' };
-    let trendsTimesEditing = false;
-
-    function loadTrendsTimes() {
-      const uid = (isFirebaseSignedIn() && !state.projectorMode && firebaseCurrentUser) ? firebaseCurrentUser.uid : '';
-      if (uid === trendsTimes.uid) return;
-      trendsTimes = { uid, values: null, status: uid ? 'loading' : '' };
-      if (!uid) return;
-      const done = (values, status) => {
-        if (trendsTimes.uid !== uid) return;
-        trendsTimes = { uid, values, status };
-        renderTrendsPatterns();
-      };
-      firebase.database().ref('classTimes').once('value')
-        .then(snap => done(snap.val(), snap.val() ? 'ready' : 'empty'))
-        .catch(() => done(null, 'denied'));
-    }
-
-    // Twelve time pickers, so nothing has to be typed or pasted.
-    function readClassTimeInputs() {
-      const times = {};
-      document.querySelectorAll('[data-class-time]').forEach(input => {
-        const match = String(input.value).match(/^(\d{1,2}):(\d{2})/);
-        if (match) times[input.dataset.classTime] = `${Number(match[1])}:${match[2]}`;
-      });
-      return times;
-    }
-
-    async function saveClassTimes() {
-      const values = readClassTimeInputs();
-      const count = Object.keys(values).length;
-      if (count !== ALL_CLASSES.length) {
-        showToast(`${count} of ${ALL_CLASSES.length} times are filled in. Add the rest, then save.`, 'amber');
-        return;
-      }
-      try {
-        await firebase.database().ref('classTimes').set(values);
-        trendsTimes = { ...trendsTimes, values, status: 'ready' };
-        trendsTimesEditing = false;
-        renderTrendsPatterns();
-      } catch (error) {
-        showToast('The database refused the save. Check the classTimes rule.', 'amber');
-      }
-    }
-
-    function editClassTimes() {
-      trendsTimesEditing = true;
-      renderTrendsPatterns();
-    }
-
-    function retryClassTimes() {
-      trendsTimes = { uid: '', values: null, status: '' };
-      renderTrendsPatterns();
-    }
-
-    function getTimeBlocks(times) {
-      const minutes = time => { const [h, m] = String(time).split(':').map(Number); return (h < 7 ? h + 12 : h) * 60 + m; };
-      return [['Morning', 0, 720], ['Midday', 720, 810], ['Afternoon', 810, 1440]].map(([name, from, to]) =>
-        ({ name, ids: ALL_CLASSES.map(c => c.id).filter(id => times[id] && minutes(times[id]) >= from && minutes(times[id]) < to) }));
+    // Grouped by run order (5th grade first, then 4th), three classes at a time. No clock times are stored.
+    function getTimeBlocks() {
+      const ids = ['5th', '4th'].flatMap(grade => ALL_CLASSES.filter(c => c.grade === grade)).map(c => c.id);
+      return ['Early Morning', 'Late Morning', 'Early Afternoon', 'Late Afternoon']
+        .map((name, i) => ({ name, ids: ids.slice(i * 3, i * 3 + 3) }));
     }
 
     function renderTrendsTimeCard(card) {
-      loadTrendsTimes();
-      if (trendsTimes.status === 'ready' && !trendsTimesEditing) {
-        const blocks = getTimeBlocks(trendsTimes.values).map(b => {
-          const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
-          return { name: b.name, value, text: value || 'None', color: effortColor(value), note: `${b.ids.length} classes` };
-        });
-        const html = card('By Time of Day', 'Wildcat RPE, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
-        return headCoachVerified ? html.replace(/<\/div>\s*$/, '<button type="button" onclick="editClassTimes()" class="mt-3 text-sm font-extrabold text-white underline cursor-pointer">Change Times</button></div>') : html;
-      }
-      const canAdd = headCoachVerified && (trendsTimes.status === 'empty' || trendsTimes.status === 'ready');
-      const messages = {
-        loading: 'Loading class times.',
-        denied: 'The database would not share class times. Check the classTimes rule, then try again.',
-        empty: canAdd ? 'Pick each class start time, then save.' : 'Class times are not set up yet.',
-        ready: 'Change any start time, then save.'
-      };
-      const inputs = ALL_CLASSES.map(cls => {
-        const [h, m] = String((trendsTimes.values || {})[cls.id] || '').split(':');
-        const value = m ? `${String(Number(h) < 7 ? Number(h) + 12 : Number(h)).padStart(2, '0')}:${m}` : '';
-        return `<label class="flex items-center justify-between gap-2 text-sm font-extrabold text-white"><span>${escapeHTML(cls.name)}</span>
-          <input type="time" data-class-time="${cls.id}" value="${value}" class="rounded-lg px-2 py-1.5 bg-slate-950 text-white border border-emerald-400/40" style="color-scheme:dark;min-width:7.5rem"></label>`;
-      }).join('');
-      return `
-        <div id="class-times-card" class="glass-card rounded-2xl p-5 space-y-2">
-          <h4 class="font-broadcast text-xl text-white uppercase">By Time of Day</h4>
-          <p class="text-sm text-emerald-100">${messages[trendsTimes.status] || messages.empty}</p>
-          ${canAdd ? `${inputs}<button type="button" onclick="saveClassTimes()" class="w-full px-3 py-2.5 rounded-lg text-sm font-extrabold bg-white text-emerald-950 cursor-pointer">Save Class Times</button>` : ''}
-          ${trendsTimes.status === 'denied' ? '<button type="button" onclick="retryClassTimes()" class="px-3 py-2 rounded-lg text-sm font-extrabold bg-white text-emerald-950 cursor-pointer">Try Again</button>' : ''}
-        </div>`;
+      const blocks = getTimeBlocks().map(b => {
+        const value = trendsAverage(Object.values(state.effort || {}).flatMap(row => b.ids.map(id => Number(row[id])).filter(Boolean)));
+        return { name: b.name, value, text: value || 'None', color: effortColor(value) };
+      });
+      return card('By Time of Day', 'Wildcat RPE, 1 to 5', 'sun', '#ffffff', trendsBars(blocks));
     }
 
     function getRunDays() {
@@ -5937,14 +5866,12 @@
     function renderTrendsPatterns() {
       const host = document.getElementById('trends-patterns');
       if (!host) return;
-      // Leave an open time form alone when another device saves, or the picker would close.
-      if (document.getElementById('class-times-card')?.querySelector('input') && trendsTimes.status !== 'ready' && isFirebaseSignedIn() && !state.projectorMode) return;
-      if (trendsTimesEditing && document.getElementById('class-times-card')?.querySelector('input')) return;
       const runDays = getRunDays();
       const week = getWeekdayShares(runDays);
       const best = Math.max(...week.map(d => d.value || 0));
       week.forEach(d => {
         d.color = best && d.value === best ? TRENDS_BLUE : TRENDS_SILVER;
+        d.glow = d.color === TRENDS_BLUE;
         if (best && d.value === best) d.note = 'Best';
       });
       const byRound = (state.rounds || []).map((round, i) => {
