@@ -5373,17 +5373,25 @@
       }, 0);
     }
 
-    // The gold cup at the top of the Badges page, with the full R.O.A.R. badge on it.
+    // The gold cup at the top of the Badges page: a gold paw with the club name arched over and under it.
     function renderTrophyArt() {
       const band = (id, stops) => `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('')}</linearGradient>`;
       const handle = `<path d="M75 58 C44 46 24 60 30 86 C36 112 60 126 92 132 C98 134 97 143 88 142" fill="none" stroke="#7a5210" stroke-width="13" stroke-linecap="round"/><path d="M75 58 C44 46 24 60 30 86 C36 112 60 126 92 132" fill="none" stroke="#e5b23c" stroke-width="8" stroke-linecap="round"/><path d="M73 55 C48 47 30 57 31 76" fill="none" stroke="#fff1b8" stroke-width="2.5" stroke-linecap="round"/>`;
       const cup = 'M64 34 C64 108 74 152 112 171 Q121 176 122 186 H138 Q139 176 148 171 C186 152 196 108 196 34 Z';
-      const badge = renderBadgeCoinSVG(BADGE_MAP['roar-status'], 104, false).replace('<svg ', '<svg x="78" y="50" ');
+      // Raised gold: a light edge up and left, a dark edge down and right, then the face.
+      const raised = art => `<g transform="translate(-1 -1)" fill="#fff6cc">${art}</g><g transform="translate(1.4 1.6)" fill="#5a3a06">${art}</g>`;
+      const words = `<g font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="17" text-anchor="middle">
+          <text><textPath href="#trophy-arc-top" startOffset="50%" textLength="84" lengthAdjust="spacing">WILDCAT</textPath></text>
+          <text><textPath href="#trophy-arc-bottom" startOffset="50%" textLength="92" lengthAdjust="spacing">RUN CLUB</textPath></text>
+        </g>`;
+      const paw = '<use href="#small-paw" transform="translate(103 69) scale(0.54)"/>';
       return `<svg viewBox="0 0 260 300" class="trophy-art" aria-hidden="true">
         <defs>
           ${band('trophy-gold', [[0, '#7a5210'], [0.14, '#d19a2a'], [0.3, '#fff1b8'], [0.42, '#f4c84f'], [0.66, '#c98f1f'], [0.86, '#f0c65a'], [1, '#6e480c']])}
           ${band('trophy-rim', [[0, '#8d6015'], [0.3, '#ffe9a0'], [0.6, '#d9a232'], [1, '#7a5210']])}
           ${band('trophy-wood', [[0, '#2a1407'], [0.3, '#7a4420'], [0.55, '#5a2f14'], [1, '#241005']])}
+          <path id="trophy-arc-top" d="M92 95 A38 38 0 0 1 168 95" fill="none"/>
+          <path id="trophy-arc-bottom" d="M80 95 A50 50 0 0 0 180 95" fill="none"/>
           <linearGradient id="trophy-shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0.45" stop-color="#3d2500" stop-opacity="0"/><stop offset="1" stop-color="#3d2500" stop-opacity="0.45"/></linearGradient>
         </defs>
         <ellipse cx="130" cy="289" rx="88" ry="7" fill="#000" opacity="0.35"/>
@@ -5391,7 +5399,9 @@
         <path d="${cup}" fill="url(#trophy-gold)"/><path d="${cup}" fill="url(#trophy-shade)"/>
         <ellipse cx="130" cy="34" rx="70" ry="13" fill="url(#trophy-rim)"/><ellipse cx="130" cy="34" rx="62" ry="8.5" fill="#6e480c"/><path d="M68 34 C80 45 180 45 192 34 C182 40 78 40 68 34Z" fill="#c99424"/>
         <path d="M76 52 C78 98 86 130 100 148" fill="none" stroke="#fffbe6" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
-        ${badge}
+        ${raised(words + paw)}
+        <g fill="#ffd45c">${words}</g>
+        <g fill="url(#trophy-rim)">${paw}</g>
         <ellipse cx="130" cy="188" rx="17" ry="7" fill="url(#trophy-rim)"/>
         <path d="M122 192 C124 208 118 220 104 230 H156 C142 220 136 208 138 192 Z" fill="url(#trophy-gold)"/>
         <rect x="94" y="228" width="72" height="11" rx="5" fill="url(#trophy-rim)"/>
