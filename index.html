@@ -10301,13 +10301,13 @@
       if (state.projectorMode || !found) return;
       const status = found.result.status;
       if (status !== 'Yes' && status !== 'No') return;
-      const other = status === 'Yes' ? 'No' : 'Yes';
-      const option = (next, label, look) => `<button type="button" onclick="editCheck('${classId}', '${next}')" class="check-answer ${look} w-full">${label}</button>`;
       showBadgeDialog(`
         <div class="p-3 space-y-2 text-center">
-          <h2 id="badge-dialog-title" class="font-broadcast text-lg leading-tight uppercase text-white">${escapeHTML(CLASS_MAP[classId].name)}</h2>
-          ${option(other, `Change to ${other === 'Yes' ? 'Point Earned!' : 'Next Time'}`, `is-${other.toLowerCase()} is-saved`)}
-          ${option('Please Update', 'Clear Answer', 'is-clear')}
+          <h2 id="badge-dialog-title" class="font-broadcast text-lg leading-tight uppercase text-white">Change Result</h2>
+          <p class="text-sm font-bold text-emerald-100">${escapeHTML(CLASS_MAP[classId].name)}</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${['Yes', 'No'].map(next => `<button type="button" onclick="editCheck('${classId}', '${next}')" aria-pressed="${next === status}" class="check-answer is-${next.toLowerCase()}">${next}</button>`).join('')}
+          </div>
           <button type="button" onclick="closeBadgeDialog()" class="w-full min-h-[2.5rem] text-sm font-extrabold text-emerald-100 cursor-pointer">Cancel</button>
         </div>`);
       // A small menu right by the button, kept inside the screen.
@@ -10325,7 +10325,7 @@
       closeBadgeDialog();
       const found = findClassInLiveRound(classId);
       if (!found) return;
-      if (status === 'Please Update' && savedCardClassId === classId) savedCardClassId = '';
+      if (found.result.status === status) return; // same answer, nothing to change
       setClassResultStatus(found.round.id, found.entry.id, classId, status);
     }
 
