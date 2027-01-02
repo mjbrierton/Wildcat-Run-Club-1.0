@@ -598,25 +598,51 @@ function grounds({c,P,D,W,near,FAR,strip}){
     if(here==='play'){const at=back+LAP.exit+LAP.front;chips(1250,5300,at+3500,at+11500)}
     // Out front, on our right: the school road and the parking lot, with yellow lines.
     if(here==='front'){const a=back+LAP.exit-2000,b=back+LAP.exit+LAP.front+9000;if(b>near&&a<FAR){c.fillStyle='#d8d2c4';strip(1700,2300,a,b);c.fillStyle='#4a5054';strip(2300,4900,a,b);c.fillStyle='#a5a6a2';strip(4900,8700,a,b);
-      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000){strip(3560,3640,g,g+500);strip(4900,7400,g,g+70)}}}
+      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000){strip(3560,3640,g,g+500);strip(4900,7400,g,g+70)}
+      // Marked stalls right by the sidewalk, all empty.
+      for(let g=a+200;g<b;g+=520)if(g>near&&g<9000){c.strokeStyle='#e8c25a';const p=P(2360,g),q=P(3250,g+260);c.lineWidth=Math.max(1,40*p[2]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}}}
   });
 }
-// The front of the school beside us, in pieces so nearer things are drawn over it. u is the distance past the east doors.
-function frontWall({c,P,near,list},back){
-  const piece=1100,from=LAP.exit-1100,to=LAP.exit+LAP.front+5500,door=15000,jut=u=>u>=LAP.exit+6000&&u<LAP.exit+15000;
-  for(let u=from;u<to;u+=piece){const z0=Math.max(back+u,near),z1=back+u+piece;if(z1<=near||z0>15000)continue;
+// The front of the school beside us, as it looks from the sidewalk: the long brick wall with the school's name, tall
+// windows behind planted trees, and the dark brick tower. Drawn in pieces so nearer things are drawn over it.
+// u is the distance past the east doors, and we pass it going from small u to large.
+function lettering(){
+  let t=STAMPS.lettering;
+  if(!t){t=STAMPS.lettering=document.createElement('canvas');t.width=1800;t.height=170;const d=t.getContext('2d');d.fillStyle='#eef1f0';d.font='800 130px Inter, system-ui, sans-serif';d.textAlign='center';d.textBaseline='middle';d.fillText('WOODLAND INTERMEDIATE',900,90,1780)}
+  return t;
+}
+function frontWall(v,back){
+  const{c,P,near,list,put,W}=v,piece=1000,from=LAP.exit-1000,to=LAP.exit+LAP.front+5000;
+  const NAME=[LAP.exit+6000,LAP.exit+14000],TOWER=LAP.exit+18000,named=u=>u>=NAME[0]&&u<NAME[1];
+  const face=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z,y],i)=>{const q=P(x,Math.max(z,near),y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+  const fade=z=>clamp((16000-z)/3000);
+  for(let u=from;u<to;u+=piece){const z0=back+u,z1=z0+piece;if(z1<=near||z0>16000)continue;
     list.push([z1,()=>{
-      const main=u<=door&&door<u+piece,X=jut(u)?MIDDLE:WINGS,top=main?-2900:-2100;
-      const quad=(a,b,y0,y1,col)=>{const p=Math.max(a,near);if(p>=b)return;c.fillStyle=col;c.beginPath();[[p,y0],[b,y0],[b,y1],[p,y1]].forEach(([z,y],i)=>{const q=P(X,z,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
-      const a=back+u;c.globalAlpha=clamp((15000-z0)/3000);
-      quad(z0,z1+20,0,top,main?'#5d3f38':'#b5573f');quad(z0,z1+20,0,-160,'#d9c7a8');quad(z0,z1+20,top,top-140,'#3d3532');
-      // The end wall where the middle section steps out toward the sidewalk.
-      if(jut(u)&&!jut(u-piece)&&a>near){c.fillStyle='#8f4331';c.beginPath();[[WINGS,0],[MIDDLE,0],[MIDDLE,-2240],[WINGS,-2240]].forEach(([x,y],i)=>{const q=P(x,a,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()}
-      if(main){quad(a+100,a+1000,0,-1500,'#2458a8');for(const d of[170,590])quad(a+d,a+d+340,-160,-1340,'#cfeefa');quad(a+60,a+1040,-1500,-1620,'#ffffff');
-        const p=P(X,a+550,-2350),k=p[2];c.drawImage(sign('WOODLAND|INTERMEDIATE',784,380,96),p[0]-700*k,p[1]-340*k,1400*k,680*k)}
-      else for(const d of[180,620]){quad(a+d,a+d+300,-560,-1640,'#e9e2d4');quad(a+d+40,a+d+260,-610,-1590,'#bfe0ef')}
+      const solid=named(u),X=solid?MIDDLE:WINGS,top=solid?-2500:-2050;
+      const quad=(a,b,y0,y1,col)=>{if(b>near)face([[X,a,y0],[X,b,y0],[X,b,y1],[X,a,y1]],col)};
+      c.globalAlpha=fade(z0);
+      quad(z0,z1+20,0,top,'#8e4a3c');quad(z0,z1+20,0,-150,'#b9a892');quad(z0,z1+20,top,top-130,'#3a2f2d');quad(z0,z1+20,top-130,top-200,'#57484a');
+      // The end of the name wall, where it steps out toward the sidewalk.
+      if(solid&&!named(u-piece)&&z0>near)face([[WINGS,z0,0],[MIDDLE,z0,0],[MIDDLE,z0,-2500],[WINGS,z0,-2500]],'#703a30');
+      if(!solid){ // Tall windows with white grids between brick piers.
+        quad(z0+150,z0+850,-420,-1780,'#e7ecea');quad(z0+185,z0+815,-455,-1745,'#3f5f73');
+        for(const y of[-885,-1315])quad(z0+150,z0+850,y,y-35,'#e7ecea');quad(z0+485,z0+515,-420,-1780,'#e7ecea')}
       c.globalAlpha=1}]);
   }
+  // The name, drawn in thin slices so the letters lean back with the wall.
+  const a=back+NAME[0]+900,long=6200;
+  if(a+long>near&&a<15000)list.push([back+NAME[0]+1,()=>{const t=lettering(),cuts=36,w=long/cuts,tw=t.width/cuts;c.globalAlpha=fade(a);
+    for(let j=cuts-1;j>=0;j--){const z=a+j*w;if(z<near)continue;const l=P(MIDDLE,z,-1500),r=P(MIDDLE,z+w,-1500),dx=r[0]-l[0];if(dx<=0||l[0]>W||r[0]<0)continue;
+      const tall=560;c.save();c.transform(1,(r[1]-l[1])/dx,0,1,l[0],l[1]);c.drawImage(t,j*tw,0,Math.min(tw+2,t.width-j*tw),t.height,0,0,dx+1,tall*(l[2]+r[2])/2);c.restore()}
+    c.globalAlpha=1}]);
+  // Trees in brick planters along the windows.
+  for(let u=LAP.exit+800;u<LAP.exit+LAP.front;u+=2200){if(u>NAME[0]-1800&&u<NAME[1]+400)continue;const z=back+u;if(z<near||z>14000)continue;
+    list.push([z,()=>{c.globalAlpha=fade(z);face([[WINGS+200,z,0],[WINGS+750,z,0],[WINGS+750,z,-240],[WINGS+200,z,-240]],'#7b4537');c.globalAlpha=1;put('oak2',WINGS+470,z,1050,u%4400?1:-1)}])}
+  // The tall dark brick tower with its square openings.
+  const t=back+TOWER;
+  if(t>near&&t<16000)list.push([t,()=>{const x0=WINGS-700,x1=WINGS+450;c.globalAlpha=fade(t);
+    face([[x1,t,0],[x1,t+900,0],[x1,t+900,-4300],[x1,t,-4300]],'#3f2d2c');face([[x0,t,0],[x1,t,0],[x1,t,-4300],[x0,t,-4300]],'#54393a');
+    for(const y of[-2750,-3350,-3950])face([[x0+420,t,y],[x0+760,t,y],[x0+760,t,y-340],[x0+420,t,y-340]],'#cfe6f3');c.globalAlpha=1}]);
 }
 function playground(v){
   const{D,near,list,put,P,t}=v;
@@ -628,7 +654,7 @@ function playground(v){
     if(here==='play'){const at=back+LAP.exit+LAP.front;add('posts',2900,at+5800,3300);add('swings',2900,at+7800,2400);add('climb',2400,at+9600,1500)}
     if(here==='front'){
       for(let u=LAP.exit+2000;u<LAP.exit+LAP.front;u+=4200)add('light',2000,back+u,1500);
-      const flagAt=back+13500;if(flagAt>near&&flagAt<15000)list.push([flagAt,()=>{const[x,y,q]=P(2050,flagAt);flag(ctx,[x,y,q*.45],t)}]);
+      const flagAt=back+LAP.exit+14600;if(flagAt>near&&flagAt<15000)list.push([flagAt,()=>{const[x,y,q]=P(-1000,flagAt);flag(ctx,[x,y,q*.42],t)}]);
       frontWall(v,back);
     }
   });
@@ -757,7 +783,7 @@ function hallway({c,P,D,W,near},school){
 }
 // The west end of the building, ten times smaller than life. The gym is behind the dark brick on the left, blue side doors
 // to the main hallway are in the middle, and classrooms run off to the right. The east end is the mirror image.
-const DOORWAY='M-105 0 V-250 H105 V0 Z',GLASS_ENTRY=`M-180 0 V-345 H190 V0 Z ${DOORWAY}`;
+const DOORWAY='M-105 0 V-250 H105 V0 Z',GABLE=`M-310 0 V-395 L0 -520 L310 -395 V0 Z ${DOORWAY}`;
 function schoolFront(v,school,drawInside){
   const{c,P,t}=v,o=P(0,school.front),k=o[2];
   c.save();c.globalAlpha=clamp((40000-school.front)/8000);
@@ -768,10 +794,13 @@ function schoolFront(v,school,drawInside){
   fill(c,'M170 -298 L205 -378 H585 L625 -298 Z','#6b5f58');for(const x of[232,322,412,502])fill(c,`M${x} -312 L${x+8} -366 H${x+72} L${x+80} -312 Z`,'#35568c');
   fill(c,'M185 0 V-300 H600 V0 Z','#b5573f');fill(c,'M175 -290 H612 V-306 H175 Z','#3d3532');fill(c,'M185 0 V-22 H600 V0 Z','#d9c7a8');
   for(const x of[222,318,414,510]){fill(c,`M${x-7} -40 h72 v-226 h-72 Z`,'#6a453c');for(const l of[x,x+34])for(const y of[-256,-128]){c.fillStyle='#e9e2d4';c.fillRect(l-3,y-3,30,82);c.fillStyle='#bfe0ef';c.fillRect(l,y,24,76)}}
-  // Blue glass entry with the doors open.
-  c.fillStyle='#2458a8';c.fill(path(GLASS_ENTRY),'evenodd');c.fillStyle='#bfe0ef';for(let x=-168;x<170;x+=57)c.fillRect(x,-334,48,66);
-  fill(c,'M-190 -340 H200 V-358 H-190 Z','#3d3532');
-  line(c,'M-105 0 V-250 H105 V0','#1b478c',12);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#2f6bc4');fill(c,'M-160 -40 L-122 -42 V-226 L-160 -236 Z M160 -40 L122 -42 V-226 L160 -236 Z','#cfeefa');
+  // The peaked dark brick entrance, with its striped windows and the big arched window over the open doors.
+  c.fillStyle='#54393a';c.fill(path(GABLE),'evenodd');line(c,'M-322 -392 L0 -522 L322 -392','#2e2423',20);
+  for(const y of[-320,-268,-216,-164,-112]){c.fillStyle='#d9e2e6';c.fillRect(-270,y,110,14)}
+  const arch='M-100 -270 V-355 C-100 -410 -55 -440 0 -440 C55 -440 100 -410 100 -355 V-270 Z';
+  fill(c,arch,'#a9d3e8');line(c,arch,'#eef2f3',10);line(c,'M-50 -270 V-428 M0 -270 V-438 M50 -270 V-428 M-100 -355 H100','#eef2f3',6);
+  fill(c,'M-140 -250 H140 V-268 H-140 Z','#c9c4bb');line(c,'M-108 0 V-250 H108 V0','#eef2f3',9);
+  fill(c,'M-165 0 L-112 -4 V-244 L-165 -258 Z M165 0 L112 -4 V-244 L165 -258 Z','#3a4a55');fill(c,'M-155 -40 L-122 -42 V-226 L-155 -234 Z M155 -40 L122 -42 V-226 L155 -234 Z','#a9d3e8');
   c.restore();
 }
 
