@@ -367,6 +367,8 @@ function playDash(q,dt,v){
   q.wag=part(DASH.stop,DASH.turned)*(1-part(DASH.wait,DASH.back));q.tilt=part(DASH.turned+.15,DASH.turned+.45)*(1-part(DASH.wait-.3,DASH.wait));
   return own;
 }
+// On the second lap she runs into West PE to say hi. Seconds into the visit when each part ends.
+const VISIT={in:.7,run:2.5,leave:6.3,end:7};
 function follow(timer,dt){
   const s=S;
   const left=timer.remaining,ready=!timer.started,walking=!timer.squad&&left<=CATCH_AT;
@@ -377,7 +379,12 @@ function follow(timer,dt){
   else if(timer.squad&&!s.sit){s.sit=true;s.done=0}
   else if(!timer.squad&&!ready&&s.sit)S=fresh();
   const q=S;
+  if(q.sit)q.visit=null;
   if(q.sit){q.done+=dt;if(timer.squad)q.left=timer.remaining;q.speed=0;q.walk=1;q.puffs=[];q.trail=[];q.log=null;q.base=null;q.ahead=q.yaw=q.still=q.tilt=0;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
+  // We stop at the gym while she is in there. The timer keeps going.
+  if(q.visit){const v=q.visit;v.t+=dt;q.bark=hold(v.t-VISIT.run-.35,.5,.13);if(v.t>=VISIT.end){q.visit=null;q.bark=0}return}
+  const b=setting.building,gym=b&&b.first+b.every+300;
+  if(b&&!calm&&!walking&&!ready&&!q.visited&&q.dist>=gym&&q.dist<gym+2000){q.visited=true;q.visit={t:0};q.move=q.log=q.fly=null;q.ahead=q.yaw=q.still=q.tilt=q.weave=q.lean=q.turn=q.hop=q.Y=q.wag=q.shake=0;q.puffs=[];q.trail=[];q.rest=1.5;return}
   q.t+=dt;
   const target=walking?0:1;if(calm)q.speed=target;else q.speed+=(target-q.speed)*Math.min(1,dt*2.2);
   q.walk=ease(clamp((1-q.speed)*1.25));
@@ -511,11 +518,11 @@ const SETTINGS={
   },
   school:{
     sky:['#1b5f9e','#5fb0de','#d6f0f7'],hills:[[.115,.035,5,'#7fb98a',.6],[.055,.022,11,'#5fa374',1]],
-    ground:'#4aa561',mown:'#53b06b',path:[[1,'#8f7346'],[.86,'#c6a36a'],[.5,'#d3b27a']],
+    ground:'#4aa561',mown:'#53b06b',path:[[1,'#a9a69c'],[.86,'#d6d2c6'],[.5,'#dcd8cd']],straight:750,
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
     trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
-    skyline:woods,below:grounds,loop:loopTrail,between:playground,clear:onLoop,building:{first:30000,every:76000,long:30000}
+    skyline:woods,below:grounds,between:playground,clear:frontClear,building:{first:9000,every:75000,long:30000}
   },
   city:{ // the 606 in Chicago: an old rail line about 20 feet above the street, now a path with soft blue running strips
     sky:['#1f6db3','#74bde6','#e4f4f8'],hills:[[.012,.006,25,'#8fb59a',.6],[.006,.004,31,'#7ea688',1]],
@@ -543,21 +550,43 @@ function space({c,W,F,hz}){
   oval(c,W*.3,hz*.62,F*.1,F*.1,'#3b8fe0');oval(c,W*.28,hz*.58,F*.045,F*.035,'#4fc27e',.4);oval(c,W*.33,hz*.7,F*.035,F*.025,'#4fc27e',-.3);oval(c,W*.31,hz*.5,F*.04,F*.01,'#eaf6ff',.1);
 }
 
-/* School: Woodland Intermediate, laid out the way we run it, from west to east: big field, playground, in
-   through the west side doors, West PE, one long main hallway, East PE, out through the east side doors,
-   playground, big field. A loop trail around the school shares our path beside each playground. North is on our left: the front of the school, with the main entrance and the W flag, and both
-   gyms. South is on our right: the back of the school, with
-   forest behind it. The playgrounds and fields are at the west and east ends of the building. */
+/* School: Woodland Intermediate, as one lap: in through the west side doors, West PE, one long main hallway, East PE,
+   out through the east side doors, left and around to the front of the school, west past the main entrance and the W flag,
+   left at the end of the building, past the playground, and left again back in the west side doors. Out front she is on the
+   sidewalk right beside the building. Out front the
+   school is on our left and the road is on our right. Coming in the west side, nothing is built on our left.
+   On the second lap she stops in at West PE to say hi to Coach, then carries on. */
 const GYMS=['WEST PE','EAST PE']; // in the order we pass them
-const PLAY=3900,FIELD=13600;      // how far from the doors the playground and the big field start
+const PLAY=2600;                  // how far from the doors the playground starts
 // Calls f(front, back) for each school near us: how far ahead its first and last doors are.
 function schools(D,f){const b=setting.building,n=Math.floor((D-b.first)/b.every);for(const i of[n+1,n]){const z=b.first+i*b.every-D;if(i>=0)f(z,z+b.long)}}
-// True where the loop trail meets our path at z, so nothing grows in it. side is -1 for left and 1 for right.
-function onLoop(D,z,side,tree){
-  let on=false;schools(D,(front,back)=>{for(const u of[front-z,z-back])if(tree?Math.abs(u-10600)<1100:side<0?u>6300&&u<11400:u>1500&&u<3900)on=true});return on;
+// The outside of a lap, as distances past the east doors: out the doors, along the front, facing the playground,
+// then in toward the west doors. She turns left between each of the last three.
+const LAP={exit:6000,front:22000,play:8000,approach:9000};
+// Her four left turns, as distances past the east doors. Each curves over `long`; `sharp` is how hard it turns.
+const CORNERS={at:[600,3600,27400,32600],long:2600,sharp:1.1};
+// How far we are past the last east doors.
+const past=D=>{const b=setting.building;return((((D-b.first)%b.every)+b.every)%b.every)-b.long};
+// The path's sideways shift (x) and slope at distance s, from the turns around this lap.
+function turns(s,from=s){
+  const b=setting.building;let x=0,slope=0;if(!b)return{x,slope};
+  const{at,long,sharp}=CORNERS,lap=Math.floor((from-b.first)/b.every);
+  for(let n=lap-1;n<=lap+1;n++)for(const c of at){const u=s-(b.first+n*b.every+b.long+c);if(u<=0)continue;
+    x-=sharp*(u<long?u*u/(2*long):u-long/2);slope-=sharp*Math.min(1,u/long)}
+  return{x,slope};
 }
+// Which of those we are in at distance D, or 'inside'.
+function zone(D){
+  const b=setting.building,u=((((D-b.first)%b.every)+b.every)%b.every)-b.long;
+  return u<0?'inside':u<LAP.exit?'exit':u<LAP.exit+LAP.front?'front':u<LAP.exit+LAP.front+LAP.play?'play':'approach';
+}
+// How far off the sidewalk the wings and the middle section of the building stand.
+const WINGS=-2200,MIDDLE=-1700;
+// No trees where the front of the school stands.
+function frontClear(D,z,side,tree){return tree&&zone(D+z)==='front'}
 // The forest behind the school, along the horizon on our right. It gets taller toward the edge, where it is closer.
-function woods({c,W,F,hz,pan}){
+function woods(v){
+  const{c,W,F,hz,pan,D}=v;if(zone(D)==='front')return;
   const from=W*.5+pan*.6+F*.12,gap=F*.034;
   for(const[row,col,lit]of[[1,'#2a7a54','#348a60'],[0,'#1f6b45','#2a7d50']])for(let i=0;i<60;i++){
     const x=from+(i+row*.5)*gap+row*F*.05,near=clamp((x-from)/(F*.8));if(x-gap*2>W)break;
@@ -571,64 +600,87 @@ function grounds({c,P,D,W,near,FAR,strip}){
     const z=i*750-D,r=rnd(i+3),back=i%2,q=P(11300+(back?2200:0)+900*r,z),k=q[2],size=(back?3700:3100)+900*rnd(i+8);
     if(q[0]>W+size*k||q[0]<-size*k)continue;c.globalAlpha=clamp((15500-z)/3000);stamp(c,r<.45?'pine':r<.75?'oak2':'oak3',q[0],q[1],size/360*k,r>.6?1:-1);c.globalAlpha=1;
   }
+  const here=zone(D);
+  const chips=(x0,x1,a,b)=>{if(b<=near||a>=FAR)return;c.fillStyle='#a97f4f';strip(x0,x1,a,b);c.fillStyle='#bd9260';strip(x0+90,x1-90,a+130,b-130)};
   schools(D,(front,back)=>{
-    for(const[a,b]of[[front-FIELD-8600,front-FIELD],[back+FIELD,back+FIELD+8600]]){
-      if(b<near||a>FAR)continue;c.fillStyle='#eef8ee';const mid=(a+b)/2;
-      for(const x of[1700,8200])strip(x,x+110,a,b);for(const z of[a,mid-60,b-120])if(z+120>near&&z<FAR)strip(1700,8310,z,z+120);
-      if(mid>near+300&&mid<FAR){const q=P(5000,mid);c.strokeStyle='#eef8ee';c.lineWidth=Math.max(1,90*q[2]);c.beginPath();for(let i=0;i<=24;i++){const e=P(5000+1100*cos(i/24*TAU),Math.max(near,mid+1100*sin(i/24*TAU)));i?c.lineTo(e[0],e[1]):c.moveTo(e[0],e[1])}c.stroke()}
-    }
-    for(const[a,b]of[[front-PLAY-8900,front-PLAY],[back+PLAY,back+PLAY+8900]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
-    // Out front, on the north side: parking with yellow lines, and the school road.
-    if(back+9000>near&&front-9000<FAR){const a=front-9000,b=back+9000;c.fillStyle='#d8d2c4';strip(-13300,-12700,a,b);c.fillStyle='#4a5054';strip(-15900,-13300,a,b);c.fillStyle='#a5a6a2';strip(-19700,-15900,a,b);
-      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000)strip(-15900,-13400,g,g+70)}
+    if(here==='inside'||here==='exit')chips(1250,5300,back+PLAY,back+PLAY+3400);
+    if(here==='approach')chips(1250,5300,front-PLAY-3400,front-PLAY);
+    // Passing the playground at the west end, on our right.
+    if(here==='play'){const at=back+LAP.exit+LAP.front;chips(1250,5300,at+3500,at+11500)}
+    // Out front, on our right: the school road and the parking lot, with yellow lines.
+    if(here==='exit'||here==='front'||here==='play'){const a=back+LAP.exit-2000,b=back+LAP.exit+LAP.front+9000;if(b>near&&a<FAR){c.fillStyle='#d8d2c4';strip(1700,2300,a,b);c.fillStyle='#4a5054';strip(2300,4900,a,b);c.fillStyle='#a5a6a2';strip(4900,8700,a,b);
+      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000){strip(3560,3640,g,g+500);strip(4900,7400,g,g+70)}
+      // Marked stalls right by the sidewalk, all empty.
+      for(let g=a+200;g<b;g+=520)if(g>near&&g<9000){c.strokeStyle='#e8c25a';const p=P(2360,g),q=P(3250,g+260);c.lineWidth=Math.max(1,40*p[2]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}}}
   });
 }
-// The middle of the loop trail at one end of the school, as [x, how far out from the doors]. It curves in from the front of
-// the school around the trees, shares our path beside the playground, then bends right between the playground and the
-// building and carries on around the back.
-const LOOP_END=(()=>{
-  const pts=[],curve=(a,b,c,d,n)=>{for(let i=0;i<n;i++){const t=i/n,w=[(1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3];pts.push([0,1].map(k=>w[0]*a[k]+w[1]*b[k]+w[2]*c[k]+w[3]*d[k]))}};
-  curve([-11900,1500],[-11900,7600],[-9200,10600],[-5200,10600],12);curve([-5200,10600],[-1900,10600],[0,10300],[0,6800],16);curve([0,6800],[0,5800],[0,4800],[0,4300],3);
-  curve([0,4300],[0,2900],[900,2550],[2900,2200],12);curve([2900,2200],[5700,1700],[7800,300],[7800,-3000],12);pts.push([7800,-3000]);return pts;
-})();
-// Drawn one color at a time along with our own path, so where they meet they run together into one trail.
-function loopTrail({c,P,D,near,FAR},half,wide,col){
-  schools(D,(front,back)=>{
-    if(back+12000<near||front-12000>FAR)return;
-    // West end, down the back of the school, east end, and back along the front.
-    const mid=LOOP_END.map(([x,u])=>[x,front-u]),east=LOOP_END.map(([x,u])=>[x,back+u]).reverse(),side=(a,b)=>{for(let i=1;i<14;i++)mid.push([lerp(a[0],b[0],i/14),lerp(a[1],b[1],i/14)])};
-    side(mid[mid.length-1],east[0]);mid.push(...east);side(mid[mid.length-1],mid[0]);
-    c.fillStyle=col;c.beginPath();const n=mid.length;
-    for(const d of[wide,-wide]){mid.forEach(([x,z],i)=>{const a=mid[(i+n-1)%n],b=mid[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=P(x+(b[1]-a[1])/l*d,Math.max(near*.9,Math.min(FAR,z-(b[0]-a[0])/l*d)));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}
-    c.fill('evenodd');
-  });
+// The front of the school beside us, as it looks from the sidewalk: the long brick wall with the school's name, tall
+// windows behind planted trees, and the dark brick tower. Drawn in pieces so nearer things are drawn over it.
+// u is the distance past the east doors, and we pass it going from small u to large.
+function lettering(){
+  let t=STAMPS.lettering;
+  if(!t){t=STAMPS.lettering=document.createElement('canvas');t.width=1800;t.height=170;const d=t.getContext('2d');d.fillStyle='#eef1f0';d.font='800 130px Inter, system-ui, sans-serif';d.textAlign='center';d.textBaseline='middle';d.fillText('WOODLAND INTERMEDIATE',900,90,1780)}
+  return t;
 }
-function playground({D,near,list,put}){
+function frontWall(v,back){
+  const{c,P,near,list,put,W}=v,piece=1000,from=LAP.exit-1000,to=LAP.exit+LAP.front+5000;
+  const NAME=[LAP.exit+6000,LAP.exit+14000],TOWER=LAP.exit+18000,named=u=>u>=NAME[0]&&u<NAME[1];
+  const face=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z,y],i)=>{const q=P(x,Math.max(z,near),y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+  const fade=z=>clamp((16000-z)/3000);
+  for(let u=from;u<to;u+=piece){const z0=back+u,z1=z0+piece;if(z1<=near||z0>16000)continue;
+    list.push([z1,()=>{
+      const solid=named(u),X=solid?MIDDLE:WINGS,top=solid?-2500:-2050;
+      const quad=(a,b,y0,y1,col)=>{if(b>near)face([[X,a,y0],[X,b,y0],[X,b,y1],[X,a,y1]],col)};
+      c.globalAlpha=fade(z0);
+      quad(z0,z1+20,0,top,'#8e4a3c');quad(z0,z1+20,0,-150,'#b9a892');quad(z0,z1+20,top,top-130,'#3a2f2d');quad(z0,z1+20,top-130,top-200,'#57484a');
+      // The end of the name wall, where it steps out toward the sidewalk.
+      if(solid&&!named(u-piece)&&z0>near)face([[WINGS,z0,0],[MIDDLE,z0,0],[MIDDLE,z0,-2500],[WINGS,z0,-2500]],'#703a30');
+      if(!solid){ // Tall windows with white grids between brick piers.
+        quad(z0+150,z0+850,-420,-1780,'#e7ecea');quad(z0+185,z0+815,-455,-1745,'#3f5f73');
+        for(const y of[-885,-1315])quad(z0+150,z0+850,y,y-35,'#e7ecea');quad(z0+485,z0+515,-420,-1780,'#e7ecea')}
+      c.globalAlpha=1}]);
+  }
+  // The name, drawn in thin slices so the letters lean back with the wall.
+  const a=back+NAME[0]+900,long=6200;
+  if(a+long>near&&a<15000)list.push([back+NAME[0]+1,()=>{const t=lettering(),cuts=36,w=long/cuts,tw=t.width/cuts;c.globalAlpha=fade(a);
+    for(let j=cuts-1;j>=0;j--){const z=a+j*w;if(z<near)continue;const l=P(MIDDLE,z,-1500),r=P(MIDDLE,z+w,-1500),dx=r[0]-l[0];if(dx<=0||l[0]>W||r[0]<0)continue;
+      const tall=560;c.save();c.transform(1,(r[1]-l[1])/dx,0,1,l[0],l[1]);c.drawImage(t,j*tw,0,Math.min(tw+2,t.width-j*tw),t.height,0,0,dx+1,tall*(l[2]+r[2])/2);c.restore()}
+    c.globalAlpha=1}]);
+  // Trees in brick planters along the windows.
+  for(let u=LAP.exit+800;u<LAP.exit+LAP.front;u+=2200){if(u>NAME[0]-1800&&u<NAME[1]+400)continue;const z=back+u;if(z<near||z>14000)continue;
+    list.push([z,()=>{c.globalAlpha=fade(z);face([[WINGS+200,z,0],[WINGS+750,z,0],[WINGS+750,z,-240],[WINGS+200,z,-240]],'#7b4537');c.globalAlpha=1;put('oak2',WINGS+470,z,1050,u%4400?1:-1)}])}
+  // The tall dark brick tower with its square openings.
+  const t=back+TOWER;
+  if(t>near&&t<16000)list.push([t,()=>{const x0=WINGS-700,x1=WINGS+450;c.globalAlpha=fade(t);
+    face([[x1,t,0],[x1,t+900,0],[x1,t+900,-4300],[x1,t,-4300]],'#3f2d2c');face([[x0,t,0],[x1,t,0],[x1,t,-4300],[x0,t,-4300]],'#54393a');
+    for(const y of[-2750,-3350,-3950])face([[x0+420,t,y],[x0+760,t,y],[x0+760,t,y-340],[x0+420,t,y-340]],'#cfe6f3');c.globalAlpha=1}]);
+}
+function playground(v){
+  const{D,near,list,put,P,t}=v;
   const add=(name,x,z,size)=>{if(z>near&&z<13000)list.push([z,()=>put(name,x,z,size)])};
+  const here=zone(D);
   schools(D,(front,back)=>{
-    add('goal',5000,front-FIELD-200,2700);add('goal',5000,front-FIELD-8400,2700);
-    for(let g=front-8000;g<back+9000;g+=4200)add('light',-12900,g,1500);
-    add('climb',2500,front-PLAY-7600,1500);add('swings',3000,front-PLAY-5600,2400);add('posts',3050,front-PLAY-3200,3300);
-    add('posts',3050,back+PLAY+2300,3300);add('swings',3000,back+PLAY+4700,2400);add('climb',2500,back+PLAY+6900,1500);
-    add('goal',5000,back+FIELD+200,2700);add('goal',5000,back+FIELD+8400,2700);
-
-    // The trees between the loop trail and the building.
-    for(const[x,u,name,size]of[[-4300,8300,'oak3',1800],[-6900,7000,'oak2',2200],[-5100,4300,'oak2',1900],[-8300,4600,'spruce',1700]]){add(name,x,front-u,size);add(name,x,back+u,size)}
-    add('northSign',-2300,front-3600,1150);
+    if(here==='inside'||here==='exit'){add('posts',3050,back+PLAY+1000,3300);add('swings',3000,back+PLAY+2700,2400)}
+    if(here==='approach'){add('swings',3000,front-PLAY-2700,2400);add('posts',3050,front-PLAY-900,3300);add('northSign',-2300,front-3600,1150)}
+    if(here==='play'){const at=back+LAP.exit+LAP.front;add('posts',2900,at+5800,3300);add('swings',2900,at+7800,2400);add('climb',2400,at+9600,1500)}
+    if(here==='exit'||here==='front'||here==='play'){
+      for(let u=LAP.exit+2000;u<LAP.exit+LAP.front;u+=4200)add('light',2000,back+u,1500);
+      const flagAt=back+LAP.exit+14600;if(flagAt>near&&flagAt<15000)list.push([flagAt,()=>{const[x,y,q]=P(-1000,flagAt);flag(ctx,[x,y,q*.42],t)}]);
+      frontWall(v,back);
+    }
   });
 }
-// The app's W with the paw. It is 120 by 100.
-function bigW(c,edge='#052e16'){
-  fill(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z','#fff');line(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z',edge,4);
-  c.save();c.translate(76,56);c.scale(.9,.9);for(const[x,y,a,b]of[[20,24,11,9],[8,11,4.5,4.5],[16,6,4.5,4.5],[25,6,4.5,4.5],[33,11,4.5,4.5]]){oval(c,x,y,a+1.2,b+1.2,'#fff');oval(c,x,y,a-1,b-1,'#0e6b38')}c.restore();
-}
-// Wiley's proud smirk, a flat version of the Why We Run button's face. It is about 92 wide, centered on 0,0.
-function wiley(c){
-  for(const m of[-1,1]){oval(c,m*32,-29,12.5,12.5,'#6ee7b7');oval(c,m*32,-29,6.5,6.5,'#2f9e74')}
-  fill(c,'M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z','#6ee7b7');
-  line(c,'M0 -38 V-27 M-9.5 -37 L-6.5 -28 M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12 M-40 4 L-30 3 M-38 15 L-30 12','#2f9e74',4.4);oval(c,0,21,20,15,'#a7f3d0');
-  for(const m of[-1,1]){oval(c,m*15,-5,8.6,8.4,'#d9fbea');oval(c,m*15+.4,-5.6,5.1,5.1,'#0a4a36');oval(c,m*15+2.2,-7.6,1.7,1.7,'#d9fbea')}
-  line(c,'M-25 -20 Q-16.5 -28 -7.5 -22.5 M7.5 -19.5 Q16 -25 25 -17.5 M-14 18 Q-3 31 12 22.5','#0a4a36',4.2);fill(c,'M-6 7 H6 L0 13 Z','#fbbf24');
+// The app's W with the paw, where the W alone is 120 by 100.
+function bigW(c){c.save();c.scale(1/1.11,1/1.11);c.translate(-23.4,-34.8);appLogo(c);c.restore()}
+// The app's logo, as on its icon (assets/wildcat-icon.svg) without the square behind it. It is 180 by 180.
+const PAW='M50 48.7C58.8 48.7 64.6 55.5 70.5 62.2C77.3 69 81.2 74.8 78.3 82.6C75.3 90.4 65.6 91.3 58.8 88.9C53.9 87 46.1 87 41.2 88.9C34.4 91.3 24.7 90.4 21.7 82.6C18.8 74.8 22.7 69 29.5 62.2C35.4 55.5 41.2 48.7 50 48.7Z';
+function appLogo(c){
+  const W_LETTER='M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z';
+  c.save();c.translate(23.4,34.8);c.scale(1.11,1.11);line(c,W_LETTER,'#052e16',8);fill(c,W_LETTER,'#fff');c.restore();
+  c.translate(115.5,100.1);c.scale(.296,.296);c.translate(50,50);c.rotate(10*RAD);c.translate(-50,-50);
+  for(const[col,w]of[['#052e16',20.5],['#fff',8.4],['#0e6b38',0]]){c.fillStyle=c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';
+    for(const[x,y,a,b,t]of[[16,47.5,9.9,13.9,-20],[37.3,28,11.2,15.8,-7],[62.7,28,11.2,15.8,7],[84,47.5,9.9,13.9,20]]){c.beginPath();c.ellipse(x,y,a,b,t*RAD,0,TAU);if(w)c.stroke();c.fill()}
+    if(w)c.stroke(path(PAW));c.fill(path(PAW))}
 }
 // The big W flag out front, waving in slices.
 function flag(c,[x,y,q],t){
@@ -644,7 +696,7 @@ const words=(c,text,x,y,size,col,room)=>{c.fillStyle=col;c.font=`900 ${size}px I
 const MURALS=[
   ['#0e6b38',c=>{c.save();c.translate(20,65);c.scale(2.5,2.9);bigW(c);c.restore();words(c,'WOODLAND',605,150,100,'#ffffff',540);words(c,'WILDCATS',605,275,100,'#fcd34d',540)}],
   ['#fcd34d',c=>{for(const[i,l,w]of[[0,'R','RESPECTFUL'],[1,'O','OWNERSHIP'],[2,'A','ACCEPTING'],[3,'R','READY']]){const x=120+i*220;fill(c,`M${x-98} 45 h196 v330 h-196 Z`,'#0e6b38');words(c,l,x,175,210,'#ffffff');words(c,w,x,325,34,'#fcd34d',176)}}],
-  ['#09522b',c=>{c.save();c.translate(190,215);c.scale(3.5,3.9);wiley(c);c.restore();words(c,'#LifeintheW',620,210,104,'#ffffff',500)}],
+  ['#09522b',c=>{c.save();c.translate(-20,-10);c.scale(2.45,2.45);appLogo(c);c.restore();words(c,'#LifeintheW',620,210,104,'#ffffff',500)}],
   ['#ffffff',c=>{words(c,'GO',250,135,150,'#0e6b38');words(c,'WILDCATS!',450,300,140,'#0e6b38',820);c.fillStyle='#fcd34d';for(const x of[470,610,750]){oval(c,x,155,38,31,'#fcd34d');for(const[a,b]of[[-40,-42],[-14,-60],[14,-60],[40,-42]])oval(c,x+a,155+b,14,16,'#fcd34d')}}]
 ];
 function mural(i){
@@ -683,6 +735,8 @@ const HALL={half:1500,top:2950,door:1050,doorTop:2500,tile:520};
 // straight is 0..1: the path stops bending by the time we reach the doors, because the main hallway is straight.
 function schoolAhead({D,near}){
   const b=setting.building;if(!b)return null;
+  // Out front we are facing away from the doors. They come into view around the third turn.
+  const here=zone(D);if(here==='exit'||here==='front'||(here==='play'&&past(D)<CORNERS.at[2]+2000))return null;
   const n=Math.max(0,Math.ceil((D+near*.55-b.long-b.first)/b.every)),front=b.first+n*b.every-D;
   return front>40000?null:{front,back:front+b.long,long:b.long,inside:front<=near*.55,straight:ease(clamp((12000-front)/9000))*ease(clamp((front+b.long)/6000))};
 }
@@ -739,31 +793,24 @@ function hallway({c,P,D,W,near},school){
 }
 // The west end of the building, ten times smaller than life. The gym is behind the dark brick on the left, blue side doors
 // to the main hallway are in the middle, and classrooms run off to the right. The east end is the mirror image.
-const DOORWAY='M-105 0 V-250 H105 V0 Z',GLASS_ENTRY=`M-180 0 V-345 H190 V0 Z ${DOORWAY}`;
+const DOORWAY='M-105 0 V-250 H105 V0 Z',GABLE=`M-310 0 V-395 L0 -520 L310 -395 V0 Z ${DOORWAY}`;
 function schoolFront(v,school,drawInside){
   const{c,P,t}=v,o=P(0,school.front),k=o[2];
   c.save();c.globalAlpha=clamp((40000-school.front)/8000);
   if(school.front<20000){c.save();c.beginPath();c.rect(o[0]-1050*k,o[1]-2500*k,2100*k,2500*k);c.clip();hallway(v,school);drawInside();c.restore()}
-  // Around the corner on the north side: the brick tower by the main entrance, and the W flag out front.
-  {const q=P(-9500,school.front+4200),r=q[2],box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(q[0]+x*r,q[1]+y*r,w*r,h*r)};
-    box(-650,-5200,1300,5200,'#5d3f38');box(-690,-5340,1380,160,'#3d3532');for(const y of[-4800,-4100,-3400])box(-330,y,360,360,'#cfe3ee')}
-  flag(c,P(-10900,school.front+900),t);
-  // Left of the doors the building steps back: the gym, with its low peaked roof and narrow windows.
-  {const q=P(0,school.front+2600),r=q[2]*10;c.save();c.translate(q[0],q[1]);c.scale(r,r);fill(c,'M-850 0 V-420 L-520 -545 L-190 -420 V0 Z','#b5634d');line(c,'M-872 -412 L-520 -545 L-168 -412','#3d3532',17);
-    for(const x of[-815,-755,-695,-635,-575,-515])for(const y of[-270,-120]){c.fillStyle='#6a453c';c.fillRect(x-5,y-6,34,104);c.fillStyle='#bfe0ef';c.fillRect(x,y,24,62)}c.restore()}
   c.translate(o[0],o[1]);c.scale(k*10,k*10);
   if(school.front>=20000)fill(c,DOORWAY,'#f3e3bd');
   // Classrooms: red brick, narrow windows in pairs, solar panels on the roof.
   fill(c,'M170 -298 L205 -378 H585 L625 -298 Z','#6b5f58');for(const x of[232,322,412,502])fill(c,`M${x} -312 L${x+8} -366 H${x+72} L${x+80} -312 Z`,'#35568c');
   fill(c,'M185 0 V-300 H600 V0 Z','#b5573f');fill(c,'M175 -290 H612 V-306 H175 Z','#3d3532');fill(c,'M185 0 V-22 H600 V0 Z','#d9c7a8');
   for(const x of[222,318,414,510]){fill(c,`M${x-7} -40 h72 v-226 h-72 Z`,'#6a453c');for(const l of[x,x+34])for(const y of[-256,-128]){c.fillStyle='#e9e2d4';c.fillRect(l-3,y-3,30,82);c.fillStyle='#bfe0ef';c.fillRect(l,y,24,76)}}
-  // The dark brick next to the doors, with its white stripes. The letters are on the front of the school, not here.
-  fill(c,'M-450 0 V-376 L-170 -345 V0 Z','#5d3f38');fill(c,'M-468 -372 L-160 -340 V-362 L-468 -396 Z','#3d3532');
-  for(const y of[-300,-250,-200,-150,-100]){c.fillStyle='#e4ddd0';c.fillRect(-405,y,130,10)}
-  // Blue glass entry with the doors open.
-  c.fillStyle='#2458a8';c.fill(path(GLASS_ENTRY),'evenodd');c.fillStyle='#bfe0ef';for(let x=-168;x<170;x+=57)c.fillRect(x,-334,48,66);
-  fill(c,'M-190 -340 H200 V-358 H-190 Z','#3d3532');
-  line(c,'M-105 0 V-250 H105 V0','#1b478c',12);fill(c,'M-172 0 L-112 -4 V-244 L-172 -262 Z M172 0 L112 -4 V-244 L172 -262 Z','#2f6bc4');fill(c,'M-160 -40 L-122 -42 V-226 L-160 -236 Z M160 -40 L122 -42 V-226 L160 -236 Z','#cfeefa');
+  // The peaked dark brick entrance, with its striped windows and the big arched window over the open doors.
+  c.fillStyle='#54393a';c.fill(path(GABLE),'evenodd');line(c,'M-322 -392 L0 -522 L322 -392','#2e2423',20);
+  for(const y of[-320,-268,-216,-164,-112]){c.fillStyle='#d9e2e6';c.fillRect(-270,y,110,14)}
+  const arch='M-100 -270 V-355 C-100 -410 -55 -440 0 -440 C55 -440 100 -410 100 -355 V-270 Z';
+  fill(c,arch,'#a9d3e8');line(c,arch,'#eef2f3',10);line(c,'M-50 -270 V-428 M0 -270 V-438 M50 -270 V-428 M-100 -355 H100','#eef2f3',6);
+  fill(c,'M-140 -250 H140 V-268 H-140 Z','#c9c4bb');line(c,'M-108 0 V-250 H108 V0','#eef2f3',9);
+  fill(c,'M-165 0 L-112 -4 V-244 L-165 -258 Z M165 0 L112 -4 V-244 L165 -258 Z','#3a4a55');fill(c,'M-155 -40 L-122 -42 V-226 L-155 -234 Z M155 -40 L122 -42 V-226 L155 -234 Z','#a9d3e8');
   c.restore();
 }
 
@@ -903,12 +950,47 @@ function smallDog(c,p,d,way,x,person=0,wag=0){
 
 /* ---------- Chase cam: we are the runner ---------- */
 // A path winding ahead of us. Things are placed by how far down the path they are, then seen in perspective.
-function drawScene(){
-  const c=ctx,s=S,T=setting,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,0,0);
+// The picture turns to look in at West PE, and turns back again.
+function drawPicture(){
+  const v=S.visit;if(!v)return drawScene(0);
+  const k=ease(clamp(v.t/VISIT.in))*(1-ease(clamp((v.t-VISIT.leave)/(VISIT.end-VISIT.leave))));
+  drawScene(W*k);drawWestGym(W*(k-1),v.t);
+}
+const COACH={who:'stand',way:1,top:'#0e6b38',legs:'#2b2f55',skin:'#d99a66',hair:'#3a2418'};
+function drawWestGym(shift,t){
+  const c=ctx,dpr=cv.width/W,B=H-floor,F=Math.min(B,W*.8),cam={f:F*1.4,cx:W/2,hz:B*.48,h:930,x:0};
+  const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+X*q,cam.hz+(cam.h+y)*q,q]};
+  const quad=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z,y],i)=>{const q=P(x,z,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+  const wall=(y0,y1,col)=>quad([[-9000,5200,y0],[9000,5200,y0],[9000,5200,y1],[-9000,5200,y1]],col);
+  c.save();c.setTransform(dpr,0,0,dpr,shift*dpr,0);c.beginPath();c.rect(0,0,W,H);c.clip();
+  c.fillStyle='#e9e2d0';c.fillRect(0,0,W,H);c.fillStyle='#dca463';c.fillRect(0,P(0,5200)[1],W,H);
+  for(let x=-6000;x<6000;x+=700)quad([[x,700,0],[x+350,700,0],[x+350,5200,0],[x,5200,0]],'#d59a57');
+  for(const x of[-1500,1440])quad([[x,700,0],[x+60,700,0],[x+60,5200,0],[x,5200,0]],'#0e6b38');
+  wall(0,-3600,'#f3e3bd');wall(0,-800,'#0e6b38');wall(-800,-870,'#fcd34d');
+  {const q=P(0,5200,-2300),k=q[2];c.drawImage(sign('WEST PE',901,190,150),q[0]-1200*k,q[1]-240*k,2400*k,480*k)}
+  // Hoops on both sides of the sign, and two classmates cheering from the back.
+  for(const m of[-1,1]){const q=P(m*2300,5200,-2100),k=q[2];c.save();c.translate(q[0],q[1]);c.scale(k,k);fill(c,'M-420 -300 H420 V260 H-420 Z','#ffffff');line(c,'M-420 -300 H420 V260 H-420 Z M-140 200 V-30 H140 V200','#0e6b38',34);line(c,'M-170 210 H170','#f97316',44);line(c,'M-160 220 L-90 440 H90 L160 220 M-60 220 L-35 440 M60 220 L35 440','#8d989e',16);c.restore()}
+  for(const[i,x]of[[0,1250],[1,1700]]){const q=P(x,4200),k=q[2]*.92,hop=Math.max(0,sin(TAU*(t*1.4+i*.4)))*90;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.3)');c.save();c.translate(q[0],q[1]);c.scale(-k,k);drawKid(c,.2,KIDS[i+1],{cheer:1,hop});c.restore()}
+  // Coach stands on the left, then Remi runs up and sits beside Coach for a high five.
+  const coach=P(-520,3000),seen=ease(clamp((t-1)/.8));
+  c.save();c.translate(coach[0],coach[1]);c.scale(coach[2],coach[2]);oval(c,0,0,190,26,'rgba(2,18,12,.3)');person(c,0,COACH,{look:.6*seen,seen,t,arm:-1});line(c,'M-52 -700 L0 -560 L52 -700','#fcd34d',10);oval(c,0,-548,24,20,'#c9d3d8');c.restore();
+  if(t<VISIT.run){
+    const k=ease(clamp((t-VISIT.in*.5)/(VISIT.run-VISIT.in*.5))),X=lerp(900,330,k),Z=lerp(1500,2900,k),q=P(X,Z);
+    oval(c,q[0],q[1],190*q[2],34*q[2],'rgba(2,18,12,.4)');drawRemiBehind(c,t*2.4,cam,{X,Z,Y:0},{walk:0,turn:0,t,lean:-20*(1-k),shake:0,wag:k,bark:0,yaw:0,still:0,tilt:0,way:-1});
+  }else{
+    const q=P(330,2850),u=t-VISIT.run,h=.95*1060*q[2];
+    oval(c,q[0],q[1],230*q[2],40*q[2],'rgba(2,18,12,.4)');c.save();c.translate(q[0],q[1]);
+    drawSitting(c,h,{tilt:0,five:hold(u-1.1,2.6,.35),blink:0,tap:sin(clamp((u-1.6)/.45)*Math.PI),t:u,bark:hold(u-.35,.6,.13),side:u>.95});c.restore();
+    if(u>.5){const m=P(-520,3000,-1250);bubble(c,'HI REMI!',m[0],m[1],m[2]*1.25,-1,clamp((u-.5)*3))}
+  }
+  c.restore();
+}
+function drawScene(shift){
+  const c=ctx,s=S,T=setting,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,shift*dpr,0);
   const step=s.step,D=s.dist;
   // Small, soft camera movement: about 1% of the picture.
   const B=H-floor,F=Math.min(B,W*.8),bob=done||calm?0:(9*run+4*s.walk)*sin(TAU*step),cam={f:F*1.02,cx:W/2,hz:B*.42+bob*F/1000,h:930,x:(done||calm?0:8)*sin(TAU*step/2)};
-  const ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1)),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
+  const beside=!!T.building&&['exit','front'].includes(zone(D))&&past(D)>CORNERS.at[0],ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1))*(beside?0:1),turn=turns(D),off=z=>bend*z*z+(T.building?turns(D+z,D).x-turn.x-turn.slope*z:0),head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
   const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+(X+off(z)-cam.x)*q,cam.hz+(cam.h+y)*q,q]};
   const hz=cam.hz;
   const sky=c.createLinearGradient(0,0,0,hz);T.sky.forEach((col,i)=>sky.addColorStop([0,.6,1][i],col));c.fillStyle=sky;c.fillRect(0,0,W,hz+2);
@@ -916,7 +998,7 @@ function drawScene(){
   // t keeps other people moving while Remi rests in Squad Spots.
   const v={c,P,W,F,hz,pan,D,near,FAR,Zs,t:s.t+(s.ready?0:s.done),remi:{X:done?0:s.weave,Z:s.Z}};
   if(T.behind)T.behind(v);
-  T.hills.forEach(([b,a,wl,col,k])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz+2);for(let x=0;x<=W+16;x+=16){const q=(x-pan*k)/F*wl;c.lineTo(x,hz-F*(b+a*sin(q)+a*.5*sin(q*2.3+1)))}c.lineTo(W+16,hz+2);c.fill()});
+  T.hills.forEach(([b,a,wl,col,k])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz+2);for(let x=0;x<=W+16;x+=16){const q=(x-(pan-(T.building?turn.slope*F:0))*k)/F*wl;c.lineTo(x,hz-F*(b+a*sin(q)+a*.5*sin(q*2.3+1)))}c.lineTo(W+16,hz+2);c.fill()});
   if(T.skyline)T.skyline(v);
   c.fillStyle=T.ground;c.fillRect(0,hz,W,H-hz+2);
   const strip=(a,b,z0,z1,part)=>{const L=Zs.filter(z=>z>z0&&z<z1);L.unshift(Math.max(z0,near));L.push(Math.min(z1,FAR));if(!part)c.beginPath();L.forEach((z,i)=>{const q=P(a,z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});for(let i=L.length-1;i>=0;i--){const q=P(b,L[i]);c.lineTo(q[0],q[1])}c.closePath();if(!part)c.fill()};
@@ -931,7 +1013,7 @@ function drawScene(){
   if(T.patches)along(900,(z,i)=>{const m=i%2?1:-1,q=P(m*(1300+2600*rnd(i+3)),z),k=q[2];oval(c,q[0],q[1],(420+380*rnd(i))*k,(420+380*rnd(i))*k*cam.h/z*.8,T.patches[i%3?0:1])},11000);
   if(T.mown){c.fillStyle=T.mown;c.beginPath();for(let g=Math.floor((D+near)/2400)*2400-D;g<FAR;g+=2400)if(g+1200>near)strip(-16000,16000,g,Math.min(g+1200,FAR),1);c.fill()}
   if(T.below)T.below(v);
-  T.path.forEach(([k,col],i)=>{dirt(k,col);if(T.loop)T.loop(v,700*k,[560,480,280][i],col)});
+  T.path.forEach(([k,col])=>dirt(k,col));
   // Pebbles and fallen leaves lie flat on the path.
   along(230,(z,i)=>{const q=P((rnd(i+11)-.5)*1240,z),k=q[2],f=cam.h/z,r=(14+20*rnd(i+2))*k,leaf=i%3===0;if(z<near)return;oval(c,q[0],q[1],leaf?r*1.35:r,(leaf?r:r*1.25)*Math.max(.3,f),leaf?T.leaves[Math.abs(i/3)%3]:T.pebbles[i%2?0:1],leaf?rnd(i)*.8-.4:0)},4200);
   if(T.beside)T.beside(v);
@@ -947,7 +1029,7 @@ function drawScene(){
   if(s.log&&!done){const z=s.log.at-D;if(z>near&&z<FAR)list.push([z,()=>{const q=P(0,z);c.globalAlpha=clamp((14500-z)/3000);stamp(c,T.hurdle,q[0],q[1],1.75*q[2]);c.globalAlpha=1},'hall'])}
   const RX=done?0:s.weave;
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
-  list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
+  if(!s.visit)list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
     if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready,s.finished,s.left):s.ready?{}:{side:true,treats:true,bark:s.left<=1?1:0});c.restore();}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
@@ -1078,7 +1160,7 @@ function create(canvas,opts){
   const paint=dt=>{
     if(!W)return;floor=options.getFloor();choose();const was=S.finished,quiet=!(S.bark>.05);follow(options.getTimer(),dt);
     if((S.finished&&!was||quiet&&S.bark>.05)&&onScreen&&!options.getMuted()){sound.currentTime=0;sound.play().catch(()=>{})}
-    drawScene();
+    drawPicture();
   };
   const shouldMove=()=>W>0&&onScreen&&!calm&&(options.getTimer().running||waiting());
   const loop=now=>{
