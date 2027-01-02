@@ -670,18 +670,17 @@ function playground(v){
     }
   });
 }
-// The app's W with the paw. It is 120 by 100.
-function bigW(c,edge='#052e16'){
-  fill(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z','#fff');line(c,'M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z',edge,4);
-  c.save();c.translate(76,56);c.scale(.9,.9);for(const[x,y,a,b]of[[20,24,11,9],[8,11,4.5,4.5],[16,6,4.5,4.5],[25,6,4.5,4.5],[33,11,4.5,4.5]]){oval(c,x,y,a+1.2,b+1.2,'#fff');oval(c,x,y,a-1,b-1,'#0e6b38')}c.restore();
-}
-// Wiley's proud smirk, a flat version of the Why We Run button's face. It is about 92 wide, centered on 0,0.
-function wiley(c){
-  for(const m of[-1,1]){oval(c,m*32,-29,12.5,12.5,'#6ee7b7');oval(c,m*32,-29,6.5,6.5,'#2f9e74')}
-  fill(c,'M0 -40 C21 -40 35 -28 37 -10 L45 5 L39 8 L43 19 L34 22 C29 34 18 44 0 44 C-18 44 -29 34 -34 22 L-43 19 L-39 8 L-45 5 L-37 -10 C-35 -28 -21 -40 0 -40 Z','#6ee7b7');
-  line(c,'M0 -38 V-27 M-9.5 -37 L-6.5 -28 M9.5 -37 L6.5 -28 M40 4 L30 3 M38 15 L30 12 M-40 4 L-30 3 M-38 15 L-30 12','#2f9e74',4.4);oval(c,0,21,20,15,'#a7f3d0');
-  for(const m of[-1,1]){oval(c,m*15,-5,8.6,8.4,'#d9fbea');oval(c,m*15+.4,-5.6,5.1,5.1,'#0a4a36');oval(c,m*15+2.2,-7.6,1.7,1.7,'#d9fbea')}
-  line(c,'M-25 -20 Q-16.5 -28 -7.5 -22.5 M7.5 -19.5 Q16 -25 25 -17.5 M-14 18 Q-3 31 12 22.5','#0a4a36',4.2);fill(c,'M-6 7 H6 L0 13 Z','#fbbf24');
+// The app's W with the paw, where the W alone is 120 by 100.
+function bigW(c){c.save();c.scale(1/1.11,1/1.11);c.translate(-23.4,-34.8);appLogo(c);c.restore()}
+// The app's logo, as on its icon (assets/wildcat-icon.svg) without the square behind it. It is 180 by 180.
+const PAW='M50 48.7C58.8 48.7 64.6 55.5 70.5 62.2C77.3 69 81.2 74.8 78.3 82.6C75.3 90.4 65.6 91.3 58.8 88.9C53.9 87 46.1 87 41.2 88.9C34.4 91.3 24.7 90.4 21.7 82.6C18.8 74.8 22.7 69 29.5 62.2C35.4 55.5 41.2 48.7 50 48.7Z';
+function appLogo(c){
+  const W_LETTER='M8 14 H32 L42 62 L52 24 H68 L78 62 L88 14 H112 L92 88 H68 L60 54 L52 88 H28 Z';
+  c.save();c.translate(23.4,34.8);c.scale(1.11,1.11);line(c,W_LETTER,'#052e16',8);fill(c,W_LETTER,'#fff');c.restore();
+  c.translate(115.5,100.1);c.scale(.296,.296);c.translate(50,50);c.rotate(10*RAD);c.translate(-50,-50);
+  for(const[col,w]of[['#052e16',20.5],['#fff',8.4],['#0e6b38',0]]){c.fillStyle=c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';
+    for(const[x,y,a,b,t]of[[16,47.5,9.9,13.9,-20],[37.3,28,11.2,15.8,-7],[62.7,28,11.2,15.8,7],[84,47.5,9.9,13.9,20]]){c.beginPath();c.ellipse(x,y,a,b,t*RAD,0,TAU);if(w)c.stroke();c.fill()}
+    if(w)c.stroke(path(PAW));c.fill(path(PAW))}
 }
 // The big W flag out front, waving in slices.
 function flag(c,[x,y,q],t){
@@ -697,7 +696,7 @@ const words=(c,text,x,y,size,col,room)=>{c.fillStyle=col;c.font=`900 ${size}px I
 const MURALS=[
   ['#0e6b38',c=>{c.save();c.translate(20,65);c.scale(2.5,2.9);bigW(c);c.restore();words(c,'WOODLAND',605,150,100,'#ffffff',540);words(c,'WILDCATS',605,275,100,'#fcd34d',540)}],
   ['#fcd34d',c=>{for(const[i,l,w]of[[0,'R','RESPECTFUL'],[1,'O','OWNERSHIP'],[2,'A','ACCEPTING'],[3,'R','READY']]){const x=120+i*220;fill(c,`M${x-98} 45 h196 v330 h-196 Z`,'#0e6b38');words(c,l,x,175,210,'#ffffff');words(c,w,x,325,34,'#fcd34d',176)}}],
-  ['#09522b',c=>{c.save();c.translate(190,215);c.scale(3.5,3.9);wiley(c);c.restore();words(c,'#LifeintheW',620,210,104,'#ffffff',500)}],
+  ['#09522b',c=>{c.save();c.translate(-20,-10);c.scale(2.45,2.45);appLogo(c);c.restore();words(c,'#LifeintheW',620,210,104,'#ffffff',500)}],
   ['#ffffff',c=>{words(c,'GO',250,135,150,'#0e6b38');words(c,'WILDCATS!',450,300,140,'#0e6b38',820);c.fillStyle='#fcd34d';for(const x of[470,610,750]){oval(c,x,155,38,31,'#fcd34d');for(const[a,b]of[[-40,-42],[-14,-60],[14,-60],[40,-42]])oval(c,x+a,155+b,14,16,'#fcd34d')}}]
 ];
 function mural(i){
