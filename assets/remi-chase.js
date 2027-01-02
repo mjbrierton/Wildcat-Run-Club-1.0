@@ -367,6 +367,8 @@ function playDash(q,dt,v){
   q.wag=part(DASH.stop,DASH.turned)*(1-part(DASH.wait,DASH.back));q.tilt=part(DASH.turned+.15,DASH.turned+.45)*(1-part(DASH.wait-.3,DASH.wait));
   return own;
 }
+// On the second lap she runs into West PE to say hi. Seconds into the visit when each part ends.
+const VISIT={in:.7,run:2.5,leave:6.3,end:7};
 function follow(timer,dt){
   const s=S;
   const left=timer.remaining,ready=!timer.started,walking=!timer.squad&&left<=CATCH_AT;
@@ -377,7 +379,12 @@ function follow(timer,dt){
   else if(timer.squad&&!s.sit){s.sit=true;s.done=0}
   else if(!timer.squad&&!ready&&s.sit)S=fresh();
   const q=S;
+  if(q.sit)q.visit=null;
   if(q.sit){q.done+=dt;if(timer.squad)q.left=timer.remaining;q.speed=0;q.walk=1;q.puffs=[];q.trail=[];q.log=null;q.base=null;q.ahead=q.yaw=q.still=q.tilt=0;if(!q.ready)q.Z=lerp(q.Z||1820,1820,1-Math.exp(-dt*3));return}
+  // We stop at the gym while she is in there. The timer keeps going.
+  if(q.visit){const v=q.visit;v.t+=dt;q.bark=hold(v.t-VISIT.run-.35,.5,.13);if(v.t>=VISIT.end){q.visit=null;q.bark=0}return}
+  const b=setting.building,gym=b&&b.first+b.every+300;
+  if(b&&!calm&&!walking&&!ready&&!q.visited&&q.dist>=gym&&q.dist<gym+2000){q.visited=true;q.visit={t:0};q.move=q.log=q.fly=null;q.ahead=q.yaw=q.still=q.tilt=q.weave=q.lean=q.turn=q.hop=q.Y=q.wag=q.shake=0;q.puffs=[];q.trail=[];q.rest=1.5;return}
   q.t+=dt;
   const target=walking?0:1;if(calm)q.speed=target;else q.speed+=(target-q.speed)*Math.min(1,dt*2.2);
   q.walk=ease(clamp((1-q.speed)*1.25));
@@ -515,7 +522,7 @@ const SETTINGS={
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
     trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
-    skyline:woods,below:grounds,loop:loopTrail,between:playground,clear:onLoop,building:{first:30000,every:76000,long:30000}
+    skyline:woods,below:grounds,between:playground,clear:frontClear,building:{first:30000,every:66000,long:30000}
   },
   city:{ // the 606 in Chicago: an old rail line about 20 feet above the street, now a path with soft blue running strips
     sky:['#1f6db3','#74bde6','#e4f4f8'],hills:[[.012,.006,25,'#8fb59a',.6],[.006,.004,31,'#7ea688',1]],
@@ -543,26 +550,31 @@ function space({c,W,F,hz}){
   oval(c,W*.3,hz*.62,F*.1,F*.1,'#3b8fe0');oval(c,W*.28,hz*.58,F*.045,F*.035,'#4fc27e',.4);oval(c,W*.33,hz*.7,F*.035,F*.025,'#4fc27e',-.3);oval(c,W*.31,hz*.5,F*.04,F*.01,'#eaf6ff',.1);
 }
 
-/* School: Woodland Intermediate, laid out the way we run it, from west to east: big field, playground, in
-   through the west side doors, West PE, one long main hallway, East PE, out through the east side doors,
-   playground, big field. A loop trail around the school shares our path beside each playground. North is on our left: the front of the school, with the main entrance and the W flag, and both
-   gyms. South is on our right: the back of the school, with
-   forest behind it. The playgrounds and fields are at the west and east ends of the building. */
+/* School: Woodland Intermediate, as one lap: in through the west side doors, West PE, one long main hallway, East PE,
+   out through the east side doors, left and around to the front of the school, west past the main entrance and the W flag,
+   left again and back in the west side doors. Out front the school is on our left and the road is on our right.
+   On the second lap she stops in at West PE to say hi to Coach, then carries on. */
 const GYMS=['WEST PE','EAST PE']; // in the order we pass them
-const PLAY=3900,FIELD=13600;      // how far from the doors the playground and the big field start
+const PLAY=2600;                  // how far from the doors the playground starts
 // Calls f(front, back) for each school near us: how far ahead its first and last doors are.
 function schools(D,f){const b=setting.building,n=Math.floor((D-b.first)/b.every);for(const i of[n+1,n]){const z=b.first+i*b.every-D;if(i>=0)f(z,z+b.long)}}
-// True where the loop trail meets our path at z, so nothing grows in it. side is -1 for left and 1 for right.
-function onLoop(D,z,side,tree){
-  let on=false;schools(D,(front,back)=>{for(const u of[front-z,z-back])if(tree?Math.abs(u-10600)<1100:side<0?u>6300&&u<11400:u>1500&&u<3900)on=true});return on;
-}
+// How far we are past the last school's east doors, on the way around to the next one.
+const outside=school=>setting.building.every-school.long-school.front;
+// 0..1: how much of the front of the school is beside us.
+const outFront=v=>{const school=schoolAhead(v);return school&&!school.inside?hold(outside(school)-3000,30000,4000):0};
+// 0..1: how hard the path is turning left, once after the east doors and once before the west doors.
+const turning=school=>!school||school.inside?0:Math.max(hold(outside(school)-500,8000,2500),hold(school.front-9000,11000,3000));
+// No trees where the front of the school stands.
+function frontClear(D,z,side,tree){let on=false;schools(D,(front,back)=>{if(tree&&((z>back+4000&&z<back+34000)||(z>front-34000&&z<front-2000)))on=true});return on}
 // The forest behind the school, along the horizon on our right. It gets taller toward the edge, where it is closer.
-function woods({c,W,F,hz,pan}){
+function woods(v){
+  const{c,W,F,hz,pan}=v,seen=1-outFront(v);if(seen<=0)return;c.globalAlpha=seen;
   const from=W*.5+pan*.6+F*.12,gap=F*.034;
   for(const[row,col,lit]of[[1,'#2a7a54','#348a60'],[0,'#1f6b45','#2a7d50']])for(let i=0;i<60;i++){
     const x=from+(i+row*.5)*gap+row*F*.05,near=clamp((x-from)/(F*.8));if(x-gap*2>W)break;
     const r=rnd(i+row*70),h=F*(.018+.055*near+.022*row)*(.8+.4*r),w=gap*(.62+.5*near);
 c.fillStyle=col;c.beginPath();c.moveTo(x-w,hz+3);c.bezierCurveTo(x-w,hz-h*.75,x-w*.45,hz-h,x,hz-h);c.bezierCurveTo(x+w*.45,hz-h,x+w,hz-h*.75,x+w,hz+3);c.fill();oval(c,x-w*.3,hz-h*.72,w*.32,h*.16,lit)}
+  c.globalAlpha=1;
 }
 // Painted on the grass: the field lines, the playground's wood chips and the trail that loops around the school.
 function grounds({c,P,D,W,near,FAR,strip}){
@@ -572,50 +584,39 @@ function grounds({c,P,D,W,near,FAR,strip}){
     if(q[0]>W+size*k||q[0]<-size*k)continue;c.globalAlpha=clamp((15500-z)/3000);stamp(c,r<.45?'pine':r<.75?'oak2':'oak3',q[0],q[1],size/360*k,r>.6?1:-1);c.globalAlpha=1;
   }
   schools(D,(front,back)=>{
-    for(const[a,b]of[[front-FIELD-8600,front-FIELD],[back+FIELD,back+FIELD+8600]]){
-      if(b<near||a>FAR)continue;c.fillStyle='#eef8ee';const mid=(a+b)/2;
-      for(const x of[1700,8200])strip(x,x+110,a,b);for(const z of[a,mid-60,b-120])if(z+120>near&&z<FAR)strip(1700,8310,z,z+120);
-      if(mid>near+300&&mid<FAR){const q=P(5000,mid);c.strokeStyle='#eef8ee';c.lineWidth=Math.max(1,90*q[2]);c.beginPath();for(let i=0;i<=24;i++){const e=P(5000+1100*cos(i/24*TAU),Math.max(near,mid+1100*sin(i/24*TAU)));i?c.lineTo(e[0],e[1]):c.moveTo(e[0],e[1])}c.stroke()}
-    }
-    for(const[a,b]of[[front-PLAY-8900,front-PLAY],[back+PLAY,back+PLAY+8900]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
-    // Out front, on the north side: parking with yellow lines, and the school road.
-    if(back+9000>near&&front-9000<FAR){const a=front-9000,b=back+9000;c.fillStyle='#d8d2c4';strip(-13300,-12700,a,b);c.fillStyle='#4a5054';strip(-15900,-13300,a,b);c.fillStyle='#a5a6a2';strip(-19700,-15900,a,b);
-      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000)strip(-15900,-13400,g,g+70)}
+    for(const[a,b]of[[back+PLAY,back+PLAY+3400],[front-PLAY-3400,front-PLAY]])if(b>near&&a<FAR){c.fillStyle='#a97f4f';strip(1250,5300,a,b);c.fillStyle='#bd9260';strip(1340,5210,a+130,b-130)}
+    // Out front, on our right: the school road and the parking lot, with yellow lines.
+    for(const[a,b]of[[back+7000,back+29000],[front-29000,front-7000]])if(b>near&&a<FAR){c.fillStyle='#d8d2c4';strip(1700,2300,a,b);c.fillStyle='#4a5054';strip(2300,4900,a,b);c.fillStyle='#a5a6a2';strip(4900,8700,a,b);
+      c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000){strip(3560,3640,g,g+500);strip(4900,7400,g,g+70)}}
   });
 }
-// The middle of the loop trail at one end of the school, as [x, how far out from the doors]. It curves in from the front of
-// the school around the trees, shares our path beside the playground, then bends right between the playground and the
-// building and carries on around the back.
-const LOOP_END=(()=>{
-  const pts=[],curve=(a,b,c,d,n)=>{for(let i=0;i<n;i++){const t=i/n,w=[(1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3];pts.push([0,1].map(k=>w[0]*a[k]+w[1]*b[k]+w[2]*c[k]+w[3]*d[k]))}};
-  curve([-11900,1500],[-11900,7600],[-9200,10600],[-5200,10600],12);curve([-5200,10600],[-1900,10600],[0,10300],[0,6800],16);curve([0,6800],[0,5800],[0,4800],[0,4300],3);
-  curve([0,4300],[0,2900],[900,2550],[2900,2200],12);curve([2900,2200],[5700,1700],[7800,300],[7800,-3000],12);pts.push([7800,-3000]);return pts;
-})();
-// Drawn one color at a time along with our own path, so where they meet they run together into one trail.
-function loopTrail({c,P,D,near,FAR},half,wide,col){
-  schools(D,(front,back)=>{
-    if(back+12000<near||front-12000>FAR)return;
-    // West end, down the back of the school, east end, and back along the front.
-    const mid=LOOP_END.map(([x,u])=>[x,front-u]),east=LOOP_END.map(([x,u])=>[x,back+u]).reverse(),side=(a,b)=>{for(let i=1;i<14;i++)mid.push([lerp(a[0],b[0],i/14),lerp(a[1],b[1],i/14)])};
-    side(mid[mid.length-1],east[0]);mid.push(...east);side(mid[mid.length-1],mid[0]);
-    c.fillStyle=col;c.beginPath();const n=mid.length;
-    for(const d of[wide,-wide]){mid.forEach(([x,z],i)=>{const a=mid[(i+n-1)%n],b=mid[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=P(x+(b[1]-a[1])/l*d,Math.max(near*.9,Math.min(FAR,z-(b[0]-a[0])/l*d)));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}
-    c.fill('evenodd');
-  });
+// The front of the school beside us, in pieces so nearer things are drawn over it. u is the distance past the east doors.
+function frontWall({c,P,near,list},back){
+  const X=-3600,piece=1100,from=6000,to=30000,door=17500;
+  for(let u=from;u<to;u+=piece){const z0=Math.max(back+u,near),z1=back+u+piece;if(z1<=near||z0>15000)continue;
+    list.push([z1,()=>{
+      const quad=(a,b,y0,y1,col)=>{const p=Math.max(a,near);if(p>=b)return;c.fillStyle=col;c.beginPath();[[p,y0],[b,y0],[b,y1],[p,y1]].forEach(([z,y],i)=>{const q=P(X,z,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+      const a=back+u,main=u<=door&&door<u+piece;c.globalAlpha=clamp((15000-z0)/3000);
+      quad(z0,z1+20,0,main?-2900:-2100,main?'#5d3f38':'#b5573f');quad(z0,z1+20,0,-160,'#d9c7a8');quad(z0,z1+20,main?-2900:-2100,main?-3060:-2240,'#3d3532');
+      if(main){quad(a+100,a+1000,0,-1500,'#2458a8');for(const d of[170,590])quad(a+d,a+d+340,-160,-1340,'#cfeefa');quad(a+60,a+1040,-1500,-1620,'#ffffff');
+        const p=P(X,a+550,-2350),k=p[2];c.drawImage(sign('WOODLAND|INTERMEDIATE',784,380,96),p[0]-700*k,p[1]-340*k,1400*k,680*k)}
+      else for(const d of[180,620]){quad(a+d,a+d+300,-560,-1640,'#e9e2d4');quad(a+d+40,a+d+260,-610,-1590,'#bfe0ef')}
+      c.globalAlpha=1}]);
+  }
 }
-function playground({D,near,list,put}){
+function playground(v){
+  const{D,near,list,put,P,t}=v;
   const add=(name,x,z,size)=>{if(z>near&&z<13000)list.push([z,()=>put(name,x,z,size)])};
   schools(D,(front,back)=>{
-    add('goal',5000,front-FIELD-200,2700);add('goal',5000,front-FIELD-8400,2700);
-    for(let g=front-8000;g<back+9000;g+=4200)add('light',-12900,g,1500);
-    add('climb',2500,front-PLAY-7600,1500);add('swings',3000,front-PLAY-5600,2400);add('posts',3050,front-PLAY-3200,3300);
-    add('posts',3050,back+PLAY+2300,3300);add('swings',3000,back+PLAY+4700,2400);add('climb',2500,back+PLAY+6900,1500);
-    add('goal',5000,back+FIELD+200,2700);add('goal',5000,back+FIELD+8400,2700);
-
-    // The trees between the loop trail and the building.
-    for(const[x,u,name,size]of[[-4300,8300,'oak3',1800],[-6900,7000,'oak2',2200],[-5100,4300,'oak2',1900],[-8300,4600,'spruce',1700]]){add(name,x,front-u,size);add(name,x,back+u,size)}
+    add('posts',3050,back+PLAY+1000,3300);add('swings',3000,back+PLAY+2700,2400);
+    add('swings',3000,front-PLAY-2700,2400);add('posts',3050,front-PLAY-900,3300);
+    for(let u=7000;u<30000;u+=4200)add('light',2000,back+u,1500);
     add('northSign',-2300,front-3600,1150);
+    const flagAt=back+16000;if(flagAt>near&&flagAt<15000)list.push([flagAt,()=>flag(ctx,P(-2500,flagAt),t)]);
+    frontWall(v,back);
   });
+  // Before the first lap we are coming along the front too.
+  frontWall(v,setting.building.first-36000-D);
 }
 // The app's W with the paw. It is 120 by 100.
 function bigW(c,edge='#052e16'){
@@ -903,12 +904,47 @@ function smallDog(c,p,d,way,x,person=0,wag=0){
 
 /* ---------- Chase cam: we are the runner ---------- */
 // A path winding ahead of us. Things are placed by how far down the path they are, then seen in perspective.
-function drawScene(){
-  const c=ctx,s=S,T=setting,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,0,0);
+// The picture turns to look in at West PE, and turns back again.
+function drawPicture(){
+  const v=S.visit;if(!v)return drawScene(0);
+  const k=ease(clamp(v.t/VISIT.in))*(1-ease(clamp((v.t-VISIT.leave)/(VISIT.end-VISIT.leave))));
+  drawScene(W*k);drawWestGym(W*(k-1),v.t);
+}
+const COACH={who:'stand',way:1,top:'#0e6b38',legs:'#2b2f55',skin:'#d99a66',hair:'#3a2418'};
+function drawWestGym(shift,t){
+  const c=ctx,dpr=cv.width/W,B=H-floor,F=Math.min(B,W*.8),cam={f:F*1.4,cx:W/2,hz:B*.48,h:930,x:0};
+  const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+X*q,cam.hz+(cam.h+y)*q,q]};
+  const quad=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z,y],i)=>{const q=P(x,z,y);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill()};
+  const wall=(y0,y1,col)=>quad([[-9000,5200,y0],[9000,5200,y0],[9000,5200,y1],[-9000,5200,y1]],col);
+  c.save();c.setTransform(dpr,0,0,dpr,shift*dpr,0);c.beginPath();c.rect(0,0,W,H);c.clip();
+  c.fillStyle='#e9e2d0';c.fillRect(0,0,W,H);c.fillStyle='#dca463';c.fillRect(0,P(0,5200)[1],W,H);
+  for(let x=-6000;x<6000;x+=700)quad([[x,700,0],[x+350,700,0],[x+350,5200,0],[x,5200,0]],'#d59a57');
+  for(const x of[-1500,1440])quad([[x,700,0],[x+60,700,0],[x+60,5200,0],[x,5200,0]],'#0e6b38');
+  wall(0,-3600,'#f3e3bd');wall(0,-800,'#0e6b38');wall(-800,-870,'#fcd34d');
+  {const q=P(0,5200,-2300),k=q[2];c.drawImage(sign('WEST PE',901,190,150),q[0]-1200*k,q[1]-240*k,2400*k,480*k)}
+  // Hoops on both sides of the sign, and two classmates cheering from the back.
+  for(const m of[-1,1]){const q=P(m*2300,5200,-2100),k=q[2];c.save();c.translate(q[0],q[1]);c.scale(k,k);fill(c,'M-420 -300 H420 V260 H-420 Z','#ffffff');line(c,'M-420 -300 H420 V260 H-420 Z M-140 200 V-30 H140 V200','#0e6b38',34);line(c,'M-170 210 H170','#f97316',44);line(c,'M-160 220 L-90 440 H90 L160 220 M-60 220 L-35 440 M60 220 L35 440','#8d989e',16);c.restore()}
+  for(const[i,x]of[[0,1250],[1,1700]]){const q=P(x,4200),k=q[2]*.92,hop=Math.max(0,sin(TAU*(t*1.4+i*.4)))*90;oval(c,q[0],q[1],170*k,24*k,'rgba(2,18,12,.3)');c.save();c.translate(q[0],q[1]);c.scale(-k,k);drawKid(c,.2,KIDS[i+1],{cheer:1,hop});c.restore()}
+  // Coach stands on the left, then Remi runs up and sits beside Coach for a high five.
+  const coach=P(-520,3000),seen=ease(clamp((t-1)/.8));
+  c.save();c.translate(coach[0],coach[1]);c.scale(coach[2],coach[2]);oval(c,0,0,190,26,'rgba(2,18,12,.3)');person(c,0,COACH,{look:.6*seen,seen,t,arm:-1});line(c,'M-52 -700 L0 -560 L52 -700','#fcd34d',10);oval(c,0,-548,24,20,'#c9d3d8');c.restore();
+  if(t<VISIT.run){
+    const k=ease(clamp((t-VISIT.in*.5)/(VISIT.run-VISIT.in*.5))),X=lerp(900,330,k),Z=lerp(1500,2900,k),q=P(X,Z);
+    oval(c,q[0],q[1],190*q[2],34*q[2],'rgba(2,18,12,.4)');drawRemiBehind(c,t*2.4,cam,{X,Z,Y:0},{walk:0,turn:0,t,lean:-20*(1-k),shake:0,wag:k,bark:0,yaw:0,still:0,tilt:0,way:-1});
+  }else{
+    const q=P(330,2850),u=t-VISIT.run,h=.95*1060*q[2];
+    oval(c,q[0],q[1],230*q[2],40*q[2],'rgba(2,18,12,.4)');c.save();c.translate(q[0],q[1]);
+    drawSitting(c,h,{tilt:0,five:hold(u-1.1,2.6,.35),blink:0,tap:sin(clamp((u-1.6)/.45)*Math.PI),t:u,bark:hold(u-.35,.6,.13),side:u>.95});c.restore();
+    if(u>.5){const m=P(-520,3000,-1250);bubble(c,'HI REMI!',m[0],m[1],m[2]*1.25,-1,clamp((u-.5)*3))}
+  }
+  c.restore();
+}
+function drawScene(shift){
+  const c=ctx,s=S,T=setting,dpr=cv.width/W,run=1-s.walk,done=s.sit;c.setTransform(dpr,0,0,dpr,shift*dpr,0);
   const step=s.step,D=s.dist;
   // Small, soft camera movement: about 1% of the picture.
   const B=H-floor,F=Math.min(B,W*.8),bob=done||calm?0:(9*run+4*s.walk)*sin(TAU*step),cam={f:F*1.02,cx:W/2,hz:B*.42+bob*F/1000,h:930,x:(done||calm?0:8)*sin(TAU*step/2)};
-  const ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1)),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
+  const ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1))-3.4e-5*turning(ahead),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
   const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+(X+off(z)-cam.x)*q,cam.hz+(cam.h+y)*q,q]};
   const hz=cam.hz;
   const sky=c.createLinearGradient(0,0,0,hz);T.sky.forEach((col,i)=>sky.addColorStop([0,.6,1][i],col));c.fillStyle=sky;c.fillRect(0,0,W,hz+2);
@@ -931,7 +967,7 @@ function drawScene(){
   if(T.patches)along(900,(z,i)=>{const m=i%2?1:-1,q=P(m*(1300+2600*rnd(i+3)),z),k=q[2];oval(c,q[0],q[1],(420+380*rnd(i))*k,(420+380*rnd(i))*k*cam.h/z*.8,T.patches[i%3?0:1])},11000);
   if(T.mown){c.fillStyle=T.mown;c.beginPath();for(let g=Math.floor((D+near)/2400)*2400-D;g<FAR;g+=2400)if(g+1200>near)strip(-16000,16000,g,Math.min(g+1200,FAR),1);c.fill()}
   if(T.below)T.below(v);
-  T.path.forEach(([k,col],i)=>{dirt(k,col);if(T.loop)T.loop(v,700*k,[560,480,280][i],col)});
+  T.path.forEach(([k,col])=>dirt(k,col));
   // Pebbles and fallen leaves lie flat on the path.
   along(230,(z,i)=>{const q=P((rnd(i+11)-.5)*1240,z),k=q[2],f=cam.h/z,r=(14+20*rnd(i+2))*k,leaf=i%3===0;if(z<near)return;oval(c,q[0],q[1],leaf?r*1.35:r,(leaf?r:r*1.25)*Math.max(.3,f),leaf?T.leaves[Math.abs(i/3)%3]:T.pebbles[i%2?0:1],leaf?rnd(i)*.8-.4:0)},4200);
   if(T.beside)T.beside(v);
@@ -947,7 +983,7 @@ function drawScene(){
   if(s.log&&!done){const z=s.log.at-D;if(z>near&&z<FAR)list.push([z,()=>{const q=P(0,z);c.globalAlpha=clamp((14500-z)/3000);stamp(c,T.hurdle,q[0],q[1],1.75*q[2]);c.globalAlpha=1},'hall'])}
   const RX=done?0:s.weave;
   s.trail.forEach(p=>{const z=p.g-D;if(z>near&&z<12000)list.push([z,()=>{const q=P(p.x,z),k=q[2],r=p.r*(1+1.6*p.a)*k;c.globalAlpha=.6*(1-p.a);oval(c,q[0],q[1]-(20+90*p.a)*k,r*1.25,r,T.dust);c.globalAlpha=1},'hall'])});
-  list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
+  if(!s.visit)list.push([s.Z,()=>{const q=P(RX,s.Z),k=q[2],vy=-off(s.Z);const low=done?1:1-.45*clamp(s.Y/(T.jump||JUMP).high);oval(c,q[0],q[1],(done?230:190)*k*low,40*k*low,'rgba(2,18,12,.45)');
     s.puffs.forEach(p=>{if(p.a<0)return;c.globalAlpha=.45*(1-p.a);for(const m of[-1,1])oval(c,q[0]+m*(90+90*p.a)*k,q[1]-(10+60*p.a)*k,(p.r+60*p.a)*k,(p.r+40*p.a)*k,T.dust)});c.globalAlpha=1;
     if(done){const b=calm?1:1+.014*sin(s.done*5),e=calm||s.ready?1:ease(clamp(s.done*4)),h=.95*1060*k;c.save();c.translate(q[0],q[1]);c.scale(lerp(.5,1,e)/Math.sqrt(b),lerp(.9,1,e)*b);drawSitting(c,h,!calm?sitting(s.done,s.ready,s.finished,s.left):s.ready?{}:{side:true,treats:true,bark:s.left<=1?1:0});c.restore();}
     else drawRemiBehind(c,s.dog,cam,{X:RX-vy,Z:s.Z,Y:s.Y},{walk:s.walk,turn:s.turn,t:s.t,lean:s.lean,shake:s.shake,wag:s.wag,bark:s.bark,yaw:s.yaw,still:s.still,tilt:s.tilt,way:s.move?s.move.side:1});
@@ -1078,7 +1114,7 @@ function create(canvas,opts){
   const paint=dt=>{
     if(!W)return;floor=options.getFloor();choose();const was=S.finished,quiet=!(S.bark>.05);follow(options.getTimer(),dt);
     if((S.finished&&!was||quiet&&S.bark>.05)&&onScreen&&!options.getMuted()){sound.currentTime=0;sound.play().catch(()=>{})}
-    drawScene();
+    drawPicture();
   };
   const shouldMove=()=>W>0&&onScreen&&!calm&&(options.getTimer().running||waiting());
   const loop=now=>{
