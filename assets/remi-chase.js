@@ -518,7 +518,7 @@ const SETTINGS={
   },
   school:{
     sky:['#1b5f9e','#5fb0de','#d6f0f7'],hills:[[.115,.035,5,'#7fb98a',.6],[.055,.022,11,'#5fa374',1]],
-    ground:'#4aa561',mown:'#53b06b',path:[[1,'#8f7346'],[.86,'#c6a36a'],[.5,'#d3b27a']],
+    ground:'#4aa561',mown:'#53b06b',path:[[1,'#a9a69c'],[.86,'#d6d2c6'],[.5,'#dcd8cd']],straight:750,
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
     trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
@@ -580,8 +580,8 @@ function zone(D){
   const b=setting.building,u=((((D-b.first)%b.every)+b.every)%b.every)-b.long;
   return u<0?'inside':u<LAP.exit?'exit':u<LAP.exit+LAP.front?'front':u<LAP.exit+LAP.front+LAP.play?'play':'approach';
 }
-// The sidewalk out front, and how far off it the wings and the middle section of the building stand.
-const SIDEWALK=['#a9a69c','#d6d2c6','#dcd8cd'],WINGS=-2200,MIDDLE=-1700;
+// How far off the sidewalk the wings and the middle section of the building stand.
+const WINGS=-2200,MIDDLE=-1700;
 // No trees where the front of the school stands.
 function frontClear(D,z,side,tree){return tree&&zone(D+z)==='front'}
 // The forest behind the school, along the horizon on our right. It gets taller toward the edge, where it is closer.
@@ -1007,14 +1007,14 @@ function drawScene(shift){
   const along=(gap,f,far=FAR)=>{const a=Math.ceil((D+near*.8)/gap),n=Math.floor((D+far)/gap);for(let i=n;i>=a;i--)f(i*gap-D,i)};
   Object.assign(v,{strip,along});
   // A trail has uneven edges, and they stay on the same spot of ground, so they pass by instead of wobbling. Built paths are straight.
-  const edge=(g,m)=>m*(beside?750:T.straight||700+55*sin(g/610+m)+34*sin(g/237+m*2)),spots=[near];
+  const edge=(g,m)=>m*(T.straight||700+55*sin(g/610+m)+34*sin(g/237+m*2)),spots=[near];
   for(let g=Math.ceil((D+near+1)/130)*130;g<D+FAR;g+=g-D<3500?130:g-D<8000?390:1170){if(g-D>=3500)g=Math.ceil(g/390)*390;spots.push(g-D)}
   const dirt=(k,col)=>{c.fillStyle=col;c.beginPath();for(const m of[-1,1]){const n=spots.length;for(let i=0;i<n;i++){const z=spots[m<0?i:n-1-i],q=P(edge(z+D,m)*k,z);i||m>0?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}}c.closePath();c.fill()};
   // Soft patches on the ground, or mowing stripes on a field.
   if(T.patches)along(900,(z,i)=>{const m=i%2?1:-1,q=P(m*(1300+2600*rnd(i+3)),z),k=q[2];oval(c,q[0],q[1],(420+380*rnd(i))*k,(420+380*rnd(i))*k*cam.h/z*.8,T.patches[i%3?0:1])},11000);
   if(T.mown){c.fillStyle=T.mown;c.beginPath();for(let g=Math.floor((D+near)/2400)*2400-D;g<FAR;g+=2400)if(g+1200>near)strip(-16000,16000,g,Math.min(g+1200,FAR),1);c.fill()}
   if(T.below)T.below(v);
-  T.path.forEach(([k,col],i)=>dirt(k,beside?SIDEWALK[i]:col));
+  T.path.forEach(([k,col])=>dirt(k,col));
   // Pebbles and fallen leaves lie flat on the path.
   along(230,(z,i)=>{const q=P((rnd(i+11)-.5)*1240,z),k=q[2],f=cam.h/z,r=(14+20*rnd(i+2))*k,leaf=i%3===0;if(z<near)return;oval(c,q[0],q[1],leaf?r*1.35:r,(leaf?r:r*1.25)*Math.max(.3,f),leaf?T.leaves[Math.abs(i/3)%3]:T.pebbles[i%2?0:1],leaf?rnd(i)*.8-.4:0)},4200);
   if(T.beside)T.beside(v);
