@@ -522,7 +522,7 @@ const SETTINGS={
     leaves:['#e6cf9f','#e6cf9f','#b98f55'],pebbles:['#e6cf9f','#a8834d'],dust:'#ead9b4',bend:.4,
     trees:{gap:1500,pick:r=>r<.4?'oak2':r<.75?'oak3':'spruce',from:3600,spread:5200,size:1250,more:650,side:-1},
     edge:[['grass',230],['bush',380],['bloom',250]],big:[['ball',940,300],['bench',1130,700]],hurdle:'hurdle',
-    skyline:woods,below:grounds,between:playground,clear:frontClear,building:{first:9000,every:70000,long:30000}
+    skyline:woods,below:grounds,between:playground,clear:frontClear,building:{first:9000,every:75000,long:30000}
   },
   city:{ // the 606 in Chicago: an old rail line about 20 feet above the street, now a path with soft blue running strips
     sky:['#1f6db3','#74bde6','#e4f4f8'],hills:[[.012,.006,25,'#8fb59a',.6],[.006,.004,31,'#7ea688',1]],
@@ -562,13 +562,24 @@ const PLAY=2600;                  // how far from the doors the playground start
 function schools(D,f){const b=setting.building,n=Math.floor((D-b.first)/b.every);for(const i of[n+1,n]){const z=b.first+i*b.every-D;if(i>=0)f(z,z+b.long)}}
 // The outside of a lap, as distances past the east doors: out the doors, along the front, facing the playground,
 // then in toward the west doors. She turns left between each of the last three.
-const LAP={exit:3000,front:22000,play:6000,approach:9000};
+const LAP={exit:6000,front:22000,play:8000,approach:9000};
+// Her four left turns, as distances past the east doors. Each curves over `long`; `sharp` is how hard it turns.
+const CORNERS={at:[600,3600,27400,32600],long:2600,sharp:1.1};
+// How far we are past the last east doors.
+const past=D=>{const b=setting.building;return((((D-b.first)%b.every)+b.every)%b.every)-b.long};
+// The path's sideways shift (x) and slope at distance s, from the turns around this lap.
+function turns(s,from=s){
+  const b=setting.building;let x=0,slope=0;if(!b)return{x,slope};
+  const{at,long,sharp}=CORNERS,lap=Math.floor((from-b.first)/b.every);
+  for(let n=lap-1;n<=lap+1;n++)for(const c of at){const u=s-(b.first+n*b.every+b.long+c);if(u<=0)continue;
+    x-=sharp*(u<long?u*u/(2*long):u-long/2);slope-=sharp*Math.min(1,u/long)}
+  return{x,slope};
+}
 // Which of those we are in at distance D, or 'inside'.
 function zone(D){
   const b=setting.building,u=((((D-b.first)%b.every)+b.every)%b.every)-b.long;
   return u<0?'inside':u<LAP.exit?'exit':u<LAP.exit+LAP.front?'front':u<LAP.exit+LAP.front+LAP.play?'play':'approach';
 }
-const TURNS={front:'exit',play:'front',approach:'play'},SWING=.8; // each zone we turn into, and how long a turn takes
 // The sidewalk out front, and how far off it the wings and the middle section of the building stand.
 const SIDEWALK=['#a9a69c','#d6d2c6','#dcd8cd'],WINGS=-2200,MIDDLE=-1700;
 // No trees where the front of the school stands.
@@ -597,7 +608,7 @@ function grounds({c,P,D,W,near,FAR,strip}){
     // Passing the playground at the west end, on our right.
     if(here==='play'){const at=back+LAP.exit+LAP.front;chips(1250,5300,at+3500,at+11500)}
     // Out front, on our right: the school road and the parking lot, with yellow lines.
-    if(here==='front'){const a=back+LAP.exit-2000,b=back+LAP.exit+LAP.front+9000;if(b>near&&a<FAR){c.fillStyle='#d8d2c4';strip(1700,2300,a,b);c.fillStyle='#4a5054';strip(2300,4900,a,b);c.fillStyle='#a5a6a2';strip(4900,8700,a,b);
+    if(here==='exit'||here==='front'||here==='play'){const a=back+LAP.exit-2000,b=back+LAP.exit+LAP.front+9000;if(b>near&&a<FAR){c.fillStyle='#d8d2c4';strip(1700,2300,a,b);c.fillStyle='#4a5054';strip(2300,4900,a,b);c.fillStyle='#a5a6a2';strip(4900,8700,a,b);
       c.fillStyle='#e8c25a';for(let g=a+600;g<b;g+=1100)if(g>near&&g<9000){strip(3560,3640,g,g+500);strip(4900,7400,g,g+70)}
       // Marked stalls right by the sidewalk, all empty.
       for(let g=a+200;g<b;g+=520)if(g>near&&g<9000){c.strokeStyle='#e8c25a';const p=P(2360,g),q=P(3250,g+260);c.lineWidth=Math.max(1,40*p[2]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}}}
@@ -652,7 +663,7 @@ function playground(v){
     if(here==='inside'||here==='exit'){add('posts',3050,back+PLAY+1000,3300);add('swings',3000,back+PLAY+2700,2400)}
     if(here==='approach'){add('swings',3000,front-PLAY-2700,2400);add('posts',3050,front-PLAY-900,3300);add('northSign',-2300,front-3600,1150)}
     if(here==='play'){const at=back+LAP.exit+LAP.front;add('posts',2900,at+5800,3300);add('swings',2900,at+7800,2400);add('climb',2400,at+9600,1500)}
-    if(here==='front'){
+    if(here==='exit'||here==='front'||here==='play'){
       for(let u=LAP.exit+2000;u<LAP.exit+LAP.front;u+=4200)add('light',2000,back+u,1500);
       const flagAt=back+LAP.exit+14600;if(flagAt>near&&flagAt<15000)list.push([flagAt,()=>{const[x,y,q]=P(-1000,flagAt);flag(ctx,[x,y,q*.42],t)}]);
       frontWall(v,back);
@@ -725,8 +736,8 @@ const HALL={half:1500,top:2950,door:1050,doorTop:2500,tile:520};
 // straight is 0..1: the path stops bending by the time we reach the doors, because the main hallway is straight.
 function schoolAhead({D,near}){
   const b=setting.building;if(!b)return null;
-  // Out front and at the playground we are facing away from the doors.
-  if(['exit','front','play'].includes(zone(D)))return null;
+  // Out front we are facing away from the doors. They come into view around the third turn.
+  const here=zone(D);if(here==='exit'||here==='front'||(here==='play'&&past(D)<CORNERS.at[2]+2000))return null;
   const n=Math.max(0,Math.ceil((D+near*.55-b.long-b.first)/b.every)),front=b.first+n*b.every-D;
   return front>40000?null:{front,back:front+b.long,long:b.long,inside:front<=near*.55,straight:ease(clamp((12000-front)/9000))*ease(clamp((front+b.long)/6000))};
 }
@@ -940,19 +951,9 @@ function smallDog(c,p,d,way,x,person=0,wag=0){
 
 /* ---------- Chase cam: we are the runner ---------- */
 // A path winding ahead of us. Things are placed by how far down the path they are, then seen in perspective.
-// A left turn: the view we were running toward swings off to the right as the next one comes in.
-let before=null;
-function drawLap(){
-  const s=S,here=setting.building&&!s.sit&&!s.ready?zone(s.dist):null;
-  if(here&&!calm&&s.zone&&s.zone===TURNS[here]){before=before||document.createElement('canvas');before.width=cv.width;before.height=cv.height;before.getContext('2d').drawImage(cv,0,0);s.swing=s.t}
-  s.zone=here;
-  const k=here&&s.swing!==undefined?ease(clamp((s.t-s.swing)/SWING)):1;
-  if(k>=1)return drawScene(0);
-  drawScene(W*(k-1));ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0);ctx.drawImage(before,W*k,0,W,H);
-}
 // The picture turns to look in at West PE, and turns back again.
 function drawPicture(){
-  const v=S.visit;if(!v)return drawLap();
+  const v=S.visit;if(!v)return drawScene(0);
   const k=ease(clamp(v.t/VISIT.in))*(1-ease(clamp((v.t-VISIT.leave)/(VISIT.end-VISIT.leave))));
   drawScene(W*k);drawWestGym(W*(k-1),v.t);
 }
@@ -990,7 +991,7 @@ function drawScene(shift){
   const step=s.step,D=s.dist;
   // Small, soft camera movement: about 1% of the picture.
   const B=H-floor,F=Math.min(B,W*.8),bob=done||calm?0:(9*run+4*s.walk)*sin(TAU*step),cam={f:F*1.02,cx:W/2,hz:B*.42+bob*F/1000,h:930,x:(done||calm?0:8)*sin(TAU*step/2)};
-  const beside=!!T.building&&zone(D)==='front',ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1))*(beside?0:1),off=z=>bend*z*z,head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
+  const beside=!!T.building&&['exit','front'].includes(zone(D))&&past(D)>CORNERS.at[0],ahead=schoolAhead({D,near:900}),bend=2.6e-5*(T.bend||1)*(1-(ahead?ahead.straight:0))*(sin(D/9000)+.6*sin(D/5200+1))*(beside?0:1),turn=turns(D),off=z=>bend*z*z+(T.building?turns(D+z,D).x-turn.x-turn.slope*z:0),head=9000*(1-cos(D/9000))+.6*5200*(cos(1)-cos(D/5200+1));
   const P=(X,z,y=0)=>{const q=cam.f/z;return[cam.cx+(X+off(z)-cam.x)*q,cam.hz+(cam.h+y)*q,q]};
   const hz=cam.hz;
   const sky=c.createLinearGradient(0,0,0,hz);T.sky.forEach((col,i)=>sky.addColorStop([0,.6,1][i],col));c.fillStyle=sky;c.fillRect(0,0,W,hz+2);
@@ -998,7 +999,7 @@ function drawScene(shift){
   // t keeps other people moving while Remi rests in Squad Spots.
   const v={c,P,W,F,hz,pan,D,near,FAR,Zs,t:s.t+(s.ready?0:s.done),remi:{X:done?0:s.weave,Z:s.Z}};
   if(T.behind)T.behind(v);
-  T.hills.forEach(([b,a,wl,col,k])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz+2);for(let x=0;x<=W+16;x+=16){const q=(x-pan*k)/F*wl;c.lineTo(x,hz-F*(b+a*sin(q)+a*.5*sin(q*2.3+1)))}c.lineTo(W+16,hz+2);c.fill()});
+  T.hills.forEach(([b,a,wl,col,k])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz+2);for(let x=0;x<=W+16;x+=16){const q=(x-(pan-(T.building?turn.slope*F:0))*k)/F*wl;c.lineTo(x,hz-F*(b+a*sin(q)+a*.5*sin(q*2.3+1)))}c.lineTo(W+16,hz+2);c.fill()});
   if(T.skyline)T.skyline(v);
   c.fillStyle=T.ground;c.fillRect(0,hz,W,H-hz+2);
   const strip=(a,b,z0,z1,part)=>{const L=Zs.filter(z=>z>z0&&z<z1);L.unshift(Math.max(z0,near));L.push(Math.min(z1,FAR));if(!part)c.beginPath();L.forEach((z,i)=>{const q=P(a,z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});for(let i=L.length-1;i>=0;i--){const q=P(b,L[i]);c.lineTo(q[0],q[1])}c.closePath();if(!part)c.fill()};
